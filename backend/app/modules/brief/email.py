@@ -17,6 +17,8 @@ from app.modules.identity.models import User
 from app.modules.notifications.whatsapp_updates import first_name
 
 SITE = "https://vidhisangh.com"
+PLAY_URL = "https://play.google.com/store/apps/details?id=com.vidhisangh.app"
+APP_STORE_URL = "https://apps.apple.com/in/app/vidhisangh-legal-network/id6837590731"
 TITLES = {"section": "Section of the day", "judgment": "Judgment of the day", "quiz": "Today's question",
           "on_this_day": "On this day", "news": "The week in law", "fraternity": "Your fraternity"}
 ORDER = ["quiz", "section", "judgment", "on_this_day", "news"]
@@ -93,11 +95,14 @@ def render(user: User, brief: dict, court: dict | None, day: date, unsubscribe_u
     text.append(court_text)
     html.append(court_html)
     text += [f"Open today's brief: {open_url}", "",
+             f"Get the brief as a morning notification with the free app. Android: {PLAY_URL}  iPhone and iPad: {APP_STORE_URL}", "",
              "You get VidhiSangh Daily by email because you are a member without the app.",
              f"Stop these emails: {unsubscribe_url}", f"Settings: {settings_url}"]
     html.append(
         f'<tr><td style="padding:18px 20px;border-top:1px solid #e6e8ef"><a href="{escape(open_url)}" '
-        f'style="display:inline-block;background:#1f4e8c;color:#fff;text-decoration:none;padding:10px 18px;border-radius:8px;font-weight:600">Open today\'s brief</a></td></tr>'
+        f'style="display:inline-block;background:#1f4e8c;color:#fff;text-decoration:none;padding:10px 18px;border-radius:8px;font-weight:600">Open today\'s brief</a>'
+        f'<div style="margin-top:12px;font-size:13px;color:#3a3f52;line-height:1.5">Get the brief as a morning notification with the free app: '
+        f'<a href="{escape(PLAY_URL)}" style="color:#1f4e8c">Android</a> · <a href="{escape(APP_STORE_URL)}" style="color:#1f4e8c">iPhone and iPad</a></div></td></tr>'
         f'<tr><td style="padding:12px 20px 20px;font-size:12px;color:#5d6477;line-height:1.5">You get VidhiSangh Daily by email because you are a member without the app. '
         f'<a href="{escape(unsubscribe_url)}" style="color:#5d6477">Stop these emails</a> · <a href="{escape(settings_url)}" style="color:#5d6477">Settings</a></td></tr>')
     html_doc = ('<!doctype html><html lang="en"><body style="margin:0;background:#f6f7fb;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif">'

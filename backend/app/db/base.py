@@ -88,6 +88,7 @@ from app.modules.referrals.models import Referral, ReferralCode
 from app.modules.notifications.models import (
     BoardDigestSend,
     HearingReminderSend,
+    MemberAnnouncementSend,
     WhatsAppCampaignSend,
     WhatsAppUpdatesConsent,
     Notification,
@@ -169,6 +170,7 @@ __all__ = [
     "NotificationDelivery",
     "HearingReminderSend",
     "BoardDigestSend",
+    "MemberAnnouncementSend",
     "WhatsAppCampaignSend",
     "WhatsAppUpdatesConsent",
     "PushDevice",

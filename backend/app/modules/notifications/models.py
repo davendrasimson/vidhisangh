@@ -107,6 +107,20 @@ class HearingReminderSend(AuditedBase):
     detail: Mapped[str | None] = mapped_column(String(200), nullable=True)
 
 
+class MemberAnnouncementSend(AuditedBase):
+    """One service announcement emailed to one member (migration 0095; 30 Nov 2026,
+    first used for the App Store launch). Claimed before sending, so a rerun of the
+    job never emails the same member twice for the same announcement."""
+
+    __tablename__ = "member_announcement_sends"
+    __table_args__ = (UniqueConstraint("announcement", "user_id", name="uq_member_announcement_user"),)
+
+    announcement: Mapped[str] = mapped_column(String(40), nullable=False, index=True)
+    user_id: Mapped[uuid.UUID] = mapped_column(Uuid(as_uuid=True), nullable=False, index=True)
+    status: Mapped[str] = mapped_column(String(10), nullable=False)  # sending | sent | failed
+    detail: Mapped[str | None] = mapped_column(String(200), nullable=True)
+
+
 class BoardDigestSend(AuditedBase):
     """One morning digest of a member's matters needing attention (migration 0081).
 

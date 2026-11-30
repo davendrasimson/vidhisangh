@@ -1,0 +1,26 @@
+[Unit]
+Description=VidhiSangh: email one service announcement to every member, once (set VS_ANNOUNCEMENT, then systemctl start)
+After=network-online.target postgresql.service
+OnFailure=vidhisangh-job-failed@%n.service
+
+[Service]
+Type=oneshot
+User=ubuntu
+WorkingDirectory=/opt/vidhisangh/backend
+EnvironmentFile=/opt/vidhisangh/backend/.env
+Environment=PYTHONPATH=/opt/vidhisangh/backend
+# Which announcement (a key in app/modules/notifications/announcements.py). Edit the drop-in
+# /etc/systemd/system/vidhisangh-announce.service.d/key.conf, daemon-reload, then start the unit.
+# A rerun only reaches members not yet sent that announcement, plus those whose send failed
+# (Titan accepts 50 messages an hour; the rest fail with 550 5.4.6 and a later run finishes them:
+#   sudo systemd-run --on-calendar="2026-11-30 06:10 UTC" --unit=vs-announce-retry systemctl start vidhisangh-announce.service).
+Environment="VS_ANNOUNCEMENT=ios_launch"
+# The notifications SMTP password: the same encrypted credential the API and the daily brief load.
+LoadCredentialEncrypted=smtp_password:/etc/credstore.encrypted/vidhisangh.smtp_password
+Environment=VS_SMTP_PASSWORD_FILE=%d/smtp_password
+ExecStart=/opt/vidhisangh/backend/.venv/bin/python -m app.scripts.member_announcement --retry-failed
+TimeoutStartSec=1800
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=read-only

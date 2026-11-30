@@ -868,6 +868,21 @@ the notifications SMTP: the unit also loads the `smtp_password` credential like
 `vidhisangh-sc-daily-send.service`; reinstall the unit when upgrading). Dry run and
 tables in [DAILY_BRIEF.md](DAILY_BRIEF.md).
 
+## Member announcements (30 November 2026)
+
+Unit `vidhisangh-announce.service` (no timer; started by hand) emails one service
+announcement to every member once (`app.scripts.member_announcement`, table
+`member_announcement_sends`, migration `0095`). Set the key in the unit's
+`Environment="VS_ANNOUNCEMENT=…"` (a key in `notifications/announcements.py`), daemon-reload,
+`systemctl start`. The unit passes `--retry-failed`, so a rerun also finishes sends that
+failed. Preview to one address: `systemd-run --wait --pipe --unit=vs-announce-preview … python -m
+app.scripts.member_announcement --key … --to <address>` with the `smtp_password` credential and
+`VS_SMTP_PASSWORD_FILE=/run/credentials/vs-announce-preview.service/smtp_password` (`%d` is
+not expanded on transient units). Titan accepts **50 messages an hour** from the account; a
+larger run fails the rest with `550 5.4.6 Sender Hourly Quota Exceeded`, so schedule a rerun
+an hour later (`systemd-run --on-calendar=… --unit=vs-announce-retry systemctl start
+vidhisangh-announce.service`).
+
 ## Crawlers and the app shell (17 November 2026)
 
 On 14–15 Nov a crawler loaded 13,000 `/app/research/<id>` and `/app/knowledge/reader`

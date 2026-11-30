@@ -3,6 +3,14 @@
 Daily invitation emails to legal professionals who are not members yet.
 Platform admin → **Outreach**. Built 16 Oct 2026 (migration `0067`).
 
+## Store links in every email (30 November 2026)
+
+The invitation, its reminder and the personal note end with "The app is free on Android and on
+iPhone and iPad; the website works the same" and both store links (`email.apps_text` /
+`email.apps_html`); the Daily email's button row has the same links. Members were told of the
+App Store launch by the first service announcement (`ios_launch`, see DEPLOYMENT.md → Member
+announcements).
+
 ## Conversion diagnosis and fixes (22 November 2026)
 
 After 4,608 invitations: 588 opened (13%), 37 clicked (0.8%), 19 joined (0.4%); zero opens from

@@ -198,6 +198,17 @@ link next to the Play Store one. Next iOS release: bump `CURRENT_PROJECT_VERSION
 `MARKETING_VERSION` for a new train), run `start_ios_build.sh`, attach the build to a new version
 in App Store Connect, submit; web-only changes keep going out by `publish-app-update --platform ios`.
 
+**iPhone push, checked 30 Nov 2026: not yet live.** A direct FCM send to the one registered iOS
+device answers `401 THIRD_PARTY_AUTH_ERROR: Invalid APNs credential`: Firebase has no APNs key
+for the app. Fix (owner, Firebase console only, no API): Project settings → Cloud Messaging →
+Apple app configuration → upload `AuthKey_S387Z4YSD5.p8` with Key ID `S387Z4YSD5` and Team ID
+`UGGU8KL6CU`. To check again: a transient unit with the `fcm_key` credential
+(`sudo systemd-run --wait --pipe --uid=ubuntu -p WorkingDirectory=/opt/vidhisangh/backend -p
+EnvironmentFile=/opt/vidhisangh/backend/.env -p "LoadCredentialEncrypted=fcm_key:<path from
+vidhisangh-daily-brief>" …`) reading the key from `$CREDENTIALS_DIRECTORY/fcm_key` and posting one
+message to the `push_devices` token with `platform='ios'`; the daily brief's one `failed` push
+each morning is this device.
+
 **Resubmission state (27 Nov 2026).** The owner's 5-minute iPhone recording (sign-up attempt,
 sign-in, post, people, research, matter, settings, account deletion) is attached to version 1.0.6
 as an App Review attachment (`~/.config/vidhisangh-ios/asc_attach.py <version-id> <file>`:

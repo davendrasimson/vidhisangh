@@ -77,6 +77,21 @@ POINTS: tuple[tuple[str, str], ...] = (
     ("Find local counsel", "in another city or before another bench, with no referral fee"),
 )
 ALSO_FREE = "Also free, for when you want them: 5.9 million Supreme Court and High Court judgments, Bare Acts including BNS, BNSS and BSA, and tools to keep your matters and dates."
+# The apps (Android since October 2026, iPhone and iPad since 30 November 2026).
+PLAY_URL = "https://play.google.com/store/apps/details?id=com.vidhisangh.app"
+APP_STORE_URL = "https://apps.apple.com/in/app/vidhisangh-legal-network/id6837590731"
+APPS_LINE = "The app is free on Android and on iPhone and iPad; the website works the same."
+
+
+def apps_text() -> str:
+    return f"{APPS_LINE}\nAndroid: {PLAY_URL}\niPhone and iPad: {APP_STORE_URL}"
+
+
+def apps_html() -> str:
+    e = html.escape
+    return (f'<p style="margin:0 0 16px;font-size:14px;line-height:22px;color:#4b5563;">{e(APPS_LINE)} '
+            f'<a href="{e(PLAY_URL)}" style="color:#215dcc;">Android</a> · '
+            f'<a href="{e(APP_STORE_URL)}" style="color:#215dcc;">iPhone and iPad</a></p>')
 
 
 def build(*, name: str | None, source: str, token: str, court: str | None = None, colleagues: int = 0,
@@ -107,6 +122,8 @@ What members use it for:
 {points_text}
 
 {ALSO_FREE}
+
+{apps_text()}
 
 {group_text}VidhiSangh does not advertise or solicit work for advocates; it is a network and knowledge platform.
 
@@ -147,6 +164,7 @@ Unsubscribe: {unsub}
     <p style="margin:0 0 6px;font-size:15px;line-height:24px;color:#1f2937;">What members use it for:</p>
     <table role="presentation" cellpadding="0" cellspacing="0" style="margin:0 0 14px;">{bullets}</table>
     <p style="margin:0 0 18px;font-size:14px;line-height:22px;color:#4b5563;">{e(ALSO_FREE)}</p>
+    {apps_html()}
     {f'<p style="margin:0 0 16px;font-size:14px;line-height:22px;color:#4b5563;">Your colleagues gather in the <a href="{e(group_url)}" style="color:#215dcc;">{e(group_name)} group</a>.</p>' if group_name and group_url else ''}
     <p style="margin:0 0 20px;font-size:13px;line-height:20px;color:#6b7280;">VidhiSangh does not advertise or solicit work for advocates; it is a network and knowledge platform.</p>
     <p style="margin:0 0 24px;font-size:15px;line-height:24px;color:#1f2937;">With regards,<br><strong>Davendra Singh</strong><br>VidhiSangh</p>
@@ -167,7 +185,7 @@ Unsubscribe: {unsub}
 def _shell(*, greeting: str, paragraphs: list[str], join: str, button: str, unsub: str, source: str) -> tuple[str, str]:
     """Plain text and HTML around a short personal message: the paragraphs, one button, the footer."""
     sender = settings.OUTREACH_SENDER_LINE
-    text = greeting + "\n\n" + "\n\n".join(paragraphs) + f"\n\n{button}: {join}\n\nWith regards,\nDavendra Singh\nVidhiSangh\n\n—\n" \
+    text = greeting + "\n\n" + "\n\n".join(paragraphs) + f"\n\n{button}: {join}\n\n{apps_text()}\n\nWith regards,\nDavendra Singh\nVidhiSangh\n\n—\n" \
         f"You were invited because your professional email address is publicly listed in {source}.\nUnsubscribe: {unsub}\n{sender}. Grievance officer: grievance@vidhisangh.com\n"
     e = html.escape
     paras = "".join(f'<p style="margin:0 0 16px;font-size:15px;line-height:24px;color:#1f2937;">{e(p)}</p>' for p in paragraphs)
@@ -182,6 +200,7 @@ def _shell(*, greeting: str, paragraphs: list[str], join: str, button: str, unsu
     <table role="presentation" cellpadding="0" cellspacing="0" style="margin:6px 0 18px;"><tr><td style="border-radius:999px;background:#215dcc;">
       <a href="{e(join)}" style="display:inline-block;padding:13px 28px;font-size:16px;font-weight:bold;color:#ffffff;text-decoration:none;border-radius:999px;">{e(button)}</a>
     </td></tr></table>
+    {apps_html()}
     <p style="margin:0 0 24px;font-size:15px;line-height:24px;color:#1f2937;">With regards,<br><strong>Davendra Singh</strong><br>VidhiSangh</p>
   </td></tr>
   <tr><td style="padding:18px 28px;background:#f9fafb;border-top:1px solid #e5e7eb;font-size:12px;line-height:19px;color:#6b7280;">
