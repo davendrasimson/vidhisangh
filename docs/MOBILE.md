@@ -198,16 +198,22 @@ link next to the Play Store one. Next iOS release: bump `CURRENT_PROJECT_VERSION
 `MARKETING_VERSION` for a new train), run `start_ios_build.sh`, attach the build to a new version
 in App Store Connect, submit; web-only changes keep going out by `publish-app-update --platform ios`.
 
-**iPhone push, checked 30 Nov 2026: not yet live.** A direct FCM send to the one registered iOS
-device answers `401 THIRD_PARTY_AUTH_ERROR: Invalid APNs credential`: Firebase has no APNs key
-for the app. Fix (owner, Firebase console only, no API): Project settings → Cloud Messaging →
-Apple app configuration → upload `AuthKey_S387Z4YSD5.p8` with Key ID `S387Z4YSD5` and Team ID
-`UGGU8KL6CU`. To check again: a transient unit with the `fcm_key` credential
-(`sudo systemd-run --wait --pipe --uid=ubuntu -p WorkingDirectory=/opt/vidhisangh/backend -p
-EnvironmentFile=/opt/vidhisangh/backend/.env -p "LoadCredentialEncrypted=fcm_key:<path from
-vidhisangh-daily-brief>" …`) reading the key from `$CREDENTIALS_DIRECTORY/fcm_key` and posting one
-message to the `push_devices` token with `platform='ios'`; the daily brief's one `failed` push
-each morning is this device.
+**iPhone push, checked 30 Nov 2026: not yet live.** A direct FCM send to a registered iOS device
+answers `401 THIRD_PARTY_AUTH_ERROR: Invalid APNs credential`, before and after the owner uploaded
+`AuthKey_S387Z4YSD5.p8` in the Firebase console (Project settings → Cloud Messaging → Apple app
+configuration → APNs Authentication Key; no API). The key is the problem, not the upload: a JWT
+signed with it (`iss` = Team ID, `kid` = Key ID, ES256) sent to `api.push.apple.com` with a dummy
+device token gets `403 BadEnvironmentKeyInToken`, while `api.sandbox.push.apple.com` gets
+`400 BadDeviceToken` (authenticated, token rejected as expected). Apple's newer APNs keys carry an
+environment, and this one is **Sandbox only**; App Store and TestFlight builds use production APNs.
+Fix (owner): create a new APNs key with **Environment: Sandbox & Production**, upload it to Firebase
+in place of the old one, keep the `.p8` in the key folder, revoke the old key. To check again, the
+curl probe above with the new key, then a transient unit with the `fcm_key` credential
+(`sudo systemd-run --wait --pipe --collect --uid=ubuntu -p WorkingDirectory=/opt/vidhisangh/backend -p
+EnvironmentFile=/opt/vidhisangh/backend/.env -p Environment=PYTHONPATH=/opt/vidhisangh/backend -p
+LoadCredentialEncrypted=fcm_key:/etc/credstore.encrypted/vidhisangh.fcm_key …`; `%d` is not expanded
+on transient units, read `$CREDENTIALS_DIRECTORY/fcm_key`) posting one message to a `push_devices`
+token with `platform='ios'`; the daily brief's `failed` pushes each morning are these devices.
 
 **Resubmission state (27 Nov 2026).** The owner's 5-minute iPhone recording (sign-up attempt,
 sign-in, post, people, research, matter, settings, account deletion) is attached to version 1.0.6
