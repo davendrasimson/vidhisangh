@@ -191,6 +191,13 @@ person is its only active member (tenant `cancelled`, `erase_after` = grace peri
 reaches every installed build at once. The demo account `play-review@…` is never deleted: it is
 the one Apple signs in with.
 
+**✅ Approved 30 Nov 2026 — 1.0.6 (build 5) is on the App Store:**
+https://apps.apple.com/in/app/vidhisangh-legal-network/id6837590731 (release type "after
+approval", so it went live on its own). The landing page and the Tell-a-friend message carry the
+link next to the Play Store one. Next iOS release: bump `CURRENT_PROJECT_VERSION` (and
+`MARKETING_VERSION` for a new train), run `start_ios_build.sh`, attach the build to a new version
+in App Store Connect, submit; web-only changes keep going out by `publish-app-update --platform ios`.
+
 **Resubmission state (27 Nov 2026).** The owner's 5-minute iPhone recording (sign-up attempt,
 sign-in, post, people, research, matter, settings, account deletion) is attached to version 1.0.6
 as an App Review attachment (`~/.config/vidhisangh-ios/asc_attach.py <version-id> <file>`:

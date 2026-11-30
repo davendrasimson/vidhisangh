@@ -8,13 +8,14 @@ import { isNativeApp } from '@core/platform/platform';
 
 const SITE_URL = 'https://vidhisangh.com/?utm_source=tell_a_friend';
 const PLAY_URL = 'https://play.google.com/store/apps/details?id=com.vidhisangh.app';
+const APP_STORE_URL = 'https://apps.apple.com/in/app/vidhisangh-legal-network/id6837590731';
 
 const TITLE = 'Join me on VidhiSangh';
 const TEXT =
   "I'm on VidhiSangh, the free professional network for India's legal fraternity — " +
   'advocates, judges, researchers, law students and firms. Search millions of judgments ' +
   'and read BNS, BNSS and BSA free.\n\n' +
-  `Android app: ${PLAY_URL}\nOn the web:`;
+  `Android app: ${PLAY_URL}\niPhone app: ${APP_STORE_URL}\nOn the web:`;
 
 export interface MyReferral {
   code: string;

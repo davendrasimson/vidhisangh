@@ -14,6 +14,8 @@ interface Feature {
 
 /** Google Play listing; the link works once the app is published. */
 const PLAY_URL = 'https://play.google.com/store/apps/details?id=com.vidhisangh.app';
+/** App Store listing (approved 30 Nov 2026). */
+const APP_STORE_URL = 'https://apps.apple.com/in/app/vidhisangh-legal-network/id6837590731';
 
 /**
  * Public home page for visitors (signed-in members are sent to the app by
@@ -56,9 +58,14 @@ import { countStep } from '@core/analytics/funnel';
             <a routerLink="/auth/register" class="btn primary">Join now — it's free</a>
             <a routerLink="/auth/login" class="btn ghost">Sign in</a>
           </div>
-          <a [href]="playUrl" target="_blank" rel="noopener" class="play">
-            <mat-icon class="material-icons-outlined">android</mat-icon> Get the Android app on Google Play
-          </a>
+          <div class="stores">
+            <a [href]="playUrl" target="_blank" rel="noopener" class="play">
+              <mat-icon class="material-icons-outlined">android</mat-icon> Android app on Google Play
+            </a>
+            <a [href]="appStoreUrl" target="_blank" rel="noopener" class="play">
+              <mat-icon class="material-icons-outlined">phone_iphone</mat-icon> iPhone and iPad app on the App Store
+            </a>
+          </div>
         </div>
         <div class="hero-shot">
           <div class="phone"><img src="/images/landing/01-feed.webp" alt="Advocates sharing legal updates in the VidhiSangh feed" width="540" height="960" /></div>
@@ -110,7 +117,8 @@ import { countStep } from '@core/analytics/funnel';
         <p>Build your profile in two minutes. Free for every member of the legal fraternity.</p>
         <div class="cta">
           <a routerLink="/auth/register" class="btn primary">Join now — it's free</a>
-          <a [href]="playUrl" target="_blank" rel="noopener" class="btn ghost">Get the Android app</a>
+          <a [href]="playUrl" target="_blank" rel="noopener" class="btn ghost">Android app</a>
+          <a [href]="appStoreUrl" target="_blank" rel="noopener" class="btn ghost">iPhone app</a>
         </div>
       </section>
     </main>
@@ -137,7 +145,8 @@ import { countStep } from '@core/analytics/funnel';
     .btn { display: inline-flex; align-items: center; justify-content: center; min-width: 11rem; padding: 1rem 2rem; border-radius: 999px; font-weight: 700; font-size: 1.1rem; }
     .btn.primary { color: #173b7a; background: #f4c86a; box-shadow: 0 12px 28px -10px rgb(0 0 0 / .45); } .btn.primary:hover { background: #f7d48a; transform: translateY(-1px); }
     .btn.ghost { color: #fff; border: 2px solid #fff; background: rgb(255 255 255 / .08); } .btn.ghost:hover { background: rgb(255 255 255 / .18); }
-    .play { display: inline-flex; align-items: center; gap: .4rem; margin-top: 1.25rem; color: rgb(255 255 255 / .85); font-size: .92rem; } .play:hover { color: #fff; text-decoration: underline; }
+    .stores { display: flex; flex-wrap: wrap; gap: .4rem 1.5rem; margin-top: 1.25rem; }
+    .play { display: inline-flex; align-items: center; gap: .4rem; color: rgb(255 255 255 / .85); font-size: .92rem; } .play:hover { color: #fff; text-decoration: underline; }
     .hero-shot { display: flex; justify-content: center; }
     .phone { width: min(300px, 70vw); padding: 10px; border-radius: 36px; background: #0d1530; box-shadow: 0 30px 70px rgb(0 0 0 / .35); }
     .phone img { display: block; width: 100%; height: auto; border-radius: 28px; }
@@ -182,6 +191,7 @@ import { countStep } from '@core/analytics/funnel';
 })
 export class LandingComponent {
   protected readonly playUrl = PLAY_URL;
+  protected readonly appStoreUrl = APP_STORE_URL;
 
   constructor() {
     countStep('landing_view');  // a no-op while prerendering
