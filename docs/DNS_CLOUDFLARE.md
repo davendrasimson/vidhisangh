@@ -6,6 +6,8 @@ the DKIM check fails and the invitation goes to spam (mail-tester 3.8/10 on 22 N
 `p=none` since). Cloudflare's free DNS answers from hundreds of anycast servers. Nothing else changes: the
 app, mail (Titan, Brevo) and TLS stay where they are; **every record stays "DNS only" (grey cloud)**.
 
+**Done 17 Dec 2026 evening**: zone added by the owner (Free), 21 records imported DNS-only, `verify` matches every record except the CAA extras from Universal SSL; `python3-certbot-dns-cloudflare` installed and `/etc/letsencrypt/cloudflare.ini` (root, 600) written. Cloudflare nameservers: `anastasia.ns.cloudflare.com`, `theo.ns.cloudflare.com`.
+
 **What is ready.** `infra/dns/vidhisangh.com.cloudflare.zone` (the live zone minus SOA/NS/glue and the
 transient ACME records) and `infra/dns/cloudflare_dns.py` (status / import / unproxy / verify through the
 Cloudflare API with a scoped token; `verify` compares every record's answer from the new nameservers with
@@ -40,9 +42,15 @@ Expiry 11 July 2027.
    sudo certbot reconfigure --cert-name vidhisangh.com --authenticator dns-cloudflare \
         --dns-cloudflare-credentials /etc/letsencrypt/cloudflare.ini --dns-cloudflare-propagation-seconds 30
    ```
-   `reconfigure` performs a dry run and only saves on success. Do this **after step 3** (the plugin writes
-   `_acme-challenge` into Cloudflare, which must already hold the zone) and **before step 5** is strictly
-   not required, but it is the safe order. Current certificate expires 7 March 2027 (renews from ~5 Feb).
+   `reconfigure` performs a dry run and only saves on success, and the dry run can only pass **after step 5
+   has propagated**: Let's Encrypt looks `_acme-challenge` up at the nameservers the registry lists, so while
+   those are still ns1/ns2 (BIND) the record the plugin wrote into Cloudflare is invisible. Install the
+   plugin and the credentials file before the switch (done 17 Dec), run `reconfigure` once `dig NS
+   vidhisangh.com @1.1.1.1` shows Cloudflare. Until then the BIND hook keeps working. Current certificate
+   expires 7 March 2027 (renews from ~5 Feb).
+   **Universal SSL**: Cloudflare adds CAA records for its own CAs (comodoca, digicert, pki.goog, ssl.com) to any
+   zone with CAA records while Universal SSL is on. We are DNS-only and want Let's Encrypt only: dashboard →
+   SSL/TLS → Edge Certificates → **Disable Universal SSL** (the DNS token cannot do it). `verify` then matches.
 5. **Owner: nameservers at the registrar.** PDR/reseller panel → Domain → Name Servers → replace
    `ns1.vidhisangh.com` / `ns2.vidhisangh.com` with the two Cloudflare names. Also delete the **child
    nameserver (glue) records** `ns1`/`ns2` there once the move is confirmed (step 7). Propagation: the .com

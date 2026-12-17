@@ -18,6 +18,7 @@ import json
 import os
 import subprocess
 import sys
+import urllib.error
 import urllib.request
 from pathlib import Path
 
@@ -48,10 +49,20 @@ def _token() -> str:
 def _call(method: str, path: str, body: bytes | None = None, content_type: str = "application/json") -> dict:
     req = urllib.request.Request(f"{API}{path}", data=body, method=method,
                                  headers={"Authorization": f"Bearer {_token()}", "Content-Type": content_type})
-    with urllib.request.urlopen(req, timeout=60) as r:
-        data = json.load(r)
+    try:
+        with urllib.request.urlopen(req, timeout=60) as r:
+            data = json.load(r)
+    except urllib.error.HTTPError as exc:  # Cloudflare explains itself in the JSON body
+        try:
+            data = json.load(exc)
+        except ValueError:
+            data = {"errors": [{"message": f"HTTP {exc.code}"}]}
     if not data.get("success"):
-        sys.exit(f"Cloudflare error: {data.get('errors')}")
+        hint = ""
+        if any(e.get("code") == 10000 for e in data.get("errors", [])):
+            hint = (" — the token cannot see this zone's records. A token created before the zone was added does not "
+                    "cover it: edit the token (Zone Resources → Include → Specific zone → vidhisangh.com) or make a new one.")
+        sys.exit(f"Cloudflare error on {method} {path}: {data.get('errors')}{hint}")
     return data
 
 
@@ -101,8 +112,18 @@ def cmd_unproxy() -> None:
 
 
 def _answers(server: str, name: str, rtype: str) -> set[str]:
-    out = subprocess.run(["dig", f"@{server}", "+short", "+norecurse", name, rtype], capture_output=True, text=True, timeout=20)
-    return {line.strip().rstrip(".").lower() for line in out.stdout.splitlines() if line.strip()}
+    """The record set as `dig +short` prints it. BIND on the app server drops queries under load (the
+    reason for the move), so a timed-out answer is retried a few times before it counts."""
+    import time
+
+    for attempt in range(4):
+        out = subprocess.run(["dig", f"@{server}", "+short", "+norecurse", "+time=4", "+tries=1", name, rtype],
+                             capture_output=True, text=True, timeout=30)
+        lines = [line.strip() for line in out.stdout.splitlines() if line.strip()]
+        if not any(line.startswith(";;") for line in lines):
+            return {line.rstrip(".").lower() for line in lines}
+        time.sleep(1.5 * (attempt + 1))
+    return {"<no answer from " + server + ">"}
 
 
 def cmd_verify(new_servers: list[str]) -> None:
