@@ -953,3 +953,11 @@ generate a new key in Firebase → Project settings → Service accounts, encryp
 over the old file, restart, then delete the old key in Google Cloud → IAM →
 Service accounts. Check: sending to a made-up token must return `unregistered`
 (signed in, device unknown), not `failed`.
+
+## Invitation events from Brevo (17 December 2026)
+`vidhisangh-outreach-events.timer` (hourly) runs `python -m app.scripts.outreach_events` with the Brevo v3 key as
+the encrypted systemd credential `/etc/credstore.encrypted/vidhisangh.brevo_api_key` (`VS_BREVO_API_KEY_FILE`),
+recording delivered/bounce/complaint/unsubscribe/open/click events for the last two days. A backfill is
+`--days 30` through a transient unit with the same credential (Brevo rate-limits: the script pauses between pages).
+Rotate the key: `systemd-creds encrypt --name=brevo_api_key - /etc/credstore.encrypted/vidhisangh.brevo_api_key`
+with the key on stdin (also the owner's `~/.config/vidhisangh/brevo_api_key`).

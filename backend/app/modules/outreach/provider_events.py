@@ -13,6 +13,7 @@ Brevo API: GET /v3/smtp/statistics/events?event=<type>&days=<n>&limit=100&offset
 
 from __future__ import annotations
 
+import asyncio
 from collections.abc import Awaitable, Callable
 from datetime import UTC, datetime
 from pathlib import Path
@@ -56,16 +57,29 @@ def api_key() -> str | None:
     return os.environ.get("BREVO_API_KEY") or None
 
 
+PAUSE = 0.6  # seconds between pages: Brevo answered 429 after six quick pages (17 Dec 2026)
+RETRIES = 6
+
+
 async def fetch_events(key: str, event: str, days: int, offset: int) -> list[dict]:
     import httpx
 
     params = {"event": event, "days": days, "limit": PAGE, "offset": offset, "tags": TAG, "sort": "desc"}
-    async with httpx.AsyncClient(timeout=30) as client:
-        r = await client.get(BASE, params=params, headers={"api-key": key, "accept": "application/json"})
-    if r.status_code == 404:  # Brevo answers 404 when there are no events for the window
-        return []
-    r.raise_for_status()
-    return list(r.json().get("events") or [])
+    for attempt in range(RETRIES):
+        async with httpx.AsyncClient(timeout=30) as client:
+            r = await client.get(BASE, params=params, headers={"api-key": key, "accept": "application/json"})
+        if r.status_code == 404:  # Brevo answers 404 when there are no events for the window
+            return []
+        if r.status_code == 429 and attempt < RETRIES - 1:
+            try:
+                wait = min(60.0, float(r.headers.get("retry-after") or 0)) or 5.0 * (attempt + 1)
+            except ValueError:
+                wait = 5.0 * (attempt + 1)
+            await asyncio.sleep(wait)
+            continue
+        r.raise_for_status()
+        return list(r.json().get("events") or [])
+    return []
 
 
 def _when(value: str | None) -> datetime | None:
@@ -96,5 +110,6 @@ async def pull(session: AsyncSession, key: str, days: int = 2, fetch: Fetch = fe
                 report[result] = report.get(result, 0) + 1
             if len(events) < PAGE:
                 break
+            await asyncio.sleep(PAUSE)
     log.info("outreach_events_pulled", **report)
     return report

@@ -61,7 +61,8 @@ async def test_pull_records_delivery_bounce_and_complaint_from_the_api(session_f
         assert asha2.delivered_at == asha.delivered_at and again["fetched"] == 7
 
 
-async def test_pull_pages_until_a_short_page(session_factory):
+async def test_pull_pages_until_a_short_page(session_factory, monkeypatch):
+    monkeypatch.setattr(provider_events, "PAUSE", 0)
     seen = []
 
     async def fetch(key, event, days, offset):
