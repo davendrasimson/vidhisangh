@@ -139,7 +139,9 @@ export class DashboardComponent implements OnInit {
   protected readonly referral = this.invites.referral;
   protected readonly inviteGoal = computed(() => this.referral()?.founding_goal ?? 3);
   protected readonly inviteRemaining = computed(() => Math.max(0, this.inviteGoal() - (this.referral()?.joined ?? 0)));
-  protected readonly inviteLink = computed(() => whatsappInvite(this.referral()?.link ?? this.origin + '/'));
+  protected readonly inviteLink = computed(() => whatsappInvite(this.referral()?.link ?? this.origin + '/', {
+    members: this.homeNet()?.members, city: this.homeNet()?.city, in_city: this.homeNet()?.in_city,
+  }));
   /** Shown while something is still to do: profile incomplete or badge not yet earned. */
   protected readonly showProgress = computed(() =>
     (this.steps() !== null && this.percent() < 100) || (this.referral() !== null && !this.referral()!.founding_member));
@@ -210,7 +212,7 @@ export class DashboardComponent implements OnInit {
     void firstValueFrom(this.network.home()).then((h) => this.homeNet.set(h)).catch(() => undefined);
     void firstValueFrom(this.network.incomingRequests()).then((r) => this.requests.set(r)).catch(() => undefined);
     void firstValueFrom(this.messaging.list()).then((c) => this.unread.set(c.filter((x) => x.unread_count > 0))).catch(() => undefined);
-    void firstValueFrom(this.profile.myProfile()).then((p) => this.steps.set(profileSteps(p))).catch(() => undefined);
+    void firstValueFrom(this.profile.myProfile()).then((p) => this.steps.set(profileSteps(p, this.auth.user()?.avatar_url))).catch(() => undefined);
     if (this.auth.hasPermission('group:read')) {
       void firstValueFrom(this.groups.latestInMyGroups(3)).then((p) => this.groupPosts.set(p)).catch(() => undefined);
     }

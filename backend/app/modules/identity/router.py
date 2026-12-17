@@ -15,7 +15,7 @@ from __future__ import annotations
 import uuid
 from typing import Annotated
 
-from fastapi import APIRouter, Depends, Request, Response, status
+from fastapi import APIRouter, Depends, File, Request, Response, UploadFile, status
 
 from app.core.client import refresh_token_days
 from app.core.config import settings
@@ -25,7 +25,7 @@ from app.core.deps import (
     TenantSessionDep,
     client_ip,
 )
-from app.core.exceptions import AppError, AuthenticationError, PermissionDeniedError
+from app.core.exceptions import AppError, AuthenticationError, NotFoundError, PermissionDeniedError
 from app.core.ratelimit import (
     account_rate_limit,
     auth_rate_limit,
@@ -456,6 +456,53 @@ async def revoke_other_sessions(
 @router.get("/me", response_model=UserRead, summary="Current authenticated user")
 async def me(current: CurrentUserDep, session: TenantSessionDep) -> UserRead:
     return UserRead.model_validate(await _current_user_row(current, session))
+
+
+# ─── Profile photo ──────────────────────────────────────────────────
+@router.put("/me/avatar", response_model=UserRead, dependencies=[Depends(mfa_rate_limit)],
+            summary="Set my profile photo (JPEG or PNG up to 2 MB; metadata removed)")
+async def set_my_avatar(
+    current: CurrentUserDep, session: TenantSessionDep,
+    storage: Annotated[Storage, Depends(get_storage)], file: Annotated[UploadFile, File()],
+) -> UserRead:
+    from app.core.uploads import UploadTooLargeError, read_limited
+    from app.modules.identity import avatar
+    from app.modules.network.media import ImageRejected
+
+    user = await _current_user_row(current, session)
+    try:
+        data = await read_limited(file, avatar.MAX_AVATAR_BYTES)
+    except UploadTooLargeError as exc:
+        raise ImageRejected("Upload a JPEG or PNG photo (up to 2 MB).") from exc
+    await avatar.set_avatar(session, user, data, storage)
+    return UserRead.model_validate(user)
+
+
+@router.delete("/me/avatar", response_model=UserRead, summary="Remove my profile photo")
+async def clear_my_avatar(
+    current: CurrentUserDep, session: TenantSessionDep, storage: Annotated[Storage, Depends(get_storage)],
+) -> UserRead:
+    from app.modules.identity import avatar
+
+    user = await _current_user_row(current, session)
+    await avatar.clear_avatar(session, user, storage)
+    return UserRead.model_validate(user)
+
+
+@router.get("/avatar/{file}", summary="A member's profile photo (public; the name is unguessable)")
+async def get_avatar(file: str, storage: Annotated[Storage, Depends(get_storage)]) -> Response:
+    from app.modules.identity import avatar
+
+    key, content_type = avatar.parse_file(file)
+    try:
+        data = await storage.get(key)
+    except Exception as exc:  # the backend raises its own not-found
+        raise NotFoundError("Photo not found.") from exc
+    return Response(content=data, media_type=content_type, headers={
+        "Cache-Control": "public, max-age=31536000, immutable",
+        "X-Content-Type-Options": "nosniff",
+        "Content-Security-Policy": "default-src 'none'; sandbox",
+    })
 
 
 @router.post(

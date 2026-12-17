@@ -216,10 +216,12 @@ test('profile progress: counts the right steps per role and names the next one',
   const { profileSteps, profilePercent } = await import('../src/app/core/home/profile-progress.ts');
   const base = { headline: 'Criminal lawyer', bio: '', city: 'Delhi', practice_areas: ['Criminal'], courts: [], education: [],
     bar_council: null, year_of_enrollment: null };
-  const adv = profileSteps({ ...base, professional_role: 'advocate' });
-  assert.equal(adv.length, 7);
+  // Without a photo that is the first thing asked for (no member had one, 17 Dec 2026).
+  assert.equal(profileSteps({ ...base, professional_role: 'advocate' }).find((s) => !s.done)?.label, 'your photo');
+  const adv = profileSteps({ ...base, professional_role: 'advocate' }, 'https://vidhisangh.com/api/v1/auth/avatar/x.jpg');
+  assert.equal(adv.length, 8);
   assert.equal(adv.find((s) => !s.done)?.label, 'the courts you appear in');
-  assert.equal(profilePercent(adv), 57);
+  assert.equal(profilePercent(adv), 63);
   const student = profileSteps({ ...base, professional_role: 'law_student' });
   assert.ok(!student.some((s) => s.key === 'enrolment' || s.key === 'courts'));
   assert.ok(student.some((s) => s.key === 'education'));

@@ -11,11 +11,35 @@ const PLAY_URL = 'https://play.google.com/store/apps/details?id=com.vidhisangh.a
 const APP_STORE_URL = 'https://apps.apple.com/in/app/vidhisangh-legal-network/id6837590731';
 
 const TITLE = 'Join me on VidhiSangh';
-const TEXT =
-  "I'm on VidhiSangh, the free professional network for India's legal fraternity — " +
-  'advocates, judges, researchers, law students and firms. Search millions of judgments ' +
-  'and read BNS, BNSS and BSA free.\n\n' +
-  `Android app: ${PLAY_URL}\niPhone app: ${APP_STORE_URL}\nOn the web:`;
+
+/** What the member can say about their own fraternity, when the home screen knows it. */
+export interface InviteContext {
+  members?: number;
+  city?: string | null;
+  in_city?: number;
+}
+
+/**
+ * The message a member forwards to their own colleagues. Short, in the first person, with
+ * the numbers that matter to a colleague (how many are already there, how many from their
+ * city) ahead of the feature list: 75 members had an invite link and one colleague had
+ * joined through them before this rewrite (17 Dec 2026).
+ */
+export function inviteText(ctx: InviteContext = {}): string {
+  const who = ctx.members && ctx.members >= 50
+    ? `${ctx.members.toLocaleString('en-IN')} advocates and judges are already on it` +
+      (ctx.city && (ctx.in_city ?? 0) >= 3 ? `, ${ctx.in_city} of them from ${ctx.city}` : '')
+    : 'advocates and judges across India are joining';
+  return (
+    "Namaste. I'm on VidhiSangh, the free network for India's legal fraternity: " +
+    `${who}. Find colleagues by court, keep your hearing dates, and read the day's Supreme Court orders.\n\n` +
+    'Join me here, it takes a minute:'
+  );
+}
+
+const TEXT = inviteText();
+/** Store links, added after the personal link so the message starts with the person, not the shops. */
+export const APP_LINKS = `Android app: ${PLAY_URL}\niPhone app: ${APP_STORE_URL}`;
 
 export interface MyReferral {
   code: string;
@@ -27,8 +51,8 @@ export interface MyReferral {
 }
 
 /** The invite as one WhatsApp message (personal link included). */
-export function whatsappInvite(link: string): string {
-  return `https://wa.me/?text=${encodeURIComponent(`${TEXT} ${link}`)}`;
+export function whatsappInvite(link: string, ctx: InviteContext = {}): string {
+  return `https://wa.me/?text=${encodeURIComponent(`${inviteText(ctx)} ${link}\n\n${APP_LINKS}`)}`;
 }
 
 /**
@@ -59,7 +83,7 @@ export class TellAFriendService {
 
   async share(): Promise<void> {
     const link = (this.referral() ?? (await this.loadReferral()))?.link ?? SITE_URL;
-    return this.shareLink(TITLE, TEXT, link, 'Tell a friend');
+    return this.shareLink(TITLE, `${TEXT}\n\n${APP_LINKS}\nOn the web:`, link, 'Tell a friend');
   }
 
   /** Share any public link the same way: share sheet, else clipboard. */

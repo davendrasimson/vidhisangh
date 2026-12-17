@@ -158,6 +158,17 @@ export class AuthService {
     return this.http.post<{ verified: boolean }>(`${this.api}/auth/verify-email/${encodeURIComponent(token)}`, {});
   }
 
+  /** Profile photo: a square JPEG the app has already re-drawn. The account and every place the face shows are updated. */
+  uploadAvatar(photo: Blob): Observable<User> {
+    const form = new FormData();
+    form.append('file', photo, 'photo.jpg');
+    return this.http.put<User>(`${this.api}/auth/me/avatar`, form).pipe(tap((user) => this._user.set(user)));
+  }
+
+  removeAvatar(): Observable<User> {
+    return this.http.delete<User>(`${this.api}/auth/me/avatar`).pipe(tap((user) => this._user.set(user)));
+  }
+
   resendVerification(): Observable<{ detail: string }> {
     return this.http.post<{ detail: string }>(`${this.api}/auth/resend-verification`, {});
   }

@@ -67,6 +67,38 @@ export class ProfileComponent implements OnInit {
     const n = this.user()?.full_name ?? '';
     return n.split(' ').map((p) => p[0]).slice(0, 2).join('').toUpperCase() || 'U';
   });
+
+  // ── Profile photo ──
+  protected readonly photoBusy = signal(false);
+
+  protected async pickPhoto(event: Event): Promise<void> {
+    const input = event.target as HTMLInputElement;
+    const file = input.files?.[0];
+    input.value = '';
+    if (!file || this.photoBusy()) return;
+    this.photoBusy.set(true);
+    try {
+      await firstValueFrom(this.auth.uploadAvatar(await squareJpeg(file)));
+      this.notify.success('Your photo is on your profile and in the directory.');
+    } catch (err) {
+      this.notify.error(err instanceof Error && err.message ? err.message : 'The photo could not be saved. Use a JPEG or PNG photo.');
+    } finally {
+      this.photoBusy.set(false);
+    }
+  }
+
+  protected async removePhoto(): Promise<void> {
+    if (this.photoBusy()) return;
+    this.photoBusy.set(true);
+    try {
+      await firstValueFrom(this.auth.removeAvatar());
+      this.notify.success('Photo removed.');
+    } catch {
+      this.notify.error('The photo could not be removed. Please try again.');
+    } finally {
+      this.photoBusy.set(false);
+    }
+  }
   protected readonly endorsements = computed(() =>
     Object.entries(this.profile()?.endorsement_summary ?? {}).sort((a, b) => b[1] - a[1]),
   );
@@ -305,4 +337,19 @@ export class ProfileComponent implements OnInit {
       /* handled */
     }
   }
+}
+
+/** Centre-crop to a square and re-draw as a 400 px JPEG: a small upload with no EXIF/GPS, whatever the phone produced. */
+async function squareJpeg(file: File): Promise<Blob> {
+  const bitmap = await createImageBitmap(file).catch(() => { throw new Error('This file is not a photo the app can read. Use a JPEG or PNG.'); });
+  const side = Math.min(bitmap.width, bitmap.height);
+  const size = Math.min(400, side);
+  const canvas = document.createElement('canvas');
+  canvas.width = canvas.height = size;
+  const ctx = canvas.getContext('2d')!;
+  ctx.fillStyle = '#ffffff';
+  ctx.fillRect(0, 0, size, size);
+  ctx.drawImage(bitmap, (bitmap.width - side) / 2, (bitmap.height - side) / 2, side, side, 0, 0, size, size);
+  return new Promise<Blob>((resolve, reject) =>
+    canvas.toBlob((b) => (b ? resolve(b) : reject(new Error('Could not prepare this photo.'))), 'image/jpeg', 0.88));
 }
