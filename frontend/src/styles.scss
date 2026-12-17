@@ -345,6 +345,16 @@ h2, h3 { font-weight: 650; }
 .vs-avatar-sm { width: 42px; height: 42px; font-size: 0.85rem; }
 .vs-avatar-lg { width: 64px; height: 64px; font-size: 1.25rem; }
 
+/* A Material button that fits a list row (People directory, 17 Dec 2026). */
+.vs-btn-compact.mat-mdc-button-base {
+  --mdc-text-button-container-height: 32px;
+  --mdc-filled-button-container-height: 32px;
+  min-width: 0;
+  padding: 0 10px;
+  font-size: 0.8rem;
+  .mat-icon { font-size: 16px; width: 16px; height: 16px; margin-right: 2px; }
+}
+
 /* Form control shared across feature forms. */
 .vs-input {
   width: 100%;

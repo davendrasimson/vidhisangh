@@ -18,7 +18,7 @@ The push version is live ([DAILY_BRIEF.md](DAILY_BRIEF.md)). Still to build, in 
 
 ## 📈 Member engagement — findings of 17 Dec 2026 and the order to build in
 Numbers in PROJECT_STATUS ("Connection requests by email"). ✅ Done first: connection requests by email and push with a one-tap Accept link, plus the waiting requests in the Daily brief. Still to do, in the order the data suggests:
-1. **Owner:** clear the 12 pending bar-verification requests (admin screen); a verified badge is the strongest nudge to complete a profile.
+1. ✅ 17 Dec: the review action did not exist; built (`/platform-admin` → Verifications) and the 12 waiting requests approved. From now on new requests appear there; the member is told either way.
 2. **First-post prompt** after sign-up (intro template: court, practice areas, one line about yourself) and a daily question from the Supreme Court orders with a one-tap reply: 5 member posts against 205 announcements.
 3. **Push permission on the web** and a second prompt on the second visit: brief opens are 27 by app and 2 by email; only 15 of 104 members have push.
 4. **Profile bio in onboarding** (8 bios of 98) and "members in your court" right after sign-up (the court is known from the invitation list).

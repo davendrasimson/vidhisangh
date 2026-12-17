@@ -27,6 +27,8 @@ from app.modules.support.schemas import (
     TicketCreate,
     TicketMessageCreate,
     TicketRead,
+    VerificationRequestRead,
+    VerificationReviewRequest,
 )
 from app.modules.support.service import PlatformAdminService, SupportService, require_platform_admin
 
@@ -126,6 +128,23 @@ async def platform_user_detail(
     user_id: uuid.UUID, current: CurrentUserDep, session: AuthSessionDep
 ) -> PlatformUserDetail:
     return await _admin(current, session).user_detail(user_id)
+
+
+@router.get("/platform-admin/verifications", response_model=list[VerificationRequestRead],
+            summary="Bar-council verification requests (pending by default)")
+async def platform_verifications(
+    current: CurrentUserDep, session: AuthSessionDep, paging: Pagination,
+    status_filter: Annotated[str | None, Query(alias="status")] = "pending",
+) -> list[VerificationRequestRead]:
+    return await _admin(current, session).verification_requests(status_filter or None, paging.limit, paging.offset)
+
+
+@router.post("/platform-admin/verifications/{request_id}/review", response_model=VerificationRequestRead,
+             summary="Approve or decline a verification request (the member is told)")
+async def platform_review_verification(
+    request_id: uuid.UUID, data: VerificationReviewRequest, current: CurrentUserDep, session: AuthSessionDep,
+) -> VerificationRequestRead:
+    return await _admin(current, session).review_verification(request_id, data)
 
 
 @router.patch("/platform-admin/users/{user_id}/status", response_model=PlatformUserDetail)

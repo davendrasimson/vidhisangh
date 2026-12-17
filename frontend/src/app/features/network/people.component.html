@@ -24,39 +24,39 @@
   } @else if (people().length === 0) {
     <p class="text-content-muted">No other members yet. Invite colleagues to join VidhiSangh.</p>
   } @else {
-    <div class="grid gap-4 sm:grid-cols-2">
+    <div class="rounded-card bg-surface-raised border border-line shadow-card divide-y divide-line sm:grid sm:grid-cols-2 sm:divide-y-0 sm:gap-px sm:bg-line sm:overflow-hidden">
       @for (person of people(); track person.user_id) {
-        <div class="rounded-card bg-surface-raised border border-line shadow-card p-4 flex flex-col items-center text-center">
-          <a [routerLink]="['/app/people', person.user_id]" class="flex flex-col items-center group">
-            <span class="vs-avatar-lg">{{ initials(person.display_name) }}</span>
-            <div class="flex items-center gap-1 mt-3">
-              <p class="font-semibold text-content group-hover:text-brand">{{ person.display_name }}</p>
-              @if (person.is_verified) {
-                <mat-icon class="material-icons-outlined text-brand" style="font-size:16px;height:16px;width:16px">verified</mat-icon>
-              }
-            </div>
+        <div class="flex items-center gap-3 px-3 py-2.5 bg-surface-raised">
+          <a [routerLink]="['/app/people', person.user_id]" class="flex items-center gap-3 min-w-0 flex-1 group">
+            <span class="vs-avatar-sm shrink-0">{{ initials(person.display_name) }}</span>
+            <span class="min-w-0">
+              <span class="flex items-center gap-1 min-w-0">
+                <span class="font-semibold text-content group-hover:text-brand truncate">{{ person.display_name }}</span>
+                @if (person.is_verified) {
+                  <mat-icon class="material-icons-outlined text-brand shrink-0" style="font-size:16px;height:16px;width:16px">verified</mat-icon>
+                }
+              </span>
+              <span class="block text-xs text-content-muted truncate">{{ person.headline || 'Legal professional' }}@if (person.city) { · {{ person.city }} }</span>
+            </span>
           </a>
-          <p class="text-sm text-content-muted">{{ person.headline || 'Legal professional' }}</p>
-          @if (person.city) { <p class="text-xs text-content-muted">{{ person.city }}</p> }
-
-          <div class="flex gap-2 mt-3">
+          <div class="flex items-center gap-1 shrink-0">
             @switch (person.connection_status) {
               @case ('connected') {
-                <button mat-stroked-button disabled><mat-icon class="material-icons-outlined">how_to_reg</mat-icon> Connected</button>
+                <span class="text-xs text-content-muted px-2" title="Connected"><mat-icon class="material-icons-outlined align-middle" style="font-size:18px;height:18px;width:18px">how_to_reg</mat-icon></span>
               }
               @case ('pending_out') {
-                <button mat-stroked-button disabled>Request sent</button>
+                <span class="text-xs text-content-muted px-2">Sent</span>
               }
               @case ('pending_in') {
-                <button mat-stroked-button disabled>Respond above</button>
+                <span class="text-xs text-content-muted px-2">See above</span>
               }
               @default {
-                <button mat-flat-button color="primary" (click)="connect(person)">
+                <button mat-flat-button color="primary" class="vs-btn-compact" (click)="connect(person)">
                   <mat-icon class="material-icons-outlined">person_add</mat-icon> Connect
                 </button>
               }
             }
-            <button mat-stroked-button (click)="toggleFollow(person)">
+            <button mat-button class="vs-btn-compact" (click)="toggleFollow(person)">
               {{ person.is_following ? 'Following' : 'Follow' }}
             </button>
           </div>

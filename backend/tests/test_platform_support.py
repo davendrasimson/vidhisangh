@@ -205,3 +205,47 @@ async def test_registration_growth_by_day_week_month_in_india_time(
     admin = await _login(client, "op@platform.co", strong_password)
     live = await client.get(f"{API}/platform-admin/growth", headers=admin)
     assert live.status_code == 200 and live.json()["total_members"] == 3
+
+
+async def test_admin_approves_a_bar_verification_and_the_member_gets_the_badge(
+    client: AsyncClient, strong_password: str, session_factory: async_sessionmaker
+) -> None:
+    from app.modules.network.models import NetworkIdentity
+    from app.modules.notifications.models import Notification, NotificationType
+
+    await _register(client, "Operator", "owner@platform.co", strong_password)
+    member = await _register(client, "Rao Chambers", "rao@client.co", strong_password)
+    # The member is listed in the network (an identity exists) and asks for the badge.
+    assert (await client.get(f"{API}/network/me/identity", headers=member)).status_code == 200
+    asked = await client.post(f"{API}/profiles/me/verification", headers=member,
+                              json={"enrollment_number": "UP 1234/2010", "bar_council": "Bar Council of Uttar Pradesh"})
+    assert asked.status_code == 201, asked.text
+    assert (await client.get(f"{API}/platform-admin/verifications", headers=member)).status_code == 403
+
+    async with session_factory() as session:
+        owner = await session.scalar(select(User).where(User.email == "owner@platform.co"))
+        owner.is_superuser = True
+        await session.commit()
+    admin = await _login(client, "owner@platform.co", strong_password)
+    pending = (await client.get(f"{API}/platform-admin/verifications", headers=admin)).json()
+    assert [(p["email"], p["enrollment_number"], p["status"]) for p in pending] == [("rao@client.co", "UP 1234/2010", "pending")]
+
+    done = await client.post(f"{API}/platform-admin/verifications/{pending[0]['id']}/review", headers=admin,
+                             json={"approve": True, "notes": "Enrolment checked on the BCI roll."})
+    assert done.status_code == 200, done.text
+    assert done.json()["status"] == "verified" and done.json()["reviewed_at"]
+    assert (await client.get(f"{API}/platform-admin/verifications", headers=admin)).json() == []
+    again = await client.post(f"{API}/platform-admin/verifications/{pending[0]['id']}/review", headers=admin, json={"approve": False})
+    assert again.status_code == 422
+
+    me = (await client.get(f"{API}/profiles/me", headers=member)).json()
+    assert me["verification_status"] == "verified"
+    assert (await client.get(f"{API}/network/me/identity", headers=member)).json()["is_verified"] is True
+    async with session_factory() as session:
+        rao = await session.scalar(select(User).where(User.email == "rao@client.co"))
+        identity = await session.scalar(select(NetworkIdentity).where(NetworkIdentity.user_id == rao.id))
+        assert identity.is_verified is True
+        told = await session.scalar(select(Notification).where(Notification.type == NotificationType.VERIFICATION_REVIEWED))
+        assert told is not None and "is verified" in told.message and told.link == "/app/profile"
+    actions = (await client.get(f"{API}/platform-admin/actions", headers=admin)).json()
+    assert actions[0]["action"] == "verification.approved" and actions[0]["reason"] == "Enrolment checked on the BCI roll."

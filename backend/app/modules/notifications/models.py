@@ -29,6 +29,8 @@ class NotificationType(StrEnum):
     MATTER_ASSIGNED = "matter_assigned"
     SUPPORT_UPDATE = "support_update"
     DOCUMENT_SIGNATURE = "document_signature"
+    # The platform admin approved or declined the member's bar-council verification.
+    VERIFICATION_REVIEWED = "verification_reviewed"
 
 
 class NotificationChannel(StrEnum):

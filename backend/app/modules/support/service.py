@@ -39,7 +39,10 @@ from app.modules.support.schemas import (
     TenantStatusRequest,
     TicketAdminUpdate,
     TicketCreate,
+    VerificationRequestRead,
+    VerificationReviewRequest,
 )
+from app.modules.profile.models import BarVerificationRequest, ProfessionalProfile, VerificationStatus
 from app.modules.tenancy.models import Tenant, TenantStatus
 
 logger = logging.getLogger("vidhisangh.support")
@@ -714,6 +717,59 @@ class PlatformAdminService:
             .where(SupportTicket.id == ticket.id)
             .options(selectinload(SupportTicket.messages))
         )
+
+    # ── Bar-council verification (17 December 2026) ──────────────────
+    # Members ask for the badge under Profile; until this review existed nobody could grant it
+    # (12 requests had waited since October). Approval marks the profile and the network identity
+    # verified, and the member is told by in-app notification and push.
+    async def verification_requests(self, status: str | None, limit: int, offset: int) -> list[VerificationRequestRead]:
+        stmt = (select(BarVerificationRequest, User, Tenant.name)
+                .join(User, User.id == BarVerificationRequest.user_id)
+                .join(Tenant, Tenant.id == BarVerificationRequest.tenant_id)
+                .where(BarVerificationRequest.deleted_at.is_(None))
+                .order_by(BarVerificationRequest.created_at.asc()).limit(limit).offset(offset))
+        if status:
+            stmt = stmt.where(BarVerificationRequest.status == status)
+        rows = (await self.session.execute(stmt)).all()
+        return [VerificationRequestRead(
+            id=r.id, user_id=r.user_id, full_name=u.full_name, email=u.email, tenant_name=tenant_name,
+            enrollment_number=r.enrollment_number, bar_council=r.bar_council, document_url=r.document_url,
+            status=str(r.status), reviewer_notes=r.reviewer_notes, reviewed_at=r.reviewed_at, created_at=r.created_at,
+        ) for r, u, tenant_name in rows]
+
+    async def review_verification(self, request_id: uuid.UUID, data: VerificationReviewRequest) -> VerificationRequestRead:
+        req = await self.session.scalar(select(BarVerificationRequest).where(
+            BarVerificationRequest.id == request_id, BarVerificationRequest.deleted_at.is_(None)))
+        if req is None:
+            raise NotFoundError("Verification request not found.")
+        if req.status != VerificationStatus.PENDING:
+            raise ValidationError("This request has already been reviewed.")
+        req.status = VerificationStatus.VERIFIED if data.approve else VerificationStatus.REJECTED
+        req.reviewer_notes = data.notes
+        req.reviewed_at = datetime.now(UTC)
+        profile = await self.session.scalar(select(ProfessionalProfile).where(ProfessionalProfile.user_id == req.user_id))
+        if profile is not None:
+            profile.verification_status = req.status
+            if data.approve:
+                profile.enrollment_number = profile.enrollment_number or req.enrollment_number
+                profile.bar_council = profile.bar_council or req.bar_council
+        identity = await self.session.scalar(select(NetworkIdentity).where(NetworkIdentity.user_id == req.user_id))
+        if identity is not None:
+            identity.is_verified = data.approve
+        if data.approve:
+            message = f"Your bar-council enrolment ({req.enrollment_number}, {req.bar_council}) is verified. The badge now shows on your profile."
+            push_title, push_body = "You are a verified advocate on VidhiSangh", "The verified badge now shows on your profile and posts."
+        else:
+            why = f" {data.notes}" if data.notes else ""
+            message = f"We could not verify your bar-council enrolment ({req.enrollment_number}, {req.bar_council}).{why} You can send a new request with the enrolment certificate."
+            push_title, push_body = "Verification not completed", "Open your profile to see why and send a new request."
+        await create_notification(self.session, user_id=req.user_id, type=NotificationType.VERIFICATION_REVIEWED,
+                                  message=message, link="/app/profile", push_title=push_title, push_body=push_body)
+        self._audit("verification.approved" if data.approve else "verification.declined", "bar_verification_request",
+                    req.id, data.notes, {"user_id": str(req.user_id), "enrollment_number": req.enrollment_number,
+                                         "bar_council": req.bar_council})
+        await self.session.flush()
+        return next(v for v in await self.verification_requests(None, 500, 0) if v.id == req.id)
 
     async def actions(self, limit: int, offset: int) -> list[PlatformAdminAction]:
         return list(

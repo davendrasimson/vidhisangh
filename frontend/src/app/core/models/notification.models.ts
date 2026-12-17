@@ -6,7 +6,8 @@ export type NotificationType =
   | 'connection_accepted'
   | 'group_invite'
   | 'endorsement'
-  | 'recommendation';
+  | 'recommendation'
+  | 'verification_reviewed';
 
 export interface AppNotification {
   id: string;

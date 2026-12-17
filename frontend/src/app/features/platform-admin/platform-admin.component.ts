@@ -10,9 +10,9 @@ import { SupportService } from '@core/services/support.service';
 import { GrowthDashboardComponent } from './growth-dashboard.component';
 import { OutreachAdminComponent } from './outreach-admin.component';
 import { NotificationService } from '@core/services/notification.service';
-import { AdminAction, PlatformOverview, PlatformPost, PlatformTenant, PlatformUser, SupportTicket, TicketPriority, TicketStatus } from '@core/models/support.models';
+import { AdminAction, PlatformOverview, PlatformPost, PlatformTenant, PlatformUser, SupportTicket, TicketPriority, TicketStatus, VerificationRequest } from '@core/models/support.models';
 
-type Section = 'growth' | 'outreach' | 'overview' | 'members' | 'firms' | 'posts' | 'grievances' | 'actions';
+type Section = 'growth' | 'outreach' | 'overview' | 'members' | 'verifications' | 'firms' | 'posts' | 'grievances' | 'actions';
 
 @Component({ selector: 'app-platform-admin', standalone: true, changeDetection: ChangeDetectionStrategy.OnPush, imports: [FormsModule, DatePipe, MatButtonModule, MatIconModule, GrowthDashboardComponent, OutreachAdminComponent], templateUrl: './platform-admin.component.html' })
 export class PlatformAdminComponent implements OnInit {
@@ -25,10 +25,10 @@ export class PlatformAdminComponent implements OnInit {
   protected readonly users = signal<PlatformUser[]>([]); protected readonly selectedUser = signal<PlatformUser | null>(null);
   protected readonly tenants = signal<PlatformTenant[]>([]); protected readonly posts = signal<PlatformPost[]>([]);
   protected readonly tickets = signal<SupportTicket[]>([]); protected readonly selectedTicket = signal<SupportTicket | null>(null);
-  protected readonly actions = signal<AdminAction[]>([]); protected search = ''; protected statusFilter = ''; protected ticketStatus = '';
+  protected readonly actions = signal<AdminAction[]>([]); protected readonly verifications = signal<VerificationRequest[]>([]); protected verificationStatus = 'pending'; protected search = ''; protected statusFilter = ''; protected ticketStatus = '';
   protected response = ''; protected replyStatus: TicketStatus = 'waiting_on_user'; protected replyPriority: TicketPriority = 'medium';
   protected readonly sections = [
-    { id: 'growth' as const, icon: 'trending_up', label: 'Growth' }, { id: 'outreach' as const, icon: 'forward_to_inbox', label: 'Outreach' }, { id: 'overview' as const, icon: 'space_dashboard', label: 'Overview' }, { id: 'members' as const, icon: 'group', label: 'Members' },
+    { id: 'growth' as const, icon: 'trending_up', label: 'Growth' }, { id: 'outreach' as const, icon: 'forward_to_inbox', label: 'Outreach' }, { id: 'overview' as const, icon: 'space_dashboard', label: 'Overview' }, { id: 'members' as const, icon: 'group', label: 'Members' }, { id: 'verifications' as const, icon: 'verified', label: 'Verifications' },
     { id: 'firms' as const, icon: 'domain', label: 'Firms' }, { id: 'posts' as const, icon: 'dynamic_feed', label: 'Content' },
     { id: 'grievances' as const, icon: 'support_agent', label: 'Grievance Cell' }, { id: 'actions' as const, icon: 'history', label: 'Admin actions' },
   ];
@@ -39,6 +39,7 @@ export class PlatformAdminComponent implements OnInit {
     this.loading.set(true); try {
       if (this.section() === 'overview') await this.loadOverview();
       if (this.section() === 'members') this.users.set(await firstValueFrom(this.support.users(this.search, this.statusFilter)));
+      if (this.section() === 'verifications') this.verifications.set(await firstValueFrom(this.support.verifications(this.verificationStatus)));
       if (this.section() === 'firms') this.tenants.set(await firstValueFrom(this.support.tenants(this.search)));
       if (this.section() === 'posts') this.posts.set(await firstValueFrom(this.support.posts(this.search, true)));
       if (this.section() === 'grievances') this.tickets.set(await firstValueFrom(this.support.tickets(this.ticketStatus)));
@@ -48,6 +49,7 @@ export class PlatformAdminComponent implements OnInit {
   private async loadOverview(): Promise<void> { this.overview.set(await firstValueFrom(this.support.overview())); }
   protected async inspectUser(user: PlatformUser): Promise<void> { this.selectedUser.set(await firstValueFrom(this.support.user(user.id))); }
   protected async setUserActive(user: PlatformUser, active: boolean): Promise<void> { const reason = window.prompt(`${active ? 'Restore' : 'Block'} ${user.full_name}. Enter the reason for the audit record:`); if (!reason?.trim()) return; try { const updated = await firstValueFrom(this.support.setUserStatus(user.id, active, reason.trim())); this.users.update((rows) => rows.map((row) => row.id === updated.id ? updated : row)); this.selectedUser.set(updated); this.notify.success(active ? 'Member restored.' : 'Member blocked and sessions revoked.'); } catch { /* handled */ } }
+  protected async reviewVerification(req: VerificationRequest, approve: boolean): Promise<void> { const notes = window.prompt(approve ? `Approve ${req.full_name} (${req.enrollment_number}, ${req.bar_council}). Notes for the record (optional):` : `Decline ${req.full_name}. Tell the member why (they see this):`, ''); if (notes === null) return; if (!approve && !notes.trim()) { this.notify.error('A reason is needed when declining.'); return; } try { const updated = await firstValueFrom(this.support.reviewVerification(req.id, approve, notes.trim())); this.verifications.update((rows) => this.verificationStatus === 'pending' ? rows.filter((r) => r.id !== updated.id) : rows.map((r) => r.id === updated.id ? updated : r)); this.notify.success(approve ? `${req.full_name} is now verified.` : 'Request declined; the member has been told.'); } catch { /* handled */ } }
   protected async setFirmStatus(firm: PlatformTenant, next: string): Promise<void> { const reason = window.prompt(`Change ${firm.name} to ${next}. Enter the reason:`); if (!reason?.trim()) return; try { const updated = await firstValueFrom(this.support.setTenantStatus(firm.id, next, reason.trim())); this.tenants.update((rows) => rows.map((row) => row.id === updated.id ? updated : row)); this.notify.success(`Firm status changed to ${next}.`); } catch { /* handled */ } }
   protected async moderate(post: PlatformPost, restore: boolean): Promise<void> { const reason = window.prompt(`${restore ? 'Restore' : 'Remove'} this post. Enter the moderation reason:`); if (!reason?.trim()) return; try { const updated = await firstValueFrom(this.support.moderatePost(post.id, restore, reason.trim())); this.posts.update((rows) => rows.map((row) => row.id === updated.id ? updated : row)); this.notify.success(restore ? 'Post restored.' : 'Post removed from feeds.'); } catch { /* handled */ } }
   protected async removeReportedPost(ticket: SupportTicket): Promise<void> { if (!ticket.reported_post_id) return; const reason = window.prompt('Remove this reported post. Enter the moderation reason:', `Grievance ${ticket.ticket_number}`); if (!reason?.trim()) return; try { await firstValueFrom(this.support.moderatePost(ticket.reported_post_id, false, reason.trim())); this.notify.success('Reported post removed from all feeds.'); } catch { /* handled */ } }

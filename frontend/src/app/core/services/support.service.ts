@@ -2,7 +2,7 @@ import { HttpClient } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
 import { environment } from '@env/environment';
-import { AdminAction, PlatformOverview, RegistrationGrowth, PlatformPost, PlatformTenant, PlatformUser, SupportTicket, TicketPriority, TicketStatus } from '@core/models/support.models';
+import { AdminAction, PlatformOverview, RegistrationGrowth, PlatformPost, PlatformTenant, PlatformUser, SupportTicket, TicketPriority, TicketStatus, VerificationRequest } from '@core/models/support.models';
 
 @Injectable({ providedIn: 'root' })
 export class SupportService {
@@ -15,6 +15,8 @@ export class SupportService {
   overview(): Observable<PlatformOverview> { return this.http.get<PlatformOverview>(`${this.api}/platform-admin/overview`); }
   users(q = '', status = ''): Observable<PlatformUser[]> { const params: Record<string, string> = {}; if (q) params['q'] = q; if (status) params['status'] = status; return this.http.get<PlatformUser[]>(`${this.api}/platform-admin/users`, { params }); }
   user(id: string): Observable<PlatformUser> { return this.http.get<PlatformUser>(`${this.api}/platform-admin/users/${id}`); }
+  verifications(status = 'pending'): Observable<VerificationRequest[]> { return this.http.get<VerificationRequest[]>(`${this.api}/platform-admin/verifications`, { params: { status, size: 100 } }); }
+  reviewVerification(id: string, approve: boolean, notes: string): Observable<VerificationRequest> { return this.http.post<VerificationRequest>(`${this.api}/platform-admin/verifications/${id}/review`, { approve, notes: notes || null }); }
   setUserStatus(id: string, active: boolean, reason: string): Observable<PlatformUser> { return this.http.patch<PlatformUser>(`${this.api}/platform-admin/users/${id}/status`, { active, reason }); }
   restrictPosting(id: string, days: number | null, reason: string): Observable<PlatformUser> { return this.http.patch<PlatformUser>(`${this.api}/platform-admin/users/${id}/posting-restriction`, { days, reason }); }
   removeNetworkProfile(id: string, reason: string): Observable<void> { return this.http.post<void>(`${this.api}/platform-admin/users/${id}/remove-network-profile`, { reason }); }

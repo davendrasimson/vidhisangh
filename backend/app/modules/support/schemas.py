@@ -76,6 +76,29 @@ class AccountStatusRequest(ModerationRequest):
     active: bool
 
 
+class VerificationReviewRequest(BaseModel):
+    """Approve or decline a bar-council verification request; the notes reach the member."""
+
+    approve: bool
+    notes: str | None = Field(default=None, max_length=500)
+
+
+class VerificationRequestRead(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+    id: uuid.UUID
+    user_id: uuid.UUID
+    full_name: str
+    email: str | None
+    tenant_name: str
+    enrollment_number: str
+    bar_council: str
+    document_url: str | None
+    status: str
+    reviewer_notes: str | None
+    reviewed_at: datetime | None
+    created_at: datetime
+
+
 class PostingRestrictionRequest(ModerationRequest):
     days: int | None = Field(default=None, ge=1, le=365)
 
