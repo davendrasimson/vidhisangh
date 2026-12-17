@@ -1,0 +1,10 @@
+[Unit]
+Description=Weekly engagement report, Monday 8:00 IST
+
+[Timer]
+OnCalendar=Mon *-*-* 02:30:00 UTC
+RandomizedDelaySec=120
+Persistent=true
+
+[Install]
+WantedBy=timers.target

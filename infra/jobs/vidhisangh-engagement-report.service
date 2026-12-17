@@ -1,0 +1,19 @@
+[Unit]
+Description=VidhiSangh: weekly engagement numbers to the owner (joined, active, posts, connections, brief, invitations)
+After=network-online.target postgresql.service
+OnFailure=vidhisangh-job-failed@%n.service
+
+[Service]
+Type=oneshot
+User=ubuntu
+WorkingDirectory=/opt/vidhisangh/backend
+EnvironmentFile=/opt/vidhisangh/backend/.env
+Environment=PYTHONPATH=/opt/vidhisangh/backend
+LoadCredentialEncrypted=smtp_password:/etc/credstore.encrypted/vidhisangh.smtp_password
+Environment=VS_SMTP_PASSWORD_FILE=%d/smtp_password
+ExecStart=/opt/vidhisangh/backend/.venv/bin/python -m app.scripts.engagement_report
+TimeoutStartSec=600
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=read-only

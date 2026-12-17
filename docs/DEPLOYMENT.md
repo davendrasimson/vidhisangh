@@ -961,3 +961,5 @@ recording delivered/bounce/complaint/unsubscribe/open/click events for the last 
 `--days 30` through a transient unit with the same credential (Brevo rate-limits: the script pauses between pages).
 Rotate the key: `systemd-creds encrypt --name=brevo_api_key - /etc/credstore.encrypted/vidhisangh.brevo_api_key`
 with the key on stdin (also the owner's `~/.config/vidhisangh/brevo_api_key`).
+`vidhisangh-engagement-report.timer` (Monday 02:30 UTC) mails the owner the week's engagement numbers
+(`python -m app.scripts.engagement_report`, `--dry-run` prints them); it uses the notifications SMTP credential.
