@@ -161,14 +161,14 @@ export class ShellComponent implements OnInit {
   protected readonly navGroups: NavGroup[] = [
     {
       items: [
-        { label: 'Dashboard', icon: 'dashboard', route: '/app/dashboard' },
+        { label: 'Home', icon: 'home', route: '/app/dashboard' },
         { label: 'VidhiSangh Daily', icon: 'today', route: '/app/daily' },
       ],
     },
     {
       title: 'Network',
       items: [
-        { label: 'Feed', icon: 'dynamic_feed', route: '/app/network' },
+        { label: 'Daily', icon: 'today', route: '/app/daily' },
         { label: 'People', icon: 'groups', route: '/app/people' },
         { label: 'Groups', icon: 'forum', route: '/app/groups' },
         { label: 'Messages', icon: 'chat', route: '/app/messages' },
@@ -255,7 +255,7 @@ export class ShellComponent implements OnInit {
   /** The phone tab bar: the five network places, for everyone; practice tools stay in the drawer. */
   protected readonly tabs = computed(() => [
     { label: 'Home', icon: 'home', route: '/app/dashboard' },
-    { label: 'Feed', icon: 'dynamic_feed', route: '/app/network' },
+    { label: 'Daily', icon: 'today', route: '/app/daily' },
     { label: 'People', icon: 'groups', route: '/app/people' },
     { label: 'Groups', icon: 'forum', route: '/app/groups' },
     { label: 'Messages', icon: 'chat_bubble_outline', route: '/app/messages' },

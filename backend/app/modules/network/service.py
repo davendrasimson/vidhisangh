@@ -567,7 +567,7 @@ class NetworkService:
             actor_id=self.user_id,
             actor_name=me.display_name,
             message=f"{me.display_name} sent you a connection request",
-            link="/app/people",
+            link="/app/dashboard?tab=network",
             push_title=f"{me.display_name} wants to connect",
             push_body="Tap to see the request and accept.",
         )

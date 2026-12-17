@@ -1,0 +1,69 @@
+import { ChangeDetectionStrategy, Component, OnInit, inject, signal } from '@angular/core';
+import { ActivatedRoute, Router } from '@angular/router';
+import { MatIconModule } from '@angular/material/icon';
+import { FeedComponent } from '@features/network/feed.component';
+import { DashboardComponent } from '@features/dashboard/dashboard.component';
+import { NetworkTabComponent } from './network-tab.component';
+
+export type HomeTab = 'for-you' | 'network' | 'desk';
+const TABS: ReadonlyArray<{ key: HomeTab; label: string }> = [
+  { key: 'for-you', label: 'For you' },
+  { key: 'network', label: 'Network' },
+  { key: 'desk', label: 'My desk' },
+];
+const STORAGE_KEY = 'vs-home-tab';
+
+/**
+ * Home (17 Dec 2026, the owner's ask: "like LinkedIn, For you and Network"). The feed is the
+ * front door; the Network tab answers requests and suggests colleagues; My desk is the former
+ * dashboard (Daily brief, hearings, search, news, practice overview). The tab is remembered and
+ * can be deep-linked (`?tab=network`, used by the connection emails).
+ */
+@Component({
+  selector: 'app-home',
+  standalone: true,
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  imports: [MatIconModule, FeedComponent, NetworkTabComponent, DashboardComponent],
+  template: `
+    <nav class="vs-home-tabs" role="tablist" aria-label="Home">
+      @for (t of tabs; track t.key) {
+        <button type="button" role="tab" class="vs-home-tab" [class.vs-home-tab--on]="tab() === t.key"
+                [attr.aria-selected]="tab() === t.key" (click)="select(t.key)">
+          {{ t.label }}
+          @if (t.key === 'network' && pending() > 0) { <span class="vs-home-tab__badge">{{ pending() }}</span> }
+        </button>
+      }
+    </nav>
+    @switch (tab()) {
+      @case ('network') { <vs-network-tab (pending)="pending.set($event)" /> }
+      @case ('desk') { <app-dashboard /> }
+      @default { <app-feed /> }
+    }
+  `,
+  styles: [`
+    .vs-home-tabs { display: flex; gap: 0; margin: -0.5rem 0 1rem; border-bottom: 1px solid rgb(var(--vs-line)); position: sticky; top: 0; z-index: 5; background: rgb(var(--vs-surface)); }
+    .vs-home-tab { flex: 1; padding: 0.75rem 0.5rem; font-weight: 600; color: rgb(var(--vs-content-muted)); border-bottom: 2px solid transparent; display: inline-flex; justify-content: center; align-items: center; gap: 0.4rem; }
+    .vs-home-tab--on { color: rgb(var(--vs-content)); border-bottom-color: rgb(var(--vs-content)); }
+    .vs-home-tab__badge { min-width: 1.25rem; height: 1.25rem; padding: 0 0.35rem; border-radius: 999px; background: rgb(var(--vs-danger)); color: #fff; font-size: 0.7rem; display: inline-flex; align-items: center; justify-content: center; }
+  `],
+})
+export class HomeComponent implements OnInit {
+  private readonly route = inject(ActivatedRoute);
+  private readonly router = inject(Router);
+  protected readonly tabs = TABS;
+  protected readonly tab = signal<HomeTab>('for-you');
+  protected readonly pending = signal(0);
+
+  ngOnInit(): void {
+    const asked = this.route.snapshot.queryParamMap.get('tab');
+    const remembered = typeof localStorage !== 'undefined' ? localStorage.getItem(STORAGE_KEY) : null;
+    const wanted = (asked ?? remembered) as HomeTab | null;
+    if (wanted && TABS.some((t) => t.key === wanted)) this.tab.set(wanted);
+  }
+
+  protected select(tab: HomeTab): void {
+    this.tab.set(tab);
+    try { localStorage.setItem(STORAGE_KEY, tab); } catch { /* private mode */ }
+    void this.router.navigate([], { relativeTo: this.route, queryParams: { tab: tab === 'for-you' ? null : tab }, queryParamsHandling: 'merge', replaceUrl: true });
+  }
+}

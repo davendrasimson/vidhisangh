@@ -268,6 +268,15 @@
         </button>
       </div>
 
+      <!-- One-tap replies (17 Dec 2026): two member posts in a month; a chip is the smallest first step into the conversation. -->
+      @if (post.author_id !== auth.user()?.id && !quickDone().has(post.id)) {
+        <div class="vs-quick-replies" aria-label="Quick replies">
+          @for (text of quickReplies(post); track text) {
+            <button type="button" class="vs-quick-reply" [disabled]="quickBusy() === post.id" (click)="quickComment(post, text)">{{ text }}</button>
+          }
+        </div>
+      }
+
       @if (reportedPosts().has(post.id)) {
         <p class="mt-2 text-sm text-success flex items-center gap-1"><mat-icon class="material-icons-outlined text-base">check_circle</mat-icon> Report submitted for review.</p>
       } @else if (reportingPost() === post.id) {

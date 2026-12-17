@@ -111,7 +111,7 @@ def brief_block(name: str, pending: list[PendingRequest], total: int) -> tuple[s
     """A section for the Daily brief email: who is waiting, an Accept link each. Empty when nobody is."""
     if not pending:
         return "", ""
-    people_url = f"{base_url()}/app/people"
+    people_url = f"{base_url()}/app/dashboard?tab=network"
     heading = f"{total} advocate{'s' if total != 1 else ''} want{'' if total != 1 else 's'} to connect with you"
     text_lines = [heading.upper()]
     html_items = []
@@ -159,7 +159,7 @@ def render(addressee: User, pending: list[PendingRequest]) -> ChannelMessage:
         buttons.append((f"Accept {first_name(who, 'en')}" if others else "Accept", accept_url(ensure_token(p.connection))))
     if len(pending) > BUTTONS:
         paragraphs.append(f"and {len(pending) - BUTTONS} more.")
-    buttons.append(("See all requests", f"{base_url()}/app/people"))
+    buttons.append(("See all requests", f"{base_url()}/app/dashboard?tab=network"))
     paragraphs.append("Accept opens a page that confirms the connection in one tap, no sign-in needed. "
                       "Connected members see each other's posts and can message each other.")
     footer = (f"You get this because a VidhiSangh member asked to connect with you. "

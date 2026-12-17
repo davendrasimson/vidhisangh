@@ -417,6 +417,34 @@ export class FeedComponent implements OnInit {
     this.commentDraft.set({ ...this.commentDraft(), [postId]: value });
   }
 
+  // ── One-tap replies ──
+  protected readonly quickBusy = signal<string | null>(null);
+  protected readonly quickDone = signal<Set<string>>(new Set());
+
+  /** Three short replies that fit the post: the official account's notes get "Useful", colleagues get warmth. */
+  protected quickReplies(post: FeedItem): string[] {
+    if (this.isOfficial(post)) return ['Useful, thank you', 'Noted', 'Important for my practice'];
+    const text = `${post.title ?? ''} ${post.content ?? ''}`.toLowerCase();
+    if (/congratulat|elevat|appointed|designated|enrol|welcome|anniversar|promot/.test(text)) return ['Congratulations! 🎉', 'Well deserved', 'Best wishes'];
+    if (/\?/.test(text)) return ['Good question', 'Following this', 'Happy to help, message me'];
+    return ['Well said', 'Agree', 'Thanks for sharing'];
+  }
+
+  protected async quickComment(post: FeedItem, text: string): Promise<void> {
+    if (this.quickBusy()) return;
+    this.quickBusy.set(post.id);
+    try {
+      const comment = await firstValueFrom(this.net.addComment(post.id, text));
+      const open = this.openComments()[post.id];
+      if (open) this.openComments.set({ ...this.openComments(), [post.id]: [...open, comment] });
+      this.patch(post.id, { comment_count: post.comment_count + 1 });
+      this.quickDone.update((s) => new Set(s).add(post.id));
+      this.notify.success(`Replied to ${post.author_name}.`);
+    } catch { /* the interceptor shows the reason (for example: confirm your email first) */ } finally {
+      this.quickBusy.set(null);
+    }
+  }
+
   protected async submitComment(post: FeedItem): Promise<void> {
     const body = (this.commentDraft()[post.id] ?? '').trim();
     if (!body) return;

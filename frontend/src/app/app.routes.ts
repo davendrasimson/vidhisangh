@@ -109,9 +109,10 @@ export const routes: Routes = [
     children: [
       { path: 'help', loadComponent: () => import('@features/help/help-center.component').then(m => m.HelpCenterComponent) },
       {
+        // Home: For you (feed) · Network · My desk (the former dashboard). 17 Dec 2026.
         path: 'dashboard',
         loadComponent: () =>
-          import('@features/dashboard/dashboard.component').then((m) => m.DashboardComponent),
+          import('@features/home/home.component').then((m) => m.HomeComponent),
       },
       {
         path: 'profile',

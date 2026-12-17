@@ -251,3 +251,13 @@
 .animate-spin { animation: vs-spin 1s linear infinite; }
 @keyframes vs-spin { to { transform: rotate(360deg); } }
 
+
+/* One-tap replies under a post (LinkedIn-style chips). */
+.vs-quick-replies { display: flex; gap: 0.5rem; overflow-x: auto; padding: 0.5rem 0 0.1rem; scrollbar-width: none; }
+.vs-quick-replies::-webkit-scrollbar { display: none; }
+.vs-quick-reply {
+  flex: 0 0 auto; padding: 0.35rem 0.85rem; border-radius: 999px; font-size: 0.85rem; font-weight: 500;
+  border: 1px solid rgb(var(--vs-line)); background: rgb(var(--vs-surface-raised)); color: rgb(var(--vs-content));
+}
+.vs-quick-reply:hover { border-color: rgb(var(--vs-brand)); color: rgb(var(--vs-brand)); }
+.vs-quick-reply:disabled { opacity: 0.6; }

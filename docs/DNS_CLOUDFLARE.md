@@ -8,6 +8,8 @@ app, mail (Titan, Brevo) and TLS stay where they are; **every record stays "DNS 
 
 **Done 17 Dec 2026 evening**: zone added by the owner (Free), 21 records imported DNS-only, `verify` matches every record except the CAA extras from Universal SSL; `python3-certbot-dns-cloudflare` installed and `/etc/letsencrypt/cloudflare.ini` (root, 600) written. Cloudflare nameservers: `anastasia.ns.cloudflare.com`, `theo.ns.cloudflare.com`.
 
+**17 Dec 2026 ~20:30 IST**: the owner changed the nameservers at PDR; the .com registry lists anastasia/theo; public resolvers still cached ns1/ns2 (old NS TTL); Cloudflare zone `pending` until its check. `certbot reconfigure … --authenticator dns-cloudflare` passed its dry run and is saved (renewal no longer touches BIND). Still to do: once `dig NS vidhisangh.com @1.1.1.1` shows Cloudflare and the zone is `active`, disable Universal SSL (owner), re-run `verify`, mail-tester one invitation, set `_dmarc.news` to `p=quarantine`, and after 48 h retire BIND (step 6) and remove the stale `manual_auth_hook`/`manual_cleanup_hook` lines from the renewal conf.
+
 **What is ready.** `infra/dns/vidhisangh.com.cloudflare.zone` (the live zone minus SOA/NS/glue and the
 transient ACME records) and `infra/dns/cloudflare_dns.py` (status / import / unproxy / verify through the
 Cloudflare API with a scoped token; `verify` compares every record's answer from the new nameservers with

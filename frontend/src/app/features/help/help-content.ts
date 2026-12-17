@@ -12,14 +12,15 @@ export interface HelpTopic {
 export const HELP_TOPICS: HelpTopic[] = [
   {
     "id": "dashboard",
-    "title": "Dashboard",
+    "title": "Home",
     "path": "/app/dashboard",
-    "summary": "Start your day with an overview of your practice.",
+    "summary": "Three tabs: For you (the feed), Network (requests and colleagues) and My desk (your practice).",
     "steps": [
-      "Review the dashboard cards and upcoming work.",
-      "Use the navigation to open matters, documents, calendar and billing."
+      "For you: posts from the fraternity and VidhiSangh's notes; reply with one tap using the chips under a post.",
+      "Network: accept or ignore connection requests, connect with colleagues in your city, invite your own.",
+      "My desk: the Daily brief, hearings, search, news and your practice overview."
     ],
-    "tip": "The navigation also includes My timesheets, Bare Acts and your firm’s Knowledge Library.",
+    "tip": "Home remembers the tab you used last. The navigation also includes My timesheets, Bare Acts and your firm’s Knowledge Library.",
     "permission": null,
     "featured": true
   },
