@@ -1,0 +1,41 @@
+; vidhisangh.com for import into Cloudflare DNS (Free plan): DNS → Records → Import and Export → Import.
+; Taken from the live BIND zone on 17 Dec 2026 (serial 1796624900), minus the NS/glue/SOA lines Cloudflare
+; sets itself and the transient _acme-challenge records. Every record must stay "DNS only" (grey cloud):
+; the app serves its own TLS, mail CNAMEs must not be proxied, and the API/webhooks expect the real IP.
+$ORIGIN vidhisangh.com.
+$TTL 3600
+
+; The application (one host)
+@               IN  A       203.193.166.109
+www             IN  A       203.193.166.109
+admin           IN  A       203.193.166.109
+
+; Only Let's Encrypt may issue certificates
+@               IN  CAA     0 issue "letsencrypt.org"
+@               IN  CAA     0 iodef "mailto:hostmaster@vidhisangh.com"
+
+; Mailboxes (Titan)
+@               IN  MX      10 mx1.titan.email.
+@               IN  MX      20 mx2.titan.email.
+@               IN  TXT     "v=spf1 include:spf.titan.email include:spf.brevo.com ~all"
+titan1._domainkey IN TXT    "v=DKIM1; k=rsa; p=MIGfMA0GCSqGSIb3DQEBAQUAA4GNADCBiQKBgQCDj3v+OR0wY4k8GIwJGYzTRsmO2fAI3Dz9bM4rIyjP4h1GHPce7ZQrXMhBAU3STb+LqodUFUQYY0zRrAmMX5hHDWLQDcmuFrm+TBkGDK/c7GGNdFvAy0rx40SWuc91ITAwInBQQ7VDgd1F/4g2x5sUiblwZiF24WsO6XxVSVbpZQIDAQAB"
+_dmarc          IN  TXT     "v=DMARC1; p=reject; rua=mailto:hostmaster@vidhisangh.com; adkim=s; aspf=s"
+
+; Google Search Console
+@               IN  TXT     "google-site-verification=-PZS8UpZAIz7KO_Afa5o8gY4PoGsTMtcxItpicGgNuw"
+
+; Brevo: the main domain (notifications relay) …
+@               IN  TXT     "brevo-code:b417c8c6aaee224a55bb8bea2ee4fa89"
+brevo1._domainkey IN CNAME  b1.vidhisangh-com.dkim.brevo.com.
+brevo2._domainkey IN CNAME  b2.vidhisangh-com.dkim.brevo.com.
+
+; … and news.vidhisangh.com (invitations). _dmarc.news goes back to p=quarantine once Cloudflare answers.
+news            IN  TXT     "brevo-code:b417c8c6aaee224a55bb8bea2ee4fa89"
+news            IN  TXT     "v=spf1 include:spf.brevo.com ~all"
+brevo1._domainkey.news IN CNAME b1.news-vidhisangh-com.dkim.brevo.com.
+brevo2._domainkey.news IN CNAME b2.news-vidhisangh-com.dkim.brevo.com.
+_dmarc.news     IN  TXT     "v=DMARC1; p=none; rua=mailto:hostmaster@vidhisangh.com; adkim=s"
+
+; Brevo branded links
+links           IN  CNAME   links-vidhisangh-com.brand.brevosend.com.
+img.links       IN  CNAME   links-vidhisangh-com.img.brand.brevosend.com.
