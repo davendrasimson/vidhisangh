@@ -67,7 +67,9 @@ def _court_block(court: dict | None) -> tuple[str, str]:
     return text, html
 
 
-def render(user: User, brief: dict, court: dict | None, day: date, unsubscribe_url: str) -> ChannelMessage:
+def render(user: User, brief: dict, court: dict | None, day: date, unsubscribe_url: str,
+           network: tuple[str, str] = ("", "")) -> ChannelMessage:
+    """``network``: the (text, html) block of waiting connection requests (connection_mail.brief_block), first after the greeting."""
     lead = brief["lead"]
     kinds = [lead] + [k for k in ORDER if k != lead]
     items = [(k, _item(k, brief)) for k in kinds]
@@ -83,6 +85,9 @@ def render(user: User, brief: dict, court: dict | None, day: date, unsubscribe_u
     text = [f"VidhiSangh Daily · {day_text}", f"Good morning, {name}." if name else "Good morning.", ""]
     html = [f'<tr><td style="padding:18px 20px 6px"><div style="font-size:12px;letter-spacing:.04em;text-transform:uppercase;color:#5d6477">VidhiSangh Daily · {escape(day_text)}</div>'
             f'<div style="margin-top:6px;font-size:16px;color:#1a1d29">Good morning{", " + escape(name) if name else ""}.</div></td></tr>']
+    if network[0]:
+        text.append(network[0])
+        html.append(network[1])
     for k, (heading, title, line, url) in items:
         text += [heading.upper(), title] + ([line] if line else []) + ([url] if url else []) + [""]
         link = f'<div style="margin-top:6px"><a href="{escape(url)}" style="color:#1f4e8c">{"Answer in the app" if k == "quiz" else "Read more"}</a></div>' if url else ""

@@ -675,6 +675,20 @@ export const HELP_TOPICS: HelpTopic[] = [
     "featured": false
   },
   {
+    "id": "connect-accept",
+    "title": "Accept a connection request from an email",
+    "path": "/connect/:token",
+    "summary": "A member asked to connect with you; one tap accepts, signed in or not.",
+    "steps": [
+      "The page shows who is asking, their headline and city, and any note they wrote.",
+      "Tap Accept: you are connected at once, and they are told. No sign-in is needed, the link is yours alone.",
+      "Not interested? Leave it. The request stays under People in the app, where you can ignore it."
+    ],
+    "tip": "Each Accept link works once and for 90 days. Turn these emails off under Settings → Notifications → Email.",
+    "permission": null,
+    "featured": false
+  },
+  {
     "id": "join-group",
     "title": "Join a group from an invite link",
     "path": "/join/:code",

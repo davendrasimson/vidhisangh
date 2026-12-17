@@ -50,6 +50,11 @@ export const routes: Routes = [
     loadComponent: () => import('@features/outreach/unsubscribe.component').then(m => m.UnsubscribeComponent),
   },
   {
+    // The Accept button in a connection-request email: who is asking, one tap connects (no sign-in needed).
+    path: 'connect/:token',
+    loadComponent: () => import('@features/network/connect-accept.component').then(m => m.ConnectAcceptComponent),
+  },
+  {
     path: 'about',
     data: { seo: { title: 'About us — VidhiSangh', description: 'VidhiSangh is a free professional network for India\'s legal fraternity, developed and managed by Simson Softwares Private Limited.' } },
     loadComponent: () => import('@features/legal/about.component').then((m) => m.AboutComponent),

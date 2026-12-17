@@ -42,8 +42,11 @@ from app.modules.network.schemas import (
     PublicPageUpdate,
     VisibilityUpdate,
 )
-from app.modules.network.schemas import HomeNetworkRead
+from app.modules.network.schemas import AcceptLinkRead, HomeNetworkRead
+from app.modules.network import connection_mail
 from app.modules.network.service import NetworkService
+from app.core.ratelimit import RateLimiter
+from app.modules.notifications.whatsapp_updates import first_name
 from app.modules.support.service import SupportService
 
 router = APIRouter(prefix="/network", tags=["Professional Network"])
@@ -450,6 +453,35 @@ async def list_connections(
 ) -> list[ConnectionRead]:
     connections = await _svc(current, session).list_connections(status_filter)
     return [ConnectionRead.model_validate(c) for c in connections]
+
+
+# The emailed Accept link: /connect/<token> on the website. GET shows who is asking; only the
+# POST accepts (mail scanners follow GET links). The token is the authorisation, so no sign-in:
+# the recipient taps Accept in their mail app and is connected.
+_accept_limit = RateLimiter(times=20, window_seconds=60, scope="connect-accept", fail_closed=False)
+
+
+def _accept_view(view: connection_mail.TokenView) -> AcceptLinkRead:
+    c = view.connection
+    name = view.requester.display_name if view.requester else "A member"
+    return AcceptLinkRead(
+        status=c.status, requester=IdentityRead.model_validate(view.requester) if view.requester else None,
+        requester_name=name, message=c.message,
+        addressee_first_name=first_name(view.addressee.full_name if view.addressee else None, "en"),
+        sent_at=c.created_at,
+    )
+
+
+@router.get("/connect/{token}", response_model=AcceptLinkRead, dependencies=[Depends(_accept_limit)],
+            summary="The connection request behind an emailed Accept link")
+async def accept_link_view(token: str, session: AuthSessionDep) -> AcceptLinkRead:
+    return _accept_view(await connection_mail.by_token(session, token))
+
+
+@router.post("/connect/{token}/accept", response_model=AcceptLinkRead, dependencies=[Depends(_accept_limit)],
+             summary="Accept a connection request from its emailed link")
+async def accept_link(token: str, session: AuthSessionDep) -> AcceptLinkRead:
+    return _accept_view(await connection_mail.accept_by_token(session, token))
 
 
 @router.get(

@@ -101,9 +101,12 @@ async def create_notification(
     actor_id: uuid.UUID | None = None,
     actor_name: str | None = None,
     link: str | None = None,
+    push_title: str | None = None,
+    push_body: str | None = None,
 ) -> None:
     """Record a notification for ``user_id`` and route it to enabled channels.
-    No-op if the actor is the recipient."""
+    No-op if the actor is the recipient. ``push_title``/``push_body`` give the phone
+    notification its own words (default: "VidhiSangh" and the message)."""
     if actor_id is not None and actor_id == user_id:
         return
     session.add(
@@ -116,7 +119,8 @@ async def create_notification(
             link=link,
         )
     )
-    await _dispatch_channels(session, user_id=user_id, type=type, message=message, link=link)
+    await _dispatch_channels(session, user_id=user_id, type=type, message=message, link=link,
+                             push_title=push_title, push_body=push_body)
 
 
 def _record(
@@ -142,6 +146,8 @@ async def _dispatch_channels(
     type: NotificationType,
     message: str,
     link: str | None,
+    push_title: str | None = None,
+    push_body: str | None = None,
 ) -> None:
     # In-app is implicit and always delivered; log it for a complete audit trail.
     _record(session, user_id=user_id, type=type, channel=NotificationChannel.IN_APP, status=DeliveryStatus.SENT)
@@ -149,7 +155,8 @@ async def _dispatch_channels(
     prefs = {p.channel: p for p in await PreferenceRepository(session).for_user(user_id)}
     push_pref = prefs.get(NotificationChannel.PUSH)
     if push_pref is None or (push_pref.enabled and (not push_pref.types or type.value in push_pref.types)):
-        await _dispatch_push(session, user_id=user_id, type=type, message=message, link=link)
+        await _dispatch_push(session, user_id=user_id, type=type, message=push_body or message, link=link,
+                             title=push_title or "VidhiSangh")
     active = [
         channel
         for channel in NotificationChannel
@@ -196,6 +203,7 @@ async def _dispatch_channels(
 
 async def _dispatch_push(
     session: AsyncSession, *, user_id: uuid.UUID, type: NotificationType, message: str, link: str | None,
+    title: str = "VidhiSangh",
 ) -> None:
     """To every phone the member registered (on unless they switched push off).
     A token Firebase no longer knows is deleted."""
@@ -209,7 +217,7 @@ async def _dispatch_push(
         return
     sent = 0
     for device in devices:
-        result = await sender.send(device.token, PushMessage(title="VidhiSangh", body=message, link=link))
+        result = await sender.send(device.token, PushMessage(title=title, body=message, link=link))
         if result == "sent":
             sent += 1
         elif result == "unregistered":

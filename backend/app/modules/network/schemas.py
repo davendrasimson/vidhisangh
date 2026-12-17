@@ -108,6 +108,17 @@ class ConnectionWithPerson(BaseModel):
     person: IdentityRead | None = None
 
 
+class AcceptLinkRead(BaseModel):
+    """What the emailed Accept link (``/connect/<token>``) shows before and after the tap."""
+
+    status: ConnectionStatus
+    requester: IdentityRead | None = None
+    requester_name: str
+    message: str | None = None
+    addressee_first_name: str
+    sent_at: datetime
+
+
 # ─── Posts / feed ───────────────────────────────────────────────────
 class MentionRead(BaseModel):
     user_id: uuid.UUID

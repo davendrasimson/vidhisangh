@@ -51,6 +51,7 @@ from app.modules.brief import email as brief_email
 from app.modules.brief.models import DailyBriefEmail, DailyBriefEmailPreference, DailyBriefSend, DailyQuizAnswer
 from app.modules.courts import service as courts
 from app.modules.identity.models import User
+from app.modules.network import connection_mail
 from app.modules.network.models import NetworkIdentity
 from app.modules.network.official import case_title, daily_cards, post_daily
 from app.modules.network.repository import IdentityRepository
@@ -325,6 +326,7 @@ async def send_briefs(session: AsyncSession, push: PushSender, day: date) -> dic
             row.status, row.lead = "sending", lead
         await _commit(session)
         title, body = message
+        body += connection_mail.push_suffix(await connection_mail.pending_count(session, user.id))
         sent = 0
         for device in (await session.scalars(select(PushDevice).where(PushDevice.user_id == user.id))).all():
             result = await push.send(device.token, PushMessage(title=title, body=body, link=f"{PAGE}?from=push&lead={lead}"))
@@ -499,7 +501,9 @@ async def send_email_briefs(session: AsyncSession, sender: ChannelProvider, day:
         row = DailyBriefEmail(user_id=user.id, for_date=day, lead=lead, status="sending")
         session.add(row)
         await _commit(session)
-        message = brief_email.render(user, brief, court_card, day, unsubscribe_url(pref.token))
+        waiting = await connection_mail.pending_for(session, user.id)
+        network_block = connection_mail.brief_block(user.full_name or "", waiting[:connection_mail.BUTTONS], len(waiting))
+        message = brief_email.render(user, brief, court_card, day, unsubscribe_url(pref.token), network=network_block)
         try:
             await sender.send(message)
         except Exception as exc:  # noqa: BLE001 — the next member still gets theirs

@@ -8,6 +8,7 @@ comments, so feeds render across tenants without cross-tenant RLS joins.
 from __future__ import annotations
 
 import re
+import secrets
 import uuid
 from collections import Counter
 from datetime import UTC, datetime, timedelta
@@ -554,8 +555,11 @@ class NetworkService:
             addressee_id=target_id,
             message=data.message,
             status=ConnectionStatus.PENDING,
+            accept_token=secrets.token_urlsafe(32),  # the Accept link in the request email
         )
         self.connections.add(connection)
+        # In-app and push at once; the email with the one-tap Accept link follows from the
+        # connection_mail job (the recipient's address is in another tenant's users row).
         await create_notification(
             self.session,
             user_id=target_id,
@@ -564,6 +568,8 @@ class NetworkService:
             actor_name=me.display_name,
             message=f"{me.display_name} sent you a connection request",
             link="/app/people",
+            push_title=f"{me.display_name} wants to connect",
+            push_body="Tap to see the request and accept.",
         )
         await self.session.flush()
         return connection
@@ -578,6 +584,7 @@ class NetworkService:
             raise ConflictError("This request has already been answered.")
         connection.status = ConnectionStatus.ACCEPTED if accept else ConnectionStatus.DECLINED
         connection.responded_at = datetime.now(UTC)
+        connection.accept_token = None  # the emailed Accept link stops working
         if accept:
             me = await self.ensure_my_identity()
             await create_notification(

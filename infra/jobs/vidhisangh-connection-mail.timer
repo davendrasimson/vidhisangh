@@ -1,0 +1,11 @@
+[Unit]
+Description=Email new connection requests every 10 minutes during the day (India time)
+
+[Timer]
+# 07:00 to 22:00 IST, every 10 minutes (01:30 to 16:30 UTC). Requests made at night go out at 7 am.
+OnCalendar=*-*-* 01..16:00/10:00 UTC
+RandomizedDelaySec=60
+Persistent=false
+
+[Install]
+WantedBy=timers.target

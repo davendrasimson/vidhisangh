@@ -1,0 +1,22 @@
+[Unit]
+Description=VidhiSangh: email members about new connection requests, with a one-tap Accept link
+After=network-online.target postgresql.service
+OnFailure=vidhisangh-job-failed@%n.service
+
+[Service]
+Type=oneshot
+User=ubuntu
+WorkingDirectory=/opt/vidhisangh/backend
+EnvironmentFile=/opt/vidhisangh/backend/.env
+Environment=PYTHONPATH=/opt/vidhisangh/backend
+# The notifications SMTP password: the same encrypted credential the API and the daily brief load.
+LoadCredentialEncrypted=smtp_password:/etc/credstore.encrypted/vidhisangh.smtp_password
+Environment=VS_SMTP_PASSWORD_FILE=%d/smtp_password
+# One email per recipient covering all their pending requests; 8 recipients a run (Titan allows
+# 50 messages an hour from the account, shared with the morning brief and the invitations).
+ExecStart=/opt/vidhisangh/backend/.venv/bin/python -m app.scripts.connection_mail
+TimeoutStartSec=600
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=read-only

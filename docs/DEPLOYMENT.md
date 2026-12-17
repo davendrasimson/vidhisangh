@@ -883,6 +883,19 @@ larger run fails the rest with `550 5.4.6 Sender Hourly Quota Exceeded`, so sche
 an hour later (`systemd-run --on-calendar=… --unit=vs-announce-retry systemctl start
 vidhisangh-announce.service`).
 
+## Connection requests by email (17 December 2026)
+
+Unit + timer `vidhisangh-connection-mail` (`infra/jobs/`, every 10 minutes from 06:30 to
+22:20 IST) run `app.scripts.connection_mail`: one email per recipient covering all their
+pending requests not yet emailed (`connections.notified_at`, migration `0096`), each with a
+one-tap Accept link `https://vidhisangh.com/connect/<accept_token>`. 8 recipients a run, so the
+account stays under Titan's 50 messages an hour together with the morning brief. Install:
+`sudo cp infra/jobs/vidhisangh-connection-mail.{service,timer} /etc/systemd/system/ && sudo
+systemctl daemon-reload && sudo systemctl enable --now vidhisangh-connection-mail.timer`.
+Check: `python -m app.scripts.connection_mail --dry-run` (counts only) through a transient unit
+with the `smtp_password` credential, or `journalctl -u vidhisangh-connection-mail`. The link
+page and the two public endpoints need no credentials; a spent, expired or unknown token answers 404.
+
 ## Crawlers and the app shell (17 November 2026)
 
 On 14–15 Nov a crawler loaded 13,000 `/app/research/<id>` and `/app/knowledge/reader`

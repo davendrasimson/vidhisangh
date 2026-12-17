@@ -117,6 +117,10 @@ class Connection(AuditedBase):
     )
     message: Mapped[str | None] = mapped_column(String(300), nullable=True)
     responded_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    # The one-tap Accept link in the request email (connection_mail.py): a bearer secret, single
+    # use, cleared when the request is answered. notified_at: when the recipient was emailed.
+    accept_token: Mapped[str | None] = mapped_column(String(64), nullable=True, unique=True, index=True)
+    notified_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
 
 
 class Follow(AuditedBase):
