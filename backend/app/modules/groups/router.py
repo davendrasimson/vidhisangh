@@ -9,7 +9,7 @@ from typing import Annotated, Literal
 from fastapi import APIRouter, Depends, Query, Response, status
 from pydantic import BaseModel, Field
 
-from app.core.deps import AuthSessionDep, CurrentUserDep, TenantSessionDep, require_permission
+from app.core.deps import AuthSessionDep, CurrentUserDep, TenantSessionDep, require_permission, require_verified_contact
 from app.core.exceptions import TenantError
 from app.core.pagination import PageParams, page_params
 from app.modules.groups.models import (
@@ -65,7 +65,7 @@ def _to_read(group: Group, membership: GroupMembership | None) -> GroupRead:
 # ─── Discovery & lifecycle ──────────────────────────────────────────
 @router.post(
     "",
-    dependencies=[require_permission("group:create")],
+    dependencies=[Depends(require_verified_contact), require_permission("group:create")],
     response_model=GroupRead,
     status_code=status.HTTP_201_CREATED,
     summary="Create a group or firm page",
@@ -200,7 +200,7 @@ async def report_group_post(post_id: uuid.UUID, data: GroupPostReport, current: 
     return {"ticket_number": ticket.ticket_number}
 
 
-@router.post("/{group_id}/join", dependencies=[require_permission("post:create")], response_model=MemberRead, summary="Join / request to join")
+@router.post("/{group_id}/join", dependencies=[Depends(require_verified_contact), require_permission("post:create")], response_model=MemberRead, summary="Join / request to join")
 async def join_group(
     group_id: uuid.UUID, current: CurrentUserDep, session: TenantSessionDep
 ) -> MemberRead:
@@ -376,7 +376,7 @@ async def list_posts(
 
 @router.post(
     "/{group_id}/posts",
-    dependencies=[require_permission("post:create")],
+    dependencies=[Depends(require_verified_contact), require_permission("post:create")],
     response_model=GroupPostRead,
     status_code=status.HTTP_201_CREATED,
     summary="Post to a group (members)",
@@ -431,7 +431,7 @@ async def unlike_post(
 # ─── Group post comments ────────────────────────────────────────────
 @router.post(
     "/posts/{post_id}/comments",
-    dependencies=[require_permission("post:create")],
+    dependencies=[Depends(require_verified_contact), require_permission("post:create")],
     response_model=GroupCommentRead,
     status_code=status.HTTP_201_CREATED,
     summary="Comment on a group post (members)",
@@ -517,7 +517,7 @@ async def preview_invite(code: str, session: AuthSessionDep) -> InvitePreview:
                          member_count=group.member_count, is_verified=group.is_verified)
 
 
-@router.post("/invite/{code}/join", dependencies=[require_permission("post:create")], response_model=InvitePreview,
+@router.post("/invite/{code}/join", dependencies=[Depends(require_verified_contact), require_permission("post:create")], response_model=InvitePreview,
              summary="Join through an invite link")
 async def join_by_invite(code: str, current: CurrentUserDep, session: TenantSessionDep) -> InvitePreview:
     group, _ = await _svc(current, session).join_by_code(code)

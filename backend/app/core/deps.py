@@ -152,6 +152,29 @@ async def get_current_user_model(current: CurrentUserDep, session: TenantSession
     return user
 
 
+async def require_verified_contact(current: CurrentUserDep, session: TenantSessionDep) -> None:
+    """Publishing needs a confirmed contact: posts, comments, connection requests, follows,
+    messages, groups. Reading is open to every signed-in member (soft gate, 17 Dec 2026: half
+    the members never got past the sign-in wall that demanded the email link first)."""
+    if current.is_superuser or not current.tenant_id:
+        return
+    from sqlalchemy import select
+
+    from app.modules.identity.models import User
+
+    row = (
+        await session.execute(
+            select(User.verification_required, User.is_email_verified, User.is_phone_verified)
+            .where(User.id == current.id)
+        )
+    ).first()
+    if row is not None and row.verification_required and not (row.is_email_verified or row.is_phone_verified):
+        raise PermissionDeniedError(
+            "Confirm your email address first: open the link in the email we sent you "
+            "(you can ask for a new one from the banner at the top). Then you can post, connect and message."
+        )
+
+
 # ─── RBAC guard ─────────────────────────────────────────────────────
 def require_permission(*codes: str) -> object:
     """Return a dependency that admits the request only if the principal holds

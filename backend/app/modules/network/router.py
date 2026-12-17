@@ -9,7 +9,7 @@ from typing import Annotated
 from fastapi import APIRouter, Depends, File, HTTPException, Query, Response, UploadFile, status
 from sqlalchemy import select
 
-from app.core.deps import AuthSessionDep, CurrentUserDep, TenantSessionDep, require_permission
+from app.core.deps import AuthSessionDep, CurrentUserDep, TenantSessionDep, require_permission, require_verified_contact
 from app.core.storage import Storage, get_storage
 from app.core.exceptions import TenantError
 from app.core.link_preview import fetch_link_preview
@@ -166,7 +166,7 @@ async def trending(
 
 @router.post(
     "/posts",
-    dependencies=[require_permission("post:create")],
+    dependencies=[Depends(require_verified_contact), require_permission("post:create")],
     response_model=PostRead,
     status_code=status.HTTP_201_CREATED,
     summary="Publish a post",
@@ -183,7 +183,7 @@ async def create_post(
 
 @router.post(
     "/post-images",
-    dependencies=[require_permission("post:create")],
+    dependencies=[Depends(require_verified_contact), require_permission("post:create")],
     response_model=PostImageRead,
     status_code=status.HTTP_201_CREATED,
     summary="Upload a photo for a post (JPEG or PNG, up to 5 MB; metadata removed)",
@@ -249,7 +249,7 @@ async def get_post(
 
 @router.post(
     "/posts/{post_id}/share",
-    dependencies=[require_permission("post:create")],
+    dependencies=[Depends(require_verified_contact), require_permission("post:create")],
     response_model=FeedItem,
     status_code=status.HTTP_201_CREATED,
     summary="Repost a post to your feed",
@@ -360,7 +360,7 @@ async def unbookmark(
 # ─── Comments ───────────────────────────────────────────────────────
 @router.post(
     "/posts/{post_id}/comments",
-    dependencies=[require_permission("post:create")],
+    dependencies=[Depends(require_verified_contact), require_permission("post:create")],
     response_model=CommentRead,
     status_code=status.HTTP_201_CREATED,
     summary="Comment on a post",
@@ -399,7 +399,7 @@ async def delete_comment(
 # ─── Connections ────────────────────────────────────────────────────
 @router.post(
     "/connections/{user_id}",
-    dependencies=[require_permission("connection:create")],
+    dependencies=[Depends(require_verified_contact), require_permission("connection:create")],
     response_model=ConnectionRead,
     status_code=status.HTTP_201_CREATED,
     summary="Send a connection request",
@@ -504,7 +504,7 @@ async def incoming_requests(
 
 
 # ─── Follows ────────────────────────────────────────────────────────
-@router.put("/follow/{user_id}", dependencies=[require_permission("connection:create")], status_code=204, summary="Follow a user")
+@router.put("/follow/{user_id}", dependencies=[Depends(require_verified_contact), require_permission("connection:create")], status_code=204, summary="Follow a user")
 async def follow(
     user_id: uuid.UUID, current: CurrentUserDep, session: TenantSessionDep
 ) -> Response:

@@ -77,11 +77,17 @@ async def test_email_signup_requires_single_use_link(
     data = registration(strong_password, email="verify-new@example.com")
     result = await client.post(f"{API}/register", json=data)
     assert result.status_code == 201, result.text
-    assert result.json()["verification_required"] is True
-    assert "access_token" not in result.json()
-    assert "set-cookie" not in result.headers
+    # Soft gate (17 Dec 2026): the member walks in at once and can read, but nothing goes
+    # out (post, comment, connect, follow, message, group) until the email link is opened.
+    bearer = {"Authorization": f"Bearer {result.json()['access_token']}"}
     login = {"email": data["email"], "password": strong_password}
-    assert (await client.post(f"{API}/login", json=login)).status_code == 403
+    assert (await client.post(f"{API}/login", json=login)).status_code == 200
+    me = (await client.get(f"{API}/me", headers=bearer)).json()
+    assert me["is_email_verified"] is False
+    assert (await client.get("/api/v1/network/feed", headers=bearer)).status_code == 200
+    blocked = await client.post("/api/v1/network/posts", headers=bearer, json={"content": "Hello all"})
+    assert blocked.status_code == 403 and "Confirm your email" in blocked.text
+    assert (await client.put(f"/api/v1/network/follow/{me['id']}", headers=bearer)).status_code == 403
     async with session_factory() as session:
         assert await deliver_verification_next(session)
         await session.commit()
@@ -100,6 +106,8 @@ async def test_email_signup_requires_single_use_link(
     again = await client.post(f"{API}/verify-email/{token}")
     assert again.status_code == 200 and "set-cookie" not in again.headers
     assert (await client.post(f"{API}/login", json=login)).status_code == 200
+    posted = await client.post("/api/v1/network/posts", headers=bearer, json={"content": "Hello all"})
+    assert posted.status_code == 201, posted.text
     assert (await client.post(f"{API}/verify-email/not-a-real-token")).status_code == 404
 
 
@@ -144,11 +152,11 @@ async def test_email_link_expiry(client, session_factory, strong_password):
         user.email_verification_expires_at = datetime.now(UTC) - timedelta(seconds=1)
         await session.commit()
     assert (await client.post(f"{API}/verify-email/{token}")).status_code == 422
-    assert (
-        await client.post(
-            f"{API}/login", json={"email": "expired@example.com", "password": strong_password}
-        )
-    ).status_code == 403
+    # Signing in still works (soft gate); publishing still waits for a working link.
+    signed = await client.post(f"{API}/login", json={"email": "expired@example.com", "password": strong_password})
+    assert signed.status_code == 200
+    bearer = {"Authorization": f"Bearer {signed.json()['access_token']}"}
+    assert (await client.post("/api/v1/network/posts", headers=bearer, json={"content": "x"})).status_code == 403
 
 
 async def test_mobile_signup_and_passwordless_login(
@@ -451,3 +459,105 @@ async def test_whatsapp_phone_throttle_is_normalized_and_fails_closed(
     )
     assert third.status_code == 503
     assert len(whatsapp) == 1
+
+
+async def test_invited_member_who_keeps_the_invited_address_is_verified_at_once(
+    client, session_factory, strong_password, email_provider
+):
+    """The invitation went to this address and its link was followed: no second link to click.
+    Another address typed into the prefilled form still gets the usual verification email."""
+    from app.modules.outreach.models import OutreachContact, OutreachStatus
+
+    async with session_factory() as session:
+        session.add(OutreachContact(email="asha@alld.example.net", name="Asha", source="test list", city="Prayagraj",
+                                    court="Allahabad High Court", status=OutreachStatus.SENT, token="invite-asha",
+                                    sent_at=datetime.now(UTC)))
+        session.add(OutreachContact(email="bharat@alld.example.net", name="Bharat", source="test list",
+                                    status=OutreachStatus.SENT, token="invite-bharat", sent_at=datetime.now(UTC)))
+        await session.commit()
+
+    r = await client.post(f"{API}/register", json=registration(
+        strong_password, email="asha@alld.example.net", invite_token="invite-asha", professional_role="advocate"))
+    assert r.status_code == 201, r.text
+    bearer = {"Authorization": f"Bearer {r.json()['access_token']}"}
+    assert (await client.get(f"{API}/me", headers=bearer)).json()["is_email_verified"] is True
+    assert (await client.post("/api/v1/network/posts", headers=bearer, json={"content": "Namaste"})).status_code == 201
+    async with session_factory() as session:
+        assert not await deliver_verification_next(session)  # nothing queued for Asha
+    assert email_provider.sent == []
+
+    r = await client.post(f"{API}/register", json=registration(
+        strong_password, email="bharat.personal@example.net", invite_token="invite-bharat"))
+    assert r.status_code == 201, r.text
+    bearer = {"Authorization": f"Bearer {r.json()['access_token']}"}
+    assert (await client.get(f"{API}/me", headers=bearer)).json()["is_email_verified"] is False
+    async with session_factory() as session:
+        assert await deliver_verification_next(session)
+        await session.commit()
+    assert [m.to_email for m in email_provider.sent] == ["bharat.personal@example.net"]
+    assert email_provider.sent[0].html and "Verify my email" in email_provider.sent[0].html
+
+
+async def test_unconfirmed_members_get_two_finish_setting_up_reminders(
+    client, session_factory, strong_password, email_provider, monkeypatch
+):
+    from app.modules.identity import registration_alerts
+    from app.modules.identity.registration_alerts import deliver_reminder_next
+
+    for who in ("one", "two"):
+        assert (await client.post(f"{API}/register", json=registration(strong_password, email=f"{who}@example.net"))).status_code == 201
+    async with session_factory() as session:  # the sign-up emails go out
+        while await deliver_verification_next(session):
+            pass
+        await session.commit()
+    assert len(email_provider.sent) == 2
+    assert all(m.subject == "Verify your VidhiSangh email address" for m in email_provider.sent)
+
+    async with session_factory() as session:
+        assert not await deliver_reminder_next(session)  # too soon: a day must pass
+        for u in (await session.scalars(select(User))).all():
+            u.created_at = datetime.now(UTC) - timedelta(hours=25)
+        await session.commit()
+    async with session_factory() as session:
+        assert await deliver_reminder_next(session)
+        assert not await deliver_reminder_next(session)  # paced: one every few minutes
+        await session.commit()
+    monkeypatch.setattr(registration_alerts, "REMINDER_PACE", timedelta(0))
+    async with session_factory() as session:
+        assert await deliver_reminder_next(session)
+        assert not await deliver_reminder_next(session)  # both reminded once; the second is 3 days in
+        await session.commit()
+    async with session_factory() as session:
+        while await deliver_verification_next(session):
+            pass
+        await session.commit()
+    reminders = email_provider.sent[2:]
+    assert sorted(m.to_email for m in reminders) == ["one@example.net", "two@example.net"]
+    assert all(m.subject == "Finish setting up your VidhiSangh account" for m in reminders)
+    assert "Sign in: " in reminders[0].body and "This link expires in 30 days." in reminders[0].body
+    # The old link was replaced by the reminder's fresh one.
+    token = reminders[0].link.rsplit("/", 1)[-1]
+    assert (await client.post(f"{API}/verify-email/{token}")).status_code == 200
+
+    async with session_factory() as session:
+        for u in (await session.scalars(select(User))).all():
+            u.created_at = datetime.now(UTC) - timedelta(hours=80)
+            u.email_verification_reminded_at = datetime.now(UTC) - timedelta(hours=50)
+        await session.commit()
+    async with session_factory() as session:
+        assert await deliver_reminder_next(session)  # only the still-unconfirmed member
+        assert not await deliver_reminder_next(session)
+        await session.commit()
+    async with session_factory() as session:
+        while await deliver_verification_next(session):
+            pass
+        await session.commit()
+        second = await session.scalar(select(User).where(User.email_verification_reminders == 2))
+        assert second is not None and not second.is_email_verified
+    assert len(email_provider.sent) == 5
+    async with session_factory() as session:
+        for u in (await session.scalars(select(User))).all():
+            u.email_verification_reminded_at = datetime.now(UTC) - timedelta(days=30)
+        await session.commit()
+    async with session_factory() as session:
+        assert not await deliver_reminder_next(session)  # never a third

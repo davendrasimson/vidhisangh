@@ -114,6 +114,20 @@ export class ShellComponent implements OnInit {
     } catch { /* The workspace remains usable if this optional status call fails. */ }
   }
 
+  /** The banner's "Send the link again": one fresh confirmation email per page load. */
+  protected readonly verifyMailSent = signal(false);
+
+  protected async resendVerification(): Promise<void> {
+    if (this.verifyMailSent()) return;
+    try {
+      const r = await firstValueFrom(this.auth.resendVerification());
+      this.verifyMailSent.set(true);
+      this.notify.success(r.detail);
+    } catch {
+      this.notify.error('The email could not be sent right now. Please try again in a minute.');
+    }
+  }
+
   protected async deleteSampleData(): Promise<void> {
     if (this.deletingSamples()) return;
     const accepted = window.confirm(

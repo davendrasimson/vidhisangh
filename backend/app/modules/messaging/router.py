@@ -7,7 +7,7 @@ from typing import Annotated
 
 from fastapi import APIRouter, Depends, Response, status
 
-from app.core.deps import CurrentUserDep, TenantSessionDep, require_permission
+from app.core.deps import CurrentUserDep, TenantSessionDep, require_permission, require_verified_contact
 from app.core.exceptions import TenantError
 from app.core.pagination import PageParams, page_params
 from app.modules.messaging.models import Conversation
@@ -39,7 +39,7 @@ def _read(conversation: Conversation, unread: int = 0) -> ConversationRead:
 # ─── Conversations ──────────────────────────────────────────────────
 @router.post(
     "/direct/{user_id}",
-    dependencies=[require_permission("message:send")],
+    dependencies=[Depends(require_verified_contact), require_permission("message:send")],
     response_model=ConversationRead,
     status_code=status.HTTP_201_CREATED,
     summary="Start (or open) a 1:1 conversation",
@@ -53,7 +53,7 @@ async def start_direct(
 
 @router.post(
     "/group",
-    dependencies=[require_permission("message:send")],
+    dependencies=[Depends(require_verified_contact), require_permission("message:send")],
     response_model=ConversationRead,
     status_code=status.HTTP_201_CREATED,
     summary="Create a group conversation",
@@ -102,7 +102,7 @@ async def list_messages(
 
 @router.post(
     "/{conversation_id}/messages",
-    dependencies=[require_permission("message:send")],
+    dependencies=[Depends(require_verified_contact), require_permission("message:send")],
     response_model=MessageRead,
     status_code=status.HTTP_201_CREATED,
     summary="Send a message",

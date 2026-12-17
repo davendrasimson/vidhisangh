@@ -275,18 +275,23 @@ class AuthService:
                     profile.headline = f"Advocate, {contact.court}"[:200]
                 await self.session.flush()
 
+            # The join came through the invitation we emailed to this very address and the member
+            # kept it: the address is proven, no second link to click (17 Dec 2026: 17 invited
+            # members had stopped at that wall).
+            if (contact is not None and data.invite_token and contact.token == data.invite_token
+                    and user.email and contact.email == user.email and not user.is_email_verified):
+                user.is_email_verified = True
+                self._audit(user, "auth.email_verified", "Email address verified by the invitation link")
+
         log.info("tenant_registered", tenant_id=str(tenant.id), user_id=str(user.id))
         self._audit(user, "auth.registered", f"Registered organisation {tenant.name}", meta={"ip": ip})
         if user.email and not user.is_email_verified:
             await self.send_email_verification(user)
-        pair = None
-        # A WhatsApp-verified mobile is enough to sign in; the email link still
-        # goes out and verifies the address whenever it is opened.
-        if (not user.verification_required or not user.email or user.is_phone_verified
-                or user.is_email_verified):
-            pair = await self._issue_token_pair(
-                user, ip=ip, user_agent=user_agent, label="signup", device_id=data.device_id
-            )
+        # The member walks straight in (soft gate, 17 Dec 2026). Until the email link is opened
+        # (or a WhatsApp code given) they can read but not publish: see `require_verified_contact`.
+        pair = await self._issue_token_pair(
+            user, ip=ip, user_agent=user_agent, label="signup", device_id=data.device_id
+        )
         from app.modules.identity.registration_alerts import queue_registration_alert
 
         queue_registration_alert(self.session, user, data.add_sample_data)
@@ -478,10 +483,8 @@ class AuthService:
         device_id: str | None = None,
         replaces: RefreshToken | None = None,
     ) -> TokenPair:
-        # Either verified contact proves the account: the email link, or the
-        # WhatsApp code given at sign-up.
-        if user.verification_required and not (user.is_email_verified or user.is_phone_verified):
-            raise PermissionDeniedError("Verify your email using the link we sent before signing in.")
+        # An unconfirmed contact no longer blocks sign-in (17 Dec 2026): publishing is what
+        # waits for the email link or the WhatsApp code (`deps.require_verified_contact`).
         tenant = await self.tenants.get_by_id(user.tenant_id)
         if tenant is None or tenant.status in (TenantStatus.SUSPENDED, TenantStatus.CANCELLED):
             raise PermissionDeniedError(

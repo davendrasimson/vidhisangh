@@ -12,7 +12,7 @@ from datetime import UTC, datetime, timedelta
 from zoneinfo import ZoneInfo
 
 import structlog
-from sqlalchemy import delete, select
+from sqlalchemy import delete, func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.channels import ChannelMessage, get_channels
@@ -32,6 +32,69 @@ def verification_validity() -> str:
         days = hours // 24
         return f"{days} day{'s' if days != 1 else ''}"
     return f"{hours} hour{'s' if hours != 1 else ''}"
+
+
+REMINDER_AFTER = (timedelta(hours=24), timedelta(hours=72))  # after sign-up: first reminder, second reminder
+REMINDER_GAP = timedelta(hours=48)  # between the two
+REMINDER_PACE = timedelta(minutes=6)  # across members: ~10 an hour, inside the mailbox's hourly quota
+
+
+def verification_message(user: User) -> ChannelMessage:
+    """The email with the confirmation link: at sign-up, on resend, and as the two reminders."""
+    from app.modules.notifications.announcements import _shell, base_url
+
+    link = f"{settings.PUBLIC_APP_URL.rstrip('/')}/auth/verify-email/{user.email_verification_delivery_token}"
+    validity = f"This link expires in {verification_validity()}."
+    if user.email_verification_reminders:
+        subject = "Finish setting up your VidhiSangh account"
+        paragraphs = [
+            "You joined VidhiSangh but the email address on your account is not confirmed yet. "
+            "Confirm it to post, connect with colleagues and message them. Reading is open already: "
+            "sign in with your email and password any time.",
+            f"{validity} If you did not register, ignore this email and nothing more will be sent.",
+        ]
+        buttons = [("Confirm my email", link), ("Sign in", f"{base_url()}/auth/login")]
+    else:
+        subject = "Verify your VidhiSangh email address"
+        paragraphs = [
+            "Open the link below to verify your email and activate your VidhiSangh account. "
+            "You can sign in after verification.",
+            f"{validity} If you did not register, ignore this email.",
+        ]
+        buttons = [("Verify my email", link)]
+    text, html = _shell(greeting=f"Hello {user.full_name},", paragraphs=paragraphs, buttons=buttons,
+                        closing="Warm regards,\nThe VidhiSangh team",
+                        footer="VidhiSangh · India's legal fraternity · vidhisangh.com", title=subject)
+    return ChannelMessage(to_email=user.email, to_name=user.full_name, subject=subject, body=text, html=html, link=link)
+
+
+async def deliver_reminder_next(session: AsyncSession) -> bool:
+    """Queue one "finish setting up" email: a day after sign-up, then three days after, to a member
+    whose email is still unconfirmed. Paced at one every few minutes so a backlog never crowds the
+    mailbox's hourly quota. Returns True when a reminder was queued."""
+    from app.modules.identity.service import AuthService
+
+    now = datetime.now(UTC)
+    last = await session.scalar(select(func.max(User.email_verification_reminded_at)))
+    if last is not None and (last.replace(tzinfo=UTC) if last.tzinfo is None else last) > now - REMINDER_PACE:
+        return False
+    alive = (User.deleted_at.is_(None), User.is_active.is_(True), User.email.is_not(None),
+             User.is_email_verified.is_(False), User.is_phone_verified.is_(False), User.verification_required.is_(True))
+    user = await session.scalar(
+        select(User).where(*alive).where(
+            ((User.email_verification_reminders == 0) & (User.created_at <= now - REMINDER_AFTER[0]))
+            | ((User.email_verification_reminders == 1) & (User.created_at <= now - REMINDER_AFTER[1])
+               & (User.email_verification_reminded_at <= now - REMINDER_GAP))
+        ).order_by(User.created_at).with_for_update(skip_locked=True).limit(1)
+    )
+    if user is None:
+        return False
+    user.email_verification_reminders += 1
+    user.email_verification_reminded_at = now
+    await AuthService(session).send_email_verification(user)  # fresh link; the delivery worker sends it
+    log.info("verification_reminder_queued", user_id=str(user.id), reminder=user.email_verification_reminders)
+    await session.flush()
+    return True
 
 
 def queue_registration_alert(session: AsyncSession, user: User, sample_data: bool) -> None:
@@ -139,21 +202,7 @@ async def deliver_verification_next(session: AsyncSession) -> bool:
         provider = get_channels().provider_for(NotificationChannel.EMAIL)
         if provider is None or not provider.configured or provider.name == "log":
             raise RuntimeError("SMTP is not configured")
-        await provider.send(
-            ChannelMessage(
-                to_email=user.email,
-                to_name=user.full_name,
-                subject="Verify your VidhiSangh email address",
-                body=(
-                    f"Hello {user.full_name},\n\nOpen the link below to verify your email "
-                    "and activate your VidhiSangh account. You can sign in after verification.\n"
-                    f"This link expires in {verification_validity()}. "
-                    "If you did not register, ignore this email."
-                ),
-                link=f"{settings.PUBLIC_APP_URL.rstrip('/')}/auth/verify-email/"
-                f"{user.email_verification_delivery_token}",
-            )
-        )
+        await provider.send(verification_message(user))
     except Exception as exc:
         user.email_verification_next_attempt_at = now + timedelta(
             seconds=min(60 * 2 ** min(user.email_verification_attempts - 1, 6), 3600)
@@ -184,6 +233,8 @@ async def run_delivery_loop() -> None:
                     alerted = await deliver_next(session)
                 if not verified and not alerted:
                     break
+            async with session_scope(bypass_rls=True) as session:
+                await deliver_reminder_next(session)
         except Exception as exc:  # recover from temporary database outages
             log.warning("registration_alert_worker_retry", error_type=type(exc).__name__)
         await asyncio.sleep(5)

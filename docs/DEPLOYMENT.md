@@ -834,7 +834,14 @@ after downtime; needs no credentials). Check with
 keeps mobile signup/login disabled until the credentials are configured, while
 email signup remains available. No secrets are returned to the browser.
 
-New email accounts default to `VS_REGISTRATION_REQUIRE_VERIFICATION=true`.
+New email accounts default to `VS_REGISTRATION_REQUIRE_VERIFICATION=true`. Since 17 Dec 2026 that is a
+**soft gate**: the member signs in at once and can read everything, but posting, commenting, connecting,
+following, messaging and groups answer 403 until the email link is opened or a WhatsApp code given
+(`deps.require_verified_contact`; the shell shows a banner with "Send the link again"). A member who
+joined through the invitation we emailed, keeping that address, is verified at sign-up (the invitation
+proved it). The API worker also sends two "Finish setting up" reminders (a day and three days after
+sign-up, fresh link each, paced ~10/hour, migration 0097). Before 17 Dec the wall was hard: 48 of 102
+members had stopped at it.
 Public resend is generic and rate-limited; old links stop working after resend.
 The delivery worker logs `verification_email_sent` / `verification_email_retry`
 without links, OTPs or mail bodies. SMTP messages now include Date and Message-ID;

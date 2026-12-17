@@ -151,6 +151,10 @@ class User(TenantScopedBase):
     email_verification_next_attempt_at: Mapped[datetime | None] = mapped_column(
         DateTime(timezone=True), nullable=True, index=True
     )
+    # "Finish setting up" reminders to a member whose email is still unconfirmed (0097): at most
+    # two, a day and then three days after sign-up, each with a fresh link.
+    email_verification_reminders: Mapped[int] = mapped_column(Integer, default=0, nullable=False, server_default="0")
+    email_verification_reminded_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
     phone: Mapped[str | None] = mapped_column(String(20), nullable=True, index=True)
     hashed_password: Mapped[str | None] = mapped_column(String(255), nullable=True)
     full_name: Mapped[str] = mapped_column(String(200), nullable=False)
