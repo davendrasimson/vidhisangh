@@ -31,17 +31,20 @@ RECENT_FROM = date(2022, 1, 1)
 BATCH = 2000
 MAX_SPELLINGS = 8
 
+# One pass over the 16 GB judgments table (a UNION ALL of two selects scanned it twice): both advocate
+# columns are unnested per row through a LATERAL subquery. Verified identical to the two-scan form.
 _PG_AGGREGATE = """
 WITH names AS (
-    SELECT court, 'p' AS side, jsonb_array_elements_text(petitioner_advocates::jsonb) AS raw, judgment_date
-    FROM judgments
-    WHERE deleted_at IS NULL AND petitioner_advocates IS NOT NULL
-      AND jsonb_typeof(petitioner_advocates::jsonb) = 'array'
-    UNION ALL
-    SELECT court, 'r', jsonb_array_elements_text(respondent_advocates::jsonb), judgment_date
-    FROM judgments
-    WHERE deleted_at IS NULL AND respondent_advocates IS NOT NULL
-      AND jsonb_typeof(respondent_advocates::jsonb) = 'array'
+    SELECT j.court, s.side, s.raw, j.judgment_date
+    FROM judgments j
+    CROSS JOIN LATERAL (
+        SELECT 'p' AS side, jsonb_array_elements_text(j.petitioner_advocates::jsonb) AS raw
+        WHERE j.petitioner_advocates IS NOT NULL AND jsonb_typeof(j.petitioner_advocates::jsonb) = 'array'
+        UNION ALL
+        SELECT 'r', jsonb_array_elements_text(j.respondent_advocates::jsonb)
+        WHERE j.respondent_advocates IS NOT NULL AND jsonb_typeof(j.respondent_advocates::jsonb) = 'array'
+    ) AS s
+    WHERE j.deleted_at IS NULL
 )
 SELECT court, side, raw, count(*) AS n, min(judgment_date) AS first, max(judgment_date) AS last,
        count(*) FILTER (WHERE judgment_date >= :recent) AS recent
@@ -64,8 +67,11 @@ class _Agg:
 async def _spelling_rows(session: AsyncSession) -> AsyncIterator[tuple[str, str, str, int, date | None, date | None, int]]:
     """(court, side, raw spelling, count, first date, last date, count since RECENT_FROM)."""
     if session.bind.dialect.name == "postgresql":
-        # ~10 M name rows are sorted for the GROUP BY; the server default work_mem (4 MB) would spill to disk at once.
-        await session.execute(text("SET LOCAL work_mem = '256MB'"))
+        # The app's 30 s statement_timeout (app/core/database.py) would cancel the scan; ~10 M name rows are
+        # hashed for the GROUP BY, and the server default work_mem (4 MB) would spill to disk at once.
+        # SET LOCAL lasts for this transaction only.
+        await session.execute(text("SET LOCAL statement_timeout = 0"))
+        await session.execute(text("SET LOCAL work_mem = '512MB'"))
         result = await session.stream(text(_PG_AGGREGATE), {"recent": RECENT_FROM})
         async for row in result:
             yield tuple(row)
