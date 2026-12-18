@@ -905,6 +905,15 @@ Check: `python -m app.scripts.connection_mail --dry-run` (counts only) through a
 with the `smtp_password` credential, or `journalctl -u vidhisangh-connection-mail`. The link
 page and the two public endpoints need no credentials; a spent, expired or unknown token answers 404.
 
+## Profile photos and the static-file rule (18 December 2026)
+Profile photos are API responses named like files (`/api/v1/auth/avatar/<id>.jpg`). In nginx a regex location
+beats a plain prefix, so the static-file rule `location ~* \.(?:js|css|woff2|svg|png|jpg|jpeg|webp|ico|json)$`
+answered them with 404 from `dist/` and every member photo was broken until 18 Dec 2026. Both server blocks that
+have that rule (main and admin) now carry `location ^~ /api/v1/auth/avatar/` with the `/api/` limits and snippets.
+**Any new API route whose path ends in one of those extensions needs the same `^~` treatment** (post images have
+no extension and were never affected). The CSP in `snippets/vidhisangh-headers.conf` gained `img-src blob:` for
+the post composer's photo previews; the snippet lives in `/etc/nginx/snippets/` and is not part of the site file.
+
 ## Crawlers and the app shell (17 November 2026)
 
 On 14–15 Nov a crawler loaded 13,000 `/app/research/<id>` and `/app/knowledge/reader`
