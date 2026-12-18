@@ -60,6 +60,32 @@ async def test_mock_sso_end_to_end(client: AsyncClient, strong_password: str) ->
     assert "auth.sso_login" in actions
 
 
+async def test_callback_restores_the_rls_bypass_after_consuming_the_state(
+    client: AsyncClient, strong_password: str, monkeypatch,
+) -> None:
+    """The state's consumption is committed before the provider calls. The commit ends the
+    transaction-local RLS bypass of the auth session, so the callback must re-apply it before
+    it looks the user up or creates one (production, 18 Dec 2026: "new row violates row-level
+    security policy for table users"). SQLite has no RLS, so the call itself is asserted."""
+    from app.modules.identity import oauth_service
+
+    calls: list[tuple[str | None, bool]] = []
+
+    async def spy(session, tenant_id, *, bypass: bool = False) -> None:  # noqa: ANN001
+        calls.append((tenant_id, bypass))
+
+    monkeypatch.setattr(oauth_service, "apply_rls_context", spy)
+
+    # Existing member signing in, and a brand-new verified email signing up: both run after the commit.
+    await _register(client, "RLS LLP", "rls@firm.co", strong_password)
+    for email in ("rls@firm.co", "rls-new@firm.co"):
+        calls.clear()
+        state = await _authorize(client, email)
+        cb = await client.post(f"{API}/auth/oauth/mock/callback", json={"code": "mock-abc", "state": state})
+        assert cb.status_code == 200, cb.text
+        assert (None, True) in calls, f"bypass not re-applied after the commit for {email}"
+
+
 async def test_sso_guards(client: AsyncClient, strong_password: str, monkeypatch) -> None:
     await _register(client, "SSO LLP", "known@firm.co", strong_password)
 

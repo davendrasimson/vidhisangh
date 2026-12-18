@@ -28,6 +28,7 @@ from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.config import settings
+from app.core.database import apply_rls_context
 from app.core.exceptions import (
     AuthenticationError,
     NotFoundError,
@@ -151,6 +152,12 @@ class OAuthService:
         # Commit the consumption before any fallible work (network calls,
         # identity checks): a failure must not hand the state back (audit A-23).
         await self.session.commit()
+        # That commit ended the transaction, and with it the transaction-local RLS bypass the auth
+        # session runs under (set_config(..., is_local)). Without re-applying it the user lookup below
+        # sees no rows and a sign-up's INSERT into `users` is refused by the tenant_isolation policy —
+        # the first real Google sign-in in production failed exactly so (18 Dec 2026). SQLite tests
+        # cannot catch this; test_oauth asserts the call instead.
+        await apply_rls_context(self.session, None, bypass=True)
 
         info = await self._resolve_identity(provider, cfg, code, row)
         if not info.subject:
