@@ -132,7 +132,8 @@ sanctioned superuser use on this host.
 |---|---|
 | **RPO** (max data loss) | **24 hours** — one full `pg_dump -Fc` per night at 01:30 IST (`backup-db.timer`, 20:00 UTC). WAL archiving is not configured; if the business needs a tighter RPO, add `archive_command` + `pgBackRest`/`wal-g` (open item). |
 | **RTO** (time to restore) | **2 hours** — measured budget for: provision/clean host (30 min) → `restore-db.sh` of the 28 GB dump (`-j 4`, ~45 min) → documents/secrets untar → smoke test → DNS/nginx cutover. Re-measure at every drill. |
-| Retention | 30 days local (`RETENTION_DAYS`), pruned by the script; off-host copies keep their bucket lifecycle. |
+| Retention | 30 days local (`RETENTION_DAYS`), pruned by the script **before** the dump (step 0 since 17 Dec 2026), always keeping the newest `KEEP_MIN` (3) dumps; the run stops early with a clear message when the disk lacks room for one more dump (1.5 × the last dump + 1 GiB). Off-host copies keep their bucket lifecycle. |
+| Incident, 19 Oct–17 Dec 2026 | The prune used to run *after* the dump. 24 nightly dumps (2.2 GB each) filled the 97 GB disk to 99%; `pg_dump` then failed every night for two months, so the prune never ran and the failure repeated (the `vidhisangh-job-failed@` alert went out nightly to `VS_SECURITY_ALERT_EMAIL` and was not acted on). Fixed by deleting the old dumps by hand, taking a fresh one, and reordering the script. The Monday engagement report now carries the newest dump's age and the disk's free space, with a ⚠ when the dump is older than 30 hours or the disk is above 85%. |
 | Encryption | `age` to the public keys in `/opt/vidhisangh/.secrets/backup_age_recipients` (the host cannot read its own backups; the identity lives with the operator, off-host). Fallback: `openssl aes-256-cbc -pbkdf2` with `/opt/vidhisangh/.secrets/backup_key`. |
 | Verified before kept | `pg_dump` exit code **and** `pg_restore --list` must succeed and list `TABLE DATA` for `tenants/users/matters/documents`; anything else exits non-zero, deletes the partial file and fires `vidhisangh-job-failed@`. |
 | What is included | database (`backups/db/vidhisangh-YYYYmmdd-HHMM.dump.age`), document store `VS_STORAGE_DIR` (`backups/files/documents-*.tar.zst.age`), `.secrets/` minus the backup key itself (`backups/files/secrets-*.tar.age`), `.sha256` beside each. |
@@ -963,3 +964,16 @@ Rotate the key: `systemd-creds encrypt --name=brevo_api_key - /etc/credstore.enc
 with the key on stdin (also the owner's `~/.config/vidhisangh/brevo_api_key`).
 `vidhisangh-engagement-report.timer` (Monday 02:30 UTC) mails the owner the week's engagement numbers
 (`python -m app.scripts.engagement_report`, `--dry-run` prints them); it uses the notifications SMTP credential.
+Since 18 Dec 2026 the report also carries the counsel-page counts and a server line (newest dump's age, disk use),
+read from `/opt/vidhisangh/backups/db` and `shutil.disk_usage` on the host.
+
+## Counsel pages (18 December 2026)
+`vidhisangh-counsel-index.timer` (21:30 UTC = 03:00 IST, `Nice=10`, idle I/O) runs `python -m app.scripts.counsel_index`:
+rebuilds `counsel_pages` from the judgment corpus (PostgreSQL aggregate over the advocate columns, several minutes
+for 5.9 M rows) and links invitation contacts to their page (`--contacts-only` does just that part). Install like the
+other units; the first build was run by hand as a transient unit. nginx: `location = /advocates` (301), `location
+/advocates/` and `location ~ ^/sitemap-advocates(-[a-z0-9-]+)?\.xml$` proxy to the API with the standard headers
+snippet (see `infra/nginx/vidhisangh.conf`); `frontend/public/robots.txt` lists `sitemap-advocates.xml`. The pages
+cache for an hour (`Cache-Control`), the search and removed pages not at all. The owner's approve/reject links in the
+claim and removal alert mails are signed with `SECRET_KEY` (`counsel.service.action_token`): rotating the key voids
+links in older mails (the API list `GET /api/v1/counsel/admin/requests` still works).

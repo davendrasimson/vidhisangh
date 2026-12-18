@@ -1,0 +1,19 @@
+[Unit]
+Description=VidhiSangh: rebuild the public counsel pages from the judgment corpus and match invitation contacts
+After=network-online.target postgresql.service
+OnFailure=vidhisangh-job-failed@%n.service
+
+[Service]
+Type=oneshot
+User=ubuntu
+WorkingDirectory=/opt/vidhisangh/backend
+EnvironmentFile=/opt/vidhisangh/backend/.env
+Environment=PYTHONPATH=/opt/vidhisangh/backend
+ExecStart=/opt/vidhisangh/backend/.venv/bin/python -m app.scripts.counsel_index
+TimeoutStartSec=3600
+Nice=10
+IOSchedulingClass=idle
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=read-only

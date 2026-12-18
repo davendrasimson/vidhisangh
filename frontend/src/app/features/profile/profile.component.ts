@@ -24,6 +24,7 @@ import {
 import { saveBlob } from '@core/platform/save-file';
 import { PublicPageCardComponent } from '@shared/public-page/public-page-card.component';
 import { InviteCardComponent } from '@shared/invite-card/invite-card.component';
+import { CourtRecordCardComponent } from '@shared/court-record/court-record-card.component';
 
 const csv = (v: string | null | undefined): string[] =>
   (v ?? '').split(',').map((s) => s.trim()).filter(Boolean);
@@ -35,6 +36,7 @@ const csv = (v: string | null | undefined): string[] =>
   imports: [
     ReactiveFormsModule, FormsModule, MatIconModule, MatButtonModule, MatFormFieldModule,
     MatInputModule, MatSlideToggleModule, MatChipsModule, PublicPageCardComponent, InviteCardComponent,
+    CourtRecordCardComponent,
   ],
   templateUrl: './profile.component.html',
   styleUrl: './profile.component.scss',

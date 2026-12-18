@@ -1,3 +1,4 @@
+import { DecimalPipe } from '@angular/common';
 import { ChangeDetectionStrategy, Component, OnInit, inject, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
@@ -10,6 +11,7 @@ import { MatIconModule } from '@angular/material/icon';
 import { MatProgressBarModule } from '@angular/material/progress-bar';
 import { MatSelectModule } from '@angular/material/select';
 import { AuthService, InviteDetails } from '@core/auth/auth.service';
+import { CounselPage, CounselService } from '@core/services/counsel.service';
 import { isNativeApp } from '@core/platform/platform';
 import { problemMessage } from '@core/interceptors/error.interceptor';
 import { STRICT_EMAIL } from '../send-code-cooldown';
@@ -34,7 +36,7 @@ import {
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
-    ReactiveFormsModule, RouterLink, WhatsappLoginComponent,
+    DecimalPipe, ReactiveFormsModule, RouterLink, WhatsappLoginComponent,
     MatFormFieldModule, MatInputModule, MatButtonModule, MatCheckboxModule,
     MatIconModule, MatProgressBarModule, MatSelectModule, PasswordStrengthComponent, TPipe,
   ],
@@ -60,6 +62,10 @@ export class RegisterComponent implements OnInit {
   protected readonly invite = signal<InviteDetails | null>(null);
   /** "Continue with Google": web only (the app cannot receive the redirect yet). */
   protected readonly googleAvailable = signal(false);
+  /** Set when the visitor came from a public counsel page's "Claim this page" (?claim=<page id>). */
+  protected readonly claiming = signal<CounselPage | null>(null);
+  private readonly counsel = inject(CounselService);
+  private claimPageId: string | null = null;
 
   protected readonly form = this.fb.nonNullable.group({
     firm: [false],
@@ -87,6 +93,17 @@ export class RegisterComponent implements OnInit {
     // From an invitation email's join link: the join is counted against that invitation.
     this.inviteToken = (this.route.snapshot.queryParamMap.get('invite') || '').slice(0, 64) || null;
     if (this.inviteToken) void this.prefillFromInvite(this.inviteToken);
+    // From a public counsel page: show what is being claimed and send the page id with the registration.
+    const claim = this.route.snapshot.queryParamMap.get('claim') || '';
+    if (/^[0-9a-f-]{36}$/i.test(claim)) {
+      this.claimPageId = claim;
+      firstValueFrom(this.counsel.page(claim)).then(p => {
+        this.claiming.set(p);
+        if (!this.form.controls.full_name.value) this.form.patchValue({ full_name: p.name, professional_role: 'advocate', court: p.court_short });
+        this.useEmail.set(true);
+        countStep('claim_started');
+      }).catch(() => { this.claimPageId = null; });
+    }
     if (!isNativeApp()) {
       firstValueFrom(this.auth.ssoProviders())
         .then(list => this.googleAvailable.set(list.some(p => p.name === 'google')))
@@ -181,6 +198,7 @@ export class RegisterComponent implements OnInit {
         city: values.city.trim() || undefined,
         court: values.court.trim() || undefined,
         invite_token: this.inviteToken ?? undefined,
+        claim_page_id: this.claimPageId ?? undefined,
         password: values.password,
         // The guided sample workspace is for practice tools; a firm sets that up.
         add_sample_data: values.firm && values.add_sample_data,

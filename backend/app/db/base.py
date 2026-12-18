@@ -109,6 +109,7 @@ from app.modules.courts.models import CourtCauseList
 from app.modules.research.daily_models import DailyOrder, DailyOrderEmail, DailyOrderSubscription
 from app.modules.research.models import CaseCitation, Judgment, JudgmentAlias
 from app.modules.support.models import PlatformAdminAction, SupportTicket, SupportTicketMessage
+from app.modules.counsel.models import CounselPage, CounselRequest
 from app.modules.signing.models import SignatureEnvelope, SignatureEvent, SignatureStep
 from app.modules.profile.models import (
     BarVerificationRequest,
@@ -223,6 +224,8 @@ __all__ = [
     "ApiKey",
     "SupportTicket",
     "SupportTicketMessage",
+    "CounselPage",
+    "CounselRequest",
     "PlatformAdminAction",
     "SignatureEnvelope",
     "SignatureStep",

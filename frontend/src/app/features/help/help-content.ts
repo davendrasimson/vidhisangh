@@ -462,6 +462,7 @@ export const HELP_TOPICS: HelpTopic[] = [
     "summary": "Manage your professional identity.",
     "steps": [
       "Open My Profile from the account menu and review your details.",
+      "Under Your court record, find your name as the court spells it and press This is me: the public page of your recorded appearances (vidhisangh.com/advocates/…) then links to your profile. A claim whose name differs from the court's spelling waits for review.",
       "Under Digital visiting card, choose Show QR or vCard."
     ],
     "tip": "Your digital visiting card is generated from your professional details; update them before sharing it.",

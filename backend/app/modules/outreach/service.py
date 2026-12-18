@@ -185,6 +185,35 @@ async def court_context(session: AsyncSession, court: str | None) -> dict:
     return out
 
 
+async def page_for(session: AsyncSession, contact: OutreachContact | None):  # noqa: ANN201
+    """The visible counsel page the contact's roll name matched (nightly `counsel.index.match_contacts`), or None."""
+    if contact is None or contact.counsel_page_id is None:
+        return None
+    from app.modules.counsel.models import CounselPage
+
+    page = await session.get(CounselPage, contact.counsel_page_id)
+    return page if page is not None and page.visible else None
+
+
+async def page_context(session: AsyncSession, contact: OutreachContact) -> dict:
+    """What the invitation says about the contact's own court record ("312 orders name you as counsel")."""
+    page = await page_for(session, contact)
+    if page is None:
+        return {}
+    from app.modules.counsel.names import court_short
+    from app.modules.counsel.service import page_url
+
+    return {"page": {
+        "id": str(page.id), "name": page.name, "court_short": court_short(page.court), "appearances": page.appearances,
+        "first_year": page.first_date.year if page.first_date else None,
+        "last_date": page.last_date.strftime("%d/%m/%Y") if page.last_date else None, "url": page_url(page),
+    }}
+
+
+async def invitation_context(session: AsyncSession, contact: OutreachContact) -> dict:
+    return {**await court_context(session, contact.court), **await page_context(session, contact)}
+
+
 def message_for(contact: OutreachContact, **context) -> OutreachMessage:
     subject, text, html = invitation.build(name=contact.name, source=contact.source, token=contact.token, **context)
     return OutreachMessage(
@@ -278,7 +307,7 @@ async def send_batch(
             report["skipped"] += 1
         else:
             try:
-                await sender.send(message_for(contact, **await court_context(session, contact.court)))
+                await sender.send(message_for(contact, **await invitation_context(session, contact)))
             except RecipientRefused as exc:
                 contact.status, contact.last_error = OutreachStatus.BOUNCED, str(exc)[:500]
                 await _suppress(session, contact.email, "bounced")
@@ -611,7 +640,7 @@ async def send_reminders(
             await session.commit()
             continue
         subject, text, html = invitation.build_reminder(
-            name=contact.name, source=contact.source, token=contact.token, **await court_context(session, contact.court))
+            name=contact.name, source=contact.source, token=contact.token, **await invitation_context(session, contact))
         row = OutreachFollowUp(contact_id=contact.id, channel="email", kind="reminder", subject=subject, body=text, sent_at=now)
         session.add(row)
         await session.flush()  # claimed before sending, so a crash never reminds twice

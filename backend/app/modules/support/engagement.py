@@ -7,20 +7,28 @@ owner's inbox every week, this week against the week before, so each change can 
 
 from __future__ import annotations
 
+import shutil
 from datetime import UTC, datetime, timedelta
+from pathlib import Path
 
-from sqlalchemy import and_, func, or_, select
+from sqlalchemy import func, or_, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.channels import ChannelMessage
 from app.core.config import settings
 from app.modules.brief.models import DailyBriefSend
+from app.modules.counsel.models import CounselPage, CounselRequest, PageStatus, RequestKind, RequestStatus
 from app.modules.identity.models import RefreshToken, User
 from app.modules.network.models import Comment, Connection, ConnectionStatus, OfficialPost, Post
 from app.modules.outreach.models import OutreachContact
 from app.modules.profile.models import BarVerificationRequest, VerificationStatus
 
 WEEK = timedelta(days=7)
+# Where the nightly dump lands (backup-db.sh). The report reads only the newest file's date and the disk, so the
+# owner sees a stale backup or a filling disk here too: the nightly failure alerts went unread for two months
+# (19 Oct to 17 Dec 2026) while the disk sat at 99%.
+BACKUP_DIR = Path("/opt/vidhisangh/backups/db")
+BACKUP_STALE = timedelta(hours=30)
 
 
 def _utc(value: datetime | None) -> datetime | None:
@@ -80,6 +88,8 @@ async def totals(session: AsyncSession) -> dict[str, int]:
     pending = select(BarVerificationRequest.id).where(BarVerificationRequest.status == VerificationStatus.PENDING,
                                                       BarVerificationRequest.deleted_at.is_(None))
     waiting = select(Connection.id).where(Connection.deleted_at.is_(None), Connection.status == ConnectionStatus.PENDING)
+    live_pages = (CounselPage.status == PageStatus.LISTED, CounselPage.appearances > 0, CounselPage.deleted_at.is_(None))
+    open_requests = (CounselRequest.status == RequestStatus.PENDING, CounselRequest.deleted_at.is_(None))
     return {
         "members": await _count(session, all_members),
         "confirmed": await _count(session, confirmed),
@@ -87,14 +97,38 @@ async def totals(session: AsyncSession) -> dict[str, int]:
         "with_photo": await _count(session, with_photo),
         "verifications_pending": await _count(session, pending),
         "connections_waiting": await _count(session, waiting),
+        "counsel_pages": await _count(session, select(CounselPage.id).where(*live_pages)),
+        "counsel_claimed": await _count(session, select(CounselPage.id).where(*live_pages, CounselPage.claimed_by_user_id.is_not(None))),
+        "counsel_claims_waiting": await _count(session, select(CounselRequest.id).where(*open_requests, CounselRequest.kind == RequestKind.CLAIM)),
+        "counsel_removals_waiting": await _count(session, select(CounselRequest.id).where(*open_requests, CounselRequest.kind == RequestKind.REMOVAL)),
     }
+
+
+def ops_status(now: datetime | None = None, backup_dir: Path | None = None) -> dict:
+    """The newest nightly dump's age and the disk, read from the file system (the report runs on the server)."""
+    now = now or datetime.now(UTC)
+    folder = backup_dir or BACKUP_DIR
+    newest: datetime | None = None
+    try:
+        for entry in folder.iterdir():
+            if entry.is_file() and ".dump." in entry.name and not entry.name.endswith(".sha256"):
+                stamp = datetime.fromtimestamp(entry.stat().st_mtime, UTC)
+                newest = stamp if newest is None or stamp > newest else newest
+    except OSError:
+        pass
+    try:
+        usage = shutil.disk_usage(str(folder if folder.exists() else Path("/")))
+        disk = {"free_gb": round(usage.free / 1e9, 1), "used_pct": round(100 * usage.used / usage.total)}
+    except OSError:
+        disk = {"free_gb": None, "used_pct": None}
+    return {"backup_at": newest, "backup_stale": newest is None or now - newest > BACKUP_STALE, **disk}
 
 
 async def compute(session: AsyncSession, now: datetime | None = None) -> dict:
     now = now or datetime.now(UTC)
     this_week = await window(session, now - WEEK, now)
     last_week = await window(session, now - 2 * WEEK, now - WEEK)
-    return {"as_of": now, "totals": await totals(session), "this_week": this_week, "last_week": last_week}
+    return {"as_of": now, "totals": await totals(session), "this_week": this_week, "last_week": last_week, "ops": ops_status(now)}
 
 
 def _pct(part: int, whole: int) -> str:
@@ -104,6 +138,15 @@ def _pct(part: int, whole: int) -> str:
 def _row(label: str, this: int, last: int) -> str:
     arrow = "▲" if this > last else ("▼" if this < last else "=")
     return f"{label}: {this} ({arrow} was {last})"
+
+
+def _ops_line(ops: dict) -> str:
+    at = ops.get("backup_at")
+    when = at.astimezone(UTC).strftime("%d/%m/%Y %H:%M UTC") if at else "no dump found"
+    warn = " ⚠ STALE: check `journalctl -u backup-db`." if ops.get("backup_stale") else ""
+    disk = (f"Disk {ops['used_pct']}% used, {ops['free_gb']} GB free" if ops.get("used_pct") is not None else "Disk: unknown")
+    disk += " ⚠ FILLING UP." if (ops.get("used_pct") or 0) >= 85 else "."
+    return f"Server: last database backup {when}.{warn} {disk}"
 
 
 def render(stats: dict) -> ChannelMessage:
@@ -138,6 +181,9 @@ def render(stats: dict) -> ChannelMessage:
             _row("clicked", w["invitations_clicked"], p["invitations_clicked"]),
             _row("joined", w["invitations_joined"], p["invitations_joined"]),
         ]) + f". Finish-setting-up reminders sent: {w['verification_reminders']}.",
+        f"Counsel pages: {t['counsel_pages']:,} live, {t['counsel_claimed']} claimed by members; "
+        f"{t['counsel_claims_waiting']} claims and {t['counsel_removals_waiting']} removal requests waiting for you.",
+        _ops_line(stats.get("ops") or {}),
     ]
     text, html = _shell(greeting="Good morning,", paragraphs=paragraphs,
                         buttons=[("Open Platform Admin", f"{base_url()}/platform-admin")],

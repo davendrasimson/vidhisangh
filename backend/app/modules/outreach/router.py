@@ -54,10 +54,16 @@ PIXEL = (b"GIF89a\x01\x00\x01\x00\x80\x00\x00\x00\x00\x00\xff\xff\xff!\xf9\x04\x
 
 
 @router.get("/outreach/j/{token}", status_code=302, summary="The email's join link: records the click, then opens sign-up")
-async def join_link(token: str, session: AuthSessionDep) -> Response:
-    """Unknown tokens still land on sign-up (without attribution), so an old or mangled link never dead-ends."""
+async def join_link(token: str, session: AuthSessionDep, to: str | None = Query(None, max_length=10)) -> Response:
+    """Unknown tokens still land on sign-up (without attribution), so an old or mangled link never dead-ends.
+    When the contact's roll name matched a counsel page, sign-up carries the claim; `?to=page` opens the page
+    itself first (its Claim button carries the invitation on)."""
     contact = await service.record_click(session, token)
-    url = invitation.register_url(contact.token if contact is not None else None)
+    page = await service.page_for(session, contact)
+    if to == "page" and page is not None and contact is not None:
+        url = f"{settings.PUBLIC_APP_URL.rstrip('/')}{page.path}?invite={contact.token}"
+    else:
+        url = invitation.register_url(contact.token if contact is not None else None, claim=page.id if page is not None else None)
     return Response(status_code=status.HTTP_302_FOUND, headers={"Location": url, **NO_STORE})
 
 

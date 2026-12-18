@@ -95,6 +95,10 @@ that file is the to-do list and the owner of every deferred decision. Short
 version:
 
 **Needs the owner's input or an external service (not code)**
+0. **Backups.** The nightly dump failed every night from 19 Oct to 17 Dec 2026 (disk full of old dumps; the
+   prune ran after the dump and so never ran). Fixed 17 Dec: see DEPLOYMENT "Incident, 19 Oct–17 Dec 2026". The
+   Monday report now shows the dump's age and the disk. There is still **no off-host copy** (`BACKUP_S3_URI` unset),
+   and the nightly failure alerts (`VS_SECURITY_ALERT_EMAIL`) were not acted on: check that address is read.
 1. Off-host backups are pulled nightly to the owner's local machine and encrypted
    with an `age` identity that does not exist on production. See
    [BACKUP_RESTORE_TEST_2026-09-27.md](BACKUP_RESTORE_TEST_2026-09-27.md). Add a

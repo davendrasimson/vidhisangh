@@ -56,6 +56,9 @@ class OutreachContact(AuditedBase):
     opened_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
     clicked_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
     complained_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    # The public counsel page the contact's roll name matched in their court (nightly, migration 0098): the
+    # invitation then says "your orders are already here" and the join link carries the claim.
+    counsel_page_id: Mapped[uuid.UUID | None] = mapped_column(Uuid(as_uuid=True), nullable=True, index=True)
 
 
 class OutreachSuppression(AuditedBase):

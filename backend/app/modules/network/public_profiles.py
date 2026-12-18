@@ -120,6 +120,16 @@ async def public_profile(handle: str, session: AsyncSession = Depends(get_auth_s
                    _chips("Languages", _list(profile.languages))]
     if profile and "education" in groups:
         blocks.append(_chips("Education", _list(profile.education)))
+    # Court record the member has claimed (counsel pages): public court data, so it needs no further consent.
+    from app.modules.counsel.models import CounselPage, PageStatus
+    from app.modules.counsel.names import court_short
+    claimed = (await session.scalars(select(CounselPage).where(
+        CounselPage.claimed_by_user_id == identity.user_id, CounselPage.status == PageStatus.LISTED,
+        CounselPage.appearances > 0, CounselPage.deleted_at.is_(None)).order_by(CounselPage.appearances.desc()))).all()
+    if claimed:
+        blocks.append('<section class="block"><h2>Court record</h2>' + "".join(
+            f'<p><a href="{p.path}">{p.appearances:,} published orders and judgments of the {escape(court_short(p.court))}</a> '
+            f'name {escape(p.name)} as counsel.</p>' for p in claimed) + "</section>")
 
     path = f"/in/{identity.public_handle}/"
     share = escape(f"https://wa.me/?text={_quote(f'{name} on VidhiSangh: {SITE}{path}')}")

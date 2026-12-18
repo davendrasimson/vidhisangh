@@ -12,7 +12,9 @@
 #       absent, openssl aes-256-cbc/pbkdf2 with the key file. The plaintext
 #       dump lives only in a private tmp dir and is shredded on exit.
 #    3. tar + encrypt the document store (VS_STORAGE_DIR) and .secrets.
-#    4. Prune local copies older than RETENTION_DAYS (30).
+#    4. (Pruning of copies older than RETENTION_DAYS (30) runs FIRST, as step 0,
+#       keeping the newest KEEP_MIN (3) dumps whatever their age, and the run
+#       stops early when the disk has no room for one more dump.)
 #    5. Optional off-host copy with rclone when BACKUP_S3_URI is set.
 #
 #  Runs from backup-db.service (User=root — the ONE sanctioned superuser
@@ -50,6 +52,33 @@ die() { log "ERROR: $*"; exit 1; }
 
 mkdir -p "$DB_OUT" "$FILES_OUT"
 [ -r "$BACKUP_KEY_FILE" ] || [ -r "$AGE_RECIPIENTS" ] || die "no encryption key: create $BACKUP_KEY_FILE (0600) or $AGE_RECIPIENTS"
+
+# ── 0. Prune FIRST, then check the room ─────────────────────────────
+# Until 17 Dec 2026 the prune ran after the dump: when the disk filled (24 nightly dumps of 2.2 GB) the dump
+# failed and the prune never ran, so the failure repeated every night for two months. Now the old copies go
+# before the new one is written, the newest KEEP_MIN dumps survive whatever their age, and a disk without room
+# for one more dump stops with a clear message instead of a pg_dump error.
+KEEP_MIN="${KEEP_MIN:-3}"
+prune() {
+  local n=0 f keep
+  # Database dumps: the newest KEEP_MIN stay whatever their age; of the rest, those older than the retention go.
+  local -a all=()
+  mapfile -t all < <(find "$DB_OUT" -maxdepth 1 -type f \( -name "*.dump.age" -o -name "*.dump.enc" \) -printf '%T@ %p\n' | sort -n | cut -d' ' -f2-)
+  keep=$(( ${#all[@]} > KEEP_MIN ? ${#all[@]} - KEEP_MIN : 0 ))
+  for f in "${all[@]:0:$keep}"; do
+    if [ -n "$(find "$f" -mtime +"$RETENTION_DAYS" 2>/dev/null)" ]; then
+      rm -f -- "$f" "$f.sha256"; n=$((n + 2))
+    fi
+  done
+  # Document and secrets archives: plain retention (small files).
+  n=$((n + $(find "$FILES_OUT" -maxdepth 1 -type f \( -name "*.age" -o -name "*.enc" -o -name "*.sha256" \) -mtime +"$RETENTION_DAYS" -print -delete | wc -l)))
+  log "pruned $n file(s) older than $RETENTION_DAYS days (newest $KEEP_MIN dumps always kept)"
+}
+prune
+LAST_DUMP="$(find "$DB_OUT" -maxdepth 1 -type f \( -name "*.dump.age" -o -name "*.dump.enc" \) -printf '%s\n' 2>/dev/null | sort -n | tail -1)"
+NEED_KB=$(( (${LAST_DUMP:-2500000000} * 3 / 2 + 1073741824) / 1024 ))   # 1.5 × the last dump (plaintext + encrypted) + 1 GiB
+FREE_KB="$(df -Pk "$BACKUP_DIR" | awk 'NR==2 {print $4}')"
+[ "$FREE_KB" -ge "$NEED_KB" ] || die "only $((FREE_KB / 1024)) MiB free under $BACKUP_DIR, need $((NEED_KB / 1024)) MiB for one more dump: free space or lower RETENTION_DAYS"
 
 # ── Encryption: age with a recipients file (preferred), else openssl + key file ──
 # age is asymmetric: the host only holds PUBLIC keys, so a compromised host
@@ -117,9 +146,7 @@ if [ -d "$SECRETS_DIR" ]; then
   log "secrets → $SEC_FINAL"
 fi
 
-# ── 4. Prune ─────────────────────────────────────────────────────────
-PRUNED=$(find "$DB_OUT" "$FILES_OUT" -type f \( -name "*$ENC_EXT" -o -name "*.sha256" -o -name "*.enc" -o -name "*.age" \) -mtime +"$RETENTION_DAYS" -print -delete | wc -l)
-log "pruned $PRUNED file(s) older than $RETENTION_DAYS days"
+# ── 4. (Pruning now happens first; see step 0.) ─────────────────────
 
 # ── 5. Off-host copy (optional) ──────────────────────────────────────
 if [ -n "${BACKUP_S3_URI:-}" ]; then

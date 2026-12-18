@@ -34,10 +34,17 @@ def join_url(token: str) -> str:
     return f"{_app_url()}/api/v1/outreach/j/{token}"
 
 
-def register_url(token: str | None) -> str:
-    """Where the join link lands: sign-up, carrying the token so the join is attributed."""
+def register_url(token: str | None, claim: object | None = None) -> str:
+    """Where the join link lands: sign-up, carrying the token so the join is attributed (and the counsel page
+    to claim, when the contact's roll name matched one)."""
     invite = f"invite={token}&" if token else ""
-    return f"{_app_url()}/auth/register?{invite}utm_source=invitation&utm_medium=email"
+    claiming = f"claim={claim}&" if claim else ""
+    return f"{_app_url()}/auth/register?{invite}{claiming}utm_source=invitation&utm_medium=email"
+
+
+def page_join_url(token: str) -> str:
+    """The join link that opens the contact's own counsel page first (click recorded), with the claim one tap away."""
+    return f"{join_url(token)}?to=page"
 
 
 def open_pixel_url(token: str) -> str:
@@ -57,10 +64,13 @@ def _short_court(court: str) -> str:
     return court.strip().split(", Lucknow")[0].strip()
 
 
-def subject_for(court: str | None, colleagues: int = 0) -> str:
+def subject_for(court: str | None, colleagues: int = 0, page: dict | None = None) -> str:
     """Short and specific (22 Nov 2026; the old 90-character brand-first subject opened at 13%):
     'Your colleagues at the Allahabad High Court are on VidhiSangh' once a few have joined, else
-    'For advocates of the Allahabad High Court: VidhiSangh, free'."""
+    'For advocates of the Allahabad High Court: VidhiSangh, free'. With a matched counsel page (17 Dec 2026):
+    '312 Allahabad High Court orders name you as counsel'."""
+    if page:
+        return f"{page['appearances']:,} {page['court_short']} orders name you as counsel"[:78]
     if not court or not court.strip():
         return "An invitation to VidhiSangh, India's free legal network"
     c = _short_court(court)
@@ -94,27 +104,49 @@ def apps_html() -> str:
             f'<a href="{e(APP_STORE_URL)}" style="color:#215dcc;">iPhone and iPad</a></p>')
 
 
+def page_lines(page: dict) -> tuple[str, str]:
+    """The two sentences of a "your orders are already here" invitation: what the court record shows, and what
+    claiming does. The name is as the court recorded it, so the wording never asserts it is the reader."""
+    span = (f" from {page['first_year']} to {page['last_date']}" if page.get("first_year") and page.get("last_date")
+            and not str(page["last_date"]).endswith(str(page["first_year"])) else "")
+    shows = (f"VidhiSangh has indexed the {page['court_short']}'s published orders and judgments. {page['appearances']:,} of them"
+             f"{span} record {page['name']} as counsel. They are listed, free and in public, on a page under that name.")
+    claim = ("If that is you, claim the page: it takes a minute (your name and email are already filled in), and the page then "
+             "links to your VidhiSangh profile, where colleagues from your court can find you. If the page should not exist, "
+             "say so on the page itself and it comes down at once.")
+    return shows, claim
+
+
 def build(*, name: str | None, source: str, token: str, court: str | None = None, colleagues: int = 0,
-          group_name: str | None = None, group_url: str | None = None) -> tuple[str, str, str]:
+          group_name: str | None = None, group_url: str | None = None, page: dict | None = None) -> tuple[str, str, str]:
     """(subject, text, html) for one contact. `court` and `colleagues` add the "already here" line; `group_*`
-    name the court's community group to join."""
+    name the court's community group to join; `page` (the counsel page the roll name matched) makes the mail
+    about the reader's own court record, with the page as the first button."""
     greeting = f"Dear {name.strip()}," if name and name.strip() else "Dear Colleague,"
     join, unsub = join_url(token), unsubscribe_url(token)
     sender = settings.OUTREACH_SENDER_LINE
-    subject = subject_for(court, colleagues)
+    subject = subject_for(court, colleagues, page)
     here = court_line(court, colleagues)
     here_text = f"{here}\n\n" if here else ""
     group_text = f"Your colleagues gather in the {group_name} group: {group_url}\n\n" if group_name and group_url else ""
     points_text = "\n".join(f"• {lead} {rest}" for lead, rest in POINTS)
 
-    first = (name or "").strip().split(" ")
     court_short = _short_court(court) if court and court.strip() else None
     where = f" at the {court_short}" if court_short else ""
+    intro = f"VidhiSangh is a free network for India's legal fraternity, and advocates{where} are joining it. I would like you to be among them."
+    button, button_url, join_line = "Join VidhiSangh, free", join, "Join in one minute (your name and email are already filled in):"
+    page_text = ""
+    if page:
+        shows, claim = page_lines(page)
+        intro = shows
+        button, button_url = "See my page and claim it", page_join_url(token)
+        page_text = f"{button}: {button_url}\n(The page itself: {page['url']})\n\n{claim}\n\n"
+        join_line = "Or join without the page, in one minute:"
     text = f"""{greeting}
 
-VidhiSangh is a free network for India's legal fraternity, and advocates{where} are joining it. I would like you to be among them.
+{intro}
 
-{here_text}Join in one minute (your name and email are already filled in):
+{page_text}{here_text}{join_line}
 {join}
 
 What members use it for:
@@ -155,12 +187,12 @@ Unsubscribe: {unsub}
   </td></tr>
   <tr><td style="padding:28px 28px 8px;">
     <p style="margin:0 0 14px;font-size:16px;line-height:24px;color:#111827;">{e(greeting)}</p>
-    <p style="margin:0 0 16px;font-size:15px;line-height:24px;color:#1f2937;"><strong>VidhiSangh</strong> is a free network for India's legal fraternity, and advocates{e(where)} are joining it. I would like you to be among them.</p>
+    {_intro_html(intro, page)}
     {f'<p style="margin:0 0 16px;font-size:15px;line-height:24px;color:#1f2937;"><strong>{e(here)}</strong></p>' if here else ''}
     <table role="presentation" cellpadding="0" cellspacing="0" style="margin:6px 0 10px;"><tr><td style="border-radius:999px;background:#215dcc;">
-      <a href="{e(join)}" style="display:inline-block;padding:13px 28px;font-size:16px;font-weight:bold;color:#ffffff;text-decoration:none;border-radius:999px;">Join VidhiSangh, free</a>
+      <a href="{e(button_url)}" style="display:inline-block;padding:13px 28px;font-size:16px;font-weight:bold;color:#ffffff;text-decoration:none;border-radius:999px;">{e(button)}</a>
     </td></tr></table>
-    <p style="margin:0 0 18px;font-size:14px;line-height:22px;color:#4b5563;">One minute: your name and email are already filled in; choose a password.</p>
+    <p style="margin:0 0 18px;font-size:14px;line-height:22px;color:#4b5563;">{'Or <a href="' + e(join) + '" style="color:#215dcc;">join without the page</a>, in one minute: your name and email are already filled in.' if page else 'One minute: your name and email are already filled in; choose a password.'}</p>
     <p style="margin:0 0 6px;font-size:15px;line-height:24px;color:#1f2937;">What members use it for:</p>
     <table role="presentation" cellpadding="0" cellspacing="0" style="margin:0 0 14px;">{bullets}</table>
     <p style="margin:0 0 18px;font-size:14px;line-height:22px;color:#4b5563;">{e(ALSO_FREE)}</p>
@@ -179,6 +211,18 @@ Unsubscribe: {unsub}
 <img src="{e(open_pixel_url(token))}" width="1" height="1" alt="." style="display:block;border:0;">
 </body></html>"""
     return subject, text, body
+
+
+def _intro_html(intro: str, page: dict | None) -> str:
+    e = html.escape
+    if not page:
+        return (f'<p style="margin:0 0 16px;font-size:15px;line-height:24px;color:#1f2937;"><strong>VidhiSangh</strong>'
+                f'{e(intro.removeprefix("VidhiSangh"))}</p>')
+    shows, claim = page_lines(page)
+    return (f'<p style="margin:0 0 12px;font-size:15px;line-height:24px;color:#1f2937;">{e(shows)}</p>'
+            f'<p style="margin:0 0 12px;font-size:15px;line-height:24px;"><a href="{e(page["url"])}" style="color:#215dcc;font-weight:bold;">'
+            f'{e(page["name"])}, {e(page["court_short"])}: {page["appearances"]:,} orders on record</a></p>'
+            f'<p style="margin:0 0 16px;font-size:15px;line-height:24px;color:#1f2937;">{e(claim)}</p>')
 
 
 # ── Follow-ups (22 November 2026) ───────────────────────────────────────
@@ -217,18 +261,22 @@ def _greeting(name: str | None) -> str:
 
 
 def build_reminder(*, name: str | None, source: str, token: str, court: str | None = None, colleagues: int = 0,
-                   **_: object) -> tuple[str, str, str]:
+                   page: dict | None = None, **_: object) -> tuple[str, str, str]:
     """The one reminder, a week after an invitation that was opened but not followed."""
     c = _short_court(court) if court and court.strip() else None
     subject = (f"A reminder: your colleagues at the {c} are on VidhiSangh" if c and colleagues >= 3
                else f"A reminder about VidhiSangh, free for advocates{(' of the ' + c) if c else ''}")[:78]
+    if page:
+        subject = f"A reminder: {page['appearances']:,} {page['court_short']} orders name you as counsel"[:78]
     here = court_line(court, colleagues)
     paragraphs = [
         "A week ago I invited you to VidhiSangh, the free professional network for India's legal fraternity. In case it went unseen, here it is again.",
+        *([f"{page_lines(page)[0]} {page['url']}"] if page else []),
         *( [here] if here else [] ),
         "Your name and email are already filled in; joining takes a minute and costs nothing. If it is not for you, ignore this and you will not hear from me again.",
     ]
-    text, body = _shell(greeting=_greeting(name), paragraphs=paragraphs, join=join_url(token), button="Join VidhiSangh, free",
+    text, body = _shell(greeting=_greeting(name), paragraphs=paragraphs, join=page_join_url(token) if page else join_url(token),
+                        button="See my page and claim it" if page else "Join VidhiSangh, free",
                         unsub=unsubscribe_url(token), source=source)
     return subject, text, body
 

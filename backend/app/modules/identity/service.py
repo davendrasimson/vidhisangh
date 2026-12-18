@@ -254,6 +254,7 @@ class AuthService:
                 raise RuntimeError("Storage is required when sample data is requested.")
             await SampleDataService(self.session, tenant.id, user.id, sample_storage).create()
 
+        contact = None
         if user.email or data.invite_token:
             from app.modules.outreach.service import mark_joined, mark_joined_by_token
 
@@ -282,6 +283,20 @@ class AuthService:
                     and user.email and contact.email == user.email and not user.is_email_verified):
                 user.is_email_verified = True
                 self._audit(user, "auth.email_verified", "Email address verified by the invitation link")
+
+        if data.claim_page_id:
+            # "Claim this page" on a public counsel page. Approved at once when the names match or the invitation's
+            # roll name matched this page; otherwise the owner reviews. A bad id must never fail the sign-up.
+            from app.modules.counsel.service import CounselService
+
+            try:
+                page = await CounselService(self.session).page(data.claim_page_id)
+                if page is not None and page.visible:
+                    via_invite = contact is not None and contact.counsel_page_id == page.id
+                    req = await CounselService(self.session).claim(page, user, via_invite=via_invite)
+                    self._audit(user, "counsel.page_claimed", f"Claimed counsel page {page.name}, {page.court} ({req.status})")
+            except Exception as exc:  # noqa: BLE001
+                log.warning("counsel_claim_at_signup_failed", error=type(exc).__name__)
 
         log.info("tenant_registered", tenant_id=str(tenant.id), user_id=str(user.id))
         self._audit(user, "auth.registered", f"Registered organisation {tenant.name}", meta={"ip": ip})

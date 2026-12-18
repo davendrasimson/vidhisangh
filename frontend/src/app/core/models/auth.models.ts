@@ -31,6 +31,8 @@ export interface RegisterRequest {
   court?: string | null;
   /** From an invitation email's join link (?invite=); attributes the join to that invitation. */
   invite_token?: string | null;
+  /** From a public counsel page's "Claim this page" (?claim=): links the page to the new member. */
+  claim_page_id?: string | null;
 }
 
 export interface LoginRequest {

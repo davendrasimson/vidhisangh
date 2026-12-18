@@ -55,6 +55,15 @@ went out; the mail-tester check is repeatable from the server (send one `message
 test address through the job's SMTP credential).
 
 ## Rules the system enforces
+- **"Your orders are already here" (17 Dec 2026, migration `0098`)**: the nightly `vidhisangh-counsel-index` job builds a
+  public page per advocate name per court from the judgment corpus (`/advocates/<court>/<name>/`, see PROJECT_STATUS
+  "Counsel pages") and links each queued or sent contact whose roll name matches a page in their court
+  (`outreach_contacts.counsel_page_id`; `index.match_contacts`). For those contacts the invitation and the reminder change:
+  subject "312 Allahabad High Court orders name you as counsel", first paragraph "… record Ramakar Shukla as counsel. If that
+  is you, claim the page …", first button *See my page and claim it* (`/api/v1/outreach/j/<token>?to=page`, click recorded,
+  lands on the page with `?invite=`), and the plain join link carries `claim=<page id>` so sign-up links the page at once.
+  The wording never asserts the reader is that person (common names cover several advocates). A removal request clears
+  the link on every contact, so no later mail names a hidden page.
 - **One invitation per address, plus one reminder** (owner, 22 Nov 2026): a week after an invitation that was
   opened but not followed, one reminder goes out (`service.send_reminders`, first thing in the daily job, within the
   same daily number and at most a third of it; recorded in `outreach_followups`, kind `reminder`, never twice). Nothing more is automatic.

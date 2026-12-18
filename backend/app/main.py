@@ -167,6 +167,10 @@ def create_app() -> FastAPI:
     from app.modules.courts.public_pages import router as public_courts_router
 
     app.include_router(public_courts_router)
+    # ... and /advocates/<court>/<name>/ counsel pages from the judgment corpus (claimable court record).
+    from app.modules.counsel.public_pages import router as public_counsel_router
+
+    app.include_router(public_counsel_router)
 
     # ── Metrics (Prometheus scrape target) ──────────────────────────
     app.mount("/metrics", _metrics_app())

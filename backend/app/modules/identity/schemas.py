@@ -51,6 +51,9 @@ class RegisterRequest(BaseModel):
     # From an invitation email's join link (?invite=): the join is attributed to that invitation even
     # when the member signs up with another address. Unknown tokens are ignored.
     invite_token: str | None = Field(default=None, max_length=64)
+    # From a public counsel page's "Claim this page" (?claim=): the page is linked to the new member when the
+    # names match (or the invitation's roll name matched), else it waits for the owner. Unknown ids are ignored.
+    claim_page_id: uuid.UUID | None = None
 
     @field_validator("professional_role")
     @classmethod

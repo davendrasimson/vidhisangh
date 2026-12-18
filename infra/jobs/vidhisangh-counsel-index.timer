@@ -1,0 +1,10 @@
+[Unit]
+Description=Rebuild the counsel pages nightly at 03:00 IST (after the day's judgment imports, before the morning invitations)
+
+[Timer]
+OnCalendar=*-*-* 21:30:00 UTC
+RandomizedDelaySec=600
+Persistent=true
+
+[Install]
+WantedBy=timers.target
