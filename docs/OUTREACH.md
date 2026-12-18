@@ -62,6 +62,9 @@ test address through the job's SMTP credential).
   subject "312 Allahabad High Court orders name you as counsel", first paragraph "… record Ramakar Shukla as counsel. If that
   is you, claim the page …", first button *See my page and claim it* (`/api/v1/outreach/j/<token>?to=page`, click recorded,
   lands on the page with `?invite=`), and the plain join link carries `claim=<page id>` so sign-up links the page at once.
+  Live since 18 Dec 2026: 15,565 of the 20,046 queued or sent Allahabad contacts (78%) are linked to a page — 19,246 across
+  all courts — so from the next sending day the Allahabad invitations go out personalised (first queued example rendered
+  read-only: "1,390 Allahabad High Court orders name you as counsel").
   The wording never asserts the reader is that person (common names cover several advocates). A removal request clears
   the link on every contact, so no later mail names a hidden page.
 - **One invitation per address, plus one reminder** (owner, 22 Nov 2026): a week after an invitation that was

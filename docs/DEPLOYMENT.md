@@ -969,9 +969,12 @@ read from `/opt/vidhisangh/backups/db` and `shutil.disk_usage` on the host.
 
 ## Counsel pages (18 December 2026)
 `vidhisangh-counsel-index.timer` (21:30 UTC = 03:00 IST, `Nice=10`, idle I/O) runs `python -m app.scripts.counsel_index`:
-rebuilds `counsel_pages` from the judgment corpus (PostgreSQL aggregate over the advocate columns, several minutes
-for 5.9 M rows) and links invitation contacts to their page (`--contacts-only` does just that part). Install like the
-other units; the first build was run by hand as a transient unit. nginx: `location = /advocates` (301), `location
+rebuilds `counsel_pages` from the judgment corpus (one PostgreSQL pass over the 16 GB `judgments` table unnesting both
+advocate columns, several minutes for 5.9 M rows) and links invitation contacts to their page (`--contacts-only` does
+just that part). The aggregate runs under `SET LOCAL statement_timeout = 0` and `work_mem = '512MB'`: the first
+production run was cancelled by the app's 30 s `DB_STATEMENT_TIMEOUT_MS` (asyncpg `QueryCanceledError`), so any new
+long job must do the same. Install like the other units; the first build was run by hand as a transient unit
+(`systemd-run --wait --uid=ubuntu -p EnvironmentFile=/opt/vidhisangh/backend/.env …`). nginx: `location = /advocates` (301), `location
 /advocates/` and `location ~ ^/sitemap-advocates(-[a-z0-9-]+)?\.xml$` proxy to the API with the standard headers
 snippet (see `infra/nginx/vidhisangh.conf`); `frontend/public/robots.txt` lists `sitemap-advocates.xml`. The pages
 cache for an hour (`Cache-Control`), the search and removed pages not at all. The owner's approve/reject links in the
