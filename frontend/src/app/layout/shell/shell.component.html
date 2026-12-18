@@ -106,7 +106,8 @@
       <app-notifications-bell />
 
       <button mat-button [matMenuTriggerFor]="userMenu" (menuOpened)="loadAppVersion()" class="vs-userbtn" aria-label="Account menu">
-        <span class="vs-avatar">{{ initials() }}</span>
+        @if (user()?.avatar_url; as photo) { <img [src]="photo" alt="" class="vs-avatar object-cover" /> }
+        @else { <span class="vs-avatar">{{ initials() }}</span> }
         <span class="hidden md:inline">{{ user()?.full_name }}</span>
         <mat-icon class="material-icons-outlined vs-wide-only">expand_more</mat-icon>
       </button>

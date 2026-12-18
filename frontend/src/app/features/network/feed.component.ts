@@ -325,6 +325,8 @@ export class FeedComponent implements OnInit {
       this.linkPreview.set(null);
       this.lastPreviewUrl = null;
       this.dismissedUrls.clear();
+      // Phones: back to the one-line prompt, with the new post right below it.
+      if (this.compact()) this.composerOpen.set(false);
     } catch {
       /* handled */
     } finally {

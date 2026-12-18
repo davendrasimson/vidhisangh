@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component, OnInit, computed, inject, signal } from '@angular/core';
-import { DatePipe, DecimalPipe } from '@angular/common';
+import { DatePipe } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
@@ -77,7 +77,7 @@ export const QUICK_TOOLS = [
   selector: 'app-dashboard',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [MatIconModule, MatButtonModule, DatePipe, DecimalPipe, RouterLink, FormsModule, VsDateInputComponent, WhatsappUpdatesComponent],
+  imports: [MatIconModule, MatButtonModule, DatePipe, RouterLink, FormsModule, VsDateInputComponent, WhatsappUpdatesComponent],
   templateUrl: './dashboard.component.html',
   styleUrl: './dashboard.component.scss',
 })

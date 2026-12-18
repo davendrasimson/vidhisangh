@@ -12,7 +12,7 @@
   @if (view() === 'all' && compact() && !composerOpen()) {
     <section class="rounded-card bg-surface-raised border border-line shadow-card p-3 mb-4">
       <div class="flex items-center gap-3">
-        @if (auth.user()?.avatar_url; as photo) { <img [src]="photo" alt="" class="w-10 h-10 rounded-full object-cover shrink-0" /> }
+        @if (auth.user()?.avatar_url; as photo) { <img [src]="photo" alt="" class="vs-avatar-sm object-cover" /> }
         @else { <span class="vs-avatar-sm">{{ myInitials() }}</span> }
         <button type="button" class="vs-composer-prompt" (click)="openComposer()">Share an update, a judgment or a question…</button>
       </div>
@@ -28,7 +28,8 @@
   } @else if (view() === 'all') {
     <section class="rounded-card bg-surface-raised border border-line shadow-card p-4 mb-4">
       <div class="flex gap-3">
-        <span class="vs-avatar-sm hidden sm:inline-grid">{{ myInitials() }}</span>
+        @if (auth.user()?.avatar_url; as photo) { <img [src]="photo" alt="" class="vs-avatar-sm object-cover hidden sm:inline-grid" /> }
+        @else { <span class="vs-avatar-sm hidden sm:inline-grid">{{ myInitials() }}</span> }
         <div class="flex-1 min-w-0">
           <app-post-composer (changed)="onComposed($event)" />
           @if (taggedPeople().length) {
@@ -90,7 +91,8 @@
                 @for (person of directory(); track person.user_id) {
                   <button type="button" class="flex items-center gap-3 w-full py-1.5 text-left"
                           (click)="toggleTag(person)">
-                    <span class="vs-avatar-xs">{{ initials(person.display_name) }}</span>
+                    @if (person.avatar_url) { <img [src]="person.avatar_url" alt="" class="vs-avatar-xs object-cover" /> }
+                    @else { <span class="vs-avatar-xs">{{ initials(person.display_name) }}</span> }
                     <span class="flex-1 min-w-0 truncate text-sm">{{ person.display_name }}</span>
                     <mat-icon class="material-icons-outlined" [class.text-brand]="isTagged(person.user_id)">
                       {{ isTagged(person.user_id) ? 'check_circle' : 'radio_button_unchecked' }}
@@ -148,6 +150,8 @@
       <header class="flex items-center gap-3">
         @if (isOfficial(post)) {
           <img src="/brand-mark.svg" alt="" width="36" height="36" class="w-9 h-9 rounded-full bg-white border border-line p-1 shrink-0" />
+        } @else if (post.author_avatar_url) {
+          <img [src]="post.author_avatar_url" alt="" class="vs-avatar-sm object-cover" loading="lazy" />
         } @else {
           <span class="vs-avatar-sm">{{ initials(post.author_name) }}</span>
         }
@@ -211,7 +215,8 @@
       @if (post.shared_from_id) {
         <div class="mt-3 rounded-card border border-line bg-surface-sunken p-3">
           <div class="flex items-center gap-2">
-            <span class="vs-avatar-xs">{{ initials(post.shared_author_name || '?') }}</span>
+            @if (post.shared_author_avatar_url) { <img [src]="post.shared_author_avatar_url" alt="" class="vs-avatar-xs object-cover" loading="lazy" /> }
+            @else { <span class="vs-avatar-xs">{{ initials(post.shared_author_name || '?') }}</span> }
             <p class="text-sm font-medium text-content">{{ post.shared_author_name }}</p>
             @if (post.shared_created_at) {
               <span class="text-xs text-content-muted">· {{ post.shared_created_at | date: 'dd/MM/yyyy' }}</span>
@@ -314,7 +319,8 @@
         <div class="mt-3 border-t border-line pt-3">
           @for (c of openComments()[post.id]; track c.id) {
             <div class="flex gap-2 mb-3">
-              <span class="vs-avatar-xs">{{ initials(c.author_name) }}</span>
+              @if (c.author_avatar_url) { <img [src]="c.author_avatar_url" alt="" class="vs-avatar-xs object-cover" loading="lazy" /> }
+              @else { <span class="vs-avatar-xs">{{ initials(c.author_name) }}</span> }
               <div class="vs-comment">
                 <p class="text-sm font-medium">{{ c.author_name }}</p>
                 <p class="text-sm">{{ c.body }}</p>
@@ -322,7 +328,8 @@
             </div>
           }
           <div class="flex gap-2 items-center">
-            <span class="vs-avatar-xs">{{ myInitials() }}</span>
+            @if (auth.user()?.avatar_url; as photo) { <img [src]="photo" alt="" class="vs-avatar-xs object-cover" /> }
+            @else { <span class="vs-avatar-xs">{{ myInitials() }}</span> }
             <input
               class="vs-comment-input"
               placeholder="Add a comment…"

@@ -16,17 +16,19 @@
         </button>
         <input #photoInput type="file" accept="image/jpeg,image/png,image/webp,image/heic" class="hidden" (change)="pickPhoto($event)" />
       </div>
-      <div class="flex items-center gap-2 flex-wrap justify-end">
-        @if (!user()?.avatar_url) {
-          <button mat-flat-button color="primary" type="button" [disabled]="photoBusy()" (click)="photoInput.click()"><mat-icon class="material-icons-outlined">photo_camera</mat-icon>{{ photoBusy() ? 'Saving…' : 'Add photo' }}</button>
-        } @else if (!editing()) {
-          <button mat-button type="button" [disabled]="photoBusy()" (click)="removePhoto()">Remove photo</button>
-        }
-        @if (!editing()) { <button mat-stroked-button (click)="enterEdit()"><mat-icon>edit</mat-icon>Edit profile</button> }
-      </div>
+      @if (!editing()) { <button mat-stroked-button (click)="enterEdit()"><mat-icon>edit</mat-icon>Edit profile</button> }
     </div>
+    <!-- Photo controls sit in the white area, never on the blue cover (a text button there was unreadable). -->
     @if (!user()?.avatar_url) {
-      <p class="text-sm text-content-muted mt-2">Add a photo: colleagues connect far more readily with a face they recognise from court. Tap the picture or <strong>Add photo</strong>.</p>
+      <div class="mt-3 flex flex-wrap items-center gap-3">
+        <button mat-flat-button color="primary" type="button" [disabled]="photoBusy()" (click)="photoInput.click()"><mat-icon class="material-icons-outlined">photo_camera</mat-icon>{{ photoBusy() ? 'Saving…' : 'Add photo' }}</button>
+        <p class="text-sm text-content-muted flex-1 min-w-[12rem]">Colleagues connect far more readily with a face they recognise from court.</p>
+      </div>
+    } @else if (!editing()) {
+      <div class="mt-2 flex gap-5 text-sm">
+        <button type="button" class="text-brand font-medium" [disabled]="photoBusy()" (click)="photoInput.click()">Change photo</button>
+        <button type="button" class="text-content-muted" [disabled]="photoBusy()" (click)="removePhoto()">Remove photo</button>
+      </div>
     }
     <div class="mt-3 flex items-center gap-2 flex-wrap"><h1 class="text-2xl font-bold">{{ user()?.full_name }}</h1>@if (p.verification_status === 'verified') { <span class="vs-badge vs-badge--ok"><mat-icon>verified</mat-icon>Verified</span> } @else if (p.verification_status === 'pending') { <span class="vs-badge vs-badge--pending">Verification pending</span> } @else { <span class="vs-badge vs-badge--muted">Unverified</span> }</div>
     <p class="text-content-muted">{{ p.headline || 'Add a professional headline' }}</p><p class="text-sm text-content-muted mt-1">@if (p.professional_role && masters()) { {{ masterLabel(masters()!.professional_roles, p.professional_role) }} · }@if (p.city) { {{ p.city }} · }@if (p.years_of_experience != null) { {{ p.years_of_experience }} years’ experience }</p></div>
