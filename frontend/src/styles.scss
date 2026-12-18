@@ -679,3 +679,7 @@ button[color='primary'].mat-mdc-unelevated-button {
 .vs-quiz-opt--right { border-color: rgb(var(--vs-success)); background: color-mix(in srgb, rgb(var(--vs-success)) 12%, transparent); }
 .vs-quiz-opt--wrong { border-color: rgb(var(--vs-danger)); background: color-mix(in srgb, rgb(var(--vs-danger)) 10%, transparent); }
 .vs-avatar-sm { display: inline-grid; place-items: center; border-radius: 50%; background: rgb(var(--vs-brand)); color: rgb(var(--vs-brand-fg)); font-weight: 700; width: 42px; height: 42px; font-size: 0.85rem; }
+
+/* The phone "Create a post" sheet (feed) covers the screen; the shell's bars sit above the content pane, so hide them. */
+body.vs-sheet-open .vs-topbar,
+body.vs-sheet-open .vs-tabbar { display: none !important; }

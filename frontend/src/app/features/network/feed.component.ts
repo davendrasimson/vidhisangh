@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, OnInit, computed, inject, signal, viewChild } from '@angular/core';
+import { ChangeDetectionStrategy, Component, DestroyRef, OnInit, computed, effect, inject, signal, viewChild } from '@angular/core';
 import { BreakpointObserver } from '@angular/cdk/layout';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
@@ -56,6 +56,10 @@ export class FeedComponent implements OnInit {
   // Phones (3 Nov 2026): the composer is a one-line prompt until tapped, and long posts are clamped.
   protected readonly compact = signal(false);
   protected readonly composerOpen = signal(false);
+  /** The sheet lives inside the content pane, below the shell's bars; hide them while it is open (18 Dec 2026). */
+  private readonly sheetOpen = computed(() => this.compact() && this.composerOpen() && this.view() === 'all');
+  private readonly sheetClass = effect(() => document.body.classList.toggle('vs-sheet-open', this.sheetOpen()));
+  private readonly clearSheetClass = inject(DestroyRef).onDestroy(() => document.body.classList.remove('vs-sheet-open'));
   protected readonly expanded = signal<Set<string>>(new Set());
 
   constructor() {
