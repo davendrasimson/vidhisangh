@@ -37,8 +37,10 @@
         </header>
       }
       <div class="flex gap-3" [class.vs-sheet__body]="compact()">
-        @if (auth.user()?.avatar_url; as photo) { <img [src]="photo" alt="" class="vs-avatar-sm object-cover hidden sm:inline-grid" /> }
-        @else { <span class="vs-avatar-sm hidden sm:inline-grid">{{ myInitials() }}</span> }
+        @if (!compact()) {
+          @if (auth.user()?.avatar_url; as photo) { <img [src]="photo" alt="" class="vs-avatar-sm object-cover" /> }
+          @else { <span class="vs-avatar-sm">{{ myInitials() }}</span> }
+        }
         <div class="flex-1 min-w-0">
           @if (compact()) {
             <div class="flex items-center gap-3 mb-3">
