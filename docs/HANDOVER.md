@@ -102,8 +102,9 @@ version:
 0b. **Counsel pages are live (18 Dec 2026)**: 258,265 public pages under `/advocates/`, nightly timer
    `vidhisangh-counsel-index`, 15,565 Allahabad invitation contacts linked, so the next invitation days go out
    personalised (PROJECT_STATUS "Counsel pages", OUTREACH). Claim and removal requests reach the owner by mail with
-   signed Approve/Reject links; watch for them. **Google sign-in** needs the owner to create the OAuth client
-   (`VS_OAUTH_GOOGLE_CLIENT_ID` / `_SECRET`, redirect `https://vidhisangh.com/auth/callback`) — code is in place.
+   signed Approve/Reject links; watch for them. **Google sign-in is live on the web since 18 Dec 2026** (client
+   details and rotation in DEPLOYMENT, env table); the owner still has to publish the consent screen (Audience →
+   Publish app) if sign-in is refused for people who are not test users, and may submit brand verification for the logo.
 1. Off-host backups are pulled nightly to the owner's local machine and encrypted
    with an `age` identity that does not exist on production. See
    [BACKUP_RESTORE_TEST_2026-09-27.md](BACKUP_RESTORE_TEST_2026-09-27.md). Add a
