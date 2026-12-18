@@ -16,7 +16,7 @@ export const HELP_TOPICS: HelpTopic[] = [
     "path": "/app/dashboard",
     "summary": "Three tabs: For you (the feed), Network (requests and colleagues) and My desk (your practice).",
     "steps": [
-      "For you: posts from the fraternity and VidhiSangh's notes; reply with one tap using the chips under a post.",
+      "For you: posts from the fraternity and VidhiSangh's notes; reply with one tap using the chips under a post. Start a post from the Photo, Camera or Write buttons (up to four pictures), or the round button at the bottom right on a phone.",
       "Network: accept or ignore connection requests, connect with colleagues in your city, invite your own.",
       "My desk: your own work — the Daily brief, four doors (matters, diary, research, messages), today's hearings, search, news and your practice overview. Colleagues and requests are on the Network tab."
     ],

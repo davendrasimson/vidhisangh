@@ -63,9 +63,19 @@ export class FeedComponent implements OnInit {
       .subscribe(({ matches }) => this.compact.set(matches));
   }
 
-  protected openComposer(): void {
+  protected openComposer(scrollToTop = false): void {
     this.composerOpen.set(true);
+    if (scrollToTop && typeof window !== 'undefined') window.scrollTo({ top: 0, behavior: 'smooth' });
     setTimeout(() => this.composer()?.focus(), 50);
+  }
+
+  /** Photo / Camera doors on phones: the pictures chosen go straight into a new post (18 Dec 2026). */
+  protected quickPhotos(input: HTMLInputElement): void {
+    const files = Array.from(input.files ?? []);
+    input.value = '';
+    if (!files.length) return;
+    this.openComposer();
+    setTimeout(() => this.composer()?.addFiles(files), 80);
   }
 
   /** A long post shows its first lines with "See more" until opened. */

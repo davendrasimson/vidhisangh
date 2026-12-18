@@ -10,12 +10,20 @@
     <div class="min-w-0">
   <!-- Composer: on phones a one-line prompt until tapped (3 Nov 2026), the full editor on wide screens. -->
   @if (view() === 'all' && compact() && !composerOpen()) {
-    <section class="rounded-card bg-surface-raised border border-line shadow-card p-3 mb-4 flex items-center gap-3">
-      <span class="vs-avatar-sm">{{ myInitials() }}</span>
-      <button type="button" class="vs-composer-prompt" (click)="openComposer()">Share an update, a judgment or a question…</button>
-      <button type="button" class="vs-composer-photo" (click)="openComposer()" aria-label="Add a photo">
-        <mat-icon class="material-icons-outlined">add_photo_alternate</mat-icon>
-      </button>
+    <section class="rounded-card bg-surface-raised border border-line shadow-card p-3 mb-4">
+      <div class="flex items-center gap-3">
+        @if (auth.user()?.avatar_url; as photo) { <img [src]="photo" alt="" class="w-10 h-10 rounded-full object-cover shrink-0" /> }
+        @else { <span class="vs-avatar-sm">{{ myInitials() }}</span> }
+        <button type="button" class="vs-composer-prompt" (click)="openComposer()">Share an update, a judgment or a question…</button>
+      </div>
+      <!-- Three doors like LinkedIn's (18 Dec 2026): a picture from the gallery or the camera goes straight into a new post. -->
+      <div class="vs-composer-doors" role="group" aria-label="Start a post">
+        <button type="button" (click)="galleryInput.click()"><mat-icon class="material-icons-outlined">add_photo_alternate</mat-icon> Photo</button>
+        <button type="button" (click)="cameraInput.click()"><mat-icon class="material-icons-outlined">photo_camera</mat-icon> Camera</button>
+        <button type="button" (click)="openComposer()"><mat-icon class="material-icons-outlined">edit_note</mat-icon> Write</button>
+      </div>
+      <input #galleryInput type="file" accept="image/*" multiple hidden (change)="quickPhotos(galleryInput)" />
+      <input #cameraInput type="file" accept="image/*" capture="environment" hidden (change)="quickPhotos(cameraInput)" />
     </section>
   } @else if (view() === 'all') {
     <section class="rounded-card bg-surface-raised border border-line shadow-card p-4 mb-4">
@@ -95,6 +103,13 @@
         </div>
       </div>
     </section>
+  }
+
+  <!-- Phones: a floating "new post" button stays within thumb's reach while the feed scrolls. -->
+  @if (view() === 'all' && compact() && !composerOpen()) {
+    <button type="button" class="vs-fab" (click)="openComposer(true)" aria-label="New post" title="New post">
+      <mat-icon class="material-icons-outlined">edit</mat-icon>
+    </button>
   }
 
   <!-- Trending: one scrollable line below the composer, so the first post is never far down. -->

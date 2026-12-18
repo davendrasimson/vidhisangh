@@ -47,8 +47,51 @@
   text-overflow: ellipsis;
   cursor: text;
 }
-.vs-composer-photo {
-  border: 0; background: transparent; color: rgb(var(--vs-brand)); padding: 0.25rem; cursor: pointer;
+/* The three doors under the prompt on phones: Photo · Camera · Write. */
+.vs-composer-doors {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0.25rem;
+  margin-top: 0.75rem;
+  padding-top: 0.5rem;
+  border-top: 1px solid rgb(var(--vs-line));
+
+  button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.35rem;
+    padding: 0.5rem 0.25rem;
+    border: 0;
+    border-radius: 0.5rem;
+    background: transparent;
+    color: rgb(var(--vs-content));
+    font-weight: 600;
+    font-size: 0.875rem;
+    cursor: pointer;
+
+    mat-icon { color: rgb(var(--vs-brand)); width: 22px; height: 22px; font-size: 22px; }
+    &:active { background: rgb(var(--vs-surface-sunken)); }
+  }
+}
+
+/* Floating "new post" button on phones, above the tab bar (72px + the safe area). */
+.vs-fab {
+  position: fixed;
+  right: 1rem;
+  bottom: calc(72px + env(safe-area-inset-bottom, 0px) + 1rem);
+  z-index: 20;
+  width: 56px;
+  height: 56px;
+  border: 0;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: rgb(var(--vs-brand));
+  color: rgb(var(--vs-brand-fg));
+  box-shadow: 0 4px 12px rgb(0 0 0 / 0.28);
+  cursor: pointer;
+
   mat-icon { width: 26px; height: 26px; font-size: 26px; }
 }
 

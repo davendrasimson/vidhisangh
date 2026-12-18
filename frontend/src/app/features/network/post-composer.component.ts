@@ -180,10 +180,15 @@ export class PostComposerComponent implements AfterViewInit, OnDestroy {
     this.emit();
   }
 
-  protected async onFiles(input: HTMLInputElement): Promise<void> {
-    const files = Array.from(input.files ?? []).slice(0, MAX_IMAGES - this.images().length);
+  protected onFiles(input: HTMLInputElement): void {
+    const files = Array.from(input.files ?? []);
     input.value = '';
-    for (const file of files) {
+    this.addFiles(files);
+  }
+
+  /** Photos handed in from outside, e.g. the feed's Photo / Camera doors on phones (18 Dec 2026). */
+  addFiles(files: File[]): void {
+    for (const file of files.slice(0, MAX_IMAGES - this.images().length)) {
       const entry: PendingImage = { localUrl: URL.createObjectURL(file), id: null, error: null };
       this.images.update(list => [...list, entry]);
       this.emit();
