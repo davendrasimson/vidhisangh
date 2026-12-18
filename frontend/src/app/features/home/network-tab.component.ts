@@ -4,6 +4,7 @@ import { RouterLink } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
 import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
+import { AuthService } from '@core/auth/auth.service';
 import { NetworkService } from '@core/services/network.service';
 import { NotificationService } from '@core/services/notification.service';
 import { Connection, DirectoryPerson, HomeNetwork } from '@core/models/network.models';
@@ -68,8 +69,13 @@ import { InviteCardComponent } from '@shared/invite-card/invite-card.component';
           </p>
           @if (!h.discoverable) {
             <div class="mb-2 rounded-lg bg-brand/5 border border-brand/20 p-3 flex flex-wrap items-center gap-3">
-              <p class="text-sm text-content flex-1 min-w-[12rem]">You are not listed yet. Appear in the directory so colleagues{{ h.city ? ' in ' + h.city : '' }} can find you.</p>
-              <button mat-flat-button color="primary" [disabled]="busy() === 'discoverable'" (click)="beFound()">Let colleagues find me</button>
+              @if (judge()) {
+                <p class="text-sm text-content flex-1 min-w-[12rem]">You are not visible to other members. You can see everyone; choose who may see you: your connections, your groups, your bar, or everyone.</p>
+                <a mat-stroked-button routerLink="/app/settings/privacy">Choose who sees me</a>
+              } @else {
+                <p class="text-sm text-content flex-1 min-w-[12rem]">You are not listed yet. Appear in the directory so colleagues{{ h.city ? ' in ' + h.city : '' }} can find you.</p>
+                <button mat-flat-button color="primary" [disabled]="busy() === 'discoverable'" (click)="beFound()">Let colleagues find me</button>
+              }
             </div>
           }
           @if (suggestions().length) {
@@ -114,6 +120,8 @@ import { InviteCardComponent } from '@shared/invite-card/invite-card.component';
 export class NetworkTabComponent implements OnInit {
   private readonly network = inject(NetworkService);
   private readonly notify = inject(NotificationService);
+  /** A sitting judicial officer chooses an audience instead of being listed (moved here from My desk, 18 Dec 2026). */
+  protected readonly judge = inject(AuthService).isJudicial;
 
   /** How many requests are waiting, for the tab badge. */
   readonly pending = output<number>();

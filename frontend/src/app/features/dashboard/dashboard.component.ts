@@ -19,7 +19,7 @@ import { TellAFriendService, whatsappInvite } from '@core/services/tell-a-friend
 import { NotificationService } from '@core/services/notification.service';
 import { AnalyticsOverview } from '@core/models/analytics.models';
 import { AgendaItem } from '@core/models/calendar.models';
-import { Connection, DailyCard, DailyRead, DirectoryPerson, HomeNetwork } from '@core/models/network.models';
+import { DailyCard, DailyRead, HomeNetwork } from '@core/models/network.models';
 import { Brief, LEAD_TITLES, briefTeaser } from '@core/models/brief.models';
 import { BriefService } from '@core/services/brief.service';
 import { Conversation } from '@core/models/messaging.models';
@@ -39,6 +39,15 @@ interface StatTile {
 
 type SearchWhere = 'judgments' | 'acts';
 
+interface QuickAction {
+  label: string;
+  icon: string;
+  route: string;
+  params?: Record<string, string>;
+  /** Unread count on the Messages door. */
+  badge?: number;
+}
+
 /** Free tools and converters: static pages on vidhisangh.com (open in the browser). */
 export const QUICK_TOOLS = [
   { label: 'IPC → BNS', path: '/acts/ipc-to-bns/' },
@@ -50,12 +59,15 @@ export const QUICK_TOOLS = [
 ];
 
 /**
- * Home: a daily screen for an advocate or law student (22 Oct 2026). Top to
- * bottom: today's and tomorrow's hearings and deadlines, acted on in place
+ * "My desk" (the Home tab; 22 Oct 2026, reshaped 18 Dec 2026): the member's own
+ * work. Top to bottom: the Daily brief, four doors (matters, diary, research,
+ * messages), today's and tomorrow's hearings and deadlines acted on in place
  * (held / adjourned → next date, tick a task); one search box for judgments
  * and Bare Acts with the free tools; the section, judgment and news of the
- * day. Firm figures (stats, revenue, action centre) only appear once there
- * is something in them, so a new member never faces a wall of zeros.
+ * day. People — requests, colleagues to connect with, invitations — live on
+ * the Network tab, so the two tabs no longer look alike on a phone. Firm
+ * figures (stats, revenue, action centre) only appear once there is
+ * something in them, so a new member never faces a wall of zeros.
  *
  * A sitting judicial officer (`judge`) gets the same screen in the court's
  * words: today's board of cases heard or adjourned, no clients, no fees. Their
@@ -116,19 +128,32 @@ export class DashboardComponent implements OnInit {
   protected nextDate = '';
   protected readonly busy = signal<string | null>(null);
 
-  // ── People first: colleagues in my city, newest members, fraternity numbers ──
+  // ── Fraternity numbers, only for the invitation text (people themselves live on the Network tab) ──
   protected readonly homeNet = signal<HomeNetwork | null>(null);
-  /** Up to five people to connect with: same city first, then the newest members. */
-  protected readonly suggestions = computed<DirectoryPerson[]>(() => {
-    const h = this.homeNet();
-    return h ? [...h.nearby, ...h.recent].slice(0, 5) : [];
-  });
-  protected readonly asked = signal<Set<string>>(new Set());
 
-  // ── Network: requests to answer, messages to read ─────────────────
-  protected readonly requests = signal<Connection[]>([]);
+  // ── Messages to read ──────────────────────────────────────────────
   protected readonly unread = signal<Conversation[]>([]);
   protected readonly unreadTotal = computed(() => this.unread().reduce((n, c) => n + c.unread_count, 0));
+
+  /** The desk's doors (18 Dec 2026): the member's own work, one tap each, in the court's words for a judge. */
+  protected readonly actions = computed<QuickAction[]>(() => {
+    const badge = this.unreadTotal() || undefined;
+    if (this.judge()) {
+      return [
+        { label: 'Cases', icon: 'gavel', route: '/app/matters' },
+        { label: 'Cause list', icon: 'event_note', route: '/app/calendar' },
+        { label: 'Research', icon: 'manage_search', route: '/app/research' },
+        { label: 'Messages', icon: 'mail', route: '/app/messages', badge },
+      ];
+    }
+    return [
+      { label: this.noMatters() ? 'New matter' : 'Matters', icon: 'folder_shared', route: '/app/matters',
+        params: this.noMatters() ? { open: 'new' } : undefined },
+      { label: 'Diary', icon: 'event_note', route: '/app/calendar' },
+      { label: 'Research', icon: 'manage_search', route: '/app/research' },
+      { label: 'Messages', icon: 'mail', route: '/app/messages', badge },
+    ];
+  });
   /** The newest posts across the member's groups (hidden until they join one that has posts). */
   protected readonly groupPosts = signal<GroupFeedItem[]>([]);
 
@@ -210,50 +235,12 @@ export class DashboardComponent implements OnInit {
       void firstValueFrom(this.analytics.overview()).then((o) => this.overview.set(o)).catch(() => undefined);
     }
     void firstValueFrom(this.network.home()).then((h) => this.homeNet.set(h)).catch(() => undefined);
-    void firstValueFrom(this.network.incomingRequests()).then((r) => this.requests.set(r)).catch(() => undefined);
     void firstValueFrom(this.messaging.list()).then((c) => this.unread.set(c.filter((x) => x.unread_count > 0))).catch(() => undefined);
     void firstValueFrom(this.profile.myProfile()).then((p) => this.steps.set(profileSteps(p, this.auth.user()?.avatar_url))).catch(() => undefined);
     if (this.auth.hasPermission('group:read')) {
       void firstValueFrom(this.groups.latestInMyGroups(3)).then((p) => this.groupPosts.set(p)).catch(() => undefined);
     }
     void this.invites.loadReferral();
-  }
-
-  protected async answerRequest(c: Connection, accept: boolean): Promise<void> {
-    if (this.busy()) return;
-    this.busy.set(c.id);
-    try {
-      await firstValueFrom(accept ? this.network.acceptConnection(c.id) : this.network.declineConnection(c.id));
-      this.requests.update((list) => list.filter((x) => x.id !== c.id));
-      if (accept) this.notify.success(`You and ${c.requester?.display_name ?? 'they'} are now connected.`);
-    } catch { /* handled */ } finally { this.busy.set(null); }
-  }
-
-  /** Ask a suggested colleague to connect, from the home card. */
-  protected async connect(p: DirectoryPerson): Promise<void> {
-    if (this.busy()) return;
-    this.busy.set(p.user_id);
-    try {
-      await firstValueFrom(this.network.connect(p.user_id));
-      this.asked.update((s) => new Set(s).add(p.user_id));
-      this.notify.success(`Request sent to ${p.display_name}.`);
-    } catch { /* handled */ } finally { this.busy.set(null); }
-  }
-
-  /** Appear in the People directory so colleagues can find me. */
-  protected async beFound(): Promise<void> {
-    if (this.busy()) return;
-    this.busy.set('discoverable');
-    try {
-      await firstValueFrom(this.network.setDiscoverable(true));
-      this.homeNet.update((h) => (h ? { ...h, discoverable: true } : h));
-      this.notify.success('You are now listed. Colleagues in your city can find you.');
-    } catch { /* handled */ } finally { this.busy.set(null); }
-  }
-
-  protected initials(name: string): string {
-    return name.split(/\s+/).filter((w) => /^[A-Za-z]/.test(w) && !/^(adv|advocate|dr|mr|ms|mrs|smt|shri|sh)\.?$/i.test(w))
-      .slice(0, 2).map((w) => w[0].toUpperCase()).join('') || name.slice(0, 1).toUpperCase();
   }
 
   /** The first line or so of a post, without markup. */

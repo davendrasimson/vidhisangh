@@ -18,7 +18,7 @@ export const HELP_TOPICS: HelpTopic[] = [
     "steps": [
       "For you: posts from the fraternity and VidhiSangh's notes; reply with one tap using the chips under a post.",
       "Network: accept or ignore connection requests, connect with colleagues in your city, invite your own.",
-      "My desk: the Daily brief, hearings, search, news and your practice overview."
+      "My desk: your own work — the Daily brief, four doors (matters, diary, research, messages), today's hearings, search, news and your practice overview. Colleagues and requests are on the Network tab."
     ],
     "tip": "Home remembers the tab you used last. The navigation also includes My timesheets, Bare Acts and your firm’s Knowledge Library.",
     "permission": null,
