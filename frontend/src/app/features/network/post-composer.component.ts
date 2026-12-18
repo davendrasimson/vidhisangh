@@ -1,6 +1,6 @@
 import {
   AfterViewInit, ChangeDetectionStrategy, Component, ElementRef, OnDestroy, ViewEncapsulation,
-  inject, output, signal, viewChild,
+  inject, input, output, signal, viewChild,
 } from '@angular/core';
 import { MatIconModule } from '@angular/material/icon';
 import { firstValueFrom } from 'rxjs';
@@ -31,20 +31,27 @@ const MAX_SIDE = 2000;
   encapsulation: ViewEncapsulation.None,
   imports: [MatIconModule],
   template: `
-    <div class="vs-pc">
+    <div class="vs-pc" [class.vs-pc--simple]="simple()">
       <div class="vs-pc__toolbar" role="toolbar" aria-label="Formatting">
-        @for (b of buttons; track b.label) {
+        @if (!simple()) { @for (b of buttons; track b.label) {
           <button type="button" class="vs-pc__btn" [class.is-on]="active()[b.key]" [attr.aria-pressed]="!!active()[b.key]"
                   [attr.aria-label]="b.label" [title]="b.label" (mousedown)="$event.preventDefault()" (click)="b.run()">
             <mat-icon class="material-icons-outlined">{{ b.icon }}</mat-icon>
           </button>
-        }
-        <span class="vs-pc__sep"></span>
+        } }
+        @if (!simple()) { <span class="vs-pc__sep"></span> }
         <button type="button" class="vs-pc__btn vs-pc__btn--photo" [disabled]="images().length >= maxImages"
                 aria-label="Add photos" title="Add photos (up to 4)" (click)="fileInput.click()">
           <mat-icon class="material-icons-outlined">add_photo_alternate</mat-icon><span>Photo</span>
         </button>
         <input #fileInput type="file" accept="image/*" multiple hidden (change)="onFiles(fileInput)" />
+        @if (simple()) {
+          <button type="button" class="vs-pc__btn vs-pc__btn--photo" [disabled]="images().length >= maxImages"
+                  aria-label="Take a photo" title="Take a photo" (click)="cameraInput.click()">
+            <mat-icon class="material-icons-outlined">photo_camera</mat-icon><span>Camera</span>
+          </button>
+          <input #cameraInput type="file" accept="image/*" capture="environment" hidden (change)="onFiles(cameraInput)" />
+        }
       </div>
       <div #host class="vs-pc__editor"></div>
       @if (images().length) {
@@ -74,6 +81,9 @@ const MAX_SIDE = 2000;
     .vs-pc__btn:disabled { opacity: .4; cursor: default; }
     .vs-pc__btn--photo { color: rgb(var(--vs-brand)); }
     .vs-pc__sep { flex: 1; }
+    .vs-pc--simple { border: 0; background: transparent; display: flex; flex-direction: column; }
+    .vs-pc--simple .vs-pc__toolbar { order: 3; border-bottom: 0; border-top: 1px solid rgb(var(--vs-line)); padding: 8px 0 0; gap: 8px; }
+    .vs-pc--simple .vs-pc__editor .ProseMirror { min-height: 10rem; padding: .25rem 0; font-size: 1.05rem; }
     .vs-pc__editor .ProseMirror { min-height: 4.5rem; max-height: 70vh; overflow-y: auto; padding: .75rem .9rem; outline: none; color: rgb(var(--vs-content)); line-height: 1.6; word-break: break-word; }
     .vs-pc__editor .ProseMirror p.is-editor-empty:first-child::before { content: attr(data-placeholder); float: left; height: 0; pointer-events: none; color: rgb(var(--vs-text-muted)); }
     .vs-pc__images { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 8px; padding: 0 .75rem .75rem; }
@@ -93,6 +103,8 @@ export class PostComposerComponent implements AfterViewInit, OnDestroy {
   private editor: Editor | null = null;
 
   readonly changed = output<ComposerValue>();
+  /** Phone sheet (18 Dec 2026): no formatting row, Photo and Camera only, a bigger writing area. */
+  readonly simple = input(false);
   protected readonly maxImages = MAX_IMAGES;
   protected readonly images = signal<PendingImage[]>([]);
   protected readonly active = signal<Record<string, boolean>>({});

@@ -6,6 +6,14 @@
 
 @tailwind base;
 @tailwind components;
+
+/* A grid with no column rule gets one column that may shrink (18 Dec 2026). Without it a phone-width grid
+   sized its implicit column to its widest unbreakable line (a long name, a nowrap button) and pushed whole
+   pages sideways: Daily, Groups, the WhatsApp reminders form. Any grid-cols-* utility still wins (utilities
+   come after this layer). */
+@layer components {
+  .grid { grid-template-columns: minmax(0, 1fr); }
+}
 @tailwind utilities;
 
 /* ────────────────────────────────────────────────────────────────────

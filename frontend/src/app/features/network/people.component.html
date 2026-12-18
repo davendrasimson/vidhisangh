@@ -28,10 +28,12 @@
       @for (person of people(); track person.user_id) {
         <div class="flex items-center gap-3 px-3 py-2.5 bg-surface-raised">
           <a [routerLink]="['/app/people', person.user_id]" class="flex items-center gap-3 min-w-0 flex-1 group">
-            <span class="vs-avatar-sm shrink-0">{{ initials(person.display_name) }}</span>
+            @if (person.avatar_url) { <img [src]="person.avatar_url" alt="" class="vs-avatar-sm shrink-0 object-cover" loading="lazy" /> }
+            @else { <span class="vs-avatar-sm shrink-0">{{ initials(person.display_name) }}</span> }
             <span class="min-w-0">
-              <span class="flex items-center gap-1 min-w-0">
-                <span class="font-semibold text-content group-hover:text-brand truncate">{{ person.display_name }}</span>
+              <span class="flex items-start gap-1 min-w-0">
+                <!-- 18 Dec 2026: two lines instead of "Adv. Aksh…" on phones -->
+                <span class="text-sm font-semibold leading-snug text-content group-hover:text-brand line-clamp-2 break-words">{{ person.display_name }}</span>
                 @if (person.is_verified) {
                   <mat-icon class="material-icons-outlined text-brand shrink-0" style="font-size:16px;height:16px;width:16px">verified</mat-icon>
                 }
@@ -51,12 +53,13 @@
                 <span class="text-xs text-content-muted px-2">See above</span>
               }
               @default {
-                <button mat-flat-button color="primary" class="vs-btn-compact" (click)="connect(person)">
+                <button mat-stroked-button color="primary" class="vs-btn-compact" (click)="connect(person)" [attr.aria-label]="'Connect with ' + person.display_name">
                   <mat-icon class="material-icons-outlined">person_add</mat-icon> Connect
                 </button>
               }
             }
-            <button mat-button class="vs-btn-compact" (click)="toggleFollow(person)">
+            <!-- Follow lives on the person's page on phones; one action per row keeps the list readable. -->
+            <button mat-button class="vs-btn-compact !hidden sm:!inline-flex" (click)="toggleFollow(person)">
               {{ person.is_following ? 'Following' : 'Follow' }}
             </button>
           </div>

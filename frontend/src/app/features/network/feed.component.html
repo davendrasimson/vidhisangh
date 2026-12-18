@@ -26,12 +26,28 @@
       <input #cameraInput type="file" accept="image/*" capture="environment" hidden (change)="quickPhotos(cameraInput)" />
     </section>
   } @else if (view() === 'all') {
-    <section class="rounded-card bg-surface-raised border border-line shadow-card p-4 mb-4">
-      <div class="flex gap-3">
+    <!-- Phones (18 Dec 2026): a full-screen "Create a post" sheet instead of the inline editor. -->
+    <section [class]="compact() ? 'vs-sheet' : 'rounded-card bg-surface-raised border border-line shadow-card p-4 mb-4'"
+             [attr.role]="compact() ? 'dialog' : null" [attr.aria-modal]="compact() ? 'true' : null" [attr.aria-label]="compact() ? 'Create a post' : null">
+      @if (compact()) {
+        <header class="vs-sheet__bar">
+          <button mat-icon-button type="button" (click)="composerOpen.set(false)" aria-label="Close"><mat-icon>close</mat-icon></button>
+          <h2>Create a post</h2>
+          <button mat-flat-button color="primary" (click)="publish()" [disabled]="!canPost()">{{ composed().uploading ? 'Uploading…' : 'Post' }}</button>
+        </header>
+      }
+      <div class="flex gap-3" [class.vs-sheet__body]="compact()">
         @if (auth.user()?.avatar_url; as photo) { <img [src]="photo" alt="" class="vs-avatar-sm object-cover hidden sm:inline-grid" /> }
         @else { <span class="vs-avatar-sm hidden sm:inline-grid">{{ myInitials() }}</span> }
         <div class="flex-1 min-w-0">
-          <app-post-composer (changed)="onComposed($event)" />
+          @if (compact()) {
+            <div class="flex items-center gap-3 mb-3">
+              @if (auth.user()?.avatar_url; as photo) { <img [src]="photo" alt="" class="vs-avatar-sm object-cover" /> }
+              @else { <span class="vs-avatar-sm">{{ myInitials() }}</span> }
+              <span class="min-w-0"><span class="block font-semibold text-content truncate">{{ auth.user()?.full_name }}</span><span class="block text-xs text-content-muted">Posting to everyone</span></span>
+            </div>
+          }
+          <app-post-composer [simple]="compact()" (changed)="onComposed($event)" />
           @if (taggedPeople().length) {
             <div class="flex flex-wrap gap-2 mt-2">
               @for (p of taggedPeople(); track p.user_id) {
@@ -75,12 +91,11 @@
             <button mat-button (click)="toggleTagPicker()">
               <mat-icon class="material-icons-outlined">alternate_email</mat-icon> Tag people
             </button>
-            <span class="flex items-center gap-1">
-              @if (compact()) { <button mat-button (click)="composerOpen.set(false)">Cancel</button> }
+            @if (!compact()) {
               <button mat-flat-button color="primary" (click)="publish()" [disabled]="!canPost()">
                 <mat-icon class="material-icons-outlined">send</mat-icon> {{ composed().uploading ? 'Uploading photo…' : 'Post' }}
               </button>
-            </span>
+            }
           </div>
 
           @if (showTagPicker()) {
