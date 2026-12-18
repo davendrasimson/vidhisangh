@@ -96,15 +96,12 @@
 }
 
 /* Trending: one line that scrolls sideways on phones, wraps on wide screens. */
+/* 18 Dec 2026: wraps on phones too — sideways strips hid half their items off the edge. */
 .vs-trend {
   display: flex;
+  flex-wrap: wrap;
   gap: 0.5rem;
-  overflow-x: auto;
-  scrollbar-width: none;
-  padding-bottom: 2px;
-  &::-webkit-scrollbar { display: none; }
-  .vs-chip { white-space: nowrap; flex-shrink: 0; }
-  @media (min-width: 768px) { flex-wrap: wrap; overflow: visible; }
+  .vs-chip { white-space: nowrap; }
 }
 
 /* Long posts: first lines only until "See more". */

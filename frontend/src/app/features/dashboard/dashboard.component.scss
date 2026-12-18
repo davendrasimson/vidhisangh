@@ -195,13 +195,11 @@
   flex: none;
 }
 /* Tools: one scrollable row on phones, wrapped on wider screens. */
+/* 18 Dec 2026: wraps on phones too — sideways strips hid half their items off the edge. */
 .vs-chips {
   display: flex;
+  flex-wrap: wrap;
   gap: 0.5rem;
-  overflow-x: auto;
-  scrollbar-width: none;
-  padding-bottom: 2px;
-  @media (min-width: 640px) { flex-wrap: wrap; overflow: visible; }
 }
 .vs-tool-chip {
   flex: none;

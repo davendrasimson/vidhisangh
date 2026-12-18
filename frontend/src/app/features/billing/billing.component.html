@@ -31,7 +31,7 @@
     </section>
   }
 
-  <nav class="flex gap-1 border-b border-line mb-4 overflow-x-auto" aria-label="Billing sections">@if (canReadInvoices) { <button class="vs-tab" [class.vs-tab-active]="view() === 'invoices'" (click)="selectView('invoices')">Invoices</button> }<button class="vs-tab" [class.vs-tab-active]="view() === 'timesheets'" (click)="selectView('timesheets')">Timesheets</button>@if (canReadInvoices) { <button class="vs-tab" [class.vs-tab-active]="view() === 'followups'" (click)="selectView('followups')">Follow-ups</button><button class="vs-tab" [class.vs-tab-active]="view() === 'receipts'" (click)="selectView('receipts')">Receipts</button> }</nav>
+  <nav class="flex flex-wrap gap-x-1 border-b border-line mb-4" aria-label="Billing sections">@if (canReadInvoices) { <button class="vs-tab" [class.vs-tab-active]="view() === 'invoices'" (click)="selectView('invoices')">Invoices</button> }<button class="vs-tab" [class.vs-tab-active]="view() === 'timesheets'" (click)="selectView('timesheets')">Timesheets</button>@if (canReadInvoices) { <button class="vs-tab" [class.vs-tab-active]="view() === 'followups'" (click)="selectView('followups')">Follow-ups</button><button class="vs-tab" [class.vs-tab-active]="view() === 'receipts'" (click)="selectView('receipts')">Receipts</button> }</nav>
 
   @if (loading()) { <p class="text-content-muted">Loading billing records…</p> }
   @else if (view() === 'invoices') {
