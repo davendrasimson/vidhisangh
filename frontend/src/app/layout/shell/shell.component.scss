@@ -258,7 +258,6 @@
 @media (max-width: 767px) {
   .vs-compact-only { display: inline-flex; }
   .vs-wide-only { display: none !important; }
-  .vs-main { padding: 0.75rem 0.75rem calc(72px + env(safe-area-inset-bottom, 0px)); }
 }
 
 .vs-userbtn {
@@ -282,6 +281,11 @@
 .vs-main {
   padding: 1.5rem;
   min-height: calc(100vh - 60px);
+}
+/* Phones: must come after the rule above. Until 20 Dec 2026 it sat earlier in the file and lost, so every phone
+   page had 24px side margins and only 24px under it, leaving the last item behind the tab bar. */
+@media (max-width: 767px) {
+  .vs-main { padding: 0.75rem 0.75rem calc(72px + env(safe-area-inset-bottom, 0px)); }
 }
 
 .vs-sample-banner {
