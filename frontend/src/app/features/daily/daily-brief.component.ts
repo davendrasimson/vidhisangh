@@ -12,7 +12,7 @@ import { publicOrigin } from '@core/platform/platform';
 import { Brief, BriefCardKind, BriefLead, DailyItemKind, LEAD_TITLES } from '@core/models/brief.models';
 import { DailyActionsComponent } from './daily-actions.component';
 import { DailyReactionsService } from './daily-reactions.service';
-import { dailyReadUrl, shortExcerpt } from './daily-reactions';
+import { publicItemPath, shortExcerpt } from './daily-reactions';
 import { DirectoryPerson } from '@core/models/network.models';
 
 /**
@@ -41,6 +41,8 @@ export class DailyBriefComponent implements OnInit {
   protected readonly titles = LEAD_TITLES;
   private readonly origin = publicOrigin();
   private readonly reactionStore = inject(DailyReactionsService);
+  /** Acts with public section pages (from the generated bare-act data, loaded on demand). */
+  protected readonly publishedActs = signal<string[]>([]);
 
   /** The items in page order: the lead first, then the member's court (when their profile names one), then the rest. */
   protected readonly order = computed<BriefCardKind[]>(() => {
@@ -54,6 +56,7 @@ export class DailyBriefComponent implements OnInit {
   protected readonly isToday = computed(() => this.brief()?.day === this.today);
 
   ngOnInit(): void {
+    void import('@features/knowledge/data/correspondence-data').then((m) => this.publishedActs.set(m.PUBLISHED_ACTS)).catch(() => undefined);
     this.route.queryParamMap.subscribe((q) => void this.load(q.get('day'), q.get('from')));
   }
 
@@ -128,11 +131,12 @@ export class DailyBriefComponent implements OnInit {
     return { item: b?.items?.[kind] ?? '', day: b?.day ?? '' };
   }
 
-  /** The deep link that is shared: that exact item, in the app or on the website. */
+  /** The link that is shared: the item's public page, readable without an account (owner, 20 Dec 2026). */
   protected itemUrl(kind: DailyItemKind): string {
     const b = this.brief();
     const key = b?.items?.[kind];
-    return key ? dailyReadUrl(this.origin, key, b?.day) : `${this.origin}/app/daily`;
+    const fallback = kind === 'quiz' ? b?.quiz?.link : null;
+    return `${this.origin}${key ? publicItemPath(key, this.publishedActs(), fallback) : '/'}`;
   }
 
   protected shareText(title: string, description: string | null): string {

@@ -43,9 +43,23 @@ export function shortExcerpt(text: string | null | undefined, max = 200): string
   return clean.length > max ? `${clean.slice(0, max).replace(/\s+\S*$/, '')}…` : clean;
 }
 
-/** The deep link to one Daily item (opens the app through its verified links, else the website). */
-export function dailyReadUrl(origin: string, item: string, day?: string | null): string {
-  const q = new URLSearchParams({ item });
-  if (day) q.set('day', day);
-  return `${origin}/app/daily/read?${q.toString()}`;
+/**
+ * The public page a shared Daily item points to (owner, 20 Dec 2026: public pages, readable without an
+ * account): a section's page under /acts/, a judgment's page under /judgments/. A section without its own
+ * page goes to the Act's page or the Acts index; anything else (the question, a landmark with no judgment
+ * in the library) to `fallback` or the home page.
+ */
+export function publicItemPath(item: string, publishedActs: readonly string[], fallback?: string | null): string {
+  const [kind, ...rest] = item.split(':');
+  if (kind === 'section' && rest.length >= 2) {
+    const act = rest[0];
+    const n = rest.slice(1).join(':').trim().replace(/\(.*/, '').toLowerCase();
+    if (!publishedActs.includes(act)) return '/acts/';
+    return /^\d+[a-z]*$/.test(n) ? `/acts/${act}/section-${n}/` : `/acts/${act}/`;
+  }
+  const id = rest.join(':');
+  if ((kind === 'judgment' || kind === 'otd') && /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id)) {
+    return `/judgments/${id.toLowerCase()}/`;
+  }
+  return fallback && fallback.startsWith('/') ? fallback : '/';
 }

@@ -4,9 +4,9 @@ from __future__ import annotations
 
 import uuid
 from collections.abc import Sequence
-from datetime import UTC, datetime
+from datetime import UTC, datetime, timedelta
 
-from sqlalchemy import and_, func, or_, select
+from sqlalchemy import and_, case, func, or_, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.modules.network.models import (
@@ -22,6 +22,9 @@ from app.modules.network.models import (
     PostVisibility,
 )
 
+
+# The feed shows members' posts from this many days before the official ones.
+MEMBER_POSTS_FIRST_DAYS = 3
 
 class IdentityRepository:
     def __init__(self, session: AsyncSession) -> None:
@@ -203,10 +206,17 @@ class PostRepository:
             else visibility_filter
         )
         hidden = [Post.author_id.not_in(exclude_authors)] if exclude_authors else []
+        # Members first (owner, 20 Dec 2026): what members posted in the last few days comes before
+        # VidhiSangh's official posts; after that, everything by date. A hard "members always first"
+        # would pin week-old posts above today's judgment whenever few members post.
+        from app.modules.network.official import OFFICIAL_AUTHOR_ID
+
+        fresh_member = and_(Post.author_id != OFFICIAL_AUTHOR_ID,
+                            Post.created_at >= datetime.now(UTC) - timedelta(days=MEMBER_POSTS_FIRST_DAYS))
         res = await self.session.execute(
             select(Post)
             .where(where, Post.deleted_at.is_(None), *hidden)
-            .order_by(Post.created_at.desc())
+            .order_by(case((fresh_member, 0), else_=1), Post.created_at.desc(), Post.id.desc())
             .limit(limit)
             .offset(offset)
         )

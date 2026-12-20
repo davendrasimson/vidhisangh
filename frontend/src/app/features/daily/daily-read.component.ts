@@ -13,7 +13,7 @@ import { ACTS, BARE_ACTS_EDITION } from '@features/knowledge/data/acts';
 import { ActSection, extractSection } from './daily-section';
 import { DailyActionsComponent } from './daily-actions.component';
 import { DailyReactionsService } from './daily-reactions.service';
-import { dailyReadUrl, shortExcerpt } from './daily-reactions';
+import { publicItemPath, shortExcerpt } from './daily-reactions';
 
 type State = 'loading' | 'ready' | 'error' | 'notfound';
 
@@ -129,7 +129,9 @@ export class DailyReadComponent {
   protected readonly item = signal<ReadItem | null>(null);
   protected readonly actLink = signal<{ act: string; section: string } | null>(null);
 
-  protected readonly shareUrl = computed(() => dailyReadUrl(this.origin, this.key(), this.day()));
+  /** Shared links go to the item's public page, readable without an account (owner, 20 Dec 2026). */
+  private readonly publishedActs = signal<string[]>([]);
+  protected readonly shareUrl = computed(() => `${this.origin}${publicItemPath(this.key(), this.publishedActs())}`);
   protected readonly shareText = computed(() => {
     const it = this.item();
     if (!it) return '';
@@ -138,6 +140,7 @@ export class DailyReadComponent {
   });
 
   constructor() {
+    void import('@features/knowledge/data/correspondence-data').then((m) => this.publishedActs.set(m.PUBLISHED_ACTS)).catch(() => undefined);
     this.route.queryParamMap.pipe(takeUntilDestroyed()).subscribe((q) => {
       this.key.set(q.get('item')?.trim() ?? '');
       const day = q.get('day');
