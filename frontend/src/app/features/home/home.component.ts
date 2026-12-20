@@ -4,6 +4,7 @@ import { MatIconModule } from '@angular/material/icon';
 import { FeedComponent } from '@features/network/feed.component';
 import { DashboardComponent } from '@features/dashboard/dashboard.component';
 import { NetworkTabComponent } from './network-tab.component';
+import { FirstWeekComponent } from './first-week.component';
 import { ShareInboxService, sharedText } from '@core/platform/share-inbox';
 
 export type HomeTab = 'for-you' | 'network' | 'desk';
@@ -24,7 +25,7 @@ const STORAGE_KEY = 'vs-home-tab';
   selector: 'app-home',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [MatIconModule, FeedComponent, NetworkTabComponent, DashboardComponent],
+  imports: [MatIconModule, FeedComponent, NetworkTabComponent, DashboardComponent, FirstWeekComponent],
   template: `
     <nav class="vs-home-tabs" role="tablist" aria-label="Home">
       @for (t of tabs; track t.key) {
@@ -38,7 +39,7 @@ const STORAGE_KEY = 'vs-home-tab';
     @switch (tab()) {
       @case ('network') { <vs-network-tab (pending)="pending.set($event)" /> }
       @case ('desk') { <app-dashboard /> }
-      @default { <app-feed /> }
+      @default { <vs-first-week /><app-feed /> }
     }
   `,
   styles: [`

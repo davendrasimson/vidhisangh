@@ -35,28 +35,6 @@
       }
     </nav>
 
-    <!-- First week (20 Dec 2026): connect and say hello, not just read; goes once done or dismissed -->
-    @if (firstWeek(); as fw) {
-      <section class="rounded-card bg-surface-raised border border-brand/30 shadow-card p-4" aria-labelledby="first-week-title">
-        <div class="flex items-start gap-2">
-          <h2 id="first-week-title" class="flex-1 text-sm font-semibold text-content">Your first week on VidhiSangh <span class="font-normal text-content-muted">· {{ fw.left }} {{ fw.left === 1 ? 'step' : 'steps' }} left</span></h2>
-          <button type="button" class="text-content-muted hover:text-content -mt-1 -mr-1 p-1" aria-label="Hide these steps" (click)="hideFirstWeek()"><mat-icon class="material-icons-outlined !text-[20px]">close</mat-icon></button>
-        </div>
-        <ol class="mt-2 grid gap-2">
-          @for (s of fw.steps; track s.key) {
-            <li class="flex items-center gap-3">
-              <mat-icon class="material-icons-outlined shrink-0" [class.text-success]="s.done" [class.text-content-muted]="!s.done">{{ s.done ? 'check_circle' : 'radio_button_unchecked' }}</mat-icon>
-              <span class="flex-1 min-w-0">
-                <span class="block text-sm" [class.text-content]="!s.done" [class.text-content-muted]="s.done" [class.line-through]="s.done">{{ s.label }}</span>
-                @if (!s.done) { <span class="block text-xs text-content-muted">{{ s.hint }}@if (s.key === 'connect' && fw.waiting) { {{ fw.waiting }} {{ fw.waiting === 1 ? 'request is' : 'requests are' }} waiting for a reply. }</span> }
-              </span>
-              @if (!s.done) { <a mat-stroked-button class="shrink-0" [routerLink]="s.route" [queryParams]="s.params ?? null">{{ s.action }}</a> }
-            </li>
-          }
-        </ol>
-      </section>
-    }
-
     <!-- Today & tomorrow: hearings and deadlines, acted on here (first once there are matters; a short line before that) -->
     @if (!judge() && noMatters()) {
       <section class="rounded-card bg-surface-raised border border-line shadow-card p-4 flex flex-wrap items-center gap-3" aria-label="Practice tools">
