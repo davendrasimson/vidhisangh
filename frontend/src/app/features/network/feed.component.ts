@@ -13,6 +13,8 @@ import { NetworkService } from '@core/services/network.service';
 import { NotificationService } from '@core/services/notification.service';
 import { ComposerValue, PostComposerComponent } from './post-composer.component';
 import { PhotoViewerService } from '@shared/photo-viewer/photo-viewer.service';
+import { TellAFriendService } from '@core/services/tell-a-friend.service';
+import { ShareInboxService } from '@core/platform/share-inbox';
 import {
   Comment,
   DirectoryPerson,
@@ -38,6 +40,7 @@ export class FeedComponent implements OnInit {
   private readonly net = inject(NetworkService);
   private readonly notify = inject(NotificationService);
   protected readonly auth = inject(AuthService);
+  private readonly tellAFriend = inject(TellAFriendService);
 
   protected readonly posts = signal<FeedItem[]>([]);
   protected readonly loading = signal(true);
@@ -60,6 +63,20 @@ export class FeedComponent implements OnInit {
   private readonly sheetOpen = computed(() => this.compact() && this.composerOpen() && this.view() === 'all');
   private readonly sheetClass = effect(() => document.body.classList.toggle('vs-sheet-open', this.sheetOpen()));
   private readonly clearSheetClass = inject(DestroyRef).onDestroy(() => document.body.classList.remove('vs-sheet-open'));
+  /** Something shared from another app (share-inbox.ts) opens a new post with it, once. */
+  private readonly inbox = inject(ShareInboxService);
+  private readonly takeShared = effect(() => {
+    if (!this.inbox.waiting()) return;
+    const item = this.inbox.take();
+    if (!item) return;
+    this.view.set('all');
+    this.openComposer(true);
+    setTimeout(() => {
+      const c = this.composer();
+      if (item.text) c?.setText(item.text);
+      if (item.files.length) c?.addFiles(item.files);
+    }, 120);
+  });
   protected readonly expanded = signal<Set<string>>(new Set());
 
   constructor() {
@@ -208,16 +225,17 @@ export class FeedComponent implements OnInit {
     return post.author_id === OFFICIAL_AUTHOR_ID;
   }
 
-  /** WhatsApp share: a post's public link when it has one (Section of the day,
-   *  judgments, news); otherwise an excerpt and an invitation to join, since
-   *  posts themselves need sign-in. */
-  protected whatsapp(post: FeedItem): string {
+  /** Share to any app through the phone's share sheet (20 Dec 2026; WhatsApp-only before): the post's public
+   *  link when it has one (Section of the day, judgments, news); otherwise an excerpt and an invitation to
+   *  join, since posts themselves need sign-in. */
+  protected sendOut(post: FeedItem): Promise<void> {
     const excerpt = (post.content || '').replace(/\s+/g, ' ').trim();
     const short = excerpt.length > 220 ? `${excerpt.slice(0, 220).replace(/\s+\S*$/, '')}…` : excerpt;
-    const text = post.link_url && /^https:\/\//.test(post.link_url)
-      ? `${post.link_title || short} ${post.link_url}`
-      : `${post.author_name} on VidhiSangh: "${short}" Join India's legal network: ${publicOrigin()}/auth/register?utm_source=post_share`;
-    return `https://wa.me/?text=${encodeURIComponent(text)}`;
+    if (post.link_url && /^https:\/\//.test(post.link_url)) {
+      return this.tellAFriend.shareLink(post.link_title || 'VidhiSangh', post.link_title || short, post.link_url);
+    }
+    return this.tellAFriend.shareLink(`${post.author_name} on VidhiSangh`, `${post.author_name} on VidhiSangh: "${short}" Join India's legal network:`,
+      `${publicOrigin()}/auth/register?utm_source=post_share`);
   }
 
   protected initials(name: string): string {
@@ -431,34 +449,6 @@ export class FeedComponent implements OnInit {
 
   protected setCommentDraft(postId: string, value: string): void {
     this.commentDraft.set({ ...this.commentDraft(), [postId]: value });
-  }
-
-  // ── One-tap replies ──
-  protected readonly quickBusy = signal<string | null>(null);
-  protected readonly quickDone = signal<Set<string>>(new Set());
-
-  /** Three short replies that fit the post: the official account's notes get "Useful", colleagues get warmth. */
-  protected quickReplies(post: FeedItem): string[] {
-    if (this.isOfficial(post)) return ['Useful, thank you', 'Noted', 'Important for my practice'];
-    const text = `${post.title ?? ''} ${post.content ?? ''}`.toLowerCase();
-    if (/congratulat|elevat|appointed|designated|enrol|welcome|anniversar|promot/.test(text)) return ['Congratulations! 🎉', 'Well deserved', 'Best wishes'];
-    if (/\?/.test(text)) return ['Good question', 'Following this', 'Happy to help, message me'];
-    return ['Well said', 'Agree', 'Thanks for sharing'];
-  }
-
-  protected async quickComment(post: FeedItem, text: string): Promise<void> {
-    if (this.quickBusy()) return;
-    this.quickBusy.set(post.id);
-    try {
-      const comment = await firstValueFrom(this.net.addComment(post.id, text));
-      const open = this.openComments()[post.id];
-      if (open) this.openComments.set({ ...this.openComments(), [post.id]: [...open, comment] });
-      this.patch(post.id, { comment_count: post.comment_count + 1 });
-      this.quickDone.update((s) => new Set(s).add(post.id));
-      this.notify.success(`Replied to ${post.author_name}.`);
-    } catch { /* the interceptor shows the reason (for example: confirm your email first) */ } finally {
-      this.quickBusy.set(null);
-    }
   }
 
   protected async submitComment(post: FeedItem): Promise<void> {

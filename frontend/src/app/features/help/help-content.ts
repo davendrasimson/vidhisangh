@@ -16,8 +16,9 @@ export const HELP_TOPICS: HelpTopic[] = [
     "path": "/app/dashboard",
     "summary": "Three tabs: For you (the feed), Network (requests and colleagues) and My desk (your practice).",
     "steps": [
-      "For you: posts from the fraternity and VidhiSangh's notes; reply with one tap using the chips under a post. Start a post from the Photo, Camera or Write buttons (up to four pictures), or the round button at the bottom right on a phone.",
-      "Network: accept or ignore connection requests, connect with colleagues in your city, invite your own.",
+      "For you: posts from the fraternity and VidhiSangh's notes. Start a post from the Photo, Camera or Write buttons (up to four pictures), or the round button at the bottom right on a phone. Share under a post sends it to WhatsApp or any other app.",
+      "From another app: share a photo, a link or some text and choose VidhiSangh (Android app 1.0.7 or later); it opens as a new post ready to send.",
+      "Network: My network shows your connections, the requests you received (accept ✓ or ignore ✕) and the ones you sent; below it, colleagues in your city to connect with, and the way to invite your own.",
       "My desk: your own work — the Daily brief, four doors (matters, diary, research, messages), today's hearings, search, news and your practice overview. Colleagues and requests are on the Network tab."
     ],
     "tip": "Home remembers the tab you used last. The navigation also includes My timesheets, Bare Acts and your firm’s Knowledge Library.",

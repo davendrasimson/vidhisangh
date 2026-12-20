@@ -149,6 +149,14 @@ export class PostComposerComponent implements AfterViewInit, OnDestroy {
     this.editor?.commands.focus('end');
   }
 
+  /** Text handed in from outside (a share from another app, 20 Dec 2026): one paragraph per line. */
+  setText(text: string): void {
+    const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    const html = text.split('\n').filter((l) => l.trim()).map((l) => `<p>${esc(l)}</p>`).join('');
+    this.editor?.commands.setContent(html, { emitUpdate: true });
+    this.editor?.commands.focus('end');
+  }
+
   /** Empty the composer after publishing. */
   clear(): void {
     this.editor?.commands.clearContent(true);

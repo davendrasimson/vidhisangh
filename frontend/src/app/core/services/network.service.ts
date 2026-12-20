@@ -6,6 +6,7 @@ import {
   DailyRead,
   Comment,
   Connection,
+  ConnectionWithPerson,
   ConnectionStatus,
   DirectoryPerson,
   FeedItem,
@@ -145,6 +146,11 @@ export class NetworkService {
   connections(status?: ConnectionStatus): Observable<Connection[]> {
     const params: Record<string, string> = status ? { status } : {};
     return this.http.get<Connection[]>(`${this.api}/connections`, { params });
+  }
+
+  /** My connections (`accepted`) or the requests I sent (`pending`), each with the other member's card. */
+  myNetwork(status: 'accepted' | 'pending' = 'accepted'): Observable<ConnectionWithPerson[]> {
+    return this.http.get<ConnectionWithPerson[]>(`${this.api}/connections/people`, { params: { status } });
   }
 
   incomingRequests(): Observable<Connection[]> {

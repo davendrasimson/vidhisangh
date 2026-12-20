@@ -93,6 +93,23 @@ async def test_connection_request_accept_flow(client: AsyncClient, strong_passwo
     listed = await client.get("/api/v1/network/connections?status=accepted", headers=h1)
     assert len(listed.json()) == 1
 
+    # "My network" (20 Dec 2026): each side sees the other member's card, not their own.
+    for headers, other in ((h1, me2), (h2, me1)):
+        people = (await client.get("/api/v1/network/connections/people", headers=headers)).json()
+        assert [p["person"]["user_id"] for p in people] == [other["id"]]
+        assert people[0]["connection"]["status"] == "accepted" and people[0]["person"]["display_name"]
+
+
+async def test_my_network_sent_requests(client: AsyncClient, strong_password: str) -> None:
+    h1, me1 = await _user(client, "Firm A", "sender@firma.co", strong_password)
+    h2, me2 = await _user(client, "Firm B", "target@firmb.co", strong_password)
+    assert (await client.post(f"/api/v1/network/connections/{me2['id']}", headers=h1, json={})).status_code == 201
+    sent = (await client.get("/api/v1/network/connections/people?status=pending", headers=h1)).json()
+    assert [p["person"]["user_id"] for p in sent] == [me2["id"]]
+    # The addressee's own "sent" list stays empty: incoming requests are not requests they sent.
+    assert (await client.get("/api/v1/network/connections/people?status=pending", headers=h2)).json() == []
+    assert (await client.get("/api/v1/network/connections/people", headers=h2)).json() == []
+
 
 async def test_react_and_comment(client: AsyncClient, strong_password: str) -> None:
     h1, _ = await _user(client, "Firm A", "author@firma.co", strong_password)

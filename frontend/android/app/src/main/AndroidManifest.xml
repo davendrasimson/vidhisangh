@@ -27,6 +27,20 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
 
+            <!-- "Share to VidhiSangh" (1.0.7): other apps' share sheets list the app for text, links and
+                 photos; ShareInboxPlugin.java hands the item to a new post. -->
+            <intent-filter>
+                <action android:name="android.intent.action.SEND" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:mimeType="text/plain" />
+            </intent-filter>
+            <intent-filter>
+                <action android:name="android.intent.action.SEND" />
+                <action android:name="android.intent.action.SEND_MULTIPLE" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:mimeType="image/*" />
+            </intent-filter>
+
             <!-- App Links: these vidhisangh.com paths open in the app (keep in step
                  with core/platform/app-links.ts and /.well-known/assetlinks.json).
                  Not www: it redirects to the apex, and Android does not follow a

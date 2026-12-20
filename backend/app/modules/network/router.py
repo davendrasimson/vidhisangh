@@ -42,7 +42,7 @@ from app.modules.network.schemas import (
     PublicPageUpdate,
     VisibilityUpdate,
 )
-from app.modules.network.schemas import AcceptLinkRead, HomeNetworkRead
+from app.modules.network.schemas import AcceptLinkRead, ConnectionWithPerson, HomeNetworkRead
 from app.modules.network import connection_mail
 from app.modules.network.service import NetworkService
 from app.core.ratelimit import RateLimiter
@@ -500,6 +500,32 @@ async def incoming_requests(
         IncomingRequestRead.model_validate(c, from_attributes=True).model_copy(
             update={"requester": IdentityRead.model_validate(people[c.requester_id]) if c.requester_id in people else None})
         for c in connections
+    ]
+
+
+@router.get(
+    "/connections/people",
+    dependencies=[require_permission("connection:read")],
+    response_model=list[ConnectionWithPerson],
+    summary="My connections, or the requests I sent, with the other member's card",
+)
+async def connections_with_people(
+    current: CurrentUserDep,
+    session: TenantSessionDep,
+    status_filter: Annotated[ConnectionStatus, Query(alias="status")] = ConnectionStatus.ACCEPTED,
+) -> list[ConnectionWithPerson]:
+    """The "My network" card (owner, 20 Dec 2026: "I can't see my network"). ``accepted`` lists my
+    connections; ``pending`` lists only the requests *I* sent (incoming ones come from ``/requests``).
+    Members who have left the network are skipped."""
+    svc = _svc(current, session)
+    rows = await svc.list_connections(status_filter)
+    if status_filter == ConnectionStatus.PENDING:
+        rows = [c for c in rows if c.requester_id == current.id]
+    other = {c.id: (c.addressee_id if c.requester_id == current.id else c.requester_id) for c in rows}
+    people = await svc.identities.get_many(list(other.values()))
+    return [
+        ConnectionWithPerson(connection=ConnectionRead.model_validate(c), person=IdentityRead.model_validate(people[other[c.id]]))
+        for c in rows if other[c.id] in people
     ]
 
 

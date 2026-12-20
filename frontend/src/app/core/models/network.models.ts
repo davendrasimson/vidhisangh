@@ -125,6 +125,12 @@ export interface Connection {
   requester?: Pick<DirectoryPerson, 'user_id' | 'display_name' | 'headline' | 'avatar_url' | 'city' | 'is_verified'> | null;
 }
 
+/** A connection with the other member's card (the "My network" card). */
+export interface ConnectionWithPerson {
+  connection: Connection;
+  person: Pick<DirectoryPerson, 'user_id' | 'display_name' | 'headline' | 'avatar_url' | 'city' | 'is_verified'>;
+}
+
 export interface TrendingTag {
   tag: string;
   count: number;

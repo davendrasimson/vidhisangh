@@ -5,6 +5,7 @@ import { initLiveUpdates } from './live-update';
 import { initPush } from './push';
 import { appLinkPath } from './app-links';
 import { maybeAskForReview } from './review-prompt';
+import { ShareInboxService, initShareInbox } from './share-inbox';
 import { AuthService } from '@core/auth/auth.service';
 
 /** Screens where the Android back button leaves the app instead of going back. */
@@ -30,6 +31,7 @@ const ROOT_PATHS = new Set(['/', '/app', '/app/dashboard', '/auth/login']);
  * - vidhisangh.com links opened from WhatsApp, email etc. (app-links.ts): go to
  *   that screen, both when they start the app and when it is already running.
  * - Now and then, a store rating request (review-prompt.ts).
+ * - Text and photos shared from other apps open a new post (share-inbox.ts).
  */
 export async function initNativeShell(appRef: ApplicationRef): Promise<void> {
   if (!isNativeApp()) return;
@@ -66,6 +68,9 @@ export async function initNativeShell(appRef: ApplicationRef): Promise<void> {
   await initLiveUpdates();
   await SplashScreen.hide({ fadeOutDuration: 200 });
   await initPush(appRef);
+  // Shares from other apps open a new post on the feed (Android 1.0.7+).
+  await initShareInbox(appRef.injector.get(ShareInboxService),
+    () => void appRef.injector.get(NgZone).run(() => router.navigateByUrl('/app/dashboard?tab=for-you')));
   // Now and then, once the app is in regular use: the store's rating sheet.
   // Not during start-up, so it never covers the first screen.
   const auth = appRef.injector.get(AuthService);

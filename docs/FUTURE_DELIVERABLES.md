@@ -16,6 +16,14 @@ The push version is live ([DAILY_BRIEF.md](DAILY_BRIEF.md)). Still to build, in 
 - Quiz bank refresh every 90 days (the bank wraps); a Sunday "week in review" if members ask for one.
 - **Court desk, more courts** ([COURT_DESK.md](COURT_DESK.md), built 16 Nov 2026 for the Supreme Court and Allahabad): a fetcher per High Court reading its public cause-list index. On 16 Nov the Madhya Pradesh, Calcutta, Jharkhand, Karnataka, Bombay, Chhattisgarh, Patna, Kerala, Gauhati, Himachal and Sikkim sites timed out or refused connections from both the server (Delhi) and the owner's machine; retry on other days, then add fetchers for the courts members actually list (Madhya Pradesh, Calcutta, Jharkhand, Karnataka first). Also: court notices and holiday lists on the card; ask a member with no court on their profile once on the Daily page.
 
+## 📤 Share to VidhiSangh — what is left (owner's ask, 20 Dec 2026)
+Built: Android 1.0.7 (versionCode 8) lists VidhiSangh in every share sheet for text, links and photos (`ShareInboxPlugin.java`, `core/platform/share-inbox.ts`), and the installed web app has a `share_target` for text and links. Deferred, with the reason:
+- **Upload 1.0.7 to Google Play** — the owner uploads `app-release.aab`; until phones install it the share-sheet entry does not exist (a live update cannot add native code).
+- **iPhone** — needs a Share Extension target (separate Xcode target, App Group to hand the item to the app) and a new App Store build. Not buildable on this laptop; plan it with the next iOS release.
+- **Video** — posts carry photos only (`post_images`); video needs storage, transcoding/size limits and a player. The share filter accepts images only until then.
+- **"Status" (24-hour stories)** — no such feature exists; a shared photo becomes a normal post. Worth a decision on whether stories fit a professional network before building.
+- **Web share of photos** — the web `share_target` takes text and links only; photos need a POST target handled by a service worker (Angular's does not handle POST).
+
 ## 📈 Member engagement — findings of 17 Dec 2026 and the order to build in
 Numbers in PROJECT_STATUS ("Connection requests by email"). ✅ Done first: connection requests by email and push with a one-tap Accept link, plus the waiting requests in the Daily brief. Still to do, in the order the data suggests:
 1. ✅ 17 Dec: the review action did not exist; built (`/platform-admin` → Verifications) and the 12 waiting requests approved. From now on new requests appear there; the member is told either way.

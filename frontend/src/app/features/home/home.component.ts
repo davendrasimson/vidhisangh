@@ -4,6 +4,7 @@ import { MatIconModule } from '@angular/material/icon';
 import { FeedComponent } from '@features/network/feed.component';
 import { DashboardComponent } from '@features/dashboard/dashboard.component';
 import { NetworkTabComponent } from './network-tab.component';
+import { ShareInboxService, sharedText } from '@core/platform/share-inbox';
 
 export type HomeTab = 'for-you' | 'network' | 'desk';
 const TABS: ReadonlyArray<{ key: HomeTab; label: string }> = [
@@ -50,11 +51,20 @@ const STORAGE_KEY = 'vs-home-tab';
 export class HomeComponent implements OnInit {
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
+  private readonly inbox = inject(ShareInboxService);
   protected readonly tabs = TABS;
   protected readonly tab = signal<HomeTab>('for-you');
   protected readonly pending = signal(0);
 
   ngOnInit(): void {
+    // The installed web app's share target (manifest.webmanifest): text and links shared from another app.
+    const q = this.route.snapshot.queryParamMap;
+    if (q.has('share_text') || q.has('share_url') || q.has('share_title')) {
+      this.inbox.put({ text: sharedText(q.get('share_title'), q.get('share_text'), q.get('share_url')), files: [] });
+      this.tab.set('for-you');
+      void this.router.navigate([], { relativeTo: this.route, queryParams: { share_title: null, share_text: null, share_url: null, tab: null }, queryParamsHandling: 'merge', replaceUrl: true });
+      return;
+    }
     const asked = this.route.snapshot.queryParamMap.get('tab');
     const remembered = typeof localStorage !== 'undefined' ? localStorage.getItem(STORAGE_KEY) : null;
     const wanted = (asked ?? remembered) as HomeTab | null;
