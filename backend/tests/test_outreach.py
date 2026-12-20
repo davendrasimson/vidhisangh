@@ -69,7 +69,7 @@ async def test_import_send_unsubscribe_and_join(client: AsyncClient, session_fac
                                  files={"file": ("list.csv", CSV.encode(), "text/csv")},
                                  data={"source": "the Delhi High Court Bar Association directory"})
     assert imported.status_code == 200, imported.text
-    assert imported.json() == {"added": 3, "duplicate": 1, "member": 1, "unsubscribed": 0, "invalid": 1, "no_source": 0}
+    assert imported.json() == {"added": 3, "duplicate": 1, "member": 1, "unsubscribed": 0, "invalid": 1, "no_source": 0, "held": 0}
 
     overview = (await client.get("/api/v1/platform-admin/outreach", headers=member_headers)).json()
     assert overview["paused"] is True and overview["counts"]["queued"] == 3
@@ -80,7 +80,7 @@ async def test_import_send_unsubscribe_and_join(client: AsyncClient, session_fac
         await service.update_settings(s, paused=False, daily_limit=2)
         await s.commit()
         report = await service.send_batch(s, recorder)
-    assert report == {"sent": 2, "skipped": 0, "bounced": 0, "failed": 0}
+    assert report == {"sent": 2, "skipped": 0, "bounced": 0, "failed": 0, "held": 0}
     assert [m.to for m in recorder.sent] == ["priya@lawchambers.in", "ravi@advocates.in"]
     msg = recorder.sent[0]
     assert "Dear Adv. Priya Sharma," in msg.text and "publicly listed in the Delhi High Court Bar Association directory" in msg.text
@@ -163,7 +163,7 @@ async def test_admin_test_send_and_send_now(client: AsyncClient, session_factory
     # Send now works while scheduled sending is paused, but only up to today's number.
     r = await client.post("/api/v1/platform-admin/outreach/send-now", headers=admin)
     assert r.status_code == 200 and r.json() == {"started": True, "planned": 2}
-    assert await runner.wait() == {"sent": 2, "skipped": 0, "bounced": 0, "failed": 0}
+    assert await runner.wait() == {"sent": 2, "skipped": 0, "bounced": 0, "failed": 0, "held": 0}
     assert [m.to for m in recorder.sent] == ["priya@lawchambers.in", "ravi@advocates.in"]
     overview = (await client.get("/api/v1/platform-admin/outreach", headers=admin)).json()
     assert overview["sent_today"] == 2 and overview["counts"]["queued"] == 1 and overview["sending"] is False

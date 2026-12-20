@@ -24,6 +24,7 @@ import { Brief, LEAD_TITLES, briefTeaser } from '@core/models/brief.models';
 import { BriefService } from '@core/services/brief.service';
 import { Conversation } from '@core/models/messaging.models';
 import { profilePercent, profileSteps } from '@core/home/profile-progress';
+import { FIRST_WEEK_CONNECTIONS, FIRST_WEEK_KEY, firstWeekSteps, readFlag, writeFlag } from '@core/home/first-week';
 import { publicOrigin } from '@core/platform/platform';
 import { VsDateInputComponent } from '@shared/date-input/vs-date-input.component';
 import { WhatsappUpdatesComponent } from '@shared/whatsapp-updates/whatsapp-updates.component';
@@ -170,6 +171,22 @@ export class DashboardComponent implements OnInit {
   /** Shown while something is still to do: profile incomplete or badge not yet earned. */
   protected readonly showProgress = computed(() =>
     (this.steps() !== null && this.percent() < 100) || (this.referral() !== null && !this.referral()!.founding_member));
+
+  // ── First week (20 Dec 2026): members came back to read Daily but never connected or posted ──
+  protected readonly firstWeekGoal = FIRST_WEEK_CONNECTIONS;
+  private readonly firstWeekHidden = signal(readFlag(FIRST_WEEK_KEY));
+  protected readonly firstWeek = computed(() => {
+    const h = this.homeNet();
+    const s = this.steps();
+    if (!h || !s || this.firstWeekHidden()) return null;
+    const done = (k: string) => s.find((x) => x.key === k)?.done ?? true;
+    const steps = firstWeekSteps({ photo: done('photo'), courts: done('courts'), connections: h.my_connections ?? 0, posts: h.my_posts ?? 0 });
+    return steps.every((x) => x.done) ? null : { steps, left: steps.filter((x) => !x.done).length, waiting: h.my_requests_sent ?? 0 };
+  });
+  protected hideFirstWeek(): void {
+    writeFlag(FIRST_WEEK_KEY);
+    this.firstWeekHidden.set(true);
+  }
 
   // ── Search ────────────────────────────────────────────────────────
   protected searchWhere: SearchWhere = 'judgments';

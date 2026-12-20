@@ -20,6 +20,7 @@ from app.core.config import settings
 from app.core.outreach_mail import OutreachMessage, OutreachSender, RecipientRefused
 from app.modules.identity.models import User
 from app.modules.outreach import email as invitation
+from app.modules.outreach import screen
 from app.modules.outreach.models import (
     OutreachContact,
     OutreachFollowUp,
@@ -107,7 +108,7 @@ async def import_contacts(session: AsyncSession, data: bytes, default_source: st
     fields = {f.strip().lower(): f for f in (reader.fieldnames or [])}
     if "email" not in fields:
         raise ValueError("The file needs a header row with an 'email' column.")
-    report = {"added": 0, "duplicate": 0, "member": 0, "unsubscribed": 0, "invalid": 0, "no_source": 0}
+    report = {"added": 0, "duplicate": 0, "member": 0, "unsubscribed": 0, "invalid": 0, "no_source": 0, "held": 0}
     seen: set[str] = set()
     existing = set(await session.scalars(select(OutreachContact.email)))
     # Rows of one file share a timestamp; a microsecond step keeps file order
@@ -135,13 +136,17 @@ async def import_contacts(session: AsyncSession, data: bytes, default_source: st
         if await _member_id(session, email):
             report["member"] += 1
             continue
+        held = screen.screen_reason(email)
         session.add(OutreachContact(
             email=email, name=get("name")[:200] or None, city=get("city")[:120] or None,
             mobile=normalise_mobile(get("mobile") or get("phone")),
-            court=get("court")[:200] or None, source=source, status=OutreachStatus.QUEUED,
+            court=get("court")[:200] or None, source=source,
+            status=OutreachStatus.HELD if held else OutreachStatus.QUEUED, last_error=held,
             token=secrets.token_urlsafe(32), created_at=stamp + timedelta(microseconds=i),
         ))
         report["added"] += 1
+        if held:
+            report["held"] += 1
     await session.flush()
     return report
 
@@ -223,10 +228,46 @@ def message_for(contact: OutreachContact, **context) -> OutreachMessage:
     )
 
 
-async def budget_today(session: AsyncSession, now: datetime | None = None) -> int:
-    """How many more invitations may go out today: the daily number minus those sent (IST)."""
+_ATTEMPTED = (OutreachStatus.SENT, OutreachStatus.JOINED, OutreachStatus.BOUNCED, OutreachStatus.UNSUBSCRIBED)
+
+
+async def bounce_guard(session: AsyncSession, now: datetime | None = None) -> dict:
+    """Invitations sent in the last week and how many bounced; while that share is high the daily
+    number is capped (screen.guarded_budget)."""
+    since = (now or datetime.now(UTC)) - timedelta(days=screen.GUARD_WINDOW_DAYS)
+    sent, bounced = (await session.execute(
+        select(func.count(), func.count().filter(OutreachContact.status == OutreachStatus.BOUNCED))
+        .select_from(OutreachContact).where(OutreachContact.sent_at >= since)
+    )).one()
     cfg = await get_settings(session)
-    return max(0, min(cfg.daily_limit, settings.OUTREACH_DAILY_LIMIT) - await sent_today(session, now))
+    limit = min(cfg.daily_limit, settings.OUTREACH_DAILY_LIMIT)
+    capped, on = screen.guarded_budget(limit, int(sent or 0), int(bounced or 0))
+    return {"sent": int(sent or 0), "bounced": int(bounced or 0), "daily_limit": capped, "on": on,
+            "max_bounce": screen.GUARD_MAX_BOUNCE, "guard_daily": screen.GUARD_DAILY}
+
+
+async def budget_today(session: AsyncSession, now: datetime | None = None) -> int:
+    """How many more invitations may go out today: the daily number (capped by the bounce guard)
+    minus those sent (IST)."""
+    guard = await bounce_guard(session, now)
+    return max(0, guard["daily_limit"] - await sent_today(session, now))
+
+
+async def list_bounce_rates(session: AsyncSession) -> dict[str, tuple[int, int]]:
+    """Per list (source): sends to addresses the screen would pass, and how many of them bounced.
+    Old Yahoo/Rediff and misspelt addresses are left out, so a list is judged on what is still sent."""
+    rows = (await session.execute(
+        select(OutreachContact.source, OutreachContact.email, OutreachContact.status)
+        .where(OutreachContact.status.in_(_ATTEMPTED), OutreachContact.sent_at.is_not(None))
+    )).all()
+    out: dict[str, list[int]] = {}
+    for source, email, status in rows:
+        if screen.screen_reason(email):
+            continue
+        tally = out.setdefault(source, [0, 0])
+        tally[0] += 1
+        tally[1] += status == OutreachStatus.BOUNCED
+    return {k: (v[0], v[1]) for k, v in out.items()}
 
 
 RANDOM = "Random"  # the focus that means "every court, picked at random" (owner, 11 Nov 2026)
@@ -285,10 +326,11 @@ async def send_batch(
     still holds, and is re-checked before every message so two runs at once
     (two API workers, or the timer and the admin) cannot exceed it together.
     """
-    report = {"sent": 0, "skipped": 0, "bounced": 0, "failed": 0}
+    report = {"sent": 0, "skipped": 0, "bounced": 0, "failed": 0, "held": 0}
     cfg = await get_settings(session)
     if cfg.paused and not force:
         return report
+    rates = await list_bounce_rates(session)
     # Court by court: only the bar in focus (the first of a list with anyone waiting); `Random`: anyone, in random order.
     focus = await active_focus(session, cfg.focus)
     where = [OutreachContact.status == OutreachStatus.QUEUED, OutreachContact.deleted_at.is_(None), *focus_where(focus)]
@@ -299,7 +341,15 @@ async def send_batch(
         )
         if contact is None:
             break
-        if await _suppressed(session, contact.email):
+        if reason := screen.screen_reason(contact.email):
+            contact.status, contact.last_error = OutreachStatus.HELD, reason
+            report["held"] += 1
+        elif screen.source_breaker(*rates.get(contact.source, (0, 0))):
+            tried, bounced = rates[contact.source]
+            contact.status = OutreachStatus.HELD
+            contact.last_error = f"held: this list bounces {round(100 * bounced / tried)}% ({bounced} of {tried})"
+            report["held"] += 1
+        elif await _suppressed(session, contact.email):
             contact.status = OutreachStatus.SKIPPED
             report["skipped"] += 1
         elif member := await _member_id(session, contact.email):
@@ -588,6 +638,8 @@ async def overview(session: AsyncSession) -> dict:
         "from_address": settings.OUTREACH_FROM,
         "funnel": await funnel(session),
         "sent_today": await sent_today(session),
+        # 20 Dec 2026: high recent bounces cap the daily number; held = not sent because likely to bounce.
+        "bounce_guard": await bounce_guard(session),
         "sent_last_7_days": int(await session.scalar(
             select(func.count()).select_from(OutreachContact).where(OutreachContact.sent_at >= week_ago)) or 0),
         "counts": {s.value: int(counts.get(s.value, counts.get(s, 0))) for s in OutreachStatus},

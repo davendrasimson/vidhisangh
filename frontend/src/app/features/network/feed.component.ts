@@ -3,7 +3,7 @@ import { BreakpointObserver } from '@angular/cdk/layout';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
 import { DatePipe } from '@angular/common';
-import { RouterLink } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
 import { MatIconModule } from '@angular/material/icon';
 import { MatButtonModule } from '@angular/material/button';
@@ -82,6 +82,17 @@ export class FeedComponent implements OnInit {
   constructor() {
     inject(BreakpointObserver).observe('(max-width: 767px)').pipe(takeUntilDestroyed())
       .subscribe(({ matches }) => this.compact.set(matches));
+    // The dashboard's first-week card (20 Dec 2026): "Say hello" opens a new post with a short
+    // introduction already written, for the member to change or post as it is.
+    const route = inject(ActivatedRoute);
+    if (route.snapshot.queryParamMap.get('compose') === 'hello') {
+      const router = inject(Router);
+      setTimeout(() => {
+        this.openComposer(true);
+        setTimeout(() => this.composer()?.setText(helloDraft(this.auth.user()?.full_name)), 120);
+        void router.navigate([], { queryParams: { compose: null }, queryParamsHandling: 'merge', replaceUrl: true });
+      });
+    }
   }
 
   protected openComposer(scrollToTop = false): void {
@@ -470,4 +481,10 @@ export class FeedComponent implements OnInit {
       list.map((p) => (p.id === postId ? { ...p, ...changes } : p)),
     );
   }
+}
+
+/** The first post a new member is offered: short, theirs to change. */
+export function helloDraft(fullName: string | null | undefined): string {
+  const name = (fullName ?? '').trim();
+  return `Hello everyone${name ? `, I am ${name}` : ''}. I have just joined VidhiSangh and look forward to connecting with colleagues here.`;
 }

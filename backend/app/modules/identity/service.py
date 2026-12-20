@@ -505,6 +505,11 @@ class AuthService:
             raise PermissionDeniedError(
                 "This organisation is suspended. Contact VidhiSangh support."
             )
+        # "Last active" (20 Dec 2026): sign-up and session refreshes count too. Before, a member who
+        # joined with a WhatsApp code and kept using the app showed "Never": 25 of 28 such members did.
+        now = datetime.now(UTC)
+        if user.last_login_at is None or _as_utc(user.last_login_at) < now - timedelta(hours=1):
+            user.last_login_at = now
         raw_refresh = security.generate_refresh_token()
         refresh_row = RefreshToken(
             tenant_id=user.tenant_id,

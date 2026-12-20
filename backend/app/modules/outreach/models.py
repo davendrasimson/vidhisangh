@@ -27,6 +27,7 @@ class OutreachStatus(StrEnum):
     BOUNCED = "bounced"          # the mail server refused the address
     SKIPPED = "skipped"          # already a member or suppressed when its turn came
     REMOVAL_REQUESTED = "removal_requested"  # asked (by reply, call, grievance) to be taken off: suppressed
+    HELD = "held"                # not sent: likely to bounce (screen.py); the reason is in last_error
 
 
 class OutreachContact(AuditedBase):

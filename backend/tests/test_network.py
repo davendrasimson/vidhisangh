@@ -309,6 +309,8 @@ async def test_home_card_shows_colleagues_in_my_city_and_newest_members(client: 
     assert (await client.post(f"/api/v1/network/connections/{near_me['id']}", headers=me, json={})).status_code in (200, 201)
     home = (await client.get("/api/v1/network/home", headers=me)).json()
     assert home["nearby"] == []
+    # The first-week card's counts: one request out, nothing accepted or posted yet.
+    assert (home["my_connections"], home["my_requests_sent"], home["my_posts"]) == (0, 1, 0)
 
 
 async def test_members_are_listed_by_default_and_judicial_officers_choose_their_audience(client: AsyncClient, strong_password: str) -> None:

@@ -13,7 +13,7 @@ import uuid
 from collections import Counter
 from datetime import UTC, datetime, timedelta
 
-from sqlalchemy import select
+from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.exceptions import (
@@ -719,9 +719,19 @@ class NetworkService:
         recent = recent[:limit]
         def fresh(rows: list[tuple[NetworkIdentity, str | None, bool]]):
             return [(p, s, f) for p, s, f in rows if s is None]
+        # The first-week card (20 Dec 2026): members who joined came back to read Daily but never connected
+        # or posted (28 WhatsApp sign-ups: none had posted). These counts tick its steps off.
+        mine = (Connection.requester_id == self.user_id) | (Connection.addressee_id == self.user_id)
+        connected = await self.session.scalar(select(func.count()).select_from(Connection).where(
+            mine, Connection.status == ConnectionStatus.ACCEPTED)) or 0
+        asked = await self.session.scalar(select(func.count()).select_from(Connection).where(
+            Connection.requester_id == self.user_id, Connection.status == ConnectionStatus.PENDING)) or 0
+        posted = await self.session.scalar(select(func.count()).select_from(Post).where(
+            Post.author_id == self.user_id, Post.deleted_at.is_(None))) or 0
         return {
             **counts, "city": me.city, "discoverable": me.discoverable,
             "nearby": fresh(await self._with_relationship(nearby)), "recent": fresh(await self._with_relationship(recent)),
+            "my_connections": connected, "my_requests_sent": asked, "my_posts": posted,
         }
 
     # ── Blocking (22 Nov 2026) ──────────────────────────────────────

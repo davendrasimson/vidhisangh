@@ -20,12 +20,14 @@ interface OutreachOverview {
   paused: boolean; daily_limit: number; max_daily_limit: number; sender_configured: boolean; webhook_configured: boolean; from_address: string;
   focus: string | null; queued_in_focus: number | null; active_focus: string | null;
   sent_today: number; sent_last_7_days: number; suppressed_total: number; sending: boolean;
-  counts: Record<'queued' | 'sent' | 'joined' | 'unsubscribed' | 'bounced' | 'skipped' | 'removal_requested', number>;
+  counts: Record<ContactStatus, number>;
+  /** 20 Dec 2026: while last week's bounces are high, the daily number is capped. */
+  bounce_guard?: { sent: number; bounced: number; daily_limit: number; on: boolean; max_bounce: number; guard_daily: number };
   funnel: Funnel;
   recent: { email: string; name: string | null; status: string; source: string; sent_at: string | null; updated_at: string }[];
 }
-type ImportReport = Record<'added' | 'duplicate' | 'member' | 'unsubscribed' | 'invalid' | 'no_source', number>;
-type ContactStatus = 'queued' | 'sent' | 'joined' | 'unsubscribed' | 'bounced' | 'skipped' | 'removal_requested';
+type ImportReport = Record<'added' | 'duplicate' | 'member' | 'unsubscribed' | 'invalid' | 'no_source' | 'held', number>;
+type ContactStatus = 'queued' | 'sent' | 'joined' | 'unsubscribed' | 'bounced' | 'skipped' | 'removal_requested' | 'held';
 interface Contact {
   id: string; email: string; name: string | null; mobile: string | null; city: string | null; court: string | null; source: string;
   status: ContactStatus; sent_at: string | null; unsubscribed_at: string | null; removal_requested_at: string | null;
@@ -41,7 +43,7 @@ interface WarmLead {
 interface WarmLists { leads: WarmLead[]; joined: WarmLead[] }
 const STATUS_LABEL: Record<ContactStatus, string> = {
   queued: 'Waiting', sent: 'Approached', joined: 'Joined', unsubscribed: 'Unsubscribed', bounced: 'Bounced',
-  skipped: 'Skipped', removal_requested: 'Asked to be removed',
+  skipped: 'Skipped', removal_requested: 'Asked to be removed', held: 'Held (likely to bounce)',
 };
 
 /** Platform admin → Outreach: the daily invitation emails to non-members. */
@@ -72,6 +74,21 @@ const STATUS_LABEL: Record<ContactStatus, string> = {
         <div class="rounded-card border border-line bg-surface-raised p-4"><small class="text-content-muted">Joined</small><strong class="block text-3xl mt-1 text-success">{{ d.counts.joined }}</strong><span class="text-xs text-content-muted">{{ joinRate() }}% of those invited</span></div>
         <div class="rounded-card border border-line bg-surface-raised p-4"><small class="text-content-muted">Unsubscribed · bounced</small><strong class="block text-3xl mt-1">{{ d.counts.unsubscribed }} <span class="text-lg text-content-muted">· {{ d.counts.bounced }}</span></strong><span class="text-xs text-content-muted">{{ d.suppressed_total }} on the do-not-email list</span></div>
       </div>
+
+      @if (d.bounce_guard; as g) {
+        <section class="rounded-card border p-4 mt-4" [class.border-warning]="g.on" [class.bg-warning/5]="g.on" [class.border-line]="!g.on" [class.bg-surface-raised]="!g.on" role="status">
+          <div class="flex items-start gap-3">
+            <mat-icon class="material-icons-outlined" [class.text-warning]="g.on" [class.text-success]="!g.on">{{ g.on ? 'shield' : 'verified_user' }}</mat-icon>
+            <div class="text-sm">
+              <strong>Bounces last 7 days: {{ g.sent ? (100 * g.bounced / g.sent).toFixed(1) : '0' }}%</strong> ({{ g.bounced }} of {{ g.sent }}).
+              @if (g.on) {
+                Above {{ g.max_bounce * 100 }}%, so sending is capped at <strong>{{ g.daily_limit }} a day</strong> until it falls (high bounces make mail providers send all our email to spam).
+              } @else { Healthy: the daily number applies as set. }
+              <span class="block text-xs text-content-muted mt-1">Not sent at all ({{ d.counts.held }} held): old Yahoo and Rediff addresses, misspelt domains, domains without a mail server, and lists that bounce more than 12%. See them under the Held filter below.</span>
+            </div>
+          </div>
+        </section>
+      }
 
       <section class="rounded-card border border-line bg-surface-raised p-5 mt-4">
         <div class="flex flex-wrap items-baseline gap-3">
@@ -165,7 +182,7 @@ const STATUS_LABEL: Record<ContactStatus, string> = {
           </div>
           @if (report(); as r) {
             <p class="text-sm mt-3" role="status"><strong>{{ r.added }} added.</strong>
-              Not added: {{ r.duplicate }} already listed, {{ r.member }} already members, {{ r.unsubscribed }} unsubscribed or bounced before, {{ r.invalid }} not valid, {{ r.no_source }} without a source.</p>
+              Not added: {{ r.duplicate }} already listed, {{ r.member }} already members, {{ r.unsubscribed }} unsubscribed or bounced before, {{ r.invalid }} not valid, {{ r.no_source }} without a source.@if (r.held) { {{ r.held }} of those added are held as likely to bounce. }</p>
           }
         </section>
         <section class="rounded-card border border-line bg-surface-raised p-5">
@@ -249,7 +266,7 @@ const STATUS_LABEL: Record<ContactStatus, string> = {
                     <span class="vs-chip" [class.vs-chip--danger]="c.status === 'bounced' || c.status === 'unsubscribed' || c.status === 'removal_requested'"
                           [class.vs-chip--success]="c.status === 'joined'">{{ statusLabel[c.status] }}</span>
                     @if (c.removal_requested_at) { <div class="text-xs text-danger mt-1">{{ c.removal_requested_at | date:'dd/MM/yyyy' }}@if (c.removal_note) { · {{ c.removal_note }} }</div> }
-                    @if (c.last_error && c.status === 'bounced') { <div class="text-xs text-content-muted mt-1 max-w-[14rem] truncate" [title]="c.last_error">{{ c.last_error }}</div> }
+                    @if (c.last_error && (c.status === 'bounced' || c.status === 'held')) { <div class="text-xs text-content-muted mt-1 max-w-[14rem] truncate" [title]="c.last_error">{{ c.last_error }}</div> }
                   </td>
                   <td class="pr-3 whitespace-nowrap">{{ c.sent_at ? (c.sent_at | date:'dd/MM/yyyy, h:mm a') : '—' }}</td>
                   <td class="pr-3 whitespace-nowrap text-xs">
@@ -340,7 +357,7 @@ export class OutreachAdminComponent implements OnInit {
   protected readonly statusFilter = signal<ContactStatus | ''>('');
   protected readonly page = signal(1);
   protected readonly pageSize = 50;
-  protected readonly statuses: ContactStatus[] = ['queued', 'sent', 'joined', 'unsubscribed', 'bounced', 'skipped', 'removal_requested'];
+  protected readonly statuses: ContactStatus[] = ['queued', 'sent', 'joined', 'unsubscribed', 'bounced', 'held', 'skipped', 'removal_requested'];
   protected readonly statusLabel = STATUS_LABEL;
   protected readonly pages = computed(() => Math.max(1, Math.ceil((this.contacts()?.total ?? 0) / this.pageSize)));
   protected readonly csvUrl = computed(() => {

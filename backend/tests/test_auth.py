@@ -259,3 +259,26 @@ async def test_login_needs_no_tenant_slug(client: AsyncClient, strong_password: 
         json={"email": "solo@acme.co", "password": strong_password},
     )
     assert resp.status_code == 200, resp.text
+
+
+async def test_last_active_set_at_signup_and_refreshed_hourly(client: AsyncClient, strong_password: str, session_factory) -> None:
+    """20 Dec 2026: members who joined and kept using the app showed "Never" because only a password
+    or WhatsApp-code sign-in set last_login_at. Sign-up sets it; a refresh an hour later moves it."""
+    from datetime import UTC, datetime, timedelta
+
+    from sqlalchemy import select, update
+
+    from app.modules.identity.models import User
+
+    body = await _register(client, "active@acme.co", strong_password)
+    async with session_factory() as s:
+        first = await s.scalar(select(User.last_login_at).where(User.email == "active@acme.co"))
+        assert first is not None
+        old = datetime.now(UTC) - timedelta(hours=3)
+        await s.execute(update(User).where(User.email == "active@acme.co").values(last_login_at=old))
+        await s.commit()
+    r = await client.post("/api/v1/auth/refresh", json={"refresh_token": body["refresh_token"]})
+    assert r.status_code == 200, r.text
+    async with session_factory() as s:
+        moved = await s.scalar(select(User.last_login_at).where(User.email == "active@acme.co"))
+    assert moved.replace(tzinfo=UTC) > datetime.now(UTC) - timedelta(minutes=5)

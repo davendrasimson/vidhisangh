@@ -80,6 +80,10 @@ class HomeNetworkRead(BaseModel):
     discoverable: bool
     nearby: list[DirectoryPerson]
     recent: list[DirectoryPerson]
+    # The first-week card's steps (20 Dec 2026).
+    my_connections: int = 0
+    my_requests_sent: int = 0
+    my_posts: int = 0
 
 
 # ─── Connections ────────────────────────────────────────────────────

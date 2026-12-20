@@ -106,6 +106,10 @@ export interface HomeNetwork {
   discoverable: boolean;
   nearby: DirectoryPerson[];
   recent: DirectoryPerson[];
+  /** The first-week card's steps (20 Dec 2026). */
+  my_connections?: number;
+  my_requests_sent?: number;
+  my_posts?: number;
 }
 
 export interface PublicProfile extends DirectoryPerson {

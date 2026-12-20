@@ -55,6 +55,19 @@ went out; the mail-tester check is repeatable from the server (send one `message
 test address through the job's SMTP credential).
 
 ## Rules the system enforces
+- **Bounce safeguards (20 Dec 2026, `outreach/screen.py`)**: 8,619 invitations had brought 1,295 bounces (15%; 11.9% in
+  the last 7 days). Old Yahoo addresses bounced 54%, Rediffmail 40%, misspelt domains ~79%, Gmail 8%. High bounces push all
+  our mail into spam, so:
+  - *Held, never sent*: Yahoo/Ymail/Rocketmail and Rediffmail addresses, misspelt domains (`gmial.com`, `gmail.co`,
+    `yahooo.com`… by edit distance to the big providers, with real look-alikes such as `mail.com` and `live.com` allowed),
+    malformed addresses. Status `held` with the reason in `last_error`; at import (the report counts them) and again at sending.
+    `python -m app.scripts.outreach_screen [--dry-run]` applies the same rules to the queue once and also asks DNS whether
+    each less common domain has a mail server (a domain that does not exist or has a null MX is held; a DNS timeout never holds).
+  - *Broken lists*: a source with 50 or more tried and over 12% bounced stops sending ("held: this list bounces N%").
+  - *Daily cap*: while last week's bounces are over 5% (on 50+ sends) the daily number is capped at 100, whatever it is set
+    to. The Outreach screen shows the 7-day rate and whether the cap is on.
+  - What this does not do: Gmail's own 8% (closed or full mailboxes) cannot be found before sending without a paid
+    verification service; expect ~8% after these rules, not under 3%.
 - **"Your orders are already here" (17 Dec 2026, migration `0098`)**: the nightly `vidhisangh-counsel-index` job builds a
   public page per advocate name per court from the judgment corpus (`/advocates/<court>/<name>/`, see PROJECT_STATUS
   "Counsel pages") and links each queued or sent contact whose roll name matches a page in their court
