@@ -71,6 +71,17 @@ cd frontend/android && ./gradlew bundleRelease assembleRelease
 # app/build/outputs/apk/release/app-release.apk      -> direct install / testers
 ```
 
+Upload to Play without the console (20 Dec 2026): the service account key is at
+`~/.config/vidhisangh/play_service_account.json` (0600, owner's laptop only).
+
+```
+PLAY_KEY=~/.config/vidhisangh/play_service_account.json backend/.venv-linux/bin/python frontend/scripts/play_upload.py check
+PLAY_KEY=… backend/.venv-linux/bin/python frontend/scripts/play_upload.py upload app-release.aab production "<notes>" 1.0.7
+```
+
+`upload` adds the bundle, replaces the track's release with it (`status: completed`, full rollout) and
+commits, which sends it to Google's review. After it, publish live updates for the new versionCode.
+
 The properties file holds `storeFile`, `storePassword`, `keyAlias`, `keyPassword`.
 Without it, release builds come out unsigned and debug builds are unaffected.
 Upload key certificate SHA-256 (Play app signing key `2E:16:…:43:99` is in `public/.well-known/assetlinks.json` too, added 22 Oct 2026):
