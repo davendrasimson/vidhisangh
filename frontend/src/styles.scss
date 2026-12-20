@@ -622,7 +622,9 @@ button[color='primary'].mat-mdc-unelevated-button {
   from { opacity: 0; transform: translateY(8px); }
   to { opacity: 1; transform: none; }
 }
-.vs-main > * { animation: vs-rise 0.32s ease both; }
+/* `backwards`, not `both` (20 Dec 2026): a kept final transform (an identity matrix) made every page the containing
+   block for position: fixed, so phone drawers and sheets were sized to the page — the Act shelf ~1M px tall. */
+.vs-main > * { animation: vs-rise 0.32s ease backwards; }
 @media (prefers-reduced-motion: reduce) {
   .vs-main > *, .vs-lift, .mat-mdc-unelevated-button.mat-primary { animation: none; transition: none; }
 }
