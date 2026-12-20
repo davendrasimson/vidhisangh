@@ -556,6 +556,14 @@ Owner's go-ahead on the "make it popular" plan (17 Dec): the judgment corpus nam
 - Tests `tests/test_counsel.py` (6: keys, index + pages + sitemaps, claims and the admin queue, removal + restore by signed link, personalised invitation + join redirects + public profile, engagement report). Frontend: help article "My profile" updated; Hindi strings for the sign-up claim line; `/advocates/`, `/in/` and `/courts/` excluded from the service worker's `navigationUrls` (server pages). Deployed 18 Dec 2026 (commits `5eec756`, `769df54`); screens published to the apps as `1.0.6-web.20261218.0610` (Android builds 7/6/5, iOS builds 5/4).
 - **Weekly report** now carries counsel pages (live, claimed, claims and removals waiting) and a server line: newest database dump's age (⚠ when older than 30 h) and disk use (⚠ above 85%) — see DEPLOYMENT "Incident, 19 Oct–17 Dec 2026": the nightly backup had failed for two months on a full disk.
 
+## Feed reading on phones — 20 December 2026
+Owner: the hashtag chips added nothing and took a screenful; articles should be "full aligned"; improve the view.
+- **Phone page padding bug** (`shell.component.scss`): the phone rule `.vs-main { padding: .75rem .75rem 72px+safe-area }` sat *above* the base `.vs-main { padding: 1.5rem }` and lost, so every phone page had 24 px side margins and only 24 px at the bottom (the last item hid behind the tab bar). Moved below; phones now get 12 px sides and room for the tab bar.
+- **Trending hashtag chips** hidden on phones (they were not even links); wide screens keep them.
+- **Posts on phones** run edge to edge (no side margin, square corners, 8 px gap between posts) in 15 px type; running text is justified and hyphenated, headings and bold-only headline lines stay left (justified headings opened gaps and split words). The rich-body rules live in `styles.scss`, because component styles do not reach `[innerHTML]` content.
+- **Official posts' link card** shows only the title (the summary is already printed above). **Quick replies** are tinted brand chips (they read as loose text before).
+- Verified live at 393 px with a throwaway member (deleted afterwards); published as app live update `1.0.6-web.20261220.0627`.
+
 ## Phones: post in a sheet, no sideways pages, compact People — 18 December 2026
 Owner (phone screenshots): the writing area was cluttered, many pages scrolled sideways or were cut off, the People list was crowded, an invite button was off the screen.
 - **Create a post** on phones is a full-screen sheet (`feed.component.html` `.vs-sheet`): Close, title and Post in the top bar, your name and photo, a large writing area, Photo / Camera / Tag people at the bottom. `app-post-composer` has a `simple` input (no formatting row, adds Camera); wide screens keep the inline editor with formatting.
