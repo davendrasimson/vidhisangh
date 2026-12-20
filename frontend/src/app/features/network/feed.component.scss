@@ -295,9 +295,10 @@
 /* One-tap replies under a post (LinkedIn-style chips). */
 .vs-quick-replies { display: flex; flex-wrap: wrap; gap: 0.5rem; padding: 0.5rem 0 0.1rem; }
 .vs-quick-replies::-webkit-scrollbar { display: none; }
+/* 20 Dec 2026: read as loose text on phones (white on white); now tinted brand chips. */
 .vs-quick-reply {
-  flex: 0 0 auto; padding: 0.35rem 0.85rem; border-radius: 999px; font-size: 0.85rem; font-weight: 500;
-  border: 1px solid rgb(var(--vs-line)); background: rgb(var(--vs-surface-raised)); color: rgb(var(--vs-content));
+  flex: 0 0 auto; padding: 0.3rem 0.75rem; border-radius: 999px; font-size: 0.8rem; font-weight: 600; line-height: 1.3;
+  border: 1px solid rgb(var(--vs-brand) / 0.25); background: rgb(var(--vs-brand) / 0.06); color: rgb(var(--vs-brand));
 }
 .vs-quick-reply:hover { border-color: rgb(var(--vs-brand)); color: rgb(var(--vs-brand)); }
 .vs-quick-reply:disabled { opacity: 0.6; }
@@ -330,12 +331,15 @@
 /* 20 Dec 2026, owner: "any article showing should be full aligned". Post text is justified (hyphenated so phone
    columns don't open gaps) and on phones each post runs edge to edge like LinkedIn's, in slightly smaller type. */
 .vs-post .vs-post-body,
-.vs-post .vs-post-text {
+.vs-post .vs-post-text { line-height: 1.55; }
+/* Running text only: justified headings opened wide gaps and split words ("evid-ence"). */
+.vs-post .vs-post-text,
+.vs-post .vs-post-body :is(p, li, blockquote) {
   text-align: justify;
   hyphens: auto;
   -webkit-hyphens: auto;
-  line-height: 1.55;
 }
+.vs-post .vs-post-body :is(h1, h2, h3, h4, p:has(> strong:only-child)) { text-align: left; hyphens: manual; -webkit-hyphens: manual; }
 @media (max-width: 767px) {
   .vs-post {
     margin-inline: -0.75rem;          /* the shell's phone padding */
