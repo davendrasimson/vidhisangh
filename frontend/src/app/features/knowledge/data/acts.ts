@@ -19,6 +19,8 @@ export interface ActGuide {
 }
 
 export const ACTS_EDITION = '2026-09-26';
+/** Cache key for /bare-acts/text/*.txt and the PDFs; bump when the files change. */
+export const BARE_ACTS_EDITION = '2026-10-31-text-3';
 export const CRIMINAL_TRANSITION_SOURCE = 'https://www.pib.gov.in/Pressreleaseshare.aspx?PRID=2082757&lang=2&reg=3';
 export const ACTS: ActGuide[] = [
   {

@@ -214,6 +214,12 @@ export const routes: Routes = [
           import('@features/news/news.component').then((m) => m.NewsComponent),
       },
       {
+        // One Daily item to read and share (20 Dec 2026): ?item=section:bnss:365&day=2026-12-20
+        path: 'daily/read',
+        loadComponent: () =>
+          import('@features/daily/daily-read.component').then((m) => m.DailyReadComponent),
+      },
+      {
         path: 'daily',
         loadComponent: () =>
           import('@features/daily/daily-brief.component').then((m) => m.DailyBriefComponent),

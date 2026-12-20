@@ -343,6 +343,8 @@ export const HELP_TOPICS: HelpTopic[] = [
       "Open the page from the morning notification, the home screen card, or the menu.",
       "The lead item changes with the day of the week: section on Monday, judgment on Tuesday, question on Wednesday, On this day on Thursday, news on Friday, your fraternity on Saturday.",
       "Tap an option to answer the question; the answer, the explanation and how other members did appear at once. One attempt per question.",
+      "Tap Read on the section, judgment or On this day card: the section opens as its own text (with a button to the full Act), a judgment as its summary with a button to the full judgment.",
+      "React to any item with the same five reactions as posts: tap React and pick one; pick yours again to remove it, or another to change it. Share sends the item's title, a short extract and a link to that exact item to WhatsApp, LinkedIn, email or any app on your phone.",
       "Use the arrows at the top to read earlier days.",
       "If your profile names your court (the courts you practise in, or your headline), a Your court card shows the cause lists the court has published for today and the next listing day, with links to the court's website, eCourts and the court's group. Supreme Court and Allahabad High Court lists are read from the courts' own index pages; other High Courts link to their site. VidhiSangh opens no list and looks up no case.",
       "To get the morning message on WhatsApp as well, say yes on the Daily page or switch on \"VidhiSangh Daily on WhatsApp\" under Settings → Notifications (a verified mobile number is needed)."
@@ -350,6 +352,21 @@ export const HELP_TOPICS: HelpTopic[] = [
     "tip": "Members without the app get the brief by email every morning (Settings → Notifications → VidhiSangh Daily by email, with a one-tap stop link in every email). Turn the morning notification off under Settings → Notifications → Push, or the WhatsApp message off under Settings → Notifications, if you would rather open the page yourself.",
     "permission": null,
     "featured": true
+  },
+  {
+    "id": "daily-read",
+    "title": "Reading a Daily item",
+    "path": "/app/daily/read",
+    "summary": "One item of VidhiSangh Daily on its own page: the full text of the section of the day, or the summary of a judgment, with reactions and sharing.",
+    "steps": [
+      "Open it with Read on a Daily card, or from a link someone shared with you.",
+      "A section shows its own text from the bare Act; use the button under it to read it in the full Act.",
+      "Tap React to add one of the five reactions; pick yours again to remove it. The card on the Daily page shows the same.",
+      "Share opens your phone's share sheet (WhatsApp, LinkedIn, email or any app); Copy link copies the link to this exact item."
+    ],
+    "tip": "If the page cannot load, tap Try again; an old or broken link shows a button back to today's Daily.",
+    "permission": null,
+    "featured": false
   },
   {
     "id": "network",

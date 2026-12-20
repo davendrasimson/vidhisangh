@@ -48,6 +48,7 @@
                     @if (q.stats.answers) { {{ q.stats.answers | number }} {{ q.stats.answers === 1 ? 'member has' : 'members have' }} answered so far. } @else { Be the first to answer today. }
                   </p>
                 }
+                <vs-daily-actions class="mt-3" [item]="b.items?.quiz" [shareTitle]="'Today’s question on VidhiSangh Daily'" [shareText]="shareText('Can you answer today’s question?', q.question)" [shareUrl]="itemUrl('quiz')" />
               </section>
             }
           }
@@ -96,10 +97,12 @@
                 <p class="text-xs font-semibold uppercase tracking-wide text-brand">{{ titles.section }}</p>
                 <h2 class="font-semibold text-content mt-1">{{ s.title }}</h2>
                 @if (s.description) { <p class="text-sm text-content-muted mt-1 vs-clamp-4">{{ s.description }}</p> }
-                <div class="flex flex-wrap gap-2 mt-3">
-                  <a mat-stroked-button routerLink="/app/knowledge/reader" [queryParams]="sectionLink(s)">Read</a>
-                  <a mat-button [href]="shareLink(s.title, '/acts/' + sectionLink(s).act + '/section-' + sectionLink(s).section + '/')" target="_blank" rel="noopener"><mat-icon class="material-icons-outlined">share</mat-icon> WhatsApp</a>
+                <div class="mt-3 mb-2">
+                  <a mat-stroked-button class="vs-btn-compact" routerLink="/app/daily/read" [queryParams]="readParams('section')">
+                    <mat-icon class="material-icons-outlined">menu_book</mat-icon> Read
+                  </a>
                 </div>
+                <vs-daily-actions [item]="b.items?.section" [shareTitle]="s.title" [shareText]="shareText(s.title, s.description)" [shareUrl]="itemUrl('section')" />
               </section>
             }
           }
@@ -110,10 +113,12 @@
                 <h2 class="font-semibold text-content mt-1">{{ j.title }}</h2>
                 @if (j.description) { <p class="text-sm text-content-muted mt-1 vs-clamp-4">{{ j.description }}</p> }
                 <p class="text-xs text-content-muted mt-1">AI-generated summary: read the judgment before relying on it.</p>
-                <div class="flex flex-wrap gap-2 mt-3">
-                  <a mat-stroked-button [routerLink]="['/app/research', j.ref]">Read</a>
-                  <a mat-button [href]="shareLink(j.title, '/judgments/' + j.ref + '/')" target="_blank" rel="noopener"><mat-icon class="material-icons-outlined">share</mat-icon> WhatsApp</a>
+                <div class="flex flex-wrap gap-2 mt-3 mb-2">
+                  <a mat-stroked-button class="vs-btn-compact" routerLink="/app/daily/read" [queryParams]="readParams('judgment')">
+                    <mat-icon class="material-icons-outlined">menu_book</mat-icon> Read
+                  </a>
                 </div>
+                <vs-daily-actions [item]="b.items?.judgment" [shareTitle]="j.title" [shareText]="shareText(j.title, j.description)" [shareUrl]="itemUrl('judgment')" />
               </section>
             }
           }
@@ -127,12 +132,12 @@
                 @if (o.basis === 'ai') {
                   <p class="text-xs text-content-muted mt-1">@if (o.cited) { Cited in {{ o.cited | number }} later judgments. } AI-generated summary: read the judgment before relying on it.</p>
                 }
-                @if (o.judgment_id) {
-                  <div class="flex flex-wrap gap-2 mt-3">
-                    <a mat-stroked-button [routerLink]="['/app/research', o.judgment_id]">Read the judgment</a>
-                    <a mat-button [href]="shareLink(o.case + ' (' + (o.decided | date: 'yyyy') + ')', '/judgments/' + o.judgment_id + '/')" target="_blank" rel="noopener"><mat-icon class="material-icons-outlined">share</mat-icon> WhatsApp</a>
-                  </div>
-                }
+                <div class="flex flex-wrap gap-2 mt-3 mb-2">
+                  <a mat-stroked-button class="vs-btn-compact" routerLink="/app/daily/read" [queryParams]="readParams('on_this_day')">
+                    <mat-icon class="material-icons-outlined">menu_book</mat-icon> Read
+                  </a>
+                </div>
+                <vs-daily-actions [item]="b.items?.on_this_day" [shareTitle]="o.case" [shareText]="shareText(o.case, o.holding)" [shareUrl]="itemUrl('on_this_day')" />
               </section>
             }
           }

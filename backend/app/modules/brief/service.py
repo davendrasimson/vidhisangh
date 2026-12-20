@@ -48,7 +48,7 @@ from app.core.push import PushMessage, PushSender
 from app.core.whatsapp import WhatsAppError, WhatsAppSender
 from app.core.channels import ChannelProvider
 from app.modules.brief import email as brief_email
-from app.modules.brief.models import DailyBriefEmail, DailyBriefEmailPreference, DailyBriefSend, DailyQuizAnswer
+from app.modules.brief.models import DailyBriefEmail, DailyBriefEmailPreference, DailyBriefSend, DailyItemReaction, DailyQuizAnswer
 from app.modules.courts import service as courts
 from app.modules.identity.models import User
 from app.modules.network import connection_mail
@@ -516,3 +516,57 @@ async def send_email_briefs(session: AsyncSession, sender: ChannelProvider, day:
         await _commit(session)
     log.info("daily_brief_email", day=day.isoformat(), lead=lead, **report)
     return report
+
+
+# ── Reactions on Daily items (20 Dec 2026) ──────────────────────────────
+REACTIONS = ("like", "insightful", "celebrate", "support", "curious")  # the feed's ReactionType values
+ITEM_KEY_RE = re.compile(r"^(section|judgment|otd|quiz):[A-Za-z0-9:._-]{1,72}$")
+
+
+def item_keys(data: dict) -> dict[str, str]:
+    """The reactable items on a composed brief, by kind: section, judgment, on_this_day, quiz."""
+    keys: dict[str, str] = {}
+    if data.get("section"):
+        keys["section"] = f"section:{data['section']['ref'] if isinstance(data['section'], dict) else data['section'].ref}"
+    if data.get("judgment"):
+        keys["judgment"] = f"judgment:{data['judgment']['ref'] if isinstance(data['judgment'], dict) else data['judgment'].ref}"
+    otd = data.get("on_this_day")
+    if otd:
+        jid, decided = otd.get("judgment_id"), otd.get("decided")
+        keys["on_this_day"] = f"otd:{jid or (decided.isoformat() if hasattr(decided, 'isoformat') else decided)}"
+    if data.get("quiz"):
+        keys["quiz"] = f"quiz:{data['quiz']['id']}"
+    return {k: v[:80] for k, v in keys.items() if ITEM_KEY_RE.match(v[:80])}
+
+
+async def reaction_summaries(session: AsyncSession, keys: list[str], user_id: uuid.UUID) -> dict[str, dict]:
+    """Counts per reaction and the member's own reaction for each item key."""
+    out = {k: {"counts": {}, "total": 0, "mine": None} for k in keys}
+    if not keys:
+        return out
+    rows = await session.execute(
+        select(DailyItemReaction.item_key, DailyItemReaction.reaction, func.count())
+        .where(DailyItemReaction.item_key.in_(keys)).group_by(DailyItemReaction.item_key, DailyItemReaction.reaction))
+    for key, reaction, n in rows:
+        out[key]["counts"][reaction] = n
+        out[key]["total"] += n
+    mine = await session.execute(select(DailyItemReaction.item_key, DailyItemReaction.reaction).where(
+        DailyItemReaction.user_id == user_id, DailyItemReaction.item_key.in_(keys)))
+    for key, reaction in mine:
+        out[key]["mine"] = reaction
+    return out
+
+
+async def set_reaction(session: AsyncSession, user_id: uuid.UUID, key: str, reaction: str | None) -> dict:
+    """Sets (or with ``None`` removes) the member's one reaction on an item; returns the item's summary."""
+    row = await session.scalar(select(DailyItemReaction).where(
+        DailyItemReaction.user_id == user_id, DailyItemReaction.item_key == key))
+    if reaction is None:
+        if row is not None:
+            await session.delete(row)
+    elif row is None:
+        session.add(DailyItemReaction(user_id=user_id, item_key=key, reaction=reaction))
+    else:
+        row.reaction = reaction
+    await session.flush()
+    return {"item": key, **(await reaction_summaries(session, [key], user_id))[key]}

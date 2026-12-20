@@ -7,7 +7,7 @@ import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
-import { ACTS } from './data/acts';
+import { ACTS, BARE_ACTS_EDITION } from './data/acts';
 import { publicOrigin } from '@core/platform/platform';
 import { CRIMINAL_LAW_COMPARISON_SOURCE, OffenceClassification, SectionCrossReference, fullCrossReferences, loadCorrespondence, loadOffenceSchedule, offenceClassifications, publicSectionPath, sectionCrossReferences } from './data/section-intelligence';
 import { displayDate, lawApplicability, lawVersionProfile } from './data/law-versions';
@@ -21,7 +21,6 @@ import { firstValueFrom } from 'rxjs';
 import { isNativeApp } from '@core/platform/platform';
 import { saveBlob } from '@core/platform/save-file';
 
-const BARE_ACTS_EDITION = '2026-10-31-text-3';
 
 type ReaderMode = 'text' | 'pdf';
 type BlockKind = 'chapter' | 'section' | 'heading' | 'body';
@@ -67,7 +66,9 @@ export class ActReaderComponent {
   protected readonly snapshotIsoDate = '2026-09-27';
   protected readonly selectedIndex = signal(0);
   protected readonly search = signal('');
-  protected readonly shelfOpen = signal(true);
+  /** The Act shelf. Closed from the start on phones (20 Dec 2026): it is an overlay there, and opening a section
+   *  from Daily or search used to land in the middle of an open, Act-high empty shelf (a blank beige page). */
+  protected readonly shelfOpen = signal(typeof matchMedia === 'undefined' || !matchMedia('(max-width: 760px)').matches);
   protected readonly readerMode = signal<ReaderMode>('text');
   protected readonly textLoading = signal(true);
   protected readonly textError = signal(false);

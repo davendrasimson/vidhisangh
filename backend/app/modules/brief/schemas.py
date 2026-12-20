@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import uuid
 from datetime import date, datetime
+from typing import Literal
 
 from pydantic import BaseModel, Field
 
@@ -46,6 +47,21 @@ class FraternityRead(BaseModel):
     people: list[DirectoryPerson] = []
 
 
+class ReactionSummary(BaseModel):
+    counts: dict[str, int] = {}
+    total: int = 0
+    mine: str | None = None
+
+
+class ItemReactionRead(ReactionSummary):
+    item: str
+
+
+class ItemReactionIn(BaseModel):
+    item: str = Field(max_length=80, pattern=r"^(section|judgment|otd|quiz):[A-Za-z0-9:._-]{1,72}$")
+    reaction: Literal["like", "insightful", "celebrate", "support", "curious"]
+
+
 class BriefRead(BaseModel):
     day: date
     weekday: str
@@ -57,6 +73,9 @@ class BriefRead(BaseModel):
     on_this_day: OnThisDayRead | None = None
     fraternity: FraternityRead | None = None
     court: CourtCard | None = None  # the member's court (from their profile) and its cause lists
+    # Reactable items by kind (section, judgment, on_this_day, quiz): their keys and reactions.
+    items: dict[str, str] = {}
+    reactions: dict[str, ReactionSummary] = {}
 
 
 class QuizAnswerIn(BaseModel):

@@ -66,6 +66,19 @@ export interface Brief {
   on_this_day: OnThisDay | null;
   fraternity: BriefFraternity | null;
   court: BriefCourt | null;
+  /** Reactable items by kind (section, judgment, on_this_day, quiz) → their keys, e.g. "section:bnss:365". */
+  items?: Partial<Record<DailyItemKind, string>>;
+  reactions?: Partial<Record<DailyItemKind, ReactionSummary>>;
+}
+
+export type DailyItemKind = 'section' | 'judgment' | 'on_this_day' | 'quiz';
+export type DailyReaction = 'like' | 'insightful' | 'celebrate' | 'support' | 'curious';
+
+/** Reactions on one Daily item: counts per reaction, the total and this member's own (20 Dec 2026). */
+export interface ReactionSummary {
+  counts: Partial<Record<DailyReaction, number>>;
+  total: number;
+  mine: DailyReaction | null;
 }
 
 /** The cards in page order: the lead, then the member's court, then the rest. */

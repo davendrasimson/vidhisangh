@@ -8,7 +8,7 @@ from sqlalchemy import select
 
 from app.core.deps import AuthSessionDep, CurrentUserDep, TenantSessionDep, require_permission
 from app.modules.brief import service
-from app.modules.brief.schemas import BriefRead, QuizAnswerIn, QuizAnswerRead
+from app.modules.brief.schemas import BriefRead, ItemReactionIn, ItemReactionRead, QuizAnswerIn, QuizAnswerRead
 from app.modules.courts import service as courts
 from app.modules.network.schemas import DirectoryPerson
 from app.modules.network.service import NetworkService
@@ -54,7 +54,10 @@ async def brief(
     court_card = await courts.card_for(session, court, day) if court else None
     if day == today:
         await service.mark_opened(session, current.id, day, source if source in ("push", "whatsapp", "email") else "app")
-    return BriefRead.model_validate({**data, "fraternity": fraternity, "court": court_card})
+    items = service.item_keys(data)
+    summaries = await service.reaction_summaries(session, list(items.values()), current.id)
+    reactions = {kind: summaries[key] for kind, key in items.items()}
+    return BriefRead.model_validate({**data, "fraternity": fraternity, "court": court_card, "items": items, "reactions": reactions})
 
 
 # Token-only unsubscribe for the emailed brief: GET confirms, only POST changes anything
@@ -85,3 +88,36 @@ async def answer(quiz_id: str, body: QuizAnswerIn, current: CurrentUserDep, sess
     if result is None:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="No such question.")
     return QuizAnswerRead.model_validate(result)
+
+
+_ITEM = r"^(section|judgment|otd|quiz):[A-Za-z0-9:._-]{1,72}$"
+
+
+@router.get(
+    "/reactions", dependencies=[require_permission("post:read")], response_model=ItemReactionRead,
+    summary="Reactions on one Daily item (counts and mine), for the reading view",
+)
+async def reactions(
+    current: CurrentUserDep, session: TenantSessionDep, item: str = Query(max_length=80, pattern=_ITEM),
+) -> ItemReactionRead:
+    summary = (await service.reaction_summaries(session, [item], current.id))[item]
+    return ItemReactionRead.model_validate({"item": item, **summary})
+
+
+@router.put(
+    "/reactions", dependencies=[require_permission("post:read")], response_model=ItemReactionRead,
+    summary="React to a Daily item (one reaction per member; another one replaces it)",
+)
+async def react(body: ItemReactionIn, current: CurrentUserDep, session: TenantSessionDep) -> ItemReactionRead:
+    return ItemReactionRead.model_validate(await service.set_reaction(session, current.id, body.item, body.reaction))
+
+
+@router.delete(
+    "/reactions", dependencies=[require_permission("post:read")], response_model=ItemReactionRead,
+    summary="Remove my reaction from a Daily item",
+)
+async def unreact(
+    current: CurrentUserDep, session: TenantSessionDep,
+    item: str = Query(max_length=80, pattern=_ITEM),
+) -> ItemReactionRead:
+    return ItemReactionRead.model_validate(await service.set_reaction(session, current.id, item, None))

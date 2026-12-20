@@ -71,3 +71,16 @@ class DailyBriefEmail(AuditedBase):
     status: Mapped[str] = mapped_column(String(10), nullable=False)
     detail: Mapped[str | None] = mapped_column(String(200), nullable=True)
     opened_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+
+
+class DailyItemReaction(AuditedBase):
+    """A member's reaction to one Daily item (migration 0099): one per member per item,
+    the same five reactions as feed posts. ``item_key`` names the item, e.g.
+    ``section:bnss:365``, ``judgment:<id>``, ``otd:<judgment id or date>``, ``quiz:<id>``."""
+
+    __tablename__ = "daily_item_reactions"
+    __table_args__ = (UniqueConstraint("user_id", "item_key", name="uq_daily_item_reaction_user_item"),)
+
+    user_id: Mapped[uuid.UUID] = mapped_column(Uuid(as_uuid=True), nullable=False, index=True)
+    item_key: Mapped[str] = mapped_column(String(80), nullable=False, index=True)
+    reaction: Mapped[str] = mapped_column(String(20), nullable=False)

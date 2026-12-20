@@ -9,8 +9,11 @@ import { WhatsappDailyComponent } from '@shared/whatsapp-daily/whatsapp-daily.co
 import { NetworkService } from '@core/services/network.service';
 import { NotificationService } from '@core/services/notification.service';
 import { publicOrigin } from '@core/platform/platform';
-import { Brief, BriefCardKind, BriefLead, LEAD_TITLES } from '@core/models/brief.models';
-import { DailyCard, DirectoryPerson } from '@core/models/network.models';
+import { Brief, BriefCardKind, BriefLead, DailyItemKind, LEAD_TITLES } from '@core/models/brief.models';
+import { DailyActionsComponent } from './daily-actions.component';
+import { DailyReactionsService } from './daily-reactions.service';
+import { dailyReadUrl, shortExcerpt } from './daily-reactions';
+import { DirectoryPerson } from '@core/models/network.models';
 
 /**
  * VidhiSangh Daily (4 Nov 2026): one page a day. The lead item comes first and
@@ -21,7 +24,7 @@ import { DailyCard, DirectoryPerson } from '@core/models/network.models';
   selector: 'app-daily-brief',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [DatePipe, DecimalPipe, RouterLink, MatButtonModule, MatIconModule, WhatsappDailyComponent],
+  imports: [DatePipe, DecimalPipe, RouterLink, MatButtonModule, MatIconModule, WhatsappDailyComponent, DailyActionsComponent],
   templateUrl: './daily-brief.component.html',
 })
 export class DailyBriefComponent implements OnInit {
@@ -37,6 +40,7 @@ export class DailyBriefComponent implements OnInit {
   protected readonly connecting = signal<Set<string>>(new Set());
   protected readonly titles = LEAD_TITLES;
   private readonly origin = publicOrigin();
+  private readonly reactionStore = inject(DailyReactionsService);
 
   /** The items in page order: the lead first, then the member's court (when their profile names one), then the rest. */
   protected readonly order = computed<BriefCardKind[]>(() => {
@@ -56,7 +60,12 @@ export class DailyBriefComponent implements OnInit {
   private async load(day: string | null, from: string | null): Promise<void> {
     this.loading.set(true);
     try {
-      this.brief.set(await firstValueFrom(this.briefs.get(day, from)));
+      const brief = await firstValueFrom(this.briefs.get(day, from));
+      // Reactions live in a shared store so the cards and the reading view always agree.
+      const items = brief.items ?? {};
+      this.reactionStore.seed(Object.fromEntries(
+        (Object.keys(items) as DailyItemKind[]).map((k) => [items[k]!, brief.reactions?.[k]])));
+      this.brief.set(brief);
     } catch {
       this.notify.error('The daily brief could not be loaded. Please try again.');
     } finally {
@@ -113,13 +122,22 @@ export class DailyBriefComponent implements OnInit {
     }
   }
 
-  protected sectionLink(c: DailyCard): { act: string; section: string } {
-    const [act, section] = c.ref.split(':');
-    return { act, section };
+  /** The reading view for an item of this day's brief. */
+  protected readParams(kind: DailyItemKind): Record<string, string> {
+    const b = this.brief();
+    return { item: b?.items?.[kind] ?? '', day: b?.day ?? '' };
   }
 
-  protected shareLink(text: string, path: string): string {
-    return `https://wa.me/?text=${encodeURIComponent(`${text} — free on VidhiSangh: ${this.origin}${path}`)}`;
+  /** The deep link that is shared: that exact item, in the app or on the website. */
+  protected itemUrl(kind: DailyItemKind): string {
+    const b = this.brief();
+    const key = b?.items?.[kind];
+    return key ? dailyReadUrl(this.origin, key, b?.day) : `${this.origin}/app/daily`;
+  }
+
+  protected shareText(title: string, description: string | null): string {
+    const excerpt = shortExcerpt(description, 180);
+    return `${title}${excerpt ? `\n“${excerpt}”` : ''}\nOn VidhiSangh Daily:`;
   }
 
   protected initials(name: string): string {

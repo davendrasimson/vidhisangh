@@ -356,3 +356,44 @@ async def test_the_email_brief_goes_to_members_without_the_app_and_stops_on_one_
         assert await service.send_email_briefs(s, failing, date(2026, 11, 9)) == {"sent": 0, "already": 0, "failed": 3, "skipped": 0}
         rows = (await s.scalars(select(DailyBriefEmail).where(DailyBriefEmail.for_date == date(2026, 11, 9)))).all()
         assert {r.status for r in rows} == {"failed"} and all("TimeoutError" in r.detail for r in rows)
+
+
+async def test_reactions_on_daily_items_one_per_member_change_and_remove(
+    client: AsyncClient, strong_password: str, session_factory,
+) -> None:
+    h = await _member(client, strong_password)
+    r = await client.post(f"{API}/auth/register", json={"organisation_name": "Iyer Chambers", "full_name": "Adv. Iyer",
+                                                         "email": "iyer@example.com", "password": strong_password, "accept_terms": True})
+    other = {"Authorization": f"Bearer {r.json()['access_token']}"}
+    await _seed(session_factory)
+    async with session_factory() as s:
+        await official.post_daily(s, NOW)
+        await s.commit()
+
+    b = (await client.get(f"{API}/brief", headers=h, params={"day": WEDNESDAY.isoformat()})).json()
+    key = b["items"]["section"]
+    assert key == f"section:{b['section']['ref']}" and b["items"]["quiz"] == f"quiz:{b['quiz']['id']}"
+    assert b["reactions"]["section"] == {"counts": {}, "total": 0, "mine": None}
+
+    r = await client.put(f"{API}/brief/reactions", headers=h, json={"item": key, "reaction": "like"})
+    assert r.status_code == 200, r.text
+    assert r.json() == {"item": key, "counts": {"like": 1}, "total": 1, "mine": "like"}
+    # Another reaction replaces the first: still one per member.
+    r = await client.put(f"{API}/brief/reactions", headers=h, json={"item": key, "reaction": "insightful"})
+    assert r.json()["counts"] == {"insightful": 1} and r.json()["mine"] == "insightful"
+    r = await client.put(f"{API}/brief/reactions", headers=other, json={"item": key, "reaction": "insightful"})
+    assert r.json() == {"item": key, "counts": {"insightful": 2}, "total": 2, "mine": "insightful"}
+
+    b = (await client.get(f"{API}/brief", headers=h, params={"day": WEDNESDAY.isoformat()})).json()
+    assert b["reactions"]["section"] == {"counts": {"insightful": 2}, "total": 2, "mine": "insightful"}
+
+    r = await client.delete(f"{API}/brief/reactions", headers=h, params={"item": key})
+    assert r.status_code == 200 and r.json() == {"item": key, "counts": {"insightful": 1}, "total": 1, "mine": None}
+    r = await client.get(f"{API}/brief/reactions", headers=other, params={"item": key})
+    assert r.json() == {"item": key, "counts": {"insightful": 1}, "total": 1, "mine": "insightful"}
+    # Removing twice is harmless.
+    assert (await client.delete(f"{API}/brief/reactions", headers=h, params={"item": key})).json()["total"] == 1
+
+    assert (await client.put(f"{API}/brief/reactions", headers=h, json={"item": key, "reaction": "angry"})).status_code == 422
+    assert (await client.put(f"{API}/brief/reactions", headers=h, json={"item": "post:1", "reaction": "like"})).status_code == 422
+    assert (await client.put(f"{API}/brief/reactions", json={"item": key, "reaction": "like"})).status_code == 401
