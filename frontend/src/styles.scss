@@ -683,3 +683,8 @@ button[color='primary'].mat-mdc-unelevated-button {
 /* The phone "Create a post" sheet (feed) covers the screen; the shell's bars sit above the content pane, so hide them. */
 body.vs-sheet-open .vs-topbar,
 body.vs-sheet-open .vs-tabbar { display: none !important; }
+
+/* Feed posts (20 Dec 2026): running text justified and hyphenated; headings and bold-only headline lines stay
+   left — justified they opened wide gaps and split words ("evid-ence"). */
+.vs-post .vs-post-body :is(p, li, blockquote) { text-align: justify; hyphens: auto; -webkit-hyphens: auto; }
+.vs-post .vs-post-body :is(h1, h2, h3, h4, p:has(> strong:only-child)) { text-align: left; hyphens: manual; -webkit-hyphens: manual; }

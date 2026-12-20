@@ -332,14 +332,8 @@
    columns don't open gaps) and on phones each post runs edge to edge like LinkedIn's, in slightly smaller type. */
 .vs-post .vs-post-body,
 .vs-post .vs-post-text { line-height: 1.55; }
-/* Running text only: justified headings opened wide gaps and split words ("evid-ence"). */
-.vs-post .vs-post-text,
-.vs-post .vs-post-body :is(p, li, blockquote) {
-  text-align: justify;
-  hyphens: auto;
-  -webkit-hyphens: auto;
-}
-.vs-post .vs-post-body :is(h1, h2, h3, h4, p:has(> strong:only-child)) { text-align: left; hyphens: manual; -webkit-hyphens: manual; }
+.vs-post .vs-post-text { text-align: justify; hyphens: auto; -webkit-hyphens: auto; }
+/* The rich body is injected HTML, which component styles cannot reach: its justify rules are in styles.scss. */
 @media (max-width: 767px) {
   .vs-post {
     margin-inline: -0.75rem;          /* the shell's phone padding */
