@@ -557,7 +557,7 @@ Owner's go-ahead on the "make it popular" plan (17 Dec): the judgment corpus nam
 - **Weekly report** now carries counsel pages (live, claimed, claims and removals waiting) and a server line: newest database dump's age (⚠ when older than 30 h) and disk use (⚠ above 85%) — see DEPLOYMENT "Incident, 19 Oct–17 Dec 2026": the nightly backup had failed for two months on a full disk.
 
 ## Feed: members' posts before official posts — 20 December 2026
-Owner: "give preference to posts made by members over VidhiSangh official posts". The feed (`network/repository.py` `feed`) now sorts members' posts from the last `MEMBER_POSTS_FIRST_DAYS` (3) days first, then everything else newest first (official posts included); ties broken by id so paging is stable. Not "members always first": with few members posting, week-old posts would sit above today's judgment and section. Test: `tests/test_feed_order.py`.
+Owner: "give preference to posts made by members over VidhiSangh official posts". The feed (`network/repository.py` `feed`) now sorts members' posts from the last `MEMBER_POSTS_FIRST_DAYS` (30) days first (3 at first, but members had posted twice in a month against 114 official posts, so it changed nothing), then everything else newest first (official posts included); ties broken by id so paging is stable. Not "members always first": with few members posting, week-old posts would sit above today's judgment and section. Test: `tests/test_feed_order.py`.
 
 ## Daily: Read that never opens blank, Share to any app, reactions — 20 December 2026
 Owner: "Read" on the section of the day opened a blank beige panel with a white strip on the right; share to any app with a deep link; reactions like feed posts, in sync between the card and the reading view.

@@ -23,8 +23,9 @@ from app.modules.network.models import (
 )
 
 
-# The feed shows members' posts from this many days before the official ones.
-MEMBER_POSTS_FIRST_DAYS = 3
+# The feed shows members' posts from this many days before the official ones (30: members post far less
+# often than the daily official posts — 2 against 114 in the month to 20 Dec 2026).
+MEMBER_POSTS_FIRST_DAYS = 30
 
 class IdentityRepository:
     def __init__(self, session: AsyncSession) -> None:
@@ -208,7 +209,7 @@ class PostRepository:
         hidden = [Post.author_id.not_in(exclude_authors)] if exclude_authors else []
         # Members first (owner, 20 Dec 2026): what members posted in the last few days comes before
         # VidhiSangh's official posts; after that, everything by date. A hard "members always first"
-        # would pin week-old posts above today's judgment whenever few members post.
+        # would keep months-old posts above today's judgment for good.
         from app.modules.network.official import OFFICIAL_AUTHOR_ID
 
         fresh_member = and_(Post.author_id != OFFICIAL_AUTHOR_ID,
