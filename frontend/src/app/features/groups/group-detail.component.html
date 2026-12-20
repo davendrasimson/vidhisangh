@@ -6,47 +6,54 @@
   @if (loading()) {
     <p class="text-content-muted">Loading…</p>
   } @else if (group(); as g) {
-    <!-- Header -->
-    <section class="rounded-card bg-surface-raised border border-line shadow-card p-5 mb-5">
-      <div class="flex gap-4">
-        <span class="vs-avatar-lg">{{ initials(g.name) }}</span>
+    <!-- Header (20 Dec 2026): name, facts and description use the full width on phones; actions sit in one row below. -->
+    <section class="rounded-card bg-surface-raised border border-line shadow-card p-4 md:p-5 mb-4">
+      <div class="flex items-start gap-3">
+        @if (g.avatar_url) { <img [src]="g.avatar_url" alt="" class="vs-group-av object-cover" /> }
+        @else { <span class="vs-avatar-lg vs-group-av">{{ initials(g.name) }}</span> }
         <div class="flex-1 min-w-0">
-          <div class="flex items-center gap-1">
-            <h1 class="text-xl font-bold text-content">{{ g.name }}</h1>
+          <h1 class="vs-group-name">
+            {{ g.name }}
             @if (g.is_verified) {
-              <mat-icon class="material-icons-outlined text-brand" style="font-size:18px;height:18px;width:18px">verified</mat-icon>
+              <mat-icon class="material-icons-outlined text-brand align-middle" style="font-size:18px;height:18px;width:18px" aria-label="Verified">verified</mat-icon>
             }
-          </div>
-          <p class="text-sm text-content-muted capitalize">
-            {{ g.group_type === 'firm' ? 'Firm page' : 'Community' }} · {{ g.visibility }} ·
+          </h1>
+          <p class="text-xs md:text-sm text-content-muted mt-0.5">
+            {{ g.group_type === 'firm' ? 'Firm page' : 'Community' }} · {{ g.visibility === 'private' ? 'Private' : 'Public' }}
+          </p>
+          <p class="text-xs md:text-sm text-content-muted">
             {{ g.member_count }} member{{ g.member_count === 1 ? '' : 's' }} · {{ g.post_count }} post{{ g.post_count === 1 ? '' : 's' }}
           </p>
-          @if (g.description) { <p class="text-sm text-content mt-2">{{ g.description }}</p> }
         </div>
-        <div class="flex flex-col gap-2 items-end">
-          @if (g.my_status === 'active') {
-            @if (!isOwner()) {
-              <button mat-stroked-button (click)="leave()">Leave</button>
-            }
-          } @else if (g.my_status === 'pending') {
-            <span class="vs-chip">Request pending</span>
-          } @else {
-            <button mat-flat-button color="primary" (click)="join()">
-              {{ g.visibility === 'private' ? 'Request to join' : 'Join' }}
+        @if (isOwner()) {
+          <button mat-icon-button class="shrink-0 -mt-1 -mr-2" [matMenuTriggerFor]="ownerMenu" aria-label="Group settings">
+            <mat-icon class="material-icons-outlined">more_vert</mat-icon>
+          </button>
+          <mat-menu #ownerMenu="matMenu">
+            <button mat-menu-item (click)="deleteGroup()">
+              <mat-icon class="material-icons-outlined text-danger">delete</mat-icon>
+              <span>Delete group</span>
             </button>
+          </mat-menu>
+        }
+      </div>
+      @if (g.description) { <p class="text-sm text-content mt-3 leading-relaxed">{{ g.description }}</p> }
+      <div class="flex flex-wrap items-center gap-2 mt-3">
+        @if (g.my_status === 'active') {
+          <span class="vs-chip"><mat-icon class="material-icons-outlined !text-base !w-4 !h-4 text-success">check_circle</mat-icon> {{ isOwner() ? 'Your group' : 'Member' }}</span>
+          <button mat-stroked-button class="vs-btn-compact" (click)="shareGroup()">
+            <mat-icon class="material-icons-outlined">share</mat-icon> Share
+          </button>
+          @if (!isOwner()) {
+            <button mat-button class="vs-btn-compact !text-content-muted ml-auto" (click)="leave()">Leave</button>
           }
-          @if (isOwner()) {
-            <button mat-icon-button [matMenuTriggerFor]="ownerMenu" aria-label="Group settings">
-              <mat-icon class="material-icons-outlined">more_horiz</mat-icon>
-            </button>
-            <mat-menu #ownerMenu="matMenu">
-              <button mat-menu-item (click)="deleteGroup()">
-                <mat-icon class="material-icons-outlined text-danger">delete</mat-icon>
-                <span>Delete group</span>
-              </button>
-            </mat-menu>
-          }
-        </div>
+        } @else if (g.my_status === 'pending') {
+          <span class="vs-chip">Request pending</span>
+        } @else {
+          <button mat-flat-button color="primary" (click)="join()">
+            {{ g.visibility === 'private' ? 'Request to join' : 'Join' }}
+          </button>
+        }
       </div>
     </section>
 
@@ -68,209 +75,282 @@
       </div>
 
       @if (section() === 'feed') {
-        <!-- Composer -->
-        <div class="rounded-card bg-surface-raised border border-line shadow-card p-4 mb-4">
-          <app-post-composer (changed)="composed.set($event)" />
-          <div class="mt-2 flex justify-end">
-            <button mat-flat-button color="primary" [disabled]="!canPost() || posting()" (click)="publish()">
-              {{ posting() ? 'Posting…' : 'Post' }}
-            </button>
-          </div>
-        </div>
+        <!-- Composer: same as the main feed (20 Dec 2026) — on phones a one-line prompt and a full-screen sheet. -->
+        @if (compact() && !composerOpen()) {
+          <section class="rounded-card bg-surface-raised border border-line shadow-card p-3 mb-4">
+            <div class="flex items-center gap-3">
+              @if (myPhoto(); as photo) { <img [src]="photo" alt="" class="vs-avatar-sm object-cover" /> }
+              @else { <span class="vs-avatar-sm">{{ myInitials() }}</span> }
+              <button type="button" class="vs-composer-prompt" (click)="openComposer()">Post in {{ g.name }}…</button>
+            </div>
+            <div class="vs-composer-doors" role="group" aria-label="Start a post">
+              <button type="button" (click)="galleryInput.click()"><mat-icon class="material-icons-outlined">add_photo_alternate</mat-icon> Photo</button>
+              <button type="button" (click)="cameraInput.click()"><mat-icon class="material-icons-outlined">photo_camera</mat-icon> Camera</button>
+              <button type="button" (click)="openComposer()"><mat-icon class="material-icons-outlined">edit_note</mat-icon> Write</button>
+            </div>
+            <input #galleryInput type="file" accept="image/*" multiple hidden (change)="quickPhotos(galleryInput)" />
+            <input #cameraInput type="file" accept="image/*" capture="environment" hidden (change)="quickPhotos(cameraInput)" />
+          </section>
+        } @else {
+          <section [class]="compact() ? 'vs-sheet' : 'rounded-card bg-surface-raised border border-line shadow-card p-4 mb-4'"
+                   [attr.role]="compact() ? 'dialog' : null" [attr.aria-modal]="compact() ? 'true' : null" [attr.aria-label]="compact() ? 'Post in the group' : null">
+            @if (compact()) {
+              <header class="vs-sheet__bar">
+                <button mat-icon-button type="button" (click)="composerOpen.set(false)" aria-label="Close"><mat-icon>close</mat-icon></button>
+                <h2>Post in the group</h2>
+                <button mat-flat-button color="primary" [disabled]="!canPost() || posting()" (click)="publish()">
+                  {{ composed().uploading ? 'Uploading…' : posting() ? 'Posting…' : 'Post' }}
+                </button>
+              </header>
+            }
+            <div class="flex gap-3" [class.vs-sheet__body]="compact()">
+              @if (!compact()) {
+                @if (myPhoto(); as photo) { <img [src]="photo" alt="" class="vs-avatar-sm object-cover" /> }
+                @else { <span class="vs-avatar-sm">{{ myInitials() }}</span> }
+              }
+              <div class="flex-1 min-w-0">
+                @if (compact()) {
+                  <div class="flex items-center gap-3 mb-3">
+                    @if (myPhoto(); as photo) { <img [src]="photo" alt="" class="vs-avatar-sm object-cover" /> }
+                    @else { <span class="vs-avatar-sm">{{ myInitials() }}</span> }
+                    <span class="min-w-0"><span class="block font-semibold text-content truncate">{{ myName() }}</span><span class="block text-xs text-content-muted truncate">Posting to {{ g.name }}</span></span>
+                  </div>
+                }
+                <app-post-composer [simple]="compact()" (changed)="composed.set($event)" />
+                @if (!compact()) {
+                  <div class="mt-2 flex justify-end">
+                    <button mat-flat-button color="primary" [disabled]="!canPost() || posting()" (click)="publish()">
+                      <mat-icon class="material-icons-outlined">send</mat-icon> {{ composed().uploading ? 'Uploading photo…' : posting() ? 'Posting…' : 'Post' }}
+                    </button>
+                  </div>
+                }
+              </div>
+            </div>
+          </section>
+        }
 
         @if (posts().length === 0) {
-          <p class="text-content-muted">No posts yet. Start the conversation.</p>
+          <div class="text-center text-content-muted py-10">
+            <mat-icon class="material-icons-outlined !text-4xl !w-10 !h-10">forum</mat-icon>
+            <p class="mt-2">No posts yet. Start the conversation.</p>
+          </div>
         } @else {
           @for (post of posts(); track post.id) {
-            <article class="rounded-card bg-surface-raised border border-line shadow-card p-4 mb-3">
-              <div class="flex gap-3">
-                <span class="vs-avatar-sm">{{ initials(post.author_name) }}</span>
-                <div class="flex-1 min-w-0">
-                  <div class="flex items-center justify-between">
-                    <p class="font-medium text-content">{{ post.author_name }}</p>
-                    <span class="text-xs text-content-muted">{{ post.created_at | date: 'dd/MM/yyyy, h:mm a' }}</span>
-                  </div>
-                  @if (post.content_html) {
-                    <div class="vs-post-body text-sm text-content mt-1" [innerHTML]="post.content_html"></div>
-                  } @else {
-                    <p class="text-sm text-content whitespace-pre-line mt-1">{{ post.content }}</p>
+            <article class="vs-post rounded-card bg-surface-raised border border-line shadow-card p-4 mb-4">
+              <header class="flex items-center gap-3">
+                <a [routerLink]="['/app/people', post.author_id]" class="shrink-0">
+                  @if (post.author_avatar_url) { <img [src]="post.author_avatar_url" alt="" class="vs-avatar-sm object-cover" loading="lazy" /> }
+                  @else { <span class="vs-avatar-sm">{{ initials(post.author_name) }}</span> }
+                </a>
+                <div class="min-w-0">
+                  <a [routerLink]="['/app/people', post.author_id]" class="block font-semibold text-content truncate">{{ post.author_name }}</a>
+                  <p class="text-xs text-content-muted truncate">{{ post.created_at | date: 'dd/MM/yyyy, h:mm a' }}</p>
+                </div>
+                @if (canDelete(post.author_id)) {
+                  <button mat-icon-button class="ml-auto" (click)="deletePost(post)" aria-label="Delete this post" title="Delete post">
+                    <mat-icon class="material-icons-outlined">delete</mat-icon>
+                  </button>
+                } @else {
+                  <button mat-icon-button class="ml-auto" (click)="reportingPost.set(reportingPost() === post.id ? null : post.id)" aria-label="Report this post" title="Report post">
+                    <mat-icon class="material-icons-outlined">flag</mat-icon>
+                  </button>
+                }
+              </header>
+
+              @if (post.content_html) {
+                <div class="vs-post-body mt-2 text-content" [class.vs-post-body--clamp]="clamped(post)" [innerHTML]="post.content_html"></div>
+              } @else if (post.content) {
+                <p class="vs-post-text mt-2 text-content whitespace-pre-line" [class.vs-post-body--clamp]="clamped(post)">{{ post.content }}</p>
+              }
+              @if (clamped(post)) {
+                <button type="button" class="vs-see-more" (click)="expand(post)">See more</button>
+              }
+              @if (post.images?.length) {
+                <div class="vs-post-images mt-3" [class.vs-post-images--single]="post.images!.length === 1">
+                  @for (img of post.images; track img.id; let n = $index) {
+                    <button type="button" class="block p-0 border-0 bg-transparent cursor-zoom-in" (click)="openPhotos(post, n)" [attr.aria-label]="'Open photo ' + (n + 1) + ' of ' + post.images!.length">
+                      <img [src]="imageUrl(img.id)" [attr.width]="img.width" [attr.height]="img.height" alt="Photo in the post" loading="lazy" />
+                    </button>
                   }
-                  @if (post.images?.length) {
-                    <div class="vs-post-images mt-2" [class.vs-post-images--single]="post.images!.length === 1">
-                      @for (img of post.images; track img.id; let n = $index) {
-                        <button type="button" class="block p-0 border-0 bg-transparent cursor-zoom-in" (click)="openPhotos(post, n)" [attr.aria-label]="'Open photo ' + (n + 1) + ' of ' + post.images!.length">
-                          <img [src]="imageUrl(img.id)" [attr.width]="img.width" [attr.height]="img.height" alt="Photo in the post" loading="lazy" />
+                </div>
+              }
+
+              @if (post.like_count || post.comment_count) {
+                <div class="flex items-center gap-1 text-xs text-content-muted mt-3">
+                  @if (post.like_count) { <span>{{ post.like_count }} {{ post.like_count === 1 ? 'like' : 'likes' }}</span> }
+                  @if (post.like_count && post.comment_count) { <span>·</span> }
+                  @if (post.comment_count) { <span>{{ post.comment_count }} {{ post.comment_count === 1 ? 'comment' : 'comments' }}</span> }
+                </div>
+              }
+
+              <div class="vs-post-actions border-t border-line mt-2 pt-1">
+                <button type="button" class="vs-act" [class.vs-liked]="post.liked" (click)="toggleLike(post)">
+                  <mat-icon class="material-icons-outlined">thumb_up</mat-icon><span>{{ post.liked ? 'Liked' : 'Like' }}</span>
+                </button>
+                <button type="button" class="vs-act" (click)="toggleComments(post)">
+                  <mat-icon class="material-icons-outlined">chat_bubble_outline</mat-icon><span>Comment</span>
+                </button>
+                <button type="button" class="vs-act" (click)="sendOut(post)" aria-label="Share to another app">
+                  <mat-icon class="material-icons-outlined">share</mat-icon><span>Share</span>
+                </button>
+              </div>
+
+              @if (reportedPosts().has(post.id)) {
+                <p class="mt-2 text-sm text-success flex items-center gap-1"><mat-icon class="material-icons-outlined text-base">check_circle</mat-icon> Reported to the Grievance Cell.</p>
+              } @else if (reportingPost() === post.id) {
+                <section class="vs-report-panel" aria-label="Report post">
+                  <div class="flex items-center gap-2"><mat-icon class="material-icons-outlined text-danger">flag</mat-icon><strong>Report this post</strong></div>
+                  <p class="text-xs text-content-muted mt-1">A confidential case for the VidhiSangh Grievance Cell. You can also <button type="button" class="text-danger underline" (click)="blockAuthor(post)">block {{ post.author_name }}</button>.</p>
+                  <div class="grid md:grid-cols-[12rem_1fr] gap-2 mt-3">
+                    <select class="vs-input" [(ngModel)]="reportCategory" aria-label="Report category">
+                      <option value="spam">Spam</option><option value="harassment">Harassment</option>
+                      <option value="hate_or_abuse">Hate or abuse</option><option value="misinformation">Misinformation</option>
+                      <option value="privacy">Privacy concern</option><option value="impersonation">Impersonation</option><option value="other">Other</option>
+                    </select>
+                    <textarea class="vs-input min-h-20" [(ngModel)]="reportReason" maxlength="2000" placeholder="Explain what is wrong (at least 10 characters)"></textarea>
+                  </div>
+                  <div class="flex justify-end gap-2 mt-2"><button mat-button (click)="reportingPost.set(null)">Cancel</button><button mat-flat-button color="primary" [disabled]="reportReason.trim().length < 10" (click)="submitReport(post)">Report</button></div>
+                </section>
+              }
+
+              @if (openComments()[post.id]; as comments) {
+                <div class="mt-2 border-t border-line pt-3 flex flex-col gap-2">
+                  @for (c of comments; track c.id) {
+                    <div class="flex gap-2 items-start group">
+                      @if (c.author_avatar_url) { <img [src]="c.author_avatar_url" alt="" class="vs-avatar-xs object-cover" loading="lazy" /> }
+                      @else { <span class="vs-avatar-xs">{{ initials(c.author_name) }}</span> }
+                      <div class="vs-comment min-w-0">
+                        <p class="text-sm font-medium">{{ c.author_name }}</p>
+                        <p class="text-sm break-words">{{ c.body }}</p>
+                      </div>
+                      @if (canDelete(c.author_id)) {
+                        <button class="text-content-muted md:opacity-0 md:group-hover:opacity-100" (click)="deleteComment(post, c)" aria-label="Delete comment">
+                          <mat-icon class="material-icons-outlined text-base">close</mat-icon>
                         </button>
                       }
                     </div>
                   }
-                  <div class="flex items-center gap-3 mt-3">
-                    <button class="inline-flex items-center gap-1 text-sm" [class.vs-liked]="post.liked" (click)="toggleLike(post)">
-                      <mat-icon class="material-icons-outlined text-base">thumb_up</mat-icon>
-                      {{ post.like_count }}
+                  <div class="flex gap-2 items-center">
+                    @if (myPhoto(); as photo) { <img [src]="photo" alt="" class="vs-avatar-xs object-cover" /> }
+                    @else { <span class="vs-avatar-xs">{{ myInitials() }}</span> }
+                    <input
+                      class="vs-comment-input"
+                      placeholder="Add a comment…"
+                      enterkeyhint="send"
+                      [ngModel]="commentDraft()[post.id]"
+                      (ngModelChange)="setCommentDraft(post.id, $event)"
+                      (keyup.enter)="submitComment(post)"
+                    />
+                    <button mat-icon-button [disabled]="!(commentDraft()[post.id] || '').trim()" (click)="submitComment(post)" aria-label="Send comment">
+                      <mat-icon class="material-icons-outlined">send</mat-icon>
                     </button>
-                    <button class="inline-flex items-center gap-1 text-sm text-content-muted" (click)="toggleComments(post)">
-                      <mat-icon class="material-icons-outlined text-base">chat_bubble_outline</mat-icon>
-                      {{ post.comment_count }}
-                    </button>
-                    @if (canDelete(post.author_id)) {
-                      <button class="inline-flex items-center gap-1 text-sm text-content-muted ml-auto" (click)="deletePost(post)">
-                        <mat-icon class="material-icons-outlined text-base">delete</mat-icon>
-                      </button>
-                    } @else {
-                      <button class="inline-flex items-center gap-1 text-sm text-content-muted ml-auto" (click)="reportingPost.set(reportingPost() === post.id ? null : post.id)" aria-label="Report this post" title="Report this post">
-                        <mat-icon class="material-icons-outlined text-base">flag</mat-icon>
-                      </button>
-                    }
                   </div>
-                  @if (reportedPosts().has(post.id)) {
-                    <p class="mt-2 text-sm text-success flex items-center gap-1"><mat-icon class="material-icons-outlined text-base">check_circle</mat-icon> Reported to the Grievance Cell.</p>
-                  } @else if (reportingPost() === post.id) {
-                    <section class="rounded-lg border border-danger/40 bg-danger/5 p-3 mt-2" aria-label="Report post">
-                      <div class="flex items-center gap-2"><mat-icon class="material-icons-outlined text-danger">flag</mat-icon><strong>Report this post</strong></div>
-                      <p class="text-xs text-content-muted mt-1">A confidential case for the VidhiSangh Grievance Cell. You can also <button type="button" class="text-danger underline" (click)="blockAuthor(post)">block {{ post.author_name }}</button>.</p>
-                      <div class="grid md:grid-cols-[12rem_1fr] gap-2 mt-3">
-                        <select class="vs-input" [(ngModel)]="reportCategory" aria-label="Report category">
-                          <option value="spam">Spam</option><option value="harassment">Harassment</option>
-                          <option value="hate_or_abuse">Hate or abuse</option><option value="misinformation">Misinformation</option>
-                          <option value="privacy">Privacy concern</option><option value="impersonation">Impersonation</option><option value="other">Other</option>
-                        </select>
-                        <textarea class="vs-input min-h-20" [(ngModel)]="reportReason" maxlength="2000" placeholder="Explain what is wrong (at least 10 characters)"></textarea>
-                      </div>
-                      <div class="flex justify-end gap-2 mt-2"><button mat-button (click)="reportingPost.set(null)">Cancel</button><button mat-flat-button color="primary" [disabled]="reportReason.trim().length < 10" (click)="submitReport(post)">Report</button></div>
-                    </section>
-                  }
-                  <div class="hidden">
-                  </div>
-
-                  @if (openComments()[post.id]; as comments) {
-                    <div class="mt-3 border-t border-line pt-3 flex flex-col gap-2">
-                      @for (c of comments; track c.id) {
-                        <div class="flex gap-2 items-start group">
-                          <span class="vs-avatar-xs">{{ initials(c.author_name) }}</span>
-                          <div class="vs-comment">
-                            <p class="text-sm font-medium">{{ c.author_name }}</p>
-                            <p class="text-sm">{{ c.body }}</p>
-                          </div>
-                          @if (canDelete(c.author_id)) {
-                            <button class="text-content-muted opacity-0 group-hover:opacity-100" (click)="deleteComment(post, c)" aria-label="Delete comment">
-                              <mat-icon class="material-icons-outlined text-base">close</mat-icon>
-                            </button>
-                          }
-                        </div>
-                      }
-                      <div class="flex gap-2 items-center">
-                        <span class="vs-avatar-xs">{{ myInitials() }}</span>
-                        <input
-                          class="vs-comment-input"
-                          placeholder="Add a comment…"
-                          [ngModel]="commentDraft()[post.id]"
-                          (ngModelChange)="setCommentDraft(post.id, $event)"
-                          (keyup.enter)="submitComment(post)"
-                        />
-                      </div>
-                    </div>
-                  }
                 </div>
-              </div>
+              }
             </article>
           }
         }
       } @else {
         <!-- Invite people (managers) -->
         @if (isManager()) {
-          <section class="rounded-card bg-surface-raised border border-line p-4 mb-4 grid gap-2">
-            <h3 class="font-semibold">Invite link</h3>
-            <p class="text-sm text-content-muted">Share one link with your bar association, college or chamber: anyone who opens it joins at once (new people sign up first).</p>
+          <section class="rounded-card bg-surface-raised border border-line shadow-card p-4 mb-4">
+            <h2 class="font-semibold">Invite people</h2>
+            <p class="text-xs md:text-sm text-content-muted mt-1">Share one link with your bar association, college or chamber: anyone who opens it joins at once (new people sign up first).</p>
             @if (inviteLink(); as link) {
-              <a class="text-brand underline break-all text-sm" [href]="link.url" target="_blank" rel="noopener">{{ link.url }}</a>
-              <div class="flex flex-wrap gap-2">
-                <a mat-flat-button class="!bg-[#1f9d55] !text-white" [href]="inviteWhatsApp()" target="_blank" rel="noopener"><mat-icon class="material-icons-outlined">chat</mat-icon> Share on WhatsApp</a>
-                <button mat-stroked-button (click)="copyInviteLink(link.url)"><mat-icon class="material-icons-outlined">content_copy</mat-icon> Copy</button>
-                <button mat-button (click)="loadInviteLink(true)" title="The old link stops working">Reset link</button>
+              <p class="text-brand break-all text-xs mt-2">{{ link.url }}</p>
+              <div class="flex flex-wrap gap-2 mt-2">
+                <button mat-flat-button color="primary" class="vs-btn-compact" (click)="shareInviteLink(link.url)"><mat-icon class="material-icons-outlined">share</mat-icon> Share link</button>
+                <button mat-stroked-button class="vs-btn-compact" (click)="copyInviteLink(link.url)"><mat-icon class="material-icons-outlined">content_copy</mat-icon> Copy</button>
+                <button mat-button class="vs-btn-compact" (click)="loadInviteLink(true)" title="The old link stops working">Reset</button>
               </div>
             } @else {
-              <button mat-stroked-button class="justify-self-start" (click)="loadInviteLink(false)"><mat-icon class="material-icons-outlined">link</mat-icon> Get invite link</button>
+              <button mat-flat-button color="primary" class="vs-btn-compact mt-2" (click)="loadInviteLink(false)"><mat-icon class="material-icons-outlined">link</mat-icon> Get invite link</button>
             }
-          </section>
-          <div class="mb-4">
-            <button mat-stroked-button color="primary" (click)="toggleInvitePanel()">
-              <mat-icon class="material-icons-outlined">person_add</mat-icon>
-              {{ showInvite() ? 'Close' : 'Invite people' }}
+            <button mat-button class="vs-btn-compact mt-2 !px-0" color="primary" (click)="toggleInvitePanel()">
+              <mat-icon class="material-icons-outlined">{{ showInvite() ? 'expand_less' : 'person_add' }}</mat-icon>
+              {{ showInvite() ? 'Close the list' : 'Invite from my network' }}
             </button>
             @if (showInvite()) {
-              <section class="rounded-card bg-surface-raised border border-line shadow-card p-4 mt-3">
+              <div class="mt-1 divide-y divide-line">
                 @if (invitable().length === 0) {
-                  <p class="text-content-muted text-sm">No one left to invite from your directory.</p>
+                  <p class="text-content-muted text-sm py-2">No one left to invite from your directory.</p>
                 } @else {
                   @for (person of invitable(); track person.user_id) {
                     <div class="flex items-center gap-3 py-2">
-                      <span class="vs-avatar-sm">{{ initials(person.display_name) }}</span>
+                      @if (person.avatar_url) { <img [src]="person.avatar_url" alt="" class="vs-avatar-sm vs-row-av object-cover" loading="lazy" /> }
+                      @else { <span class="vs-avatar-sm vs-row-av">{{ initials(person.display_name) }}</span> }
                       <div class="flex-1 min-w-0">
-                        <p class="font-medium truncate">{{ person.display_name }}</p>
+                        <p class="vs-row-name">{{ person.display_name }}</p>
                         @if (person.headline) { <p class="text-xs text-content-muted truncate">{{ person.headline }}</p> }
                       </div>
                       @if (isInvited(person.user_id)) {
-                        <span class="vs-chip">Invited</span>
+                        <span class="text-xs text-content-muted shrink-0">Invited</span>
                       } @else {
-                        <button mat-stroked-button (click)="invitePerson(person)">Invite</button>
+                        <button mat-stroked-button color="primary" class="vs-btn-compact shrink-0" (click)="invitePerson(person)">Invite</button>
                       }
                     </div>
                   }
                 }
-              </section>
+              </div>
             }
-          </div>
+          </section>
         }
 
         <!-- Pending requests (managers) -->
         @if (isManager() && requests().length) {
           <section class="rounded-card bg-surface-raised border border-line shadow-card p-4 mb-4">
-            <h2 class="font-semibold mb-3">Join requests ({{ requests().length }})</h2>
-            @for (r of requests(); track r.user_id) {
-              <div class="flex items-center gap-3 py-2">
-                <span class="vs-avatar-sm">{{ initials(r.member_name) }}</span>
-                <div class="flex-1 min-w-0">
-                  <p class="font-medium truncate">{{ r.member_name }}</p>
-                  @if (r.member_headline) { <p class="text-xs text-content-muted truncate">{{ r.member_headline }}</p> }
+            <h2 class="font-semibold mb-1">Join requests ({{ requests().length }})</h2>
+            <div class="divide-y divide-line">
+              @for (r of requests(); track r.user_id) {
+                <div class="flex items-center gap-3 py-2">
+                  @if (r.member_avatar_url) { <img [src]="r.member_avatar_url" alt="" class="vs-avatar-sm vs-row-av object-cover" loading="lazy" /> }
+                  @else { <span class="vs-avatar-sm vs-row-av">{{ initials(r.member_name) }}</span> }
+                  <div class="flex-1 min-w-0">
+                    <p class="vs-row-name">{{ r.member_name }}</p>
+                    @if (r.member_headline) { <p class="text-xs text-content-muted truncate">{{ r.member_headline }}</p> }
+                  </div>
+                  <button mat-icon-button class="text-success shrink-0" (click)="approve(r)" [attr.aria-label]="'Approve ' + r.member_name" title="Approve"><mat-icon>check_circle</mat-icon></button>
+                  <button mat-icon-button class="text-content-muted shrink-0" (click)="reject(r)" [attr.aria-label]="'Ignore ' + r.member_name" title="Ignore"><mat-icon class="material-icons-outlined">cancel</mat-icon></button>
                 </div>
-                <button mat-flat-button color="primary" (click)="approve(r)">Approve</button>
-                <button mat-button (click)="reject(r)">Ignore</button>
-              </div>
-            }
+              }
+            </div>
           </section>
         }
 
         <!-- Member roster -->
-        <section class="rounded-card bg-surface-raised border border-line shadow-card p-4">
-          @for (m of members(); track m.user_id) {
-            <div class="flex items-center gap-3 py-2">
-              <span class="vs-avatar-sm">{{ initials(m.member_name) }}</span>
-              <div class="flex-1 min-w-0">
-                <p class="font-medium text-content truncate">
-                  <a [routerLink]="['/app/people', m.user_id]" class="hover:text-brand">{{ m.member_name }}</a>
-                  @if (m.user_id === myId()) { <span class="text-content-muted">(you)</span> }
-                </p>
-                @if (m.member_headline) { <p class="text-xs text-content-muted truncate">{{ m.member_headline }}</p> }
+        <section class="rounded-card bg-surface-raised border border-line shadow-card px-4 py-2">
+          <div class="divide-y divide-line">
+            @for (m of members(); track m.user_id) {
+              <div class="flex items-center gap-3 py-2">
+                <a [routerLink]="['/app/people', m.user_id]" class="shrink-0">
+                  @if (m.member_avatar_url) { <img [src]="m.member_avatar_url" alt="" class="vs-avatar-sm vs-row-av object-cover" loading="lazy" /> }
+                  @else { <span class="vs-avatar-sm vs-row-av">{{ initials(m.member_name) }}</span> }
+                </a>
+                <div class="flex-1 min-w-0">
+                  <a [routerLink]="['/app/people', m.user_id]" class="vs-row-name hover:text-brand">
+                    {{ m.member_name }}@if (m.user_id === myId()) { <span class="text-content-muted font-normal"> (you)</span> }
+                  </a>
+                  @if (m.member_headline) { <p class="text-xs text-content-muted truncate">{{ m.member_headline }}</p> }
+                </div>
+                @if (m.role !== 'member') { <span class="vs-chip text-xs capitalize shrink-0">{{ m.role }}</span> }
+                @if (isOwner() && m.role !== 'owner') {
+                  <button mat-icon-button class="shrink-0 -mr-2" [matMenuTriggerFor]="memberMenu" aria-label="Manage member">
+                    <mat-icon class="material-icons-outlined">more_vert</mat-icon>
+                  </button>
+                  <mat-menu #memberMenu="matMenu">
+                    <button mat-menu-item (click)="promote(m)">
+                      <mat-icon class="material-icons-outlined">{{ m.role === 'admin' ? 'arrow_downward' : 'shield' }}</mat-icon>
+                      <span>{{ m.role === 'admin' ? 'Demote to member' : 'Make admin' }}</span>
+                    </button>
+                    <button mat-menu-item (click)="removeMember(m)">
+                      <mat-icon class="material-icons-outlined text-danger">person_remove</mat-icon>
+                      <span>Remove from group</span>
+                    </button>
+                  </mat-menu>
+                }
               </div>
-              <span class="vs-chip capitalize">{{ m.role }}</span>
-              @if (isOwner() && m.role !== 'owner') {
-                <button mat-icon-button [matMenuTriggerFor]="memberMenu" aria-label="Manage member">
-                  <mat-icon class="material-icons-outlined">more_vert</mat-icon>
-                </button>
-                <mat-menu #memberMenu="matMenu">
-                  <button mat-menu-item (click)="promote(m)">
-                    <mat-icon class="material-icons-outlined">{{ m.role === 'admin' ? 'arrow_downward' : 'shield' }}</mat-icon>
-                    <span>{{ m.role === 'admin' ? 'Demote to member' : 'Make admin' }}</span>
-                  </button>
-                  <button mat-menu-item (click)="removeMember(m)">
-                    <mat-icon class="material-icons-outlined text-danger">person_remove</mat-icon>
-                    <span>Remove from group</span>
-                  </button>
-                </mat-menu>
-              }
-            </div>
-          }
+            }
+          </div>
         </section>
       }
     }

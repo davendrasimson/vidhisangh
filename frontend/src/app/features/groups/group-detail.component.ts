@@ -1,4 +1,6 @@
-import { ChangeDetectionStrategy, Component, OnInit, computed, inject, signal, viewChild } from '@angular/core';
+import { ChangeDetectionStrategy, Component, DestroyRef, OnInit, computed, effect, inject, signal, viewChild } from '@angular/core';
+import { BreakpointObserver } from '@angular/cdk/layout';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
 import { DatePipe } from '@angular/common';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
@@ -16,6 +18,8 @@ import { NetworkService } from '@core/services/network.service';
 import { NotificationService } from '@core/services/notification.service';
 import { Group, GroupComment, GroupMember, GroupPost } from '@core/models/groups.models';
 import { DirectoryPerson } from '@core/models/network.models';
+import { TellAFriendService } from '@core/services/tell-a-friend.service';
+import { publicOrigin } from '@core/platform/platform';
 
 type Section = 'feed' | 'members';
 
@@ -25,6 +29,18 @@ type Section = 'feed' | 'members';
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [FormsModule, DatePipe, RouterLink, MatIconModule, MatButtonModule, MatMenuModule, PostComposerComponent],
   templateUrl: './group-detail.component.html',
+  // 20 Dec 2026: posts, actions, the phone composer sheet and comments look exactly like the main feed.
+  styleUrls: ['../network/feed.component.scss'],
+  styles: [`
+    .vs-group-av { width: 56px; height: 56px; border-radius: 9999px; flex-shrink: 0; font-size: 1.1rem; }
+    .vs-group-name { font-size: 1.125rem; line-height: 1.3; font-weight: 700; color: rgb(var(--vs-content)); overflow-wrap: anywhere; }
+    .vs-row-av { width: 2.25rem; height: 2.25rem; font-size: 0.75rem; }
+    .vs-row-name { display: block; font-size: 0.875rem; font-weight: 600; color: rgb(var(--vs-content)); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    @media (min-width: 768px) {
+      .vs-group-av { width: 64px; height: 64px; font-size: 1.25rem; }
+      .vs-group-name { font-size: 1.25rem; }
+    }
+  `],
 })
 export class GroupDetailComponent implements OnInit {
   private readonly route = inject(ActivatedRoute);
@@ -93,10 +109,6 @@ export class GroupDetailComponent implements OnInit {
   });
   protected readonly isOwner = computed(() => this.group()?.my_role === 'owner');
   protected readonly inviteLink = signal<{ code: string; url: string } | null>(null);
-  protected readonly inviteWhatsApp = computed(() => {
-    const g = this.group(), link = this.inviteLink();
-    return g && link ? `https://wa.me/?text=${encodeURIComponent(`Join ${g.name} on VidhiSangh: ${link.url}`)}` : '';
-  });
 
   protected async loadInviteLink(reset: boolean): Promise<void> {
     const g = this.group();
@@ -112,6 +124,66 @@ export class GroupDetailComponent implements OnInit {
     try { await navigator.clipboard.writeText(url); this.notify.success('Invite link copied.'); } catch { /* clipboard unavailable */ }
   }
   protected readonly myId = computed(() => this.auth.user()?.id ?? '');
+  protected readonly myName = computed(() => this.auth.user()?.full_name ?? '');
+  protected readonly myPhoto = computed(() => this.auth.user()?.avatar_url ?? null);
+
+  // Phones: the composer is a one-line prompt that opens a full-screen sheet, as on the main feed.
+  protected readonly compact = signal(false);
+  protected readonly composerOpen = signal(false);
+  private readonly sheetOpen = computed(() => this.compact() && this.composerOpen() && this.section() === 'feed');
+  private readonly sheetClass = effect(() => document.body.classList.toggle('vs-sheet-open', this.sheetOpen()));
+  private readonly clearSheetClass = inject(DestroyRef).onDestroy(() => document.body.classList.remove('vs-sheet-open'));
+  protected readonly expanded = signal<Set<string>>(new Set());
+  private readonly tellAFriend = inject(TellAFriendService);
+
+  constructor() {
+    inject(BreakpointObserver).observe('(max-width: 767px)').pipe(takeUntilDestroyed())
+      .subscribe(({ matches }) => this.compact.set(matches));
+  }
+
+  protected openComposer(): void {
+    this.composerOpen.set(true);
+    setTimeout(() => this.composer()?.focus(), 50);
+  }
+
+  protected quickPhotos(input: HTMLInputElement): void {
+    const files = Array.from(input.files ?? []);
+    input.value = '';
+    if (!files.length) return;
+    this.openComposer();
+    setTimeout(() => this.composer()?.addFiles(files), 80);
+  }
+
+  protected clamped(post: GroupPost): boolean {
+    return !this.expanded().has(post.id) && (post.content?.length ?? 0) > 420;
+  }
+
+  protected expand(post: GroupPost): void {
+    this.expanded.update((s) => new Set(s).add(post.id));
+  }
+
+  private groupUrl(): string {
+    return `${publicOrigin()}/app/groups/${this.groupId}`;
+  }
+
+  /** The phone's share sheet (any app), as on the main feed. */
+  protected sendOut(post: GroupPost): Promise<void> {
+    const name = this.group()?.name ?? 'a group';
+    const excerpt = (post.content || '').replace(/\s+/g, ' ').trim();
+    const short = excerpt.length > 220 ? `${excerpt.slice(0, 220).replace(/\s+\S*$/, '')}…` : excerpt;
+    return this.tellAFriend.shareLink(`${post.author_name} in ${name}`,
+      `${post.author_name} in ${name} on VidhiSangh: "${short}"`, this.groupUrl());
+  }
+
+  protected shareGroup(): Promise<void> {
+    const g = this.group();
+    return this.tellAFriend.shareLink(g?.name ?? 'VidhiSangh', `${g?.name} on VidhiSangh${g?.description ? `: ${g.description}` : ''}`, this.groupUrl());
+  }
+
+  protected shareInviteLink(url: string): Promise<void> {
+    const g = this.group();
+    return this.tellAFriend.shareLink(`Join ${g?.name}`, `Join ${g?.name} on VidhiSangh:`, url, 'Invite people');
+  }
   protected readonly myInitials = computed(() => this.initials(this.auth.user()?.full_name ?? ''));
 
   async ngOnInit(): Promise<void> {
@@ -282,6 +354,7 @@ export class GroupDetailComponent implements OnInit {
       this.posts.update((list) => [post, ...list]);
       this.patchGroup({ post_count: (this.group()?.post_count ?? 0) + 1 });
       this.composer()?.clear();
+      if (this.compact()) this.composerOpen.set(false);
     } catch {
       /* handled */
     } finally {

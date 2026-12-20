@@ -556,6 +556,14 @@ Owner's go-ahead on the "make it popular" plan (17 Dec): the judgment corpus nam
 - Tests `tests/test_counsel.py` (6: keys, index + pages + sitemaps, claims and the admin queue, removal + restore by signed link, personalised invitation + join redirects + public profile, engagement report). Frontend: help article "My profile" updated; Hindi strings for the sign-up claim line; `/advocates/`, `/in/` and `/courts/` excluded from the service worker's `navigationUrls` (server pages). Deployed 18 Dec 2026 (commits `5eec756`, `769df54`); screens published to the apps as `1.0.6-web.20261218.0610` (Android builds 7/6/5, iOS builds 5/4).
 - **Weekly report** now carries counsel pages (live, claimed, claims and removals waiting) and a server line: newest database dump's age (⚠ when older than 30 h) and disk use (⚠ above 85%) — see DEPLOYMENT "Incident, 19 Oct–17 Dec 2026": the nightly backup had failed for two months on a full disk.
 
+## Group page like the feed — 20 December 2026
+Owner (phone screenshot of a group): "Group section also needs overhauling same like post section."
+- **Header**: smaller avatar (group photo when set), name wraps across the full width, "Community · Public" and "11 members · 27 posts" on two short lines, description under them at full width (it was squeezed into a narrow column beside a big Leave button). One action row: Member chip, **Share** (any app), a quiet **Leave**; the owner's ⋮ menu sits top right.
+- **Posting**: the same as Home on phones — "Post in <group>…" prompt with Photo / Camera / Write, opening the full-screen sheet ("Posting to <group>", Post in the top bar, simple composer). Wide screens keep the inline editor with formatting.
+- **Posts** use the feed's look (`styleUrls` shares `feed.component.scss`): author photo and link, delete/report in the header, edge-to-edge justified text on phones, "See more" for long posts, counts line, Like · Comment · Share action row, comment photos and a send button.
+- **Members tab**: one Invite people card (Share link / Copy / Reset, "Invite from my network" list), join requests with ✓/✕, compact roster rows with photos; role chip only for owner/admin.
+- WhatsApp-only invite button replaced by the share sheet.
+
 ## My network, Share to any app, Share to VidhiSangh — 20 December 2026
 Owner: smaller post actions; drop the quick replies; "WhatsApp" should share to any app; VidhiSangh should appear in other apps' share sheets for posts/photos; "I can't see my network, requests received…"; smaller sizes.
 - **Post actions**: icons 18 px, labels 0.62 rem on phones. **Quick replies removed** (code and styles). **Share** replaces WhatsApp: the phone's share sheet on the apps, the browser's on the web, clipboard otherwise (`TellAFriendService.shareLink`).
