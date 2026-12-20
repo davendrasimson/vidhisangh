@@ -132,7 +132,8 @@
   }
 
   <!-- Trending: one scrollable line below the composer, so the first post is never far down. -->
-  @if (view() === 'all' && trending().length) {
+  <!-- 20 Dec 2026: the tag cloud took a screenful on phones and told members nothing; wide screens only. -->
+  @if (view() === 'all' && trending().length && !compact()) {
     <div class="vs-trend mb-4" aria-label="Trending now">
       @for (t of trending(); track t.tag) {
         <span class="vs-chip"><span class="text-brand">#{{ t.tag }}</span> · {{ t.count }}</span>
@@ -163,7 +164,7 @@
 
   <!-- Feed -->
   @for (post of posts(); track post.id) {
-    <article class="rounded-card bg-surface-raised border border-line shadow-card p-4 mb-4">
+    <article class="vs-post rounded-card bg-surface-raised border border-line shadow-card p-4 mb-4">
       <header class="flex items-center gap-3">
         @if (isOfficial(post)) {
           <img src="/brand-mark.svg" alt="" width="36" height="36" class="w-9 h-9 rounded-full bg-white border border-line p-1 shrink-0" />
@@ -198,7 +199,7 @@
       @if (post.title) { <h3 class="font-semibold mt-3">{{ post.title }}</h3> }
       @if (post.content_html) {
         <div class="vs-post-body mt-2 text-content" [class.vs-post-body--clamp]="clamped(post)" [innerHTML]="post.content_html"></div>
-      } @else if (post.content) { <p class="mt-2 text-content whitespace-pre-line" [class.vs-post-body--clamp]="clamped(post)">{{ post.content }}</p> }
+      } @else if (post.content) { <p class="vs-post-text mt-2 text-content whitespace-pre-line" [class.vs-post-body--clamp]="clamped(post)">{{ post.content }}</p> }
       @if (clamped(post)) {
         <button type="button" class="vs-see-more" (click)="expand(post)">See more</button>
       }
@@ -213,7 +214,7 @@
       }
 
       @if (post.link_url) {
-        <a class="vs-linkcard vs-linkcard--link mt-3" [href]="post.link_url" target="_blank" rel="noopener noreferrer">
+        <a class="vs-linkcard vs-linkcard--link mt-3" [class.vs-linkcard--brief]="isOfficial(post)" [href]="post.link_url" target="_blank" rel="noopener noreferrer">
           @if (post.link_image) {
             <img class="vs-linkcard__img" [src]="post.link_image" alt="" loading="lazy" (error)="onPreviewImgError($event)" />
           }

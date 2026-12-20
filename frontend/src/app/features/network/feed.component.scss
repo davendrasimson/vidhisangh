@@ -326,3 +326,26 @@
   overflow-y: auto;
   padding: 1rem 1rem calc(1rem + env(safe-area-inset-bottom, 0px));
 }
+
+/* 20 Dec 2026, owner: "any article showing should be full aligned". Post text is justified (hyphenated so phone
+   columns don't open gaps) and on phones each post runs edge to edge like LinkedIn's, in slightly smaller type. */
+.vs-post .vs-post-body,
+.vs-post .vs-post-text {
+  text-align: justify;
+  hyphens: auto;
+  -webkit-hyphens: auto;
+  line-height: 1.55;
+}
+@media (max-width: 767px) {
+  .vs-post {
+    margin-inline: -0.75rem;          /* the shell's phone padding */
+    border-radius: 0;
+    border-inline: 0;
+    box-shadow: none;
+    margin-bottom: 0.5rem !important;
+  }
+  .vs-post .vs-post-body,
+  .vs-post .vs-post-text { font-size: 0.95rem; }
+}
+/* Official posts already carry the summary; the card under them only needs the title and where it goes. */
+.vs-linkcard--brief .vs-linkcard__desc { display: none; }
