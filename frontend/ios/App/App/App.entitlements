@@ -13,5 +13,10 @@
 	<array>
 		<string>applinks:vidhisangh.com</string>
 	</array>
+	<!-- Share to VidhiSangh (iOS 1.0.7): the Share Extension leaves the item in this group's container. -->
+	<key>com.apple.security.application-groups</key>
+	<array>
+		<string>group.com.vidhisangh.app</string>
+	</array>
 </dict>
 </plist>

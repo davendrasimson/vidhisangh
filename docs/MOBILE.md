@@ -254,6 +254,21 @@ through the API key. TestFlight then installs on an iPhone for the device test i
 App Store Connect still needs the listing, screenshots, privacy labels and the demo
 account before submission for review.
 
+## iOS 1.0.7 (build 6): Share to VidhiSangh — 21 December 2026
+- **Share Extension** target `ShareExtension` (`ios/App/ShareExtension/`, bundle `com.vidhisangh.app.share`, product
+  `ShareExtension.appex`, embedded by the app's "Embed Foundation Extensions" phase). It appears as *VidhiSangh* in any
+  app's share sheet for text, one link and up to four photos, writes `ShareInbox/item.json` + `img-N.jpg` (JPEG, ≤2048 px)
+  into the App Group `group.com.vidhisangh.app`, then opens `vidhisangh://share` (the app's new URL scheme; `app-links.ts`
+  ignores non-https links). If the app cannot be opened it says "Saved. Open VidhiSangh to finish your post."
+- **App side**: `App/ShareInboxPlugin.swift` (jsName `ShareInbox`, the same `take()` / `shareReceived` contract as
+  Android's `ShareInboxPlugin.java`), registered by `VidhiSanghBridgeViewController` (SceneDelegate and Main.storyboard use
+  it). `share-inbox.ts` needed no change: the post sheet opens with the text and photos.
+- **Apple setup**: App Group `group.com.vidhisangh.app` (owner, 21 Dec); App IDs `com.vidhisangh.app` and
+  `com.vidhisangh.app.share` both have App Groups (enabled through the API) with the group assigned in the developer portal
+  (Apple's API cannot assign it). Codemagic fetches an App Store profile for each bundle ID.
+- **Both targets carry the same version** (`MARKETING_VERSION` 1.0.7, `CURRENT_PROJECT_VERSION` 6); `tests/mobile-app.test.mjs`
+  checks it. After this build, live updates go to iOS build 6 by default: publish with `--platform ios --also 5=1.0.6 --also 4=1.0.6`.
+
 ## Icons and splash screens
 
 Edit the SVGs in `frontend/resources/` and run `frontend/resources/generate.sh`.

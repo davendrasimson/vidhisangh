@@ -19,7 +19,7 @@ The push version is live ([DAILY_BRIEF.md](DAILY_BRIEF.md)). Still to build, in 
 ## 📤 Share to VidhiSangh — what is left (owner's ask, 20 Dec 2026)
 Built: Android 1.0.7 (versionCode 8) lists VidhiSangh in every share sheet for text, links and photos (`ShareInboxPlugin.java`, `core/platform/share-inbox.ts`), and the installed web app has a `share_target` for text and links. Deferred, with the reason:
 - ~~Upload 1.0.7 to Google Play~~ — done 20 Dec 2026 via the Play API (in Google review); phones get the share-sheet entry once they install it.
-- **iPhone** — needs a Share Extension target (separate Xcode target, App Group to hand the item to the app) and a new App Store build. Not buildable on this laptop; plan it with the next iOS release.
+- **iPhone** — 🚧 built 21 Dec 2026 for iOS 1.0.7 (build 6): Share Extension + App Group + `ShareInboxPlugin.swift` (MOBILE.md "iOS 1.0.7"). Open: the Codemagic build, a real-iPhone check, App Store submission.
 - **Video** — posts carry photos only (`post_images`); video needs storage, transcoding/size limits and a player. The share filter accepts images only until then.
 - **"Status" (24-hour stories)** — no such feature exists; a shared photo becomes a normal post. Worth a decision on whether stories fit a professional network before building.
 - **Web share of photos** — the web `share_target` takes text and links only; photos need a POST target handled by a service worker (Angular's does not handle POST).

@@ -18,8 +18,9 @@
 #                                      console (iOS app com.vidhisangh.app)
 # Then start the "ios-testflight" workflow on branch play-store-launch. On the first run
 # `app-store-connect fetch-signing-files --create` creates the distribution certificate and
-# the App Store provisioning profile through the API key (the App ID com.vidhisangh.app must
-# exist with Push Notifications and Associated Domains ticked). The `ios_signing` block is
+# the App Store provisioning profiles through the API key (the App IDs com.vidhisangh.app, with Push
+# Notifications, Associated Domains and App Groups, and com.vidhisangh.app.share, with App Groups, must
+# exist, each with group.com.vidhisangh.app assigned). The `ios_signing` block is
 # not used: it only fetches files already uploaded to Codemagic ("No matching profiles
 # found", 20 Nov 2026).
 # Bump CURRENT_PROJECT_VERSION in frontend/ios/App/App.xcodeproj/project.pbxproj before
@@ -38,6 +39,7 @@ workflows:
         XCODE_PROJECT: frontend/ios/App/App.xcodeproj
         XCODE_SCHEME: App
         BUNDLE_ID: com.vidhisangh.app
+        SHARE_BUNDLE_ID: com.vidhisangh.app.share
     scripts:
       - name: Firebase config (push notifications)
         script: |
@@ -52,6 +54,9 @@ workflows:
         script: |
           keychain initialize
           app-store-connect fetch-signing-files "$BUNDLE_ID" --type IOS_APP_STORE --create
+          # The Share Extension (iOS 1.0.7) is signed with its own App Store profile; both App IDs carry
+          # the App Group group.com.vidhisangh.app.
+          app-store-connect fetch-signing-files "$SHARE_BUNDLE_ID" --type IOS_APP_STORE --create
           keychain add-certificates
           xcode-project use-profiles --project "$XCODE_PROJECT"
       - name: Archive

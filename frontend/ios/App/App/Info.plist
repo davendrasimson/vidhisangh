@@ -30,6 +30,18 @@
 	<string>VidhiSangh opens your photo library only when you choose an image to upload.</string>
 	<key>LSRequiresIPhoneOS</key>
 	<true/>
+	<!-- vidhisangh:// lets the Share Extension bring the app to the front (iOS 1.0.7); app-links.ts ignores it. -->
+	<key>CFBundleURLTypes</key>
+	<array>
+		<dict>
+			<key>CFBundleURLName</key>
+			<string>com.vidhisangh.app</string>
+			<key>CFBundleURLSchemes</key>
+			<array>
+				<string>vidhisangh</string>
+			</array>
+		</dict>
+	</array>
 	<key>UIApplicationSceneManifest</key>
 	<dict>
 		<key>UIApplicationSupportsMultipleScenes</key>

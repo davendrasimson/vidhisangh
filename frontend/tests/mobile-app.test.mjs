@@ -227,3 +227,23 @@ test('profile progress: counts the right steps per role and names the next one',
   assert.ok(student.some((s) => s.key === 'education'));
   assert.equal(profilePercent(profileSteps({ ...base, professional_role: null, headline: null, city: null, practice_areas: [] })), 0);
 });
+
+test('iOS share to VidhiSangh: extension target, App Group on both, plugin registered, versions in step', () => {
+  const pbx = read('ios/App/App.xcodeproj/project.pbxproj');
+  assert.match(pbx, /productType = "com\.apple\.product-type\.app-extension"/);
+  assert.match(pbx, /Embed Foundation Extensions/);
+  assert.match(pbx, /PRODUCT_BUNDLE_IDENTIFIER = com\.vidhisangh\.app\.share;/);
+  assert.match(pbx, /ShareInboxPlugin\.swift in Sources/);
+  // The extension's version must equal the app's, or App Store Connect rejects the upload.
+  const versions = (key) => new Set([...pbx.matchAll(new RegExp(`${key} = ([^;]+);`, 'g'))].map((m) => m[1]));
+  assert.equal(versions('CURRENT_PROJECT_VERSION').size, 1);
+  assert.equal(versions('MARKETING_VERSION').size, 1);
+  for (const f of ['ios/App/App/App.entitlements', 'ios/App/ShareExtension/ShareExtension.entitlements']) {
+    assert.match(read(f), /group\.com\.vidhisangh\.app/, f);
+  }
+  assert.match(read('ios/App/App/ShareInboxPlugin.swift'), /jsName = "ShareInbox"/);
+  assert.match(read('ios/App/App/SceneDelegate.swift'), /VidhiSanghBridgeViewController\(\)/);
+  assert.match(read('ios/App/App/Info.plist'), /<string>vidhisangh<\/string>/);
+  assert.match(read('ios/App/ShareExtension/ShareViewController.swift'), /vidhisangh:\/\/share/);
+  assert.match(read('../codemagic.yaml'), /fetch-signing-files "\$SHARE_BUNDLE_ID"/);
+});
