@@ -149,6 +149,14 @@ export class ProfileComponent implements OnInit {
     return saved && !list.includes(saved) ? [saved, ...list] : list;  // a city saved earlier stays selectable
   });
   protected readonly isJudicial = computed(() => ['judicial_officer', 'retired_judicial_officer'].includes(this.roleValue()));
+  /** A city that is not on the state's short list (21 Dec 2026: Punjab lists six; Ferozepur had no way in). */
+  protected readonly OTHER_CITY = '__other__';
+  protected readonly typingCity = signal(false);
+  private readonly pickOther = this.form.controls.city.valueChanges.pipe(takeUntilDestroyed()).subscribe((city) => {
+    if (city !== this.OTHER_CITY) return;
+    this.typingCity.set(true);
+    this.form.controls.city.setValue('');
+  });
   private readonly clearStaleCity = this.form.controls.state.valueChanges.pipe(takeUntilDestroyed()).subscribe((state) => {
     const city = this.form.controls.city.value;
     const list = this.masters()?.cities_by_state[state] ?? [];
