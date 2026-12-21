@@ -117,3 +117,38 @@ async def test_import_holds_screened_addresses(session_factory) -> None:
         statuses = {c.email: c.status for c in await s.scalars(select(OutreachContact))}
     assert statuses == {"ok@chambers.in": OutreachStatus.QUEUED, "old@yahoo.co.in": OutreachStatus.HELD,
                         "typo@gmial.com": OutreachStatus.HELD}
+
+
+@pytest.mark.parametrize("domain, fixed", [
+    ("gamil.com", "gmail.com"), ("gmial.com", "gmail.com"), ("gmai.com", "gmail.com"), ("gmails.com", "gmail.com"),
+    ("g.mail.com", "gmail.com"), ("gmail.coms", "gmail.com"), ("gmail.in", "gmail.com"), ("hotmal.com", "hotmail.com"),
+    ("hotmailc.om", "hotmail.com"), ("oulook.com", "outlook.com"), ("outlook.inm", "outlook.in"),
+    # Left alone: ambiguous, a prefix that may belong to the name, other providers, real domains.
+    ("hmail.com", None), ("2gmail.com", None), ("wgmail.com", None), ("ggmail.com", None), ("redifmail.com", None),
+    ("yahooo.com", None), ("mail.com", None), ("live.com", None), ("gmail.com", None),
+])
+def test_corrected_domain(domain: str, fixed: str | None) -> None:
+    assert screen.corrected_domain(domain) == fixed
+
+
+async def test_fix_typos_queues_clear_corrections_and_leaves_the_rest_held(session_factory) -> None:
+    from app.scripts.outreach_screen import fix_typos
+
+    async with session_factory() as s:
+        for email in ("ram@gamil.com", "sita@gmial.com", "dup@gmai.com", "dup@gmail.com", "x@hmail.com", "ab@2gmail.com"):
+            c = _contact(email, "Roll")
+            if email != "dup@gmail.com":
+                c.status, c.last_error = OutreachStatus.HELD, screen.screen_reason(email)
+            s.add(c)
+        await s.commit()
+        dry = await fix_typos(s, dry_run=True)
+        await s.rollback()
+        assert dry["corrected and queued"] == 2
+        report = await fix_typos(s, dry_run=False)
+        await s.commit()
+        rows = {c.email: (c.status, c.last_error) for c in await s.scalars(select(OutreachContact))}
+    assert report["corrected and queued"] == 2
+    assert report["left held: corrected address already listed"] == 1 and report["left held: not clear"] == 2
+    assert rows["ram@gmail.com"] == (OutreachStatus.QUEUED, "corrected from @gamil.com")
+    assert rows["sita@gmail.com"][0] == OutreachStatus.QUEUED
+    assert rows["dup@gmai.com"][0] == rows["x@hmail.com"][0] == rows["ab@2gmail.com"][0] == OutreachStatus.HELD

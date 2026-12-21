@@ -2,6 +2,10 @@
 
     python -m app.scripts.outreach_screen --dry-run   # counts only, changes nothing
     python -m app.scripts.outreach_screen             # marks them held (status held, reason in last_error)
+    python -m app.scripts.outreach_screen --fix-typos [--dry-run]
+        # held misspelt addresses whose domain is clearly a misspelling (gamil.com → gmail.com, see
+        # screen.corrected_domain) get the corrected address and go back to the queue, unless the corrected
+        # address is already listed, a member, or on the do-not-email list; the rest stay held
 
 Besides the address rules it asks DNS whether each less common domain has a mail server (MX, or an A record
 as the fallback mail servers use); a domain that does not exist or has a "null MX" is held. A DNS error that
@@ -22,6 +26,7 @@ from sqlalchemy import select
 from app.core.database import session_scope
 from app.modules.outreach import screen
 from app.modules.outreach.models import OutreachContact, OutreachStatus
+from app.modules.outreach.service import _member_id, _suppressed
 
 # Providers known to receive mail: no need to ask DNS.
 _KNOWN = frozenset({"gmail.com", "hotmail.com", "outlook.com", "live.com", "icloud.com", "msn.com", "aol.com",
@@ -87,7 +92,43 @@ async def run(dry_run: bool) -> dict:
     return {"dry_run": dry_run, **dict(report)}
 
 
+async def fix_typos(session, dry_run: bool) -> dict:  # noqa: ANN001
+    """Correct the clear misspellings among held contacts and queue them again. Counts only."""
+    report: Counter[str] = Counter()
+    held = list(await session.scalars(select(OutreachContact).where(
+        OutreachContact.status == OutreachStatus.HELD, OutreachContact.last_error.like("held: misspelt domain%"),
+        OutreachContact.deleted_at.is_(None))))
+    taken = set(await session.scalars(select(OutreachContact.email)))
+    for c in held:
+        fixed = screen.corrected_email(c.email)
+        if fixed is None:
+            report["left held: not clear"] += 1
+        elif fixed in taken:
+            report["left held: corrected address already listed"] += 1
+        elif await _suppressed(session, fixed):
+            report["left held: corrected address on the do-not-email list"] += 1
+        elif await _member_id(session, fixed):
+            report["left held: corrected address is a member"] += 1
+        else:
+            report["corrected and queued"] += 1
+            taken.add(fixed)
+            if not dry_run:
+                old_domain = c.email.rsplit("@", 1)[-1]
+                c.email, c.status, c.last_error = fixed, OutreachStatus.QUEUED, f"corrected from @{old_domain}"
+    return {"dry_run": dry_run, "held_misspelt": len(held), **dict(report)}
+
+
+async def run_fix(dry_run: bool) -> dict:
+    async with session_scope(bypass_rls=True) as session:
+        report = await fix_typos(session, dry_run)
+        if dry_run:
+            await session.rollback()
+    return report
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("--dry-run", action="store_true", help="count only, change nothing")
-    print(asyncio.run(run(parser.parse_args().dry_run)))
+    parser.add_argument("--fix-typos", action="store_true", help="correct clear misspellings among held contacts")
+    args = parser.parse_args()
+    print(asyncio.run(run_fix(args.dry_run) if args.fix_typos else run(args.dry_run)))
