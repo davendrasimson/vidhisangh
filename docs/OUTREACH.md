@@ -63,6 +63,12 @@ test address through the job's SMTP credential).
     malformed addresses. Status `held` with the reason in `last_error`; at import (the report counts them) and again at sending.
     `python -m app.scripts.outreach_screen [--dry-run]` applies the same rules to the queue once and also asks DNS whether
     each less common domain has a mail server (a domain that does not exist or has a null MX is held; a DNS timeout never holds).
+  - *Misspellings corrected* (21 Dec 2026, owner): `outreach_screen --fix-typos [--dry-run]` gives a held address its
+    corrected domain when the slip is clear (`screen.corrected_domain`: gamil/gmial/gmail.coms/g.mail → gmail.com,
+    hotmal → hotmail.com, oulook → outlook.com; one slip, two for the longer names, same first letter, a single nearest
+    provider) and queues it again, `last_error` "corrected from @gamil.com". Left held: ambiguous (`hmail.com`), a prefix
+    that may be part of the name (`2gmail.com`), Yahoo/Rediff, and corrected addresses already listed. First run: 839 of
+    1,054 corrected (827 Gmail), 98 already listed, 117 not clear.
   - *Broken lists*: a source with 50 or more tried and over 12% bounced stops sending ("held: this list bounces N%").
   - *Daily cap*: while last week's bounces are over 5% (on 50+ sends) the daily number is capped at 100, whatever it is set
     to. The Outreach screen shows the 7-day rate and whether the cap is on.
