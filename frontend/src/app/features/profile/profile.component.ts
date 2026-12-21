@@ -1,6 +1,7 @@
 import { ChangeDetectionStrategy, Component, OnInit, computed, inject, signal } from '@angular/core';
 import { FormBuilder, FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { firstValueFrom } from 'rxjs';
+import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { MatIconModule } from '@angular/material/icon';
 import { MatButtonModule } from '@angular/material/button';
 import { MatFormFieldModule } from '@angular/material/form-field';
@@ -104,10 +105,6 @@ export class ProfileComponent implements OnInit {
   protected readonly endorsements = computed(() =>
     Object.entries(this.profile()?.endorsement_summary ?? {}).sort((a, b) => b[1] - a[1]),
   );
-  protected readonly cities = computed(() => this.masters()?.cities_by_state[this.form.controls.state.value] ?? []);
-  protected readonly isJudicial = computed(() =>
-    ['judicial_officer', 'retired_judicial_officer'].includes(this.form.controls.professional_role.value),
-  );
 
   protected readonly form = this.fb.nonNullable.group({
     headline: [''],
@@ -140,6 +137,22 @@ export class ProfileComponent implements OnInit {
     vis_location: ['connections' as GroupVisibility],
     vis_contact: ['none' as GroupVisibility],
     vis_judicial: ['connections' as GroupVisibility],
+  });
+  // Form values are not signals: a computed() that reads them directly is worked out once and never
+  // again, so choosing a state left the City list empty (21 Dec 2026). Read them through valueChanges.
+  private readonly stateValue = toSignal(this.form.controls.state.valueChanges, { initialValue: this.form.controls.state.value });
+  private readonly cityValue = toSignal(this.form.controls.city.valueChanges, { initialValue: this.form.controls.city.value });
+  private readonly roleValue = toSignal(this.form.controls.professional_role.valueChanges, { initialValue: this.form.controls.professional_role.value });
+  protected readonly cities = computed(() => {
+    const list = this.masters()?.cities_by_state[this.stateValue()] ?? [];
+    const saved = this.cityValue();
+    return saved && !list.includes(saved) ? [saved, ...list] : list;  // a city saved earlier stays selectable
+  });
+  protected readonly isJudicial = computed(() => ['judicial_officer', 'retired_judicial_officer'].includes(this.roleValue()));
+  private readonly clearStaleCity = this.form.controls.state.valueChanges.pipe(takeUntilDestroyed()).subscribe((state) => {
+    const city = this.form.controls.city.value;
+    const list = this.masters()?.cities_by_state[state] ?? [];
+    if (city && this.form.controls.state.dirty && !list.includes(city)) this.form.controls.city.setValue('');
   });
 
   protected readonly verifyForm = this.fb.nonNullable.group({
