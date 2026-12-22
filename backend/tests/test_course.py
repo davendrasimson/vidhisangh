@@ -161,6 +161,7 @@ async def test_finishing_above_the_pass_mark_issues_a_certificate_anyone_can_che
     page = await client.get(cert["url"])
     assert page.status_code == 200
     assert "Asha Verma" in page.text and "83%" in page.text and cert["code"] in page.text
+    assert "sections 4, 63, 69, 85, 103" in page.text  # in course order
     assert 'content="noindex"' in page.text and page.headers["x-robots-tag"] == "noindex"
     assert f"/api/v1/share-cards/certificates/{cert['code']}.jpg" in page.text
     assert (await client.get(f"/certificates/{cert['code'].lower()}/")).status_code == 200

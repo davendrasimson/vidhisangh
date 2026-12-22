@@ -38,8 +38,7 @@ async def certificate_page(code: str, session: AsyncSession = Depends(get_auth_s
     issued = e.certificate_issued_at.astimezone(IST).strftime("%d/%m/%Y")
     pct = service.percent(e.score)
     path = f"/certificates/{e.certificate_code}/"
-    acts = sorted({(l["act"], l["section"]) for l in service.lessons()}, key=lambda x: ("bns", "bnss", "bsa").index(x[0]))
-    covered = {a: [s for act, s in acts if act == a] for a in ("bns", "bnss", "bsa")}
+    covered = {a: [l["section"] for l in service.lessons() if l["act"] == a] for a in ("bns", "bnss", "bsa")}  # course order
     names = {"bns": "Bharatiya Nyaya Sanhita", "bnss": "Bharatiya Nagarik Suraksha Sanhita", "bsa": "Bharatiya Sakshya Adhiniyam"}
     lines = "".join(f"<li><strong>{names[a]}, 2023:</strong> sections {escape(', '.join(s))}</li>" for a, s in covered.items() if s)
     share = f"{e.certificate_name}: {service.TITLE}, VidhiSangh certificate"
