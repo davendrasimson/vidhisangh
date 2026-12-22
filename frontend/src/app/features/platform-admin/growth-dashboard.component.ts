@@ -170,6 +170,29 @@ const FUNNEL_LABELS: Record<string, string> = {
         </section>
       }
 
+      <!-- After sign-up: where new members stop -->
+      @if (d.activation) {
+        <section class="rounded-card border border-line bg-surface-raised p-5 mt-4">
+          <div class="flex flex-wrap items-center gap-3">
+            <h2 class="font-semibold flex-1">After sign-up</h2>
+            <div class="flex gap-1" role="group" aria-label="Joined in">
+              <button mat-stroked-button [class.!bg-brand]="activationDays() === 30" [class.!text-white]="activationDays() === 30" (click)="activationDays.set(30)">30 days</button>
+              <button mat-stroked-button [class.!bg-brand]="activationDays() === 90" [class.!text-white]="activationDays() === 90" (click)="activationDays.set(90)">90 days</button>
+            </div>
+          </div>
+          <p class="text-xs text-content-muted mt-1">Members who signed up themselves in the period, and how many have done each since. "Came back" is recorded from 19/12/2026 only.</p>
+          <ol class="grid gap-2 mt-3">
+            @for (s of activationSteps(); track s.step) {
+              <li class="grid grid-cols-[minmax(0,12rem)_minmax(0,1fr)_auto] items-center gap-3 text-sm">
+                <span>{{ s.label }}</span>
+                <span class="h-3 rounded-full bg-line overflow-hidden"><span class="block h-full bg-brand" [style.width.%]="s.width"></span></span>
+                <span class="whitespace-nowrap"><strong>{{ s.count | number }}</strong>@if (s.share !== null) { <small class="text-content-muted"> · {{ s.share }}% of joined</small> }</span>
+              </li>
+            }
+          </ol>
+        </section>
+      }
+
       <!-- Recent -->
       <section class="rounded-card border border-line bg-surface-raised p-5 mt-4">
         <h2 class="font-semibold">Latest sign-ups</h2>
@@ -202,6 +225,17 @@ export class GrowthDashboardComponent implements OnInit {
     return rows.map((r, i) => ({
       ...r, label: FUNNEL_LABELS[r.step] ?? r.step, width: (r.count / top) * 100,
       rate: i > 0 && rows[i - 1].count >= 5 ? Math.round((r.count / rows[i - 1].count) * 100) : null,
+    }));
+  });
+  protected readonly activationDays = signal<30 | 90>(30);
+  /** Each step against everyone who joined, so the biggest drop stands out. */
+  protected readonly activationSteps = computed(() => {
+    const a = this.data()?.activation;
+    const rows = a ? (this.activationDays() === 30 ? a.last_30_days : a.last_90_days) : [];
+    const joined = rows[0]?.count ?? 0;
+    return rows.map((r, i) => ({
+      ...r, width: joined ? (r.count / joined) * 100 : 0,
+      share: i > 0 && joined >= 5 ? Math.round((r.count / joined) * 100) : null,
     }));
   });
   private readonly support = inject(SupportService);

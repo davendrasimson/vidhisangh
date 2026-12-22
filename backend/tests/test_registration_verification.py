@@ -86,7 +86,7 @@ async def test_email_signup_requires_single_use_link(
     assert me["is_email_verified"] is False
     assert (await client.get("/api/v1/network/feed", headers=bearer)).status_code == 200
     blocked = await client.post("/api/v1/network/posts", headers=bearer, json={"content": "Hello all"})
-    assert blocked.status_code == 403 and "Confirm your email" in blocked.text
+    assert blocked.status_code == 403 and "Confirm your account" in blocked.text
     assert (await client.put(f"/api/v1/network/follow/{me['id']}", headers=bearer)).status_code == 403
     async with session_factory() as session:
         assert await deliver_verification_next(session)
@@ -560,4 +560,49 @@ async def test_unconfirmed_members_get_two_finish_setting_up_reminders(
             u.email_verification_reminded_at = datetime.now(UTC) - timedelta(days=30)
         await session.commit()
     async with session_factory() as session:
-        assert not await deliver_reminder_next(session)  # never a third
+        assert not await deliver_reminder_next(session)  # the last one waits until 10 days after sign-up
+        for u in (await session.scalars(select(User))).all():
+            u.created_at = datetime.now(UTC) - timedelta(days=11)
+        await session.commit()
+    async with session_factory() as session:
+        assert await deliver_reminder_next(session)
+        assert not await deliver_reminder_next(session)
+        await session.commit()
+    async with session_factory() as session:
+        while await deliver_verification_next(session):
+            pass
+        await session.commit()
+    last = email_provider.sent[-1]
+    assert len(email_provider.sent) == 6
+    assert last.subject == "Your VidhiSangh account is waiting for you"
+    assert "Use WhatsApp instead" in last.body and "This is the last reminder" in last.body
+    async with session_factory() as session:
+        for u in (await session.scalars(select(User))).all():
+            u.email_verification_reminded_at = datetime.now(UTC) - timedelta(days=30)
+        await session.commit()
+    async with session_factory() as session:
+        assert not await deliver_reminder_next(session)  # never a fourth
+
+
+async def test_last_reminder_skips_accounts_older_than_60_days(client, session_factory, strong_password, monkeypatch):
+    from app.modules.identity import registration_alerts
+    from app.modules.identity.registration_alerts import deliver_reminder_next
+
+    monkeypatch.setattr(registration_alerts, "REMINDER_PACE", timedelta(0))
+    assert (await client.post(f"{API}/register", json=registration(strong_password, email="old@example.net"))).status_code == 201
+    async with session_factory() as session:
+        u = await session.scalar(select(User).where(User.email == "old@example.net"))
+        u.created_at = datetime.now(UTC) - timedelta(days=61)
+        u.email_verification_reminders = 2
+        u.email_verification_reminded_at = datetime.now(UTC) - timedelta(days=58)
+        await session.commit()
+    async with session_factory() as session:
+        assert not await deliver_reminder_next(session)
+
+
+async def test_publishing_gate_points_to_whatsapp(client, session_factory, strong_password):
+    r = await client.post(f"{API}/register", json=registration(strong_password, email="gate@example.net"))
+    token = r.json()["access_token"]
+    resp = await client.post("/api/v1/network/posts", json={"content": "Hello"}, headers={"Authorization": f"Bearer {token}"})
+    assert resp.status_code == 403
+    assert "Use WhatsApp instead" in resp.text

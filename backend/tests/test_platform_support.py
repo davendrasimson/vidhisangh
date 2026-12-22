@@ -207,6 +207,50 @@ async def test_registration_growth_by_day_week_month_in_india_time(
     assert live.status_code == 200 and live.json()["total_members"] == 3
 
 
+async def test_activation_funnel_counts_where_new_members_stop(
+    client: AsyncClient, strong_password: str, session_factory: async_sessionmaker
+) -> None:
+    """After sign-up: confirmed, came back, photo + courts, a connection, a post; own sign-ups of the
+    last 30 / 90 days only."""
+    from datetime import UTC, datetime, timedelta
+
+    from app.modules.network.models import Connection, ConnectionStatus
+    from app.modules.profile.models import ProfessionalProfile
+    from app.modules.support.growth import registration_growth
+    from app.modules.tenancy.models import Tenant
+
+    active = await _register(client, "Active", "active@firm.co", strong_password)
+    await _register(client, "Quiet", "quiet@firm.co", strong_password)
+    await _register(client, "Old", "old@firm.co", strong_password)
+    assert (await client.post(f"{API}/network/posts", headers=active, json={"content": "Hello, colleagues"})).status_code == 201
+    now = datetime.now(UTC)
+    async with session_factory() as session:
+        users = {u.email: u for u in (await session.scalars(select(User))).all()}
+        a, q, old = users["active@firm.co"], users["quiet@firm.co"], users["old@firm.co"]
+        a.is_email_verified, a.avatar_url = True, "/media/a.jpg"
+        a.created_at = now - timedelta(days=3)
+        a.last_login_at = now
+        q.is_email_verified = False
+        q.created_at = now - timedelta(days=2)
+        old.is_email_verified = True
+        old.created_at = now - timedelta(days=45)
+        q.last_login_at, old.last_login_at = q.created_at, old.created_at  # never came back
+        for u in (a, q, old):
+            (await session.get(Tenant, u.tenant_id)).created_at = u.created_at
+        session.add(ProfessionalProfile(tenant_id=a.tenant_id, user_id=a.id, professional_role="advocate", courts=["Allahabad High Court"]))
+        session.add(Connection(requester_id=a.id, addressee_id=old.id, status=ConnectionStatus.ACCEPTED))
+        await session.commit()
+        growth = await registration_growth(session, now=now)
+
+    def counts(rows):
+        return {r["step"]: r["count"] for r in rows}
+
+    assert counts(growth["activation"]["last_30_days"]) == {
+        "joined": 2, "confirmed": 1, "returned": 1, "profile": 1, "connected": 1, "posted": 1}
+    assert counts(growth["activation"]["last_90_days"]) == {
+        "joined": 3, "confirmed": 2, "returned": 1, "profile": 1, "connected": 2, "posted": 1}
+
+
 async def test_admin_approves_a_bar_verification_and_the_member_gets_the_badge(
     client: AsyncClient, strong_password: str, session_factory: async_sessionmaker
 ) -> None:

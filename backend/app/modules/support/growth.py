@@ -22,6 +22,7 @@ from app.modules.identity.models import OAuthIdentity, User
 from app.modules.profile.masters import PROFILE_MASTERS
 from app.modules.profile.models import ProfessionalProfile
 from app.modules.funnel.router import funnel_summary
+from app.modules.network.models import Comment, Connection, ConnectionStatus, Post
 from app.modules.referrals.models import Referral
 from app.modules.tenancy.models import Tenant
 
@@ -63,7 +64,7 @@ async def registration_growth(session: AsyncSession, now: datetime | None = None
 
     rows = (await session.execute(
         select(User.id, User.full_name, User.created_at, User.last_login_at, User.is_email_verified,
-               User.is_phone_verified, Tenant.created_at)
+               User.is_phone_verified, Tenant.created_at, User.avatar_url)
         .join(Tenant, Tenant.id == User.tenant_id)
         .where(User.deleted_at.is_(None), User.is_superuser.is_(False))
     )).all()
@@ -74,7 +75,7 @@ async def registration_growth(session: AsyncSession, now: datetime | None = None
     )).all())
 
     members = []
-    for uid, name, created, last_login, email_ok, phone_ok, tenant_created in rows:
+    for uid, name, created, last_login, email_ok, phone_ok, tenant_created, avatar in rows:
         created_ist = _ist(created)
         own_org = abs((_ist(tenant_created) - created_ist).total_seconds()) <= 120
         method = ("google" if uid in google else "whatsapp" if phone_ok else "email") if own_org else "team"
@@ -82,6 +83,7 @@ async def registration_growth(session: AsyncSession, now: datetime | None = None
             "id": uid, "name": name, "created": created_ist, "day": created_ist.date(), "method": method,
             "role": roles.get(uid), "verified": bool(email_ok or phone_ok), "invited": uid in invited,
             "returned": bool(last_login and _ist(last_login).date() > created_ist.date()),
+            "photo": bool(avatar),
         })
     members.sort(key=lambda m: m["created"])
 
@@ -139,6 +141,7 @@ async def registration_growth(session: AsyncSession, now: datetime | None = None
         "by_method": breakdown(Counter(m["method"] for m in members), METHOD_LABELS),
         "by_role": breakdown(Counter(m["role"] for m in members), ROLE_LABELS),
         "funnel": await funnel_summary(session, today, by_day),
+        "activation": await activation_funnel(session, members, today),
         "recent": [
             {"name": m["name"], "joined_at": m["created"].isoformat(), "method": METHOD_LABELS[m["method"]],
              "role": ROLE_LABELS.get(m["role"], "Not given") if m["role"] else "Not given",
@@ -146,3 +149,47 @@ async def registration_growth(session: AsyncSession, now: datetime | None = None
             for m in reversed(members[-12:])
         ],
     }
+
+
+ACTIVATION_STEPS = (
+    ("joined", "Joined"),
+    ("confirmed", "Confirmed email or WhatsApp"),
+    ("returned", "Came back on a later day"),
+    ("profile", "Added photo and courts"),
+    ("connected", "Has a connection"),
+    ("posted", "Posted or commented"),
+)
+
+
+async def activation_funnel(session: AsyncSession, members: list[dict], today: date) -> dict:
+    """Where members stop after the account exists: own sign-ups who joined in the last 30 / 90 days,
+    and how many of them reached each step since. Each step counts members who did it, so a member
+    can post without a photo; the table shows the drop-off, not a strict sequence.
+    "Came back" relies on ``last_login_at``, recorded for every sign-in and refresh only from
+    19 Dec 2026, so it reads low for members who joined before then."""
+    own = [m for m in members if m["method"] != "team" and m["day"] >= today - timedelta(days=89)]
+    ids = [m["id"] for m in own]
+    if not ids:
+        empty = [{"step": k, "label": label, "count": 0} for k, label in ACTIVATION_STEPS]
+        return {"last_30_days": empty, "last_90_days": empty}
+    courts = {uid for uid, c in (await session.execute(
+        select(ProfessionalProfile.user_id, ProfessionalProfile.courts).where(ProfessionalProfile.user_id.in_(ids))
+    )).all() if c}
+    connected = set()
+    for a, b in (await session.execute(select(Connection.requester_id, Connection.addressee_id).where(
+            Connection.status == ConnectionStatus.ACCEPTED,
+            Connection.requester_id.in_(ids) | Connection.addressee_id.in_(ids)))).all():
+        connected.update((a, b))
+    posted = set(await session.scalars(select(Post.author_id).where(Post.author_id.in_(ids)).distinct()))
+    posted |= set(await session.scalars(select(Comment.author_id).where(Comment.author_id.in_(ids)).distinct()))
+
+    def did(m: dict) -> dict[str, bool]:
+        return {"joined": True, "confirmed": m["verified"], "returned": m["returned"],
+                "profile": m["photo"] and m["id"] in courts, "connected": m["id"] in connected,
+                "posted": m["id"] in posted}
+
+    def window(days: int) -> list[dict]:
+        cohort = [did(m) for m in own if m["day"] >= today - timedelta(days=days - 1)]
+        return [{"step": k, "label": label, "count": sum(1 for d in cohort if d[k])} for k, label in ACTIVATION_STEPS]
+
+    return {"last_30_days": window(30), "last_90_days": window(90)}

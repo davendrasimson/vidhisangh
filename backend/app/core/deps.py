@@ -170,8 +170,9 @@ async def require_verified_contact(current: CurrentUserDep, session: TenantSessi
     ).first()
     if row is not None and row.verification_required and not (row.is_email_verified or row.is_phone_verified):
         raise PermissionDeniedError(
-            "Confirm your email address first: open the link in the email we sent you "
-            "(you can ask for a new one from the banner at the top). Then you can post, connect and message."
+            "Confirm your account first: open the link in the email we sent you, or choose "
+            "\"Use WhatsApp instead\" in the banner at the top for a code on WhatsApp. "
+            "Then you can post, connect and message."
         )
 
 

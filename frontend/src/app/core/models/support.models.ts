@@ -31,6 +31,10 @@ export interface RegistrationGrowth {
   by_method: GrowthSlice[]; by_role: GrowthSlice[]; recent: GrowthRecent[];
   /** Anonymous daily step counters (sign-up funnel), last 7 / 30 days. */
   funnel?: { last_7_days: GrowthFunnelStep[]; last_30_days: GrowthFunnelStep[]; since: string | null };
+  /** After sign-up: own sign-ups of the last 30 / 90 days and how many reached each step. */
+  activation?: { last_30_days: ActivationStep[]; last_90_days: ActivationStep[] };
 }
 
 export interface GrowthFunnelStep { step: string; count: number; }
+
+export interface ActivationStep { step: string; label: string; count: number }

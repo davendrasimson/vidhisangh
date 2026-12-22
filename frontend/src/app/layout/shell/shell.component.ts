@@ -17,6 +17,7 @@ import { ThemeService } from '@core/services/theme.service';
 import { RealtimeService } from '@core/services/realtime.service';
 import { NotificationsBellComponent } from './notifications-bell.component';
 import { TermsUpdatePromptComponent } from './terms-update-prompt.component';
+import { ConfirmAccountBannerComponent } from './confirm-account-banner.component';
 import { SupportDialogComponent } from './support-dialog.component';
 import { SampleDataService } from '@core/services/sample-data.service';
 import { NotificationService } from '@core/services/notification.service';
@@ -56,6 +57,7 @@ interface NavGroup {
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    ConfirmAccountBannerComponent,
     RouterOutlet, RouterLink, RouterLinkActive,
     MatSidenavModule, MatToolbarModule, MatListModule, MatIconModule,
     MatButtonModule, MatMenuModule, MatTooltipModule, NotificationsBellComponent, LanguageToggleComponent,
@@ -112,20 +114,6 @@ export class ShellComponent implements OnInit {
     try {
       this.sampleDataAvailable.set((await firstValueFrom(this.samples.status())).available);
     } catch { /* The workspace remains usable if this optional status call fails. */ }
-  }
-
-  /** The banner's "Send the link again": one fresh confirmation email per page load. */
-  protected readonly verifyMailSent = signal(false);
-
-  protected async resendVerification(): Promise<void> {
-    if (this.verifyMailSent()) return;
-    try {
-      const r = await firstValueFrom(this.auth.resendVerification());
-      this.verifyMailSent.set(true);
-      this.notify.success(r.detail);
-    } catch {
-      this.notify.error('The email could not be sent right now. Please try again in a minute.');
-    }
   }
 
   protected async deleteSampleData(): Promise<void> {

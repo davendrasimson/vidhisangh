@@ -34,8 +34,9 @@ def verification_validity() -> str:
     return f"{hours} hour{'s' if hours != 1 else ''}"
 
 
-REMINDER_AFTER = (timedelta(hours=24), timedelta(hours=72))  # after sign-up: first reminder, second reminder
-REMINDER_GAP = timedelta(hours=48)  # between the two
+REMINDER_AFTER = (timedelta(hours=24), timedelta(hours=72), timedelta(days=10))  # after sign-up: first, second, last
+REMINDER_GAP = timedelta(hours=48)  # at least this long between two reminders
+REMINDER_MAX_AGE = timedelta(days=60)  # the last reminder never goes to an account older than this
 REMINDER_PACE = timedelta(minutes=6)  # across members: ~10 an hour, inside the mailbox's hourly quota
 
 
@@ -45,12 +46,26 @@ def verification_message(user: User) -> ChannelMessage:
 
     link = f"{settings.PUBLIC_APP_URL.rstrip('/')}/auth/verify-email/{user.email_verification_delivery_token}"
     validity = f"This link expires in {verification_validity()}."
-    if user.email_verification_reminders:
+    whatsapp = ("Prefer your mobile? Sign in and choose \"Use WhatsApp instead\" at the top of the page: "
+                "a code on WhatsApp to your mobile confirms the account just the same.")
+    if user.email_verification_reminders >= 3:
+        # The last one (10 days in): the earlier two went unanswered, so lead with what is waiting.
+        subject = "Your VidhiSangh account is waiting for you"
+        paragraphs = [
+            "You joined VidhiSangh, India's network for the legal fraternity, but have not confirmed your "
+            "account yet. Sign in any time to read the Daily, cause-list posts and your court's group; "
+            "confirm the account to post, connect with colleagues and message them.",
+            whatsapp,
+            f"{validity} This is the last reminder: if you did not register, ignore this email and nothing more will be sent.",
+        ]
+        buttons = [("Confirm my email", link), ("Sign in", f"{base_url()}/auth/login")]
+    elif user.email_verification_reminders:
         subject = "Finish setting up your VidhiSangh account"
         paragraphs = [
             "You joined VidhiSangh but the email address on your account is not confirmed yet. "
             "Confirm it to post, connect with colleagues and message them. Reading is open already: "
             "sign in with your email and password any time.",
+            whatsapp,
             f"{validity} If you did not register, ignore this email and nothing more will be sent.",
         ]
         buttons = [("Confirm my email", link), ("Sign in", f"{base_url()}/auth/login")]
@@ -69,8 +84,8 @@ def verification_message(user: User) -> ChannelMessage:
 
 
 async def deliver_reminder_next(session: AsyncSession) -> bool:
-    """Queue one "finish setting up" email: a day after sign-up, then three days after, to a member
-    whose email is still unconfirmed. Paced at one every few minutes so a backlog never crowds the
+    """Queue one "finish setting up" email: a day after sign-up, three days after and a last one ten
+    days after (never past 60 days), to a member whose email is still unconfirmed. Paced at one every few minutes so a backlog never crowds the
     mailbox's hourly quota. Returns True when a reminder was queued."""
     from app.modules.identity.service import AuthService
 
@@ -84,6 +99,9 @@ async def deliver_reminder_next(session: AsyncSession) -> bool:
         select(User).where(*alive).where(
             ((User.email_verification_reminders == 0) & (User.created_at <= now - REMINDER_AFTER[0]))
             | ((User.email_verification_reminders == 1) & (User.created_at <= now - REMINDER_AFTER[1])
+               & (User.email_verification_reminded_at <= now - REMINDER_GAP))
+            | ((User.email_verification_reminders == 2) & (User.created_at <= now - REMINDER_AFTER[2])
+               & (User.created_at > now - REMINDER_MAX_AGE)
                & (User.email_verification_reminded_at <= now - REMINDER_GAP))
         ).order_by(User.created_at).with_for_update(skip_locked=True).limit(1)
     )
