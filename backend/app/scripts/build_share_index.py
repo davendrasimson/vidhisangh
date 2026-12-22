@@ -16,6 +16,8 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[3]
 SOURCE = ROOT / "frontend" / "content" / "acts"
 TARGET = Path(__file__).resolve().parents[1] / "modules" / "sharecards" / "acts.json"
+CRPC_SOURCE = ROOT / "frontend" / "content" / "correspondence" / "bnss.json"
+CRPC_TARGET = TARGET.with_name("crpc.json")
 EXCERPT = 240
 
 
@@ -40,9 +42,17 @@ def build() -> dict:
     return acts
 
 
+def crpc_sections() -> list[str]:
+    """CrPC sections with a converter page (/acts/crpc-to-bnss/section-<n>/): the CrPC text itself is not
+    on the site, so a headnote citing the CrPC links there."""
+    table = json.loads(CRPC_SOURCE.read_text(encoding="utf-8"))
+    return sorted({o.lower() for e in table["entries"] for o in e["old"]}, key=lambda n: (int(re.match(r"\d+", n).group()), n))
+
+
 def main() -> None:
     acts = build()
     TARGET.write_text(json.dumps(acts, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+    CRPC_TARGET.write_text(json.dumps(crpc_sections()), encoding="utf-8")
     print(f"{TARGET.name}: {len(acts)} Acts, {sum(len(a['sections']) for a in acts.values())} sections")
 
 

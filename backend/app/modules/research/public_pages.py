@@ -89,6 +89,21 @@ def _paras(paras: list[str]) -> str:
     return f' <span class="para">({mark} {escape(", ".join(paras))})</span>'
 
 
+def _read_links(p) -> str:  # noqa: ANN001 - a headnote provision
+    """'Read Section 302 IPC' links to the bare-act pages the provision names (22 Dec 2026): internal
+    links both ways, since each section page lists the headnotes that apply it."""
+    from app.modules.research.provisions import act_id, section_numbers, section_page
+    from app.modules.sharecards.router import acts
+
+    act = act_id(p.act)
+    if act is None:
+        return ""
+    short = "CrPC" if act == "crpc" else acts()[act]["short"]
+    links = [(n, section_page(act, n)) for n in section_numbers(p.provision)]
+    return "".join(f' <a class="read" href="{url}">Read Section {escape(acts()[act]["sections"][n][0] if act != "crpc" else n.upper())} {escape(short)}</a>'
+                   for n, url in links if url)
+
+
 def _page(*, title: str, description: str, path: str, body: str, json_ld: dict, status: int = 200,
           image: str | None = None) -> HTMLResponse:
     html = f"""<!doctype html>
@@ -200,7 +215,7 @@ async def judgment_page(
     issues = "".join(f"<li>{escape(i)}</li>" for i in hn.issues)
     held = "".join(f"<li>{escape(h.point)}{_paras(h.paragraphs)}</li>" for h in hn.held)
     provisions = "".join(
-        f'<li class="prov"><b>{escape(p.provision)}, {escape(p.act)}</b>{escape(p.how_applied)}{_paras(p.paragraphs)}</li>'
+        f'<li class="prov"><b>{escape(p.provision)}, {escape(p.act)}</b>{escape(p.how_applied)}{_paras(p.paragraphs)}{_read_links(p)}</li>'
         for p in hn.provisions
     )
     year = j.judgment_date.year if j.judgment_date else None
