@@ -11,6 +11,7 @@ import { NotificationService } from '@core/services/notification.service';
 import { publicOrigin } from '@core/platform/platform';
 import { Brief, BriefCardKind, BriefLead, DailyItemKind, LEAD_TITLES } from '@core/models/brief.models';
 import { DailyActionsComponent } from './daily-actions.component';
+import { CourseCardComponent } from '@features/course/course-card.component';
 import { DailyReactionsService } from './daily-reactions.service';
 import { publicItemPath, shortExcerpt } from './daily-reactions';
 import { DirectoryPerson } from '@core/models/network.models';
@@ -24,7 +25,7 @@ import { DirectoryPerson } from '@core/models/network.models';
   selector: 'app-daily-brief',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [DatePipe, DecimalPipe, RouterLink, MatButtonModule, MatIconModule, WhatsappDailyComponent, DailyActionsComponent],
+  imports: [DatePipe, DecimalPipe, RouterLink, MatButtonModule, MatIconModule, WhatsappDailyComponent, DailyActionsComponent, CourseCardComponent],
   templateUrl: './daily-brief.component.html',
 })
 export class DailyBriefComponent implements OnInit {

@@ -369,6 +369,39 @@ export const HELP_TOPICS: HelpTopic[] = [
     "featured": false
   },
   {
+    "id": "course",
+    "title": "New Criminal Laws in 30 Days",
+    "path": "/app/course",
+    "summary": "A free course on the BNS, BNSS and BSA: one important section a day for 30 days, with three questions each day and a VidhiSangh certificate at the end.",
+    "steps": [
+      "Open the course from the card on the Daily page and tap Start the course. Day 1 opens at once; one more day opens each day after (India time). Missed days stay open, so you can catch up.",
+      "Each day shows what the section says, what changed from the IPC, CrPC or Evidence Act, one line to remember, the Supreme Court judgments on it (or on the section it replaced) and a link to its full text.",
+      "Answer the three questions under the lesson. You get one try at each; the right answer and the explanation appear as soon as you answer.",
+      "The course page shows your progress, the 30 days, and a leaderboard of the members of your court (from the courts in your profile). Only members listed in the directory to everyone are named there; others show as \"A member\".",
+      "Finish all 30 days with at least 54 of the 90 answers right and tap Get my certificate. It carries the name on your account and a certificate number, and has its own page on vidhisangh.com that anyone can open to check it.",
+      "Share the certificate to WhatsApp or any app with Share, or add it to your LinkedIn profile with Add to LinkedIn.",
+      "Below 54 you can start again from day 1; the new answers count afresh."
+    ],
+    "tip": "If you have the app, an evening notification reminds you when a day is waiting; without the app, the morning Daily email names your next lesson.",
+    "permission": null,
+    "featured": false
+  },
+  {
+    "id": "course-day",
+    "title": "A day of the course",
+    "path": "/app/course/day/:day",
+    "summary": "One day of New Criminal Laws in 30 Days: the section, what changed from the old law, the judgments on it, and three questions.",
+    "steps": [
+      "Read the lesson first: what the section says, what changed, and the line to remember.",
+      "Open a judgment to read it in Research, or the full text of the section on vidhisangh.com.",
+      "Answer the three questions: one try each, and the right answer with its explanation appears at once.",
+      "When all three are answered, go on to the next day if it is open, or back to the course page."
+    ],
+    "tip": "A day that is not open yet says so; one more day opens each day after you start.",
+    "permission": null,
+    "featured": false
+  },
+  {
     "id": "network",
     "title": "Professional feed",
     "path": "/app/network",

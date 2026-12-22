@@ -224,6 +224,9 @@ class Settings(BaseSettings):
     # VidhiSangh Daily on WhatsApp (MARKETING template, en + hi; three body parameters:
     # first name, the lead's title, one line). Empty disables the WhatsApp step of the job.
     WA_DAILY_TEMPLATE: str = "vidhisangh_daily"
+    # New Criminal Laws in 30 Days (the course, 22 Dec 2026). Until the launch, only superusers can
+    # enrol (to review it); set VS_COURSE_ENROLMENT_OPEN=true to open it to every member.
+    COURSE_ENROLMENT_OPEN: bool = False
     # The WhatsApp Business Account that owns the templates (Business Management API).
     WA_BUSINESS_ACCOUNT_ID: str = "1631376525208862"
     SMTP_HOST: str | None = None

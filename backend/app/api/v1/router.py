@@ -66,6 +66,9 @@ api_router.include_router(messaging_router)
 api_router.include_router(notifications_router)
 api_router.include_router(daily_orders_router)
 api_router.include_router(brief_router)
+from app.modules.course.router import router as course_router  # noqa: E402
+
+api_router.include_router(course_router)
 api_router.include_router(matters_router)
 api_router.include_router(matter_fields_router)
 api_router.include_router(documents_router)

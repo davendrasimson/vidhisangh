@@ -105,6 +105,7 @@ from app.modules.portal.models import (
     PortalUpdate,
 )
 from app.modules.brief.models import DailyBriefEmail, DailyBriefEmailPreference, DailyBriefSend, DailyItemReaction, DailyQuizAnswer
+from app.modules.course.models import CourseAnswer, CourseEnrolment, CourseReminderSend
 from app.modules.courts.models import CourtCauseList
 from app.modules.research.daily_models import DailyOrder, DailyOrderEmail, DailyOrderSubscription
 from app.modules.research.models import CaseCitation, Judgment, JudgmentAlias
@@ -232,4 +233,7 @@ __all__ = [
     "SignatureEvent",
     "role_permissions",
     "user_roles",
+    "CourseAnswer",
+    "CourseEnrolment",
+    "CourseReminderSend",
 ]

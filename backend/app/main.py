@@ -171,6 +171,10 @@ def create_app() -> FastAPI:
     from app.modules.counsel.public_pages import router as public_counsel_router
 
     app.include_router(public_counsel_router)
+    # ... and /certificates/<code>/ course certificates (anyone can check one).
+    from app.modules.course.public_pages import router as public_certificates_router
+
+    app.include_router(public_certificates_router)
 
     # ── Metrics (Prometheus scrape target) ──────────────────────────
     app.mount("/metrics", _metrics_app())

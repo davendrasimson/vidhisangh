@@ -16,6 +16,7 @@
     <p class="text-content-muted text-center py-10">Loading…</p>
   } @else if (brief(); as b) {
     <div class="grid gap-3">
+      @if (isToday()) { <app-course-card /> }
       @for (kind of order(); track kind) {
         @switch (kind) {
           @case ('quiz') {

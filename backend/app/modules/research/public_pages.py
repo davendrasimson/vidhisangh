@@ -105,7 +105,9 @@ def _read_links(p) -> str:  # noqa: ANN001 - a headnote provision
 
 
 def _page(*, title: str, description: str, path: str, body: str, json_ld: dict, status: int = 200,
-          image: str | None = None) -> HTMLResponse:
+          image: str | None = None, noindex: bool = False, footer: str | None = None) -> HTMLResponse:
+    footer = footer or ("Headnotes on these pages are AI-generated from the judgment text and are not legal advice. "
+                        "Read the judgment itself before relying on any point.")
     html = f"""<!doctype html>
 <html lang="en-IN">
 <head>
@@ -113,7 +115,7 @@ def _page(*, title: str, description: str, path: str, body: str, json_ld: dict, 
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>{escape(title)}</title>
 <meta name="description" content="{escape(description)}" />
-<meta name="robots" content="{"noindex" if status == 404 else "index, follow"}" />
+<meta name="robots" content="{"noindex" if status == 404 or noindex else "index, follow"}" />
 <link rel="canonical" href="{SITE}{path}" />
 <meta property="og:type" content="article" />
 <meta property="og:site_name" content="VidhiSangh" />
@@ -140,7 +142,7 @@ def _page(*, title: str, description: str, path: str, body: str, json_ld: dict, 
 </main>
 <footer>
   <p><a href="/judgments/">Supreme Court headnotes</a> · <a href="/acts/">Bare Acts</a> · <a href="/courts/">Cause lists</a> · <a href="/">VidhiSangh</a> · <a href="/privacy">Privacy</a> · <a href="/terms">Terms</a></p>
-  <p>Headnotes on these pages are AI-generated from the judgment text and are not legal advice. Read the judgment itself before relying on any point.</p>
+  <p>{escape(footer)}</p>
 </footer>
 </body>
 </html>

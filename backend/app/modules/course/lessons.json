@@ -1,0 +1,2147 @@
+[
+ {
+  "day": 1,
+  "act": "bns",
+  "section": "4",
+  "title": "Community service: a new punishment",
+  "old": [
+   {
+    "act": "ipc",
+    "section": "53"
+   }
+  ],
+  "what_it_says": "BNS 4 lists the punishments an offender can receive under the Sanhita: death, imprisonment for life, imprisonment (rigorous, that is with hard labour, or simple), forfeiture of property, fine, and community service. The BNS does not itself define community service. The definition is in the Explanation to BNSS 23: work that the court orders a convict to perform as a punishment that benefits the community, for which the convict is not paid.",
+  "what_changed": [
+   "New: community service is added as clause (f). IPC 53 listed only death, imprisonment for life, imprisonment (rigorous or simple), forfeiture of property and fine.",
+   "The other punishments carry over from IPC 53 unchanged in substance.",
+   "Community service can be given only where the section creating the offence provides for it. In the BNS these are 202, 209, 226, the proviso to 303(2), 355 and 356(2).",
+   "BNS 8 also provides for imprisonment in default of community service, and BNSS 23(2) and (3) let Magistrates of the first and second class pass a sentence of community service."
+  ],
+  "remember": "Community service is available only where the offence section expressly provides it; it is not a general substitute for imprisonment.",
+  "questions": [
+   {
+    "question": "Which punishment in BNS 4 had no counterpart in IPC 53?",
+    "options": [
+     "Forfeiture of property",
+     "Community service",
+     "Simple imprisonment",
+     "Fine"
+    ],
+    "answer": 1,
+    "explanation": "BNS 4(f) adds community service. Clauses (a) to (e) correspond to the punishments already listed in IPC 53."
+   },
+   {
+    "question": "Where is 'community service' defined?",
+    "options": [
+     "Explanation to BNSS 23",
+     "BNS 4(f) itself",
+     "BNS 2 (definitions)",
+     "The Probation of Offenders Act, 1958"
+    ],
+    "answer": 0,
+    "explanation": "BNS 4 only names the punishment. The Explanation to BNSS 23 defines it as unpaid work ordered by the court as a punishment that benefits the community."
+   },
+   {
+    "question": "For which of these offences can a court award community service under the BNS?",
+    "options": [
+     "Snatching (BNS 304)",
+     "Cheating (BNS 318(2))",
+     "Cruelty by husband or relative (BNS 85)",
+     "Defamation (BNS 356(2))"
+    ],
+    "answer": 3,
+    "explanation": "BNS 356(2) provides simple imprisonment up to two years, or fine, or both, or community service. None of the other sections mentions community service."
+   }
+  ],
+  "judgments": [
+   {
+    "id": "241a8b36-6bb7-4975-8e11-197593c8fb90",
+    "title": "Milind S/O Ashruba Dhanve and Ors. v. the State of Maharashtra",
+    "date": "2026-04-10",
+    "path": "/judgments/241a8b36-6bb7-4975-8e11-197593c8fb90/milind-s-o-ashruba-dhanve-and-ors-versus-the-state-of-maharashtra/",
+    "summary": "Release on probation of good conduct under Section 4 of the Probation of Offenders Act, 1958 is available even where the offender is sentenced only to a fine, since 'punishment' includes fine and 'release' means freeing…",
+    "under": null
+   },
+   {
+    "id": "209c77d4-41bd-4773-a3d5-41541e853ac5",
+    "title": "Shiva Kumar @ Shiva @ Shivamurthy v. State of Karnataka",
+    "date": "2023-03-28",
+    "path": "/judgments/209c77d4-41bd-4773-a3d5-41541e853ac5/shiva-kumar-shiva-shivamurthy-versus-state-of-karnataka/",
+    "summary": "A company cab driver in Bengaluru who, in 2005, induced a 28-year-old employee leaving work at night to travel in his vehicle, then raped and murdered her, was convicted under Sections 366, 376 and 302 IPC and sentenced…",
+    "under": "IPC 53"
+   },
+   {
+    "id": "12fa9c67-84d6-4cb2-a792-61ec332244ca",
+    "title": "Hem Raj v. the State of Himachal Pradesh",
+    "date": "2026-04-08",
+    "path": "/judgments/12fa9c67-84d6-4cb2-a792-61ec332244ca/hem-raj-versus-the-state-of-himachal-pradesh/",
+    "summary": "Offences under Sections 25 and 29 of the NDPS Act are independent offences that attract separate punishment, borrowed by reference from the principal offence, so a separate sentence alongside Section 20(b)(ii)(C) was…",
+    "under": "IPC 53"
+   }
+  ]
+ },
+ {
+  "day": 2,
+  "act": "bns",
+  "section": "63",
+  "title": "Rape: the definition and the marital exception",
+  "old": [
+   {
+    "act": "ipc",
+    "section": "375"
+   }
+  ],
+  "what_it_says": "BNS 63 defines rape as any of four acts by a man on a woman: penetration by the penis, insertion of an object or another body part, manipulation of her body to cause penetration, or applying his mouth to her private parts. The act must be done in one of seven circumstances: against her will, without her consent, with consent obtained by fear of death or hurt, with consent given because she believes he is her husband, with consent she cannot understand because of unsoundness of mind or intoxication, when she is under eighteen (with or without consent), or when she is unable to communicate consent. Consent means an unequivocal voluntary agreement, and not resisting physically does not by itself mean consent. A medical procedure is not rape, and nor is intercourse by a man with his own wife if she is not under eighteen.",
+  "what_changed": [
+   "The definition is carried over, almost word for word, from IPC 375 as substituted in 2013.",
+   "Marital exception: the IPC 375 exception applied to a wife not under fifteen years of age. BNS 63 Exception 2 uses eighteen, which matches Independent Thought v. Union of India (2017), where the Supreme Court read the IPC exception as eighteen.",
+   "The punishment is now in BNS 64 (old IPC 376).",
+   "The offence is still gender-specific: under BNS 63 the offender is a man and the victim is a woman."
+  ],
+  "remember": "Exception 2 to BNS 63 does not protect a husband whose wife is under eighteen; with a minor wife, consent is irrelevant.",
+  "questions": [
+   {
+    "question": "Under Exception 2 to BNS 63, sexual intercourse by a man with his own wife is not rape if the wife is not under what age?",
+    "options": [
+     "Fifteen years",
+     "Sixteen years",
+     "Eighteen years",
+     "Twenty-one years"
+    ],
+    "answer": 2,
+    "explanation": "Exception 2 to BNS 63 sets the age at eighteen. The IPC 375 text said fifteen."
+   },
+   {
+    "question": "The woman did not physically resist the act of penetration. Under BNS 63, what follows from that fact alone?",
+    "options": [
+     "She cannot be regarded as consenting by reason only of that fact",
+     "Consent is presumed",
+     "The burden shifts to her to prove she did not consent",
+     "The offence becomes one under BNS 69"
+    ],
+    "answer": 0,
+    "explanation": "The proviso to Explanation 2 of BNS 63 says a woman who does not physically resist shall not, by reason only of that fact, be regarded as consenting."
+   },
+   {
+    "question": "Which section of the BNS prescribes the punishment for rape?",
+    "options": [
+     "BNS 63",
+     "BNS 64",
+     "BNS 69",
+     "BNS 74"
+    ],
+    "answer": 1,
+    "explanation": "BNS 63 only defines rape. The punishment is in BNS 64 (old IPC 376): rigorous imprisonment of not less than ten years, up to imprisonment for life, and fine, under BNS 64(1)."
+   }
+  ],
+  "judgments": [
+   {
+    "id": "284b385b-1c4c-4c96-8091-ad8a5d929cf2",
+    "title": "Pramod Suryabhan Pawar v. the State of Maharashtra & Anr.",
+    "date": "2019-08-21",
+    "path": "/judgments/284b385b-1c4c-4c96-8091-ad8a5d929cf2/pramod-suryabhan-pawar-versus-the-state-of-maharashtra-anr/",
+    "summary": "The Court quashed an FIR alleging sexual offences on a promise of marriage and offences under the SC/ST Act. A promise must be false when made and directly connected to the decision to engage in the sexual act to…",
+    "under": "IPC 375"
+   },
+   {
+    "id": "52c09af4-1670-4634-8c0a-c3f9c2d8eb48",
+    "title": "Independent Thought v. Union of India & Anr.",
+    "date": "2017-10-11",
+    "path": "/judgments/52c09af4-1670-4634-8c0a-c3f9c2d8eb48/independent-thought-versus-union-of-india-anr/",
+    "summary": "In a public-interest challenge confined to married girls below eighteen, the Court read down Exception 2 to Section 375 IPC so that a husband’s sexual acts with his wife below eighteen were not exempt from rape law. The…",
+    "under": "IPC 375"
+   },
+   {
+    "id": "1fa90f08-63e0-4691-a3ae-ce8dc5971995",
+    "title": "Xxxx v. State of Madhya Pradesh & Another",
+    "date": "2024-03-06",
+    "path": "/judgments/1fa90f08-63e0-4691-a3ae-ce8dc5971995/xxxx-versus-state-of-madhya-pradesh-another/",
+    "summary": "Criminal procedure—Quashing of rape and intimidation proceedings alleging a false promise of marriage. On the particular record, the Court found material discrepancies between the FIR and the complainant’s judicial…",
+    "under": "IPC 375"
+   }
+  ]
+ },
+ {
+  "day": 3,
+  "act": "bns",
+  "section": "69",
+  "title": "Deceit and false promise to marry",
+  "old": [],
+  "what_it_says": "BNS 69 punishes a person who has sexual intercourse with a woman by deceitful means, or by a promise to marry made without any intention of keeping it, where the act does not amount to rape. The punishment is imprisonment of either description for up to ten years, and fine. 'Deceitful means' includes an inducement or false promise of employment or promotion, and marrying by suppressing one's identity.",
+  "what_changed": [
+   "New: the BPRD table lists no IPC equivalent.",
+   "Under the IPC such cases were usually charged as rape under IPC 375/376, on the argument that consent given under a misconception of fact is not consent (IPC 90). BNS 69 creates a separate offence for cases that do not amount to rape.",
+   "The Explanation names false promises of a job or promotion, and marriage by hiding one's identity, as deceitful means.",
+   "Under the BNSS First Schedule the offence is cognizable and non-bailable, and is triable by the Court of Session."
+  ],
+  "remember": "The promise must have been made 'without any intention of fulfilling' it; the prosecution must show deceit at the time the promise was made.",
+  "questions": [
+   {
+    "question": "What is the maximum punishment under BNS 69?",
+    "options": [
+     "Three years, or fine",
+     "Seven years and fine",
+     "Imprisonment for life",
+     "Ten years and fine"
+    ],
+    "answer": 3,
+    "explanation": "BNS 69 provides imprisonment of either description for up to ten years, and the offender is also liable to fine."
+   },
+   {
+    "question": "Which of these is expressly included in 'deceitful means' by the Explanation to BNS 69?",
+    "options": [
+     "Failure to repay a loan",
+     "Concealing one's income from the tax authorities",
+     "A false promise of employment",
+     "Breach of a business contract"
+    ],
+    "answer": 2,
+    "explanation": "The Explanation to BNS 69 includes an inducement or false promise of employment or promotion, and marrying by suppressing identity."
+   },
+   {
+    "question": "BNS 69 applies to sexual intercourse obtained by deceit only where:",
+    "options": [
+     "the sexual intercourse does not amount to rape",
+     "the woman is under eighteen",
+     "the man is already married",
+     "a complaint is filed within one year"
+    ],
+    "answer": 0,
+    "explanation": "BNS 69 applies where 'such sexual intercourse not amounting to the offence of rape'. If the facts fall under BNS 63, the offence is rape."
+   }
+  ],
+  "judgments": []
+ },
+ {
+  "day": 4,
+  "act": "bns",
+  "section": "85",
+  "title": "Cruelty by husband or his relatives",
+  "old": [
+   {
+    "act": "ipc",
+    "section": "498A"
+   }
+  ],
+  "what_it_says": "BNS 85 punishes a husband, or a relative of the husband, who subjects a woman to cruelty, with imprisonment of up to three years and fine. 'Cruelty' is defined in BNS 86. It covers wilful conduct likely to drive the woman to suicide or to cause grave injury or danger to her life, limb or health, whether mental or physical. It also covers harassment meant to coerce her or her relatives into meeting an unlawful demand for property or valuable security, or harassment because such a demand was not met.",
+  "what_changed": [
+   "The offence and punishment are the same as in IPC 498A.",
+   "The definition of cruelty, which was the Explanation to IPC 498A, is now a separate section, BNS 86.",
+   "Under the BNSS First Schedule the offence is cognizable only if the information is given by the aggrieved woman, by a relative of hers by blood, marriage or adoption, or, if she has no such relative, by a notified public servant. It is non-bailable and triable by a Magistrate of the first class."
+  ],
+  "remember": "The old 498A is now split in two: cite BNS 85 for the offence and BNS 86 for the meaning of cruelty.",
+  "questions": [
+   {
+    "question": "Where is 'cruelty' for the purposes of BNS 85 defined?",
+    "options": [
+     "Explanation to BNS 85",
+     "BNS 2 (definitions)",
+     "BNS 80 (dowry death)",
+     "BNS 86"
+    ],
+    "answer": 3,
+    "explanation": "BNS 86 defines cruelty 'for the purposes of section 85'. BNS 85 itself has no Explanation."
+   },
+   {
+    "question": "What is the punishment under BNS 85?",
+    "options": [
+     "Imprisonment up to three years and fine",
+     "Imprisonment up to seven years",
+     "Fine only",
+     "Imprisonment up to one year, or fine"
+    ],
+    "answer": 0,
+    "explanation": "BNS 85 provides imprisonment for up to three years, and the offender is also liable to fine, as under IPC 498A."
+   },
+   {
+    "question": "A husband's family harasses the wife to make her parents pay an unlawful demand for money. No physical injury is caused. Is this cruelty?",
+    "options": [
+     "No, because there is no physical injury",
+     "Only under the Dowry Prohibition Act, 1961",
+     "Yes, under BNS 86(b)",
+     "Only if she later attempts suicide"
+    ],
+    "answer": 2,
+    "explanation": "BNS 86(b) covers harassment meant to coerce the woman or her relatives into meeting an unlawful demand for property or valuable security. It does not require physical injury."
+   }
+  ],
+  "judgments": [
+   {
+    "id": "f6b84d50-b8ab-41a7-b5bd-0c99a237a5ce",
+    "title": "Sumit v. State of U.P. & Anr.",
+    "date": "2026-02-09",
+    "path": "/judgments/f6b84d50-b8ab-41a7-b5bd-0c99a237a5ce/sumit-versus-state-of-u-p-anr/",
+    "summary": "The High Court granted the appellant, the deceased's brother-in-law, anticipatory bail in a dowry-death case but limited it to the filing of the chargesheet, and later refused a fresh application without reasons. The…",
+    "under": null
+   },
+   {
+    "id": "4a0d5b14-6914-4639-9712-74b3cabfdfec",
+    "title": "Achin Gupta v. State of Haryana & Anr.",
+    "date": "2024-05-03",
+    "path": "/judgments/4a0d5b14-6914-4639-9712-74b3cabfdfec/achin-gupta-versus-state-of-haryana-anr/",
+    "summary": "A chargesheet does not bar quashing under Section 482 CrPC; the court must examine the investigation material and surrounding circumstances where malicious prosecution is alleged. The Court found this matrimonial…",
+    "under": null
+   },
+   {
+    "id": "cec5dfad-9999-4326-b6fe-aae45c8b89ef",
+    "title": "Social Action Forum for Manav Adhikar and Another v. Union of India Ministry of Law and Justice and Others",
+    "date": "2018-09-14",
+    "path": "/judgments/cec5dfad-9999-4326-b6fe-aae45c8b89ef/social-action-forum-for-manav-adhikar-and-another-versus-union-of-india-ministry/",
+    "summary": "The Supreme Court modified the directions in Rajesh Sharma concerning Section 498A cases. The Family Welfare Committee mechanism and its restriction on arrest were outside the statutory framework. Existing arrest…",
+    "under": "IPC 498A"
+   }
+  ]
+ },
+ {
+  "day": 5,
+  "act": "bns",
+  "section": "103",
+  "title": "Murder, and murder by a group on identity grounds",
+  "old": [
+   {
+    "act": "ipc",
+    "section": "302"
+   }
+  ],
+  "what_it_says": "BNS 103(1) punishes murder with death or imprisonment for life, and fine. BNS 103(2) covers murder committed by a group of five or more persons acting in concert on the ground of race, caste or community, sex, place of birth, language, personal belief or any other similar ground. Each member of the group is punished with death or imprisonment for life, and fine. Murder itself is defined in BNS 101.",
+  "what_changed": [
+   "BNS 103(1) is the same as IPC 302.",
+   "New: BNS 103(2) has no IPC equivalent. It targets group killings on identity grounds, often called mob lynching.",
+   "Under BNS 103(2), every member of the group is liable to the same punishment.",
+   "The definitions moved too: culpable homicide is now BNS 100 (old IPC 299) and murder is BNS 101 (old IPC 300)."
+  ],
+  "remember": "BNS 103(2) needs a group of five or more acting in concert, plus a murder on race, caste, community, sex, place of birth, language, personal belief or a similar ground.",
+  "questions": [
+   {
+    "question": "What is the minimum size of the group under BNS 103(2)?",
+    "options": [
+     "Three persons",
+     "Five persons",
+     "Seven persons",
+     "Ten persons"
+    ],
+    "answer": 1,
+    "explanation": "BNS 103(2) applies when 'a group of five or more persons acting in concert' commits murder on the listed grounds."
+   },
+   {
+    "question": "What punishment does each member of the group face under BNS 103(2)?",
+    "options": [
+     "Imprisonment up to ten years",
+     "Imprisonment for life only",
+     "Death or imprisonment for life, and fine",
+     "Imprisonment up to seven years and fine"
+    ],
+    "answer": 2,
+    "explanation": "Under BNS 103(2), each member 'shall be punished with death or with imprisonment for life, and shall also be liable to fine'."
+   },
+   {
+    "question": "Which BNS section defines murder?",
+    "options": [
+     "BNS 100",
+     "BNS 103(1)",
+     "BNS 105",
+     "BNS 101"
+    ],
+    "answer": 3,
+    "explanation": "BNS 101 defines murder (old IPC 300). BNS 100 defines culpable homicide, BNS 103 punishes murder, and BNS 105 punishes culpable homicide not amounting to murder."
+   }
+  ],
+  "judgments": [
+   {
+    "id": "bc8e124b-0079-40b4-91fb-8eb163cbbcff",
+    "title": "Mekala Sivaiah v. the State of Andhra Pradesh",
+    "date": "2022-07-15",
+    "path": "/judgments/bc8e124b-0079-40b4-91fb-8eb163cbbcff/mekala-sivaiah-versus-the-state-of-andhra-pradesh/",
+    "summary": "The appellant, nursing a grudge over an earlier quarrel and the refusal of money for treating his knee, attacked the deceased in daylight at a tobacco shop, threw chilli powder in his eyes and stabbed him in the chest…",
+    "under": "IPC 302"
+   },
+   {
+    "id": "209c77d4-41bd-4773-a3d5-41541e853ac5",
+    "title": "Shiva Kumar @ Shiva @ Shivamurthy v. State of Karnataka",
+    "date": "2023-03-28",
+    "path": "/judgments/209c77d4-41bd-4773-a3d5-41541e853ac5/shiva-kumar-shiva-shivamurthy-versus-state-of-karnataka/",
+    "summary": "A company cab driver in Bengaluru who, in 2005, induced a 28-year-old employee leaving work at night to travel in his vehicle, then raped and murdered her, was convicted under Sections 366, 376 and 302 IPC and sentenced…",
+    "under": "IPC 302"
+   },
+   {
+    "id": "fa2fa9dc-5d06-412e-95fa-9fdaaaad0f4d",
+    "title": "Nikhil Chandra Mondal v. State of West Bengal",
+    "date": "2023-03-03",
+    "path": "/judgments/fa2fa9dc-5d06-412e-95fa-9fdaaaad0f4d/nikhil-chandra-mondal-versus-state-of-west-bengal/",
+    "summary": "A man was tried for the 1983 murder of his wife, whose body was found near a railway station in West Bengal after she went missing from a fair, on the strength of an extra-judicial confession allegedly made to three…",
+    "under": "IPC 302"
+   }
+  ]
+ },
+ {
+  "day": 6,
+  "act": "bns",
+  "section": "106",
+  "title": "Death by negligence, and the hit-and-run clause",
+  "old": [
+   {
+    "act": "ipc",
+    "section": "304A"
+   }
+  ],
+  "what_it_says": "BNS 106(1) punishes causing death by a rash or negligent act not amounting to culpable homicide with imprisonment of up to five years, and fine. If the act is done by a registered medical practitioner while performing a medical procedure, the limit is two years, and fine. BNS 106(2) provides up to ten years, and fine, where a person causes death by rash and negligent driving and escapes without reporting it to a police officer or Magistrate soon after the incident. BNS 106(2) has not been brought into force: the notification of 23 February 2024 brought the BNS into force on 1 July 2024 except for this sub-section.",
+  "what_changed": [
+   "The maximum sentence under BNS 106(1) is five years. Under IPC 304A it was two years.",
+   "IPC 304A allowed imprisonment, or fine, or both. BNS 106(1) provides imprisonment and says the offender 'shall also be liable to fine'.",
+   "New: a separate two-year limit applies to a registered medical practitioner during a medical procedure. The term is defined by reference to the National Medical Commission Act, 2019.",
+   "New: BNS 106(2) (fleeing without reporting after a fatal rash and negligent driving incident) has no IPC equivalent. It is not yet in force."
+  ],
+  "remember": "BNS 106(2) is not in force, so do not charge or defend under it. A fatal rash or negligent driving case falls under BNS 106(1).",
+  "questions": [
+   {
+    "question": "What is the maximum imprisonment under BNS 106(1) for an ordinary rash or negligent act causing death?",
+    "options": [
+     "Two years",
+     "Five years",
+     "Seven years",
+     "Ten years"
+    ],
+    "answer": 1,
+    "explanation": "BNS 106(1) provides imprisonment of either description for up to five years, and fine. IPC 304A provided two years."
+   },
+   {
+    "question": "What is the present status of BNS 106(2)?",
+    "options": [
+     "In force since 1 July 2024",
+     "Struck down by the Supreme Court",
+     "Not yet in force; the commencement notification excluded it",
+     "Repealed by an amending Act in 2024"
+    ],
+    "answer": 2,
+    "explanation": "The notification of 23 February 2024 brought the BNS into force on 1 July 2024 except for section 106(2)."
+   },
+   {
+    "question": "A registered medical practitioner causes death by a negligent act while performing a medical procedure. What is the maximum punishment under BNS 106(1)?",
+    "options": [
+     "Two years and fine",
+     "Five years and fine",
+     "No punishment; doctors are exempt",
+     "Ten years and fine"
+    ],
+    "answer": 0,
+    "explanation": "BNS 106(1) provides imprisonment of up to two years, and fine, when the act is done by a registered medical practitioner while performing a medical procedure."
+   }
+  ],
+  "judgments": [
+   {
+    "id": "c7c5ef3e-1794-4796-aa1a-8cb00258648e",
+    "title": "State of Punjab v. Dil Bahadur",
+    "date": "2023-03-28",
+    "path": "/judgments/c7c5ef3e-1794-4796-aa1a-8cb00258648e/state-of-punjab-versus-dil-bahadur/",
+    "summary": "A driver convicted under Sections 279 and 304A IPC for rashly driving a car at high speed at a crossroad and colliding with an ambulance, which overturned, killing one person and injuring two occupants, was sentenced to…",
+    "under": "IPC 304A"
+   },
+   {
+    "id": "f0dab3fc-e7da-41ff-b9f1-b0656f240572",
+    "title": "Sanjay Colaro v. State of Karnataka",
+    "date": "2025-04-21",
+    "path": "/judgments/f0dab3fc-e7da-41ff-b9f1-b0656f240572/sanjay-colaro-versus-state-of-karnataka/",
+    "summary": "Concurrent conviction under Sections 279 and 304A IPC for a fatal road accident was not interfered with, but the six-month sentence of simple imprisonment was set aside by extending the benefit of the Probation of…",
+    "under": "IPC 304A"
+   },
+   {
+    "id": "fd600736-bab9-4c31-aad1-df1ed51b1c0c",
+    "title": "Yuvraj Laxmilal Kanther & Anr. v. State of Maharashtra",
+    "date": "2025-03-06",
+    "path": "/judgments/fd600736-bab9-4c31-aad1-df1ed51b1c0c/yuvraj-laxmilal-kanther-anr-versus-state-of-maharashtra/",
+    "summary": "Two employees of an interior-decoration contractor were electrocuted and died while working on a shop sign board from an iron ladder; the contractor and the shop's store manager were charged under Section 304 Part II…",
+    "under": "IPC 304A"
+   }
+  ]
+ },
+ {
+  "day": 7,
+  "act": "bns",
+  "section": "111",
+  "title": "Organised crime enters the general penal law",
+  "old": [],
+  "what_it_says": "BNS 111 defines organised crime as a continuing unlawful activity carried on by a person or group as a member of, or on behalf of, an organised crime syndicate. The activity must be carried on by violence, threat, intimidation, coercion or other unlawful means to obtain a direct or indirect material benefit. The section lists examples such as kidnapping, robbery, vehicle theft, extortion, land grabbing, contract killing, economic offences, cyber-crimes and trafficking. A 'continuing unlawful activity' must be a cognizable offence punishable with three years or more, in respect of which more than one charge-sheet has been filed before a competent court in the preceding ten years and cognizance taken. If death results, the punishment is death or imprisonment for life with a fine of at least ten lakh rupees; in any other case it is five years to life with a fine of at least five lakh rupees.",
+  "what_changed": [
+   "New: the BPRD table lists no IPC equivalent. Organised crime was earlier dealt with mainly under State laws such as the Maharashtra Control of Organised Crime Act, 1999.",
+   "An 'organised crime syndicate' needs only two or more persons.",
+   "There are minimum sentences and minimum fines. Separate offences cover abetting or facilitating, membership, harbouring, possessing proceeds, and holding unexplained property on behalf of a member (111(3) to (7)).",
+   "Harbouring by the offender's spouse is excluded (proviso to 111(5)). The lesser offence of petty organised crime is in BNS 112."
+  ],
+  "remember": "Check the gateway first: more than one charge-sheet in the preceding ten years, with cognizance taken, for a cognizable offence punishable with three years or more.",
+  "questions": [
+   {
+    "question": "What does 'continuing unlawful activity' under BNS 111 require, among other things?",
+    "options": [
+     "At least one conviction in the preceding five years",
+     "An FIR registered in more than one State",
+     "More than one charge-sheet filed before a competent court in the preceding ten years, with cognizance taken",
+     "Membership of a group of five or more persons"
+    ],
+    "answer": 2,
+    "explanation": "Explanation (ii) to BNS 111(1) requires more than one charge-sheet filed before a competent court within the preceding ten years, with cognizance taken, for a cognizable offence punishable with three years or more."
+   },
+   {
+    "question": "What is the punishment for organised crime that results in the death of any person?",
+    "options": [
+     "Death or imprisonment for life, and fine of at least ten lakh rupees",
+     "Imprisonment for life and fine of at least five lakh rupees",
+     "Imprisonment up to ten years and fine",
+     "Death only"
+    ],
+    "answer": 0,
+    "explanation": "BNS 111(2)(a) provides death or imprisonment for life, and a fine of not less than ten lakh rupees."
+   },
+   {
+    "question": "What is the minimum number of persons that can form an 'organised crime syndicate'?",
+    "options": [
+     "Five",
+     "Two",
+     "Three",
+     "Ten"
+    ],
+    "answer": 1,
+    "explanation": "Explanation (i) to BNS 111(1) defines an organised crime syndicate as a group of two or more persons."
+   }
+  ],
+  "judgments": []
+ },
+ {
+  "day": 8,
+  "act": "bns",
+  "section": "113",
+  "title": "Terrorist act under the BNS",
+  "old": [],
+  "what_it_says": "BNS 113 defines a terrorist act. It is an act done with intent to threaten, or likely to threaten, the unity, integrity, sovereignty, security or economic security of India, or to strike terror in people in India or in a foreign country. The act must use bombs, firearms, hazardous substances or other means to cause death or injury, property damage, disruption of essential supplies, damage to monetary stability through counterfeit currency, or damage to defence or government property. Overawing or killing a public functionary, and kidnapping a person to compel a government or organisation, are also covered. If death results, the punishment is death or imprisonment for life, and fine; in any other case it is five years to life, and fine. Sub-sections (3) to (7) cover conspiracy and facilitation, training camps and recruitment, membership, harbouring, and possessing proceeds.",
+  "what_changed": [
+   "New: the BPRD table lists no IPC equivalent. Terrorism was earlier dealt with under special laws, mainly the Unlawful Activities (Prevention) Act, 1967.",
+   "The definition closely follows the definition of a terrorist act in UAPA s.15.",
+   "The Explanation at the end says an officer not below the rank of Superintendent of Police decides whether to register the case under BNS 113 or under the UAPA.",
+   "Harbouring by the offender's spouse is excluded (proviso to 113(6))."
+  ],
+  "remember": "The choice between BNS 113 and the UAPA is made by an officer not below the rank of Superintendent of Police; check who took that decision in the case.",
+  "questions": [
+   {
+    "question": "Who decides whether a case is registered under BNS 113 or under the UAPA?",
+    "options": [
+     "The officer in charge of the police station",
+     "The District Magistrate",
+     "The Central Government by notification",
+     "An officer not below the rank of Superintendent of Police"
+    ],
+    "answer": 3,
+    "explanation": "The Explanation at the end of BNS 113 says an officer not below the rank of Superintendent of Police shall decide this."
+   },
+   {
+    "question": "What is the punishment for a terrorist act that does not result in death?",
+    "options": [
+     "At least five years, up to imprisonment for life, and fine",
+     "Up to seven years and fine",
+     "Up to ten years, or fine",
+     "Death"
+    ],
+    "answer": 0,
+    "explanation": "BNS 113(2)(b) provides imprisonment of not less than five years, up to imprisonment for life, and fine."
+   },
+   {
+    "question": "Whose harbouring or concealment of a person who committed a terrorist act is excluded from BNS 113(6)?",
+    "options": [
+     "Any relative by blood",
+     "The offender's spouse",
+     "The offender's employer",
+     "Anyone acting in good faith"
+    ],
+    "answer": 1,
+    "explanation": "The proviso to BNS 113(6) says the sub-section does not apply where the harbour or concealment is by the spouse of the offender."
+   }
+  ],
+  "judgments": []
+ },
+ {
+  "day": 9,
+  "act": "bns",
+  "section": "152",
+  "title": "Endangering sovereignty, unity and integrity",
+  "old": [],
+  "what_it_says": "BNS 152 punishes whoever, purposely or knowingly, excites or attempts to excite secession, armed rebellion or subversive activities, encourages feelings of separatist activities, or endangers the sovereignty or unity and integrity of India, or commits any such act. It applies whether this is done by words, signs, visible representation, electronic communication, financial means or otherwise. The punishment is imprisonment for life, or imprisonment of up to seven years, and fine. Under the Explanation, comments disapproving the Government's measures or actions, made with a view to changing them by lawful means and without exciting these activities, are not an offence.",
+  "what_changed": [
+   "The BNS has no offence called sedition. IPC 124A (bringing hatred, contempt or disaffection towards the Government established by law) is not reproduced, and the BPRD table lists no IPC equivalent for BNS 152.",
+   "The offence protects the sovereignty, unity and integrity of India, not the Government. It also requires that the accused acted 'purposely or knowingly'.",
+   "It adds electronic communication and financial means to the words, signs and visible representation listed in IPC 124A.",
+   "Punishment: imprisonment for life or up to seven years, and fine. IPC 124A provided imprisonment for life, or up to three years, or fine alone."
+  ],
+  "remember": "Lawful criticism of the Government that seeks change by lawful means is protected by the Explanation; the prosecution must also prove purpose or knowledge.",
+  "questions": [
+   {
+    "question": "What is the punishment under BNS 152?",
+    "options": [
+     "Imprisonment up to three years, or fine",
+     "Death or imprisonment for life",
+     "Imprisonment for life, or up to seven years, and fine",
+     "Imprisonment up to ten years only"
+    ],
+    "answer": 2,
+    "explanation": "BNS 152 provides imprisonment for life or imprisonment of up to seven years, and the offender is also liable to fine."
+   },
+   {
+    "question": "Which of these falls within the Explanation to BNS 152 and is not an offence?",
+    "options": [
+     "Comments disapproving government measures, made to have them changed by lawful means",
+     "Encouraging feelings of separatist activities online",
+     "Funding an armed rebellion",
+     "Exciting subversive activities through signs"
+    ],
+    "answer": 0,
+    "explanation": "The Explanation excludes comments disapproving the Government's measures or actions with a view to changing them by lawful means, if they do not excite the listed activities."
+   },
+   {
+    "question": "Which means of committing the offence appear in BNS 152 but were not mentioned in IPC 124A?",
+    "options": [
+     "Visible representation",
+     "Signs",
+     "Electronic communication and financial means",
+     "Spoken words"
+    ],
+    "answer": 2,
+    "explanation": "IPC 124A listed words, signs and visible representation. BNS 152 adds 'electronic communication' and 'use of financial mean'."
+   }
+  ],
+  "judgments": []
+ },
+ {
+  "day": 10,
+  "act": "bns",
+  "section": "303",
+  "title": "Theft: repeat offenders and community service",
+  "old": [
+   {
+    "act": "ipc",
+    "section": "378"
+   },
+   {
+    "act": "ipc",
+    "section": "379"
+   }
+  ],
+  "what_it_says": "BNS 303(1) keeps the classic definition of theft: intending to take movable property dishonestly out of a person's possession without consent, the accused moves it in order to take it. BNS 303(2) punishes theft with imprisonment of up to three years, or fine, or both. On a second or subsequent conviction under the section, the punishment is rigorous imprisonment of at least one year and up to five years, and fine. Under the proviso, a person convicted for the first time of stealing property worth less than five thousand rupees is punished with community service once the value is returned or the property restored.",
+  "what_changed": [
+   "The definition, its Explanations and its Illustrations are the same as in IPC 378.",
+   "The basic punishment (up to three years, or fine, or both) is the same as in IPC 379.",
+   "New: a second or subsequent conviction under BNS 303 carries a minimum of one year's rigorous imprisonment, up to five years, and fine.",
+   "New: the proviso provides community service for first-time theft of property worth less than five thousand rupees, upon return of its value or restoration of the property."
+  ],
+  "remember": "Community service under the proviso to BNS 303(2) needs all three conditions: value below five thousand rupees, a first conviction, and return of the value or the property.",
+  "questions": [
+   {
+    "question": "What is the punishment on a second or subsequent conviction under BNS 303?",
+    "options": [
+     "Rigorous imprisonment of at least one year, up to five years, and fine",
+     "Imprisonment up to three years, or fine, or both",
+     "Imprisonment up to seven years and fine",
+     "Community service"
+    ],
+    "answer": 0,
+    "explanation": "BNS 303(2) provides rigorous imprisonment of not less than one year, up to five years, and fine, for a second or subsequent conviction under the section."
+   },
+   {
+    "question": "When does the proviso to BNS 303(2) require community service?",
+    "options": [
+     "Whenever the accused pleads guilty",
+     "Whenever the stolen property is recovered by the police",
+     "For any theft below fifty thousand rupees",
+     "For a first conviction, property worth less than five thousand rupees, once the value is returned or the property restored"
+    ],
+    "answer": 3,
+    "explanation": "The proviso to BNS 303(2) applies where the property is worth less than five thousand rupees, the person is convicted for the first time, and the value is returned or the property restored."
+   },
+   {
+    "question": "Z leaves his plate with A, a warehouse keeper, until he returns. A sells it to a goldsmith. Under the Illustrations to BNS 303, what has A done?",
+    "options": [
+     "Theft",
+     "Not theft, because the plate was not in Z's possession; A may have committed criminal breach of trust",
+     "Snatching",
+     "Cheating"
+    ],
+    "answer": 1,
+    "explanation": "Illustration (e) to BNS 303 says the plate was not in Z's possession, so A has not committed theft, though he may have committed criminal breach of trust."
+   }
+  ],
+  "judgments": [
+   {
+    "id": "0f6d79ed-eefa-4862-add3-63544a87db2b",
+    "title": "Ruchir Rastogi v. Pankaj Rastogi and Others Etc.",
+    "date": "2023-10-19",
+    "path": "/judgments/0f6d79ed-eefa-4862-add3-63544a87db2b/ruchir-rastogi-versus-pankaj-rastogi-and-others-etc/",
+    "summary": "The Supreme Court restored an FIR alleging removal of partnership valuables after breaking shop locks and threats to the complainant. A partner’s surrender of the shop under a collusive eviction decree did not dispose…",
+    "under": "IPC 378"
+   },
+   {
+    "id": "799d30fd-5a5b-4809-9377-70b70314eb31",
+    "title": "Sd. Shabuddin v. the State of Telangana",
+    "date": "2025-08-19",
+    "path": "/judgments/799d30fd-5a5b-4809-9377-70b70314eb31/sd-shabuddin-versus-the-state-of-telangana/",
+    "summary": "The Supreme Court acquitted the appellant of the offence under Section 411 IPC, holding that the courts below had wrongly placed a reverse burden on the accused to account for cash recovered from them, that the…",
+    "under": "IPC 379"
+   },
+   {
+    "id": "3963cd61-8905-4562-aa65-aec8c969d392",
+    "title": "Gali Janardhan Reddy v. the State of Andhra Pradesh",
+    "date": "2022-10-10",
+    "path": "/judgments/3963cd61-8905-4562-aa65-aec8c969d392/gali-janardhan-reddy-versus-the-state-of-andhra-pradesh/",
+    "summary": "An accused in a CBI illegal-mining case was granted bail by this Court in 2015 on condition that he stay out of Bellary in Karnataka and Ananthapuram and Cuddapah in Andhra Pradesh, where most witnesses lived. He sought…",
+    "under": "IPC 379"
+   }
+  ]
+ },
+ {
+  "day": 11,
+  "act": "bns",
+  "section": "304",
+  "title": "Snatching: a separate offence",
+  "old": [],
+  "what_it_says": "Under BNS 304(1), theft is snatching if, in order to commit theft, the offender suddenly, quickly or forcibly seizes, secures, grabs or takes away movable property from a person or from that person's possession. Under BNS 304(2), snatching is punished with imprisonment of either description for up to three years, and fine.",
+  "what_changed": [
+   "New: the BPRD table lists no IPC equivalent. Under the IPC, a snatching was usually charged as theft (IPC 379) or, where the facts allowed, as robbery (IPC 390/392).",
+   "Snatching is a kind of theft, so all the ingredients of theft in BNS 303(1) must still be proved.",
+   "BNS 304(2) provides imprisonment, and the offender 'shall also be liable to fine'. BNS 303(2) for simple theft provides imprisonment, or fine, or both.",
+   "Under the BNSS First Schedule snatching is cognizable and non-bailable, and is triable by any Magistrate. It is also listed in BNS 112 (petty organised crime)."
+  ],
+  "remember": "Snatching is theft plus a sudden, quick or forcible seizure; if hurt or fear of hurt is caused, consider robbery instead.",
+  "questions": [
+   {
+    "question": "Under BNS 304(1), snatching is best described as:",
+    "options": [
+     "a form of robbery",
+     "a form of extortion",
+     "theft committed by suddenly, quickly or forcibly seizing or grabbing movable property from a person",
+     "criminal misappropriation of found property"
+    ],
+    "answer": 2,
+    "explanation": "BNS 304(1) says 'theft is snatching' if the offender suddenly, quickly or forcibly seizes, secures, grabs or takes away movable property from a person or from that person's possession."
+   },
+   {
+    "question": "What is the punishment for snatching under BNS 304(2)?",
+    "options": [
+     "Imprisonment up to three years and fine",
+     "Imprisonment up to seven years and fine",
+     "Rigorous imprisonment of one to five years",
+     "Imprisonment for life"
+    ],
+    "answer": 0,
+    "explanation": "BNS 304(2) provides imprisonment of either description for up to three years, and the offender is also liable to fine."
+   },
+   {
+    "question": "How is snatching classified in the BNSS First Schedule?",
+    "options": [
+     "Non-cognizable, bailable, any Magistrate",
+     "Cognizable, bailable, Court of Session",
+     "Non-cognizable, non-bailable, Magistrate of the first class",
+     "Cognizable, non-bailable, any Magistrate"
+    ],
+    "answer": 3,
+    "explanation": "The BNSS First Schedule entry for BNS 304(2) says cognizable, non-bailable, triable by any Magistrate."
+   }
+  ],
+  "judgments": []
+ },
+ {
+  "day": 12,
+  "act": "bns",
+  "section": "318",
+  "title": "Cheating: four IPC sections in one",
+  "old": [
+   {
+    "act": "ipc",
+    "section": "415"
+   },
+   {
+    "act": "ipc",
+    "section": "417"
+   },
+   {
+    "act": "ipc",
+    "section": "418"
+   },
+   {
+    "act": "ipc",
+    "section": "420"
+   }
+  ],
+  "what_it_says": "BNS 318(1) defines cheating in the same words as IPC 415: by deceiving a person, the accused fraudulently or dishonestly induces them to deliver property or to let someone retain it, or intentionally induces them to do or omit something they otherwise would not, causing or likely to cause harm to body, mind, reputation or property. Simple cheating is punished under 318(2) with up to three years, or fine, or both. Cheating a person whose interest the accused was bound by law or contract to protect is punished under 318(3) with up to five years, or fine, or both. Cheating that dishonestly induces delivery of property, or the making, alteration or destruction of a valuable security, is punished under 318(4) with up to seven years and fine.",
+  "what_changed": [
+   "IPC 415, 417, 418 and 420 are merged into one section. The definition, Explanation and Illustrations are carried over.",
+   "Simple cheating: the maximum rises from one year (IPC 417) to three years (BNS 318(2)).",
+   "Cheating a person whose interest one is bound to protect: the maximum rises from three years (IPC 418) to five years (BNS 318(3)).",
+   "Old IPC 420 is now BNS 318(4), with the punishment unchanged at up to seven years and fine. Cheating by personation (IPC 416/419) is now BNS 319."
+  ],
+  "remember": "'420' is now BNS 318(4); simple cheating under 318(2) now carries up to three years.",
+  "questions": [
+   {
+    "question": "Which provision corresponds to old IPC 420 (cheating and dishonestly inducing delivery of property)?",
+    "options": [
+     "BNS 318(2)",
+     "BNS 319(2)",
+     "BNS 318(3)",
+     "BNS 318(4)"
+    ],
+    "answer": 3,
+    "explanation": "The BPRD table maps IPC 420 to BNS 318(4), which provides up to seven years and fine."
+   },
+   {
+    "question": "What is the maximum punishment for simple cheating under BNS 318(2)?",
+    "options": [
+     "One year, or fine, or both",
+     "Three years, or fine, or both",
+     "Five years, or fine, or both",
+     "Seven years and fine"
+    ],
+    "answer": 1,
+    "explanation": "BNS 318(2) provides up to three years, or fine, or both. IPC 417 provided one year."
+   },
+   {
+    "question": "A takes an advance from Z for future delivery, intending at that time to deliver, but later breaks the contract. Under the Illustrations to BNS 318, what is A's position?",
+    "options": [
+     "A cheats under BNS 318(4)",
+     "A cheats under BNS 318(2)",
+     "A does not cheat and is liable only to a civil action for breach of contract",
+     "A commits criminal breach of trust"
+    ],
+    "answer": 2,
+    "explanation": "Illustration (g) to BNS 318 says that if A intends to deliver when he obtains the money and later breaks the contract, he does not cheat and is liable only to a civil action."
+   }
+  ],
+  "judgments": [
+   {
+    "id": "1623eeac-bd14-4429-9cf9-4b97a077c24f",
+    "title": "Shailesh Kumar Singh Alias Shailesh R. Singh v. State of Uttar Pradesh & Ors.",
+    "date": "2025-07-14",
+    "path": "/judgments/1623eeac-bd14-4429-9cf9-4b97a077c24f/shailesh-kumar-singh-alias-shailesh-r-singh-versus-state-of-uttar-pradesh-ors/",
+    "summary": "In a writ petition seeking quashing of an FIR under Sections 60(b), 316(2) and 318(2) BNS arising from an oral financing arrangement between two media businesses, the High Court, instead of deciding the petition,…",
+    "under": null
+   },
+   {
+    "id": "28e20ea9-8dd5-4ef8-ac79-bb940624ec91",
+    "title": "Vijay Kumar Ghai & Ors. v. the State of West Bengal & Ors.",
+    "date": "2022-03-22",
+    "path": "/judgments/28e20ea9-8dd5-4ef8-ac79-bb940624ec91/vijay-kumar-ghai-ors-versus-the-state-of-west-bengal-ors/",
+    "summary": "Company directors sought quashing of Kolkata criminal proceedings arising from a share-investment dispute. The complainant had pursued substantially identical allegations in Delhi, then changed the jurisdictional…",
+    "under": "IPC 415"
+   },
+   {
+    "id": "74f99f4e-9a16-457c-97b6-668fe9059741",
+    "title": "V. Ganesan v. State Rep by the Sub Inspector of Police & Anr.",
+    "date": "2026-03-19",
+    "path": "/judgments/74f99f4e-9a16-457c-97b6-668fe9059741/v-ganesan-versus-state-rep-by-the-sub-inspector-of-police-anr/",
+    "summary": "Quashing a cheating case against a film producer who took money for a movie on a promise of a share in profits, the Court held that the movie was in fact made and released, there was no allegation that it earned…",
+    "under": "IPC 415"
+   }
+  ]
+ },
+ {
+  "day": 13,
+  "act": "bnss",
+  "section": "35",
+  "title": "Arrest without warrant and the notice of appearance",
+  "old": [
+   {
+    "act": "crpc",
+    "section": "41"
+   },
+   {
+    "act": "crpc",
+    "section": "41A"
+   }
+  ],
+  "what_it_says": "BNSS 35(1) lists when a police officer may arrest without a Magistrate's order or warrant. For a cognizable offence punishable with up to seven years, arrest is allowed only if the officer has reason to believe the person committed it and is satisfied arrest is necessary for one of the listed purposes, and he must record his reasons in writing, including when he decides not to arrest. Where arrest is not required, BNSS 35(3) obliges the police to issue a notice to appear; a person who complies is not to be arrested unless the officer records reasons. BNSS 35(7) bars arrest without prior permission of an officer not below Deputy Superintendent of Police where the offence is punishable with less than three years and the person is infirm or above sixty.",
+  "what_changed": [
+   "CrPC 41 (arrest without warrant) and CrPC 41A (notice of appearance) are merged into one section: BNSS 35(1)–(2) and 35(3)–(6).",
+   "The seven-year threshold, the necessity conditions and the duty to record reasons for arresting or not arresting carry over from CrPC 41(1)(b).",
+   "New: BNSS 35(7) requires prior permission of an officer not below DSP to arrest an infirm person or a person above sixty for an offence punishable with less than three years."
+  ],
+  "remember": "For offences up to seven years, notice under BNSS 35(3) is the rule and arrest needs recorded reasons; for an infirm or 60-plus accused in an offence below three years, check for DSP permission.",
+  "questions": [
+   {
+    "question": "A 65-year-old is accused of a cognizable offence punishable with up to two years. What must the police have before arresting him?",
+    "options": [
+     "Prior permission of an officer not below the rank of Deputy Superintendent of Police",
+     "A warrant from the Chief Judicial Magistrate",
+     "Prior permission of the Superintendent of Police only if he is a first-time offender",
+     "Nothing beyond recorded reasons, since the offence is cognizable"
+    ],
+    "answer": 0,
+    "explanation": "BNSS 35(7) bars arrest without prior permission of an officer not below DSP where the offence is punishable with less than three years and the person is infirm or above sixty."
+   },
+   {
+    "question": "In a cognizable offence punishable with five years, the officer decides that arrest is not required. What does BNSS 35 require?",
+    "options": [
+     "He must close the case and inform the Magistrate",
+     "He must arrest anyway if the informant insists",
+     "He must record reasons for not arresting and issue a notice directing the person to appear",
+     "He need do nothing until a chargesheet is filed"
+    ],
+    "answer": 2,
+    "explanation": "The proviso to BNSS 35(1)(b) requires reasons in writing for not arresting, and BNSS 35(3) requires a notice to appear where arrest is not required."
+   },
+   {
+    "question": "A person served with a notice under BNSS 35(3) keeps complying with it. When can he be arrested for that offence?",
+    "options": [
+     "Never, under any circumstances",
+     "Only if the officer, for reasons to be recorded, is of the opinion that he ought to be arrested",
+     "Whenever the investigating officer finds it convenient",
+     "Only after the chargesheet is filed"
+    ],
+    "answer": 1,
+    "explanation": "BNSS 35(5): a person who complies and continues to comply is not to be arrested unless, for reasons to be recorded, the officer is of the opinion that he ought to be."
+   }
+  ],
+  "judgments": [
+   {
+    "id": "701aa20e-8769-48d9-bd87-50ccebd44b9f",
+    "title": "Satender Kumar Antil v. Central Bureau of Investigation & Anr.",
+    "date": "2025-07-16",
+    "path": "/judgments/701aa20e-8769-48d9-bd87-50ccebd44b9f/satender-kumar-antil-versus-central-bureau-of-investigation-anr/",
+    "summary": "The State of Haryana's application to modify the order of 21.01.2025, which forbade service of notices under Section 41-A CrPC/Section 35 BNSS through WhatsApp or other electronic means, was dismissed. A Section 35…",
+    "under": null
+   },
+   {
+    "id": "e569dbcd-1a32-40ac-bb1e-317699547596",
+    "title": "Satender Kumar Antil v. Central Bureau of Investigation & Anr.",
+    "date": "2022-07-11",
+    "path": "/judgments/e569dbcd-1a32-40ac-bb1e-317699547596/satender-kumar-antil-versus-central-bureau-of-investigation-anr/",
+    "summary": "Faced with a stream of bail petitions arising from a misreading of Section 170 CrPC, the Court had on 07.10.2021 categorised offences into four groups (A: up to seven years; B: graver offences; C: special Acts with…",
+    "under": "CrPC 41"
+   },
+   {
+    "id": "cec5dfad-9999-4326-b6fe-aae45c8b89ef",
+    "title": "Social Action Forum for Manav Adhikar and Another v. Union of India Ministry of Law and Justice and Others",
+    "date": "2018-09-14",
+    "path": "/judgments/cec5dfad-9999-4326-b6fe-aae45c8b89ef/social-action-forum-for-manav-adhikar-and-another-versus-union-of-india-ministry/",
+    "summary": "The Supreme Court modified the directions in Rajesh Sharma concerning Section 498A cases. The Family Welfare Committee mechanism and its restriction on arrest were outside the statutory framework. Existing arrest…",
+    "under": "CrPC 41"
+   }
+  ]
+ },
+ {
+  "day": 14,
+  "act": "bnss",
+  "section": "43",
+  "title": "How an arrest is made: women, handcuffs, night arrest",
+  "old": [
+   {
+    "act": "crpc",
+    "section": "46"
+   }
+  ],
+  "what_it_says": "An arrest is made by touching or confining the body of the person unless he submits to custody by word or action. A woman's submission on oral intimation is presumed, and a male officer is not to touch her to arrest her unless circumstances require. BNSS 43(3) allows the police, keeping in view the nature and gravity of the offence, to use handcuffs on arrest or on production before court for listed categories such as habitual or repeat offenders, escapees, and accused of organised crime, terrorist acts, murder, rape and offences against the State. Save in exceptional circumstances, no woman is to be arrested between sunset and sunrise, and then only with the prior permission of the first-class Magistrate obtained by a woman police officer on a written report.",
+  "what_changed": [
+   "The rules on how arrest is made, the protection for women and the sunset-to-sunrise bar continue from CrPC 46.",
+   "New: BNSS 43(3) expressly permits handcuffing for listed categories of accused; CrPC 46 had no handcuffing provision.",
+   "Under the CrPC, handcuffing was governed by Supreme Court rulings, notably Prem Shankar Shukla v. Delhi Administration (1980), which allowed it only in exceptional cases, with reasons recorded.",
+   "The handcuffing power is discretionary ('may'), tied to the nature and gravity of the offence, and limited to the categories named."
+  ],
+  "remember": "Handcuffs under BNSS 43(3) are lawful only for the listed categories and only after weighing the nature and gravity of the offence; challenge handcuffing of anyone outside the list.",
+  "questions": [
+   {
+    "question": "Which of these accused falls within the categories for which BNSS 43(3) permits handcuffing?",
+    "options": [
+     "A person accused of simple cheating",
+     "A first-time accused in a cheque bounce complaint",
+     "A person accused of defamation",
+     "A person who escaped from custody"
+    ],
+    "answer": 3,
+    "explanation": "BNSS 43(3) lists, among others, a person who escaped from custody; the other offences are not in the list."
+   },
+   {
+    "question": "A woman must be arrested at 10 pm in exceptional circumstances. What is required?",
+    "options": [
+     "Permission of the Superintendent of Police on a phone call",
+     "A woman police officer must make a written report and obtain prior permission of the Magistrate of the first class with local jurisdiction",
+     "Nothing, if a woman constable is present",
+     "Permission of the Sessions Judge"
+    ],
+    "answer": 1,
+    "explanation": "BNSS 43(5) requires a written report by a woman police officer and prior permission of the first-class Magistrate within whose local jurisdiction the offence was committed or the arrest is to be made."
+   },
+   {
+    "question": "What does BNSS 43 add to the law on arrest that CrPC 46 did not contain?",
+    "options": [
+     "An express power to use handcuffs for listed categories of accused",
+     "The rule that a woman's submission on oral intimation is presumed",
+     "The bar on arresting women after sunset",
+     "The power to use all necessary means against forcible resistance"
+    ],
+    "answer": 0,
+    "explanation": "Handcuffing under BNSS 43(3) is new; the other rules were already in CrPC 46."
+   }
+  ],
+  "judgments": [
+   {
+    "id": "8848702f-9d0d-45e9-b7ae-05a690e4011c",
+    "title": "Dhanraj Aswani v. Amar S. Mulchandani & Anr.",
+    "date": "2024-09-09",
+    "path": "/judgments/8848702f-9d0d-45e9-b7ae-05a690e4011c/dhanraj-aswani-versus-amar-s-mulchandani-anr/",
+    "summary": "Resolving a conflict among High Courts, the Supreme Court held that an accused in custody in one case may apply for anticipatory bail under Section 438 CrPC in a different case, since he can still be arrested in that…",
+    "under": "CrPC 46"
+   }
+  ]
+ },
+ {
+  "day": 15,
+  "act": "bnss",
+  "section": "105",
+  "title": "Search and seizure must be video-recorded",
+  "old": [],
+  "what_it_says": "The whole process of a search of a place, or of taking possession of property, under Chapter VII or under BNSS 185 must be recorded through audio-video electronic means, preferably a mobile phone. The recording covers preparing the list of seized things and its signing by witnesses. The police officer must forward the recording without delay to the District Magistrate, Sub-divisional Magistrate or Judicial Magistrate of the first class.",
+  "what_changed": [
+   "New: no CrPC equivalent (per the BPRD correspondence table).",
+   "It applies to searches and seizures under Chapter VII and to searches by a police officer under BNSS 185.",
+   "The recording must reach a Magistrate without delay, which creates an independent record outside the police file."
+  ],
+  "remember": "In any search or seizure case, ask for the BNSS 105 recording and whether and when it was forwarded to the Magistrate.",
+  "questions": [
+   {
+    "question": "Under BNSS 105, what part of a search must be recorded on audio-video?",
+    "options": [
+     "Only the recovery of the main article",
+     "Only the signing of the seizure memo",
+     "The process of the search or seizure, including preparing the list of seized things and its signing by witnesses",
+     "Only searches conducted at night"
+    ],
+    "answer": 2,
+    "explanation": "BNSS 105 covers the process of conducting the search or taking possession, including preparation of the list and its signing by witnesses."
+   },
+   {
+    "question": "To whom must the police forward the search-and-seizure recording under BNSS 105?",
+    "options": [
+     "The Superintendent of Police",
+     "The District Magistrate, Sub-divisional Magistrate or Judicial Magistrate of the first class",
+     "The Public Prosecutor",
+     "The accused's advocate"
+    ],
+    "answer": 1,
+    "explanation": "BNSS 105 requires the officer to forward the recording without delay to the DM, SDM or Judicial Magistrate of the first class."
+   },
+   {
+    "question": "Which device does BNSS 105 name as the preferred means of recording?",
+    "options": [
+     "A fixed CCTV camera at the police station",
+     "A body camera issued by the State",
+     "A forensic laboratory camera",
+     "A mobile phone"
+    ],
+    "answer": 3,
+    "explanation": "BNSS 105 says the recording shall be through any audio-video electronic means, preferably mobile phone."
+   }
+  ],
+  "judgments": []
+ },
+ {
+  "day": 16,
+  "act": "bnss",
+  "section": "107",
+  "title": "Attaching proceeds of crime and paying victims",
+  "old": [],
+  "what_it_says": "Where an investigating officer has reason to believe that property is derived from criminal activity or an offence, he may, with the approval of the Superintendent or Commissioner of Police, apply to the Court or Magistrate concerned for its attachment. The Court issues a show-cause notice giving fourteen days, may pass an ex parte interim attachment where notice would defeat the purpose, and after hearing may attach property found to be proceeds of crime. Once it finds attached property to be proceeds of crime, the Court directs the District Magistrate to distribute it rateably to the persons affected, which must be done within sixty days; anything unclaimed or surplus is forfeited to the Government.",
+  "what_changed": [
+   "New as a general power: the BPRD table lists no CrPC equivalent. CrPC Chapter VIIA (105A to 105L) allowed attachment of proceeds of crime only in matters involving a country with a reciprocal arrangement.",
+   "The application needs the approval of the Superintendent of Police or Commissioner of Police; the investigating officer cannot apply on his own.",
+   "The order is made by the Court or Magistrate, after a 14-day show-cause notice and a hearing, unless an ex parte interim order is justified under BNSS 107(5)."
+  ],
+  "remember": "Under BNSS 107 attachment is a court order on an SP- or CP-approved application, with a 14-day show-cause notice; the proceeds go to the victims first.",
+  "questions": [
+   {
+    "question": "Whose approval does an investigating officer need before applying for attachment under BNSS 107(1)?",
+    "options": [
+     "The Superintendent of Police or Commissioner of Police",
+     "The District Magistrate",
+     "The Public Prosecutor",
+     "The Director General of Police"
+    ],
+    "answer": 0,
+    "explanation": "BNSS 107(1) requires the approval of the Superintendent of Police or Commissioner of Police."
+   },
+   {
+    "question": "How long does the show-cause notice under BNSS 107(2) give the person to respond?",
+    "options": [
+     "Seven days",
+     "Thirty days",
+     "Sixty days",
+     "Fourteen days"
+    ],
+    "answer": 3,
+    "explanation": "BNSS 107(2) calls on the person to show cause within fourteen days why an order of attachment should not be made."
+   },
+   {
+    "question": "After the Court finds attached property to be proceeds of crime, what happens to it?",
+    "options": [
+     "It is forfeited to the Government at once",
+     "It is returned to the accused on furnishing security",
+     "The District Magistrate distributes it rateably to persons affected by the crime within sixty days; only unclaimed or surplus proceeds are forfeited",
+     "It is auctioned and the money is deposited with the trial court"
+    ],
+    "answer": 2,
+    "explanation": "BNSS 107(6)–(8): rateable distribution to affected persons through the District Magistrate within sixty days, with forfeiture only of unclaimed or surplus proceeds."
+   }
+  ],
+  "judgments": []
+ },
+ {
+  "day": 17,
+  "act": "bnss",
+  "section": "173",
+  "title": "FIR: zero FIR, e-FIR and preliminary enquiry",
+  "old": [
+   {
+    "act": "crpc",
+    "section": "154"
+   }
+  ],
+  "what_it_says": "Information about a cognizable offence may be given to the officer in charge of any police station, irrespective of where the offence was committed, either orally or by electronic communication. Oral information is reduced to writing, read over and signed; electronic information is taken on record once the informant signs it within three days. A copy must be given forthwith, free of cost, to the informant or the victim. For offences punishable with three years or more but less than seven years, the officer may, with prior permission of an officer not below DSP, hold a preliminary enquiry within fourteen days to see whether a prima facie case exists.",
+  "what_changed": [
+   "New: the information may be given irrespective of the area where the offence was committed (zero FIR), and may be given by electronic communication, to be signed within three days.",
+   "New: BNSS 173(3) permits a preliminary enquiry, within fourteen days and with DSP permission, for offences punishable with three to less than seven years.",
+   "The free copy of the FIR is now to be given to the informant or the victim; CrPC 154(2) spoke of the informant.",
+   "If the Superintendent of Police also fails to act, BNSS 173(4) expressly says the aggrieved person may apply to the Magistrate."
+  ],
+  "remember": "No police station may refuse an FIR because the offence happened elsewhere; a preliminary enquiry is allowed only in the 3-to-7-year band, needs DSP permission and must finish in 14 days.",
+  "questions": [
+   {
+    "question": "An informant sends information about a cognizable offence by email to the officer in charge. When is it taken on record?",
+    "options": [
+     "Immediately on receipt, without signature",
+     "Only if the informant visits within twenty-four hours",
+     "On the informant signing it within three days",
+     "Only after a preliminary enquiry"
+    ],
+    "answer": 2,
+    "explanation": "BNSS 173(1)(ii): information by electronic communication is taken on record on being signed within three days by the person giving it."
+   },
+   {
+    "question": "For which offences may the officer in charge hold a preliminary enquiry under BNSS 173(3)?",
+    "options": [
+     "Offences punishable with three years or more but less than seven years, with prior permission of an officer not below DSP",
+     "All offences punishable with less than seven years, without any permission",
+     "Offences punishable with seven years or more",
+     "Any offence, if the Magistrate directs"
+    ],
+    "answer": 0,
+    "explanation": "BNSS 173(3) covers offences punishable with three years or more but less than seven years and requires prior permission of an officer not below DSP."
+   },
+   {
+    "question": "Within what period must the preliminary enquiry under BNSS 173(3) be completed?",
+    "options": [
+     "Seven days",
+     "Fourteen days",
+     "Thirty days",
+     "Ninety days"
+    ],
+    "answer": 1,
+    "explanation": "BNSS 173(3)(i) requires the preliminary enquiry to ascertain a prima facie case within a period of fourteen days."
+   }
+  ],
+  "judgments": [
+   {
+    "id": "b80db06d-c36b-402d-859d-9646dccc5db1",
+    "title": "Sujal Vishwas Attavar & Anr. v. the State of Maharashtra & Ors.",
+    "date": "2026-05-04",
+    "path": "/judgments/b80db06d-c36b-402d-859d-9646dccc5db1/sujal-vishwas-attavar-anr-versus-the-state-of-maharashtra-ors/",
+    "summary": "The High Court should not have entertained a writ petition under Article 226 seeking registration of an FIR, or passed an interim order that led to the FIR, when the complainant had not used the remedies under the BNSS…",
+    "under": null
+   },
+   {
+    "id": "d8470520-cacd-451f-be48-fab7f2ebb6fb",
+    "title": "Mohammad Afzal Mohammad Sharif v. the State of Maharashtra and Others",
+    "date": "2025-09-11",
+    "path": "/judgments/d8470520-cacd-451f-be48-fab7f2ebb6fb/mohammad-afzal-mohammad-sharif-versus-the-state-of-maharashtra-and-others/",
+    "summary": "The appellant, a 17-year-old injured during the 2023 Akola communal riots who claimed to be an eyewitness to a murder, complained that the police never registered an FIR on the assault on him. Holding that the police,…",
+    "under": null
+   },
+   {
+    "id": "dc069adc-a00d-48d7-a33e-9881887b77c5",
+    "title": "Imran Pratapgadhi v. State of Gujarat and Anr",
+    "date": "2025-03-28",
+    "path": "/judgments/dc069adc-a00d-48d7-a33e-9881887b77c5/imran-pratapgadhi-versus-state-of-gujarat-and-anr/",
+    "summary": "An FIR was registered against a Member of the Rajya Sabha under Sections 196, 197(1), 299, 302, 57 and 3(5) of the Bharatiya Nyaya Sanhita for posting a video of a mass wedding with a poem recited in the background; the…",
+    "under": null
+   }
+  ]
+ },
+ {
+  "day": 18,
+  "act": "bnss",
+  "section": "176",
+  "title": "Starting an investigation: forensics and victim statements",
+  "old": [
+   {
+    "act": "crpc",
+    "section": "157"
+   }
+  ],
+  "what_it_says": "When the officer in charge has reason to suspect a cognizable offence he must send a report forthwith to the Magistrate and go, or send a subordinate, to the spot to investigate. He need not go to the spot where the case is not serious and the accused is named, and he must not investigate where there is no sufficient ground, but he must record his reasons and inform the informant. In a rape case the victim's statement is to be recorded at her residence or a place of her choice, as far as practicable by a woman officer in the presence of her parents, guardian, near relatives or a local social worker, and may be recorded by audio-video means including a mobile phone. For offences punishable with seven years or more, BNSS 176(3) requires a forensic expert to visit the crime scene and the process to be videographed, from a date the State notifies within five years.",
+  "what_changed": [
+   "New: BNSS 176(3) makes a forensic expert's visit to the crime scene, with videography, mandatory for offences punishable with seven years or more, once the State notifies the date (within five years).",
+   "New: the rape victim's statement may also be recorded through audio-video electronic means including a mobile phone.",
+   "The rest of the structure (report to the Magistrate, the two provisos and notice to the informant) carries over from CrPC 157."
+  ],
+  "remember": "In a case punishable with seven years or more, check whether the State's BNSS 176(3) notification is in force and whether the forensic visit and its video exist.",
+  "questions": [
+   {
+    "question": "For which offences does BNSS 176(3) require a forensic expert to visit the crime scene?",
+    "options": [
+     "All cognizable offences",
+     "Only offences punishable with death",
+     "Offences punishable with three years or more",
+     "Offences punishable with seven years or more"
+    ],
+    "answer": 3,
+    "explanation": "BNSS 176(3) applies to information about an offence made punishable for seven years or more."
+   },
+   {
+    "question": "Where must the statement of a rape victim be recorded under the second proviso to BNSS 176(1)?",
+    "options": [
+     "At her residence or a place of her choice",
+     "Only at the police station",
+     "Only before a Magistrate in court",
+     "At the hospital where she is examined"
+    ],
+    "answer": 0,
+    "explanation": "The second proviso to BNSS 176(1) requires recording at the victim's residence or a place of her choice, as far as practicable by a woman police officer."
+   },
+   {
+    "question": "The officer in charge finds no sufficient ground to investigate. What must he do?",
+    "options": [
+     "Nothing; the decision is his alone",
+     "State his reasons in his report and notify the informant",
+     "Refer the matter to the Sessions Judge",
+     "Register the case and close it after a year"
+    ],
+    "answer": 1,
+    "explanation": "BNSS 176(2): in the case under clause (b) of the first proviso the officer must state his reasons in the report and forthwith notify the informant."
+   }
+  ],
+  "judgments": [
+   {
+    "id": "39561a1b-059f-43bd-8408-754643e5aeaa",
+    "title": "Chotkau v. State of Uttar Pradesh",
+    "date": "2022-09-28",
+    "path": "/judgments/39561a1b-059f-43bd-8408-754643e5aeaa/chotkau-versus-state-of-uttar-pradesh/",
+    "summary": "The appellant was sentenced to death for the rape and murder of a six-year-old girl in Shravasti district on 'last seen' evidence and Section 106 of the Evidence Act. The Supreme Court acquitted him. The three witnesses…",
+    "under": "CrPC 157"
+   },
+   {
+    "id": "da3f7e84-c6dc-4187-a9ec-3824e304b605",
+    "title": "Abhinav Mohan Delkar v. the State of Maharashtra & Ors.",
+    "date": "2025-08-18",
+    "path": "/judgments/da3f7e84-c6dc-4187-a9ec-3824e304b605/abhinav-mohan-delkar-versus-the-state-of-maharashtra-ors/",
+    "summary": "A seven-time Member of Parliament died by suicide leaving a note naming the Administrator of Dadra and Nagar Haveli, officials and police who, it alleged, had conspired to humiliate him, extort money and take over his…",
+    "under": "CrPC 157"
+   },
+   {
+    "id": "a0caee9d-fea8-4e88-8594-c85413022233",
+    "title": "K.P. Tamilmaran v. the State by Deputy Superintendent of Police",
+    "date": "2025-04-28",
+    "path": "/judgments/a0caee9d-fea8-4e88-8594-c85413022233/k-p-tamilmaran-versus-the-state-by-deputy-superintendent-of-police/",
+    "summary": "Eleven accused, including a Sub-Inspector and an Inspector of police, challenged the Madras High Court's affirmation of their convictions for the 2003 honour-killing of a young inter-caste couple who were forcibly…",
+    "under": "CrPC 157"
+   }
+  ]
+ },
+ {
+  "day": 19,
+  "act": "bnss",
+  "section": "187",
+  "title": "Remand: the fifteen days of police custody",
+  "old": [
+   {
+    "act": "crpc",
+    "section": "167"
+   }
+  ],
+  "what_it_says": "When investigation cannot be completed within twenty-four hours, the accused is forwarded to the nearest Magistrate with the case diary entries. The Magistrate may authorise custody for not more than fifteen days in the whole, or in parts, at any time during the first forty days (where the total limit is sixty) or the first sixty days (where it is ninety). Total detention cannot exceed ninety days for offences punishable with death, life imprisonment or ten years or more, and sixty days for other offences, after which the accused must be released on bail if he is prepared to and does furnish it. Police custody needs production of the accused in person every time; judicial custody may be extended on production through audio-video electronic means.",
+  "what_changed": [
+   "The fifteen days of police custody may be taken in whole or in parts at any time during the first 40 or 60 days. Under CrPC 167(2), as read in CBI v. Anupam J. Kulkarni (1992), police custody was confined to the first fifteen days after production.",
+   "The 60- and 90-day outer limits and default bail on their expiry continue from CrPC 167(2).",
+   "Judicial custody may be extended on production through audio-video electronic means; police custody still needs production in person each time."
+  ],
+  "remember": "Police custody under BNSS 187 is capped at fifteen days in total but can be split across the first 40 or 60 days; the 60/90-day default bail right remains.",
+  "questions": [
+   {
+    "question": "In an offence punishable with seven years, within what window can the fifteen days of police custody be authorised under BNSS 187(2)?",
+    "options": [
+     "Only the first fifteen days after arrest",
+     "Any time during the initial forty days of the sixty-day period",
+     "Any time during the initial sixty days",
+     "Any time before the chargesheet is filed"
+    ],
+    "answer": 1,
+    "explanation": "For offences outside BNSS 187(3)(i) the limit is sixty days, and BNSS 187(2) allows the fifteen days at any time during the initial forty days."
+   },
+   {
+    "question": "For an offence punishable with ten years, what is the maximum total detention before default bail arises under BNSS 187(3)?",
+    "options": [
+     "Sixty days",
+     "One hundred and eighty days",
+     "Ninety days",
+     "Fifteen days"
+    ],
+    "answer": 2,
+    "explanation": "BNSS 187(3)(i): ninety days where the offence is punishable with death, life imprisonment or imprisonment for ten years or more."
+   },
+   {
+    "question": "Can a Magistrate extend police custody on the accused being produced by video link?",
+    "options": [
+     "No; police custody needs production in person every time, though judicial custody may be extended by audio-video production",
+     "Yes, in all cases",
+     "Yes, if the Public Prosecutor consents",
+     "Only for the first extension"
+    ],
+    "answer": 0,
+    "explanation": "BNSS 187(4) requires production in person for police custody, first and every time; only further judicial custody may be extended on audio-video production."
+   }
+  ],
+  "judgments": [
+   {
+    "id": "f743e0ba-3306-44b6-a50d-47ab46d06d32",
+    "title": "Shaurya Sunil Kumar Singh v. Central Bureau of Investigation",
+    "date": "2026-07-01",
+    "path": "/judgments/f743e0ba-3306-44b6-a50d-47ab46d06d32/shaurya-sunil-kumar-singh-versus-central-bureau-of-investigation/",
+    "summary": "The Supreme Court held that the investigating agency's failure to file additional copies of the chargesheet for supply to the accused under Section 193(8) BNSS does not vitiate the police report and does not give rise…",
+    "under": null
+   },
+   {
+    "id": "d23b84a9-9442-42bd-9d67-b2d9aff45bcb",
+    "title": "Rakesh Kumar Paul v. State of Assam",
+    "date": "2017-08-16",
+    "path": "/judgments/d23b84a9-9442-42bd-9d67-b2d9aff45bcb/rakesh-kumar-paul-versus-state-of-assam/",
+    "summary": "By majority, the Court held that the sixty-day default-bail period applied to the charged corruption offence carrying four to ten years’ imprisonment. The ninety-day category required death, life imprisonment or a…",
+    "under": "CrPC 167"
+   },
+   {
+    "id": "e569dbcd-1a32-40ac-bb1e-317699547596",
+    "title": "Satender Kumar Antil v. Central Bureau of Investigation & Anr.",
+    "date": "2022-07-11",
+    "path": "/judgments/e569dbcd-1a32-40ac-bb1e-317699547596/satender-kumar-antil-versus-central-bureau-of-investigation-anr/",
+    "summary": "Faced with a stream of bail petitions arising from a misreading of Section 170 CrPC, the Court had on 07.10.2021 categorised offences into four groups (A: up to seven years; B: graver offences; C: special Acts with…",
+    "under": "CrPC 167"
+   }
+  ]
+ },
+ {
+  "day": 20,
+  "act": "bnss",
+  "section": "193",
+  "title": "The final report and the duty to keep the victim informed",
+  "old": [
+   {
+    "act": "crpc",
+    "section": "173"
+   }
+  ],
+  "what_it_says": "Every investigation must be completed without unnecessary delay; investigation into listed rape offences under the BNS and POCSO 4, 6, 8 and 10 must be completed within two months from the date the information was recorded. The final report may be forwarded to the Magistrate through electronic communication and must state, among other things, the sequence of custody of any electronic device. The police must inform the informant or victim of the progress of investigation within ninety days. Further investigation after the report is allowed, but during trial it needs the trial court's permission and must be completed within ninety days, extendable with the court's permission.",
+  "what_changed": [
+   "New: the police must inform the informant or victim of the progress of investigation within ninety days (BNSS 193(3)(ii)).",
+   "New: further investigation during trial needs the permission of the trial court and must be completed in ninety days unless the court extends it (proviso to BNSS 193(9)).",
+   "New: the report must state the sequence of custody of any electronic device, and it and the documents may be sent and supplied by electronic communication.",
+   "The two-month limit for rape investigations was already in CrPC 173(1A); BNSS 193(2) sets it out with the BNS sections and POCSO sections 4, 6, 8 and 10."
+  ],
+  "remember": "After the report is filed, further investigation during trial needs the trial court's permission and has a ninety-day limit; victims are entitled to a progress update within ninety days.",
+  "questions": [
+   {
+    "question": "Within what period must investigation into an offence under POCSO section 4 be completed under BNSS 193(2)?",
+    "options": [
+     "Ninety days from arrest",
+     "Sixty days from the first remand",
+     "Six months from the FIR",
+     "Two months from the date the information was recorded"
+    ],
+    "answer": 3,
+    "explanation": "BNSS 193(2) requires completion within two months from the date the information was recorded by the officer in charge."
+   },
+   {
+    "question": "During a trial, the police want to investigate further. What does BNSS 193(9) require?",
+    "options": [
+     "Nothing; further investigation is always open",
+     "Permission of the court trying the case, with completion within ninety days unless the court extends it",
+     "Permission of the Superintendent of Police",
+     "A fresh FIR"
+    ],
+    "answer": 1,
+    "explanation": "The proviso to BNSS 193(9) requires the trial court's permission and completion within ninety days, extendable with the court's permission."
+   },
+   {
+    "question": "What must the police tell the informant or victim within ninety days under BNSS 193(3)(ii)?",
+    "options": [
+     "The progress of the investigation",
+     "The names of all witnesses",
+     "The contents of the case diary",
+     "The date of the first hearing"
+    ],
+    "answer": 0,
+    "explanation": "BNSS 193(3)(ii) requires the police officer to inform the informant or victim of the progress of the investigation within ninety days, by any means including electronic communication."
+   }
+  ],
+  "judgments": [
+   {
+    "id": "f743e0ba-3306-44b6-a50d-47ab46d06d32",
+    "title": "Shaurya Sunil Kumar Singh v. Central Bureau of Investigation",
+    "date": "2026-07-01",
+    "path": "/judgments/f743e0ba-3306-44b6-a50d-47ab46d06d32/shaurya-sunil-kumar-singh-versus-central-bureau-of-investigation/",
+    "summary": "The Supreme Court held that the investigating agency's failure to file additional copies of the chargesheet for supply to the accused under Section 193(8) BNSS does not vitiate the police report and does not give rise…",
+    "under": null
+   },
+   {
+    "id": "399be91b-ce6a-4cbc-a0ec-3254ec22ee96",
+    "title": "Pramod Kumar & Ors. v. State of Uttar Pradesh Ors.",
+    "date": "2026-02-04",
+    "path": "/judgments/399be91b-ce6a-4cbc-a0ec-3254ec22ee96/pramod-kumar-ors-versus-state-of-uttar-pradesh-ors/",
+    "summary": "A closure report in a gang-rape FIR had been accepted by the Magistrate in 2015. Years later, on a State communication issued after NHRC directions, a Superintendent of Police directed further investigation without the…",
+    "under": null
+   },
+   {
+    "id": "701aa20e-8769-48d9-bd87-50ccebd44b9f",
+    "title": "Satender Kumar Antil v. Central Bureau of Investigation & Anr.",
+    "date": "2025-07-16",
+    "path": "/judgments/701aa20e-8769-48d9-bd87-50ccebd44b9f/satender-kumar-antil-versus-central-bureau-of-investigation-anr/",
+    "summary": "The State of Haryana's application to modify the order of 21.01.2025, which forbade service of notices under Section 41-A CrPC/Section 35 BNSS through WhatsApp or other electronic means, was dismissed. A Section 35…",
+    "under": null
+   }
+  ]
+ },
+ {
+  "day": 21,
+  "act": "bnss",
+  "section": "356",
+  "title": "Trial in absentia of a proclaimed offender",
+  "old": [],
+  "what_it_says": "Where a proclaimed offender has absconded to evade trial and there is no immediate prospect of arresting him, this is deemed a waiver of his right to be present, and the court may, recording reasons, try him and pronounce judgment in his absence. The trial cannot begin until ninety days have passed from framing of the charge, and the court must first ensure two consecutive arrest warrants at least thirty days apart, a newspaper publication giving him thirty days to appear, information to a relative or friend, and affixing and display of notice at his house and the district police station. If he has no advocate, one must be provided at State expense. No appeal lies unless he presents himself before the appellate court, and no appeal against conviction lies after three years from the judgment.",
+  "what_changed": [
+   "New: no CrPC equivalent (per the BPRD correspondence table). CrPC 299 allowed recording evidence in the absence of an absconding accused, but not a trial and judgment in his absence.",
+   "Safeguards are built in: a 90-day gap after the charge, a fixed notice procedure, and a State-paid defence advocate.",
+   "An appeal requires the proclaimed offender to surrender before the appellate court and is barred three years after the judgment."
+  ],
+  "remember": "Before a trial in absentia under BNSS 356 starts, check the 90 days from charge and every step of BNSS 356(2); a defence advocate at State cost is mandatory if he has none.",
+  "questions": [
+   {
+    "question": "How soon after framing of the charge may a trial in absentia under BNSS 356 commence?",
+    "options": [
+     "Immediately",
+     "After thirty days",
+     "After sixty days",
+     "Only after ninety days have lapsed"
+    ],
+    "answer": 3,
+    "explanation": "The proviso to BNSS 356(1) bars commencing the trial until ninety days have lapsed from the date of framing of the charge."
+   },
+   {
+    "question": "Which of these is one of the steps the court must ensure under BNSS 356(2)?",
+    "options": [
+     "Two consecutive arrest warrants issued at an interval of at least thirty days",
+     "Attachment of all the accused's property",
+     "A report from the Superintendent of Police that the accused has left India",
+     "Notice to the accused's employer"
+    ],
+    "answer": 0,
+    "explanation": "BNSS 356(2)(i) requires two consecutive warrants of arrest within an interval of at least thirty days."
+   },
+   {
+    "question": "A proclaimed offender convicted in absentia wishes to appeal. What does BNSS 356(7) require?",
+    "options": [
+     "He may appeal through counsel without appearing",
+     "He must deposit the fine first",
+     "He must present himself before the appellate court, and an appeal against conviction is barred after three years from the judgment",
+     "He may appeal only with the permission of the trial court"
+    ],
+    "answer": 2,
+    "explanation": "BNSS 356(7): no appeal lies unless he presents himself before the court of appeal, and no appeal against conviction lies after three years from the judgment."
+   }
+  ],
+  "judgments": []
+ },
+ {
+  "day": 22,
+  "act": "bnss",
+  "section": "479",
+  "title": "Undertrial detention limits and first-time offenders",
+  "old": [
+   {
+    "act": "crpc",
+    "section": "436A"
+   }
+  ],
+  "what_it_says": "An undertrial who has been detained for up to one-half of the maximum punishment for the offence must be released by the court on bail, unless the offence carries death or life imprisonment as one of its punishments. A first-time offender, never convicted before, must be released on bond after one-third of the maximum period. The court may, after hearing the Public Prosecutor and recording reasons, order continued detention, but no one may be detained beyond the maximum punishment; time lost through delay caused by the accused is excluded. A person with investigation, inquiry or trial pending in more than one offence or in multiple cases is not to be released under this section, and the jail superintendent must apply to the court once the half or one-third mark is reached.",
+  "what_changed": [
+   "New: a first-time offender is to be released on bond after one-third of the maximum period (first proviso to BNSS 479(1)).",
+   "New: the jail superintendent must apply in writing to the court on completion of the one-half or one-third period (BNSS 479(3)).",
+   "New: BNSS 479(2) bars release under this section where investigation, inquiry or trial in more than one offence or in multiple cases is pending.",
+   "The half-of-maximum rule, the outer bar at the maximum period and the exclusion of delay caused by the accused carry over from CrPC 436A."
+  ],
+  "remember": "For a first-time undertrial, the release point under BNSS 479 is one-third of the maximum sentence; the jail superintendent must move the court.",
+  "questions": [
+   {
+    "question": "An undertrial with no previous conviction is charged with an offence punishable with a maximum of six years. After how long must he be released on bond under BNSS 479(1)?",
+    "options": [
+     "One year",
+     "Two years",
+     "Three years",
+     "Six years"
+    ],
+    "answer": 1,
+    "explanation": "The first proviso to BNSS 479(1) applies one-third of the maximum period to a first-time offender: one-third of six years is two years."
+   },
+   {
+    "question": "Who is required to apply to the court once an undertrial completes one-half or one-third of the period?",
+    "options": [
+     "The accused personally",
+     "The Public Prosecutor",
+     "The Superintendent of the jail where he is detained",
+     "The District Legal Services Authority"
+    ],
+    "answer": 2,
+    "explanation": "BNSS 479(3) places the duty on the Superintendent of jail to forthwith make a written application to the court."
+   },
+   {
+    "question": "Which undertrial cannot claim release under BNSS 479(1)?",
+    "options": [
+     "One who has served one-half of the maximum period",
+     "One charged with an offence for which life imprisonment is one of the punishments",
+     "One who has been in custody for more than a year",
+     "One whose co-accused is on bail"
+    ],
+    "answer": 1,
+    "explanation": "BNSS 479(1) excludes offences for which death or life imprisonment is specified as one of the punishments."
+   }
+  ],
+  "judgments": [
+   {
+    "id": "e569dbcd-1a32-40ac-bb1e-317699547596",
+    "title": "Satender Kumar Antil v. Central Bureau of Investigation & Anr.",
+    "date": "2022-07-11",
+    "path": "/judgments/e569dbcd-1a32-40ac-bb1e-317699547596/satender-kumar-antil-versus-central-bureau-of-investigation-anr/",
+    "summary": "Faced with a stream of bail petitions arising from a misreading of Section 170 CrPC, the Court had on 07.10.2021 categorised offences into four groups (A: up to seven years; B: graver offences; C: special Acts with…",
+    "under": "CrPC 436A"
+   },
+   {
+    "id": "9a2f417e-71f9-4377-b258-3a11199eb1bd",
+    "title": "Vijay Madanlal Choudhary & Ors. v. Union of India & Ors.",
+    "date": "2022-07-27",
+    "path": "/judgments/9a2f417e-71f9-4377-b258-3a11199eb1bd/vijay-madanlal-choudhary-ors-versus-union-of-india-ors/",
+    "summary": "Deciding a large batch of challenges to the Prevention of Money-Laundering Act, 2002, the Supreme Court upheld every provision questioned before it, reading some of them in a particular way. Section 3 covers every…",
+    "under": "CrPC 436A"
+   },
+   {
+    "id": "ecc96d5b-2653-4d3b-9b2e-b7a4d361fe66",
+    "title": "Manish Sisodia v. Directorate of Enforcement",
+    "date": "2024-08-09",
+    "path": "/judgments/ecc96d5b-2653-4d3b-9b2e-b7a4d361fe66/manish-sisodia-versus-directorate-of-enforcement/",
+    "summary": "The Supreme Court granted bail to a former Deputy Chief Minister of Delhi in the CBI and ED cases over the Delhi Excise Policy 2021-22. About 17 months in custody with the trial not yet begun, 493 witnesses and…",
+    "under": "CrPC 436A"
+   }
+  ]
+ },
+ {
+  "day": 23,
+  "act": "bnss",
+  "section": "482",
+  "title": "Anticipatory bail under the BNSS",
+  "old": [
+   {
+    "act": "crpc",
+    "section": "438"
+   }
+  ],
+  "what_it_says": "A person who has reason to believe he may be arrested for a non-bailable offence may apply to the High Court or the Court of Session, which may direct that in the event of arrest he be released on bail. The court may impose conditions, such as making himself available for interrogation, not influencing witnesses, not leaving India without permission, and conditions permissible under BNSS 480(3). If later arrested without warrant he must be released on bail on being prepared to give it, and a Magistrate issuing a warrant must issue a bailable warrant. The section does not apply to an accusation under BNS 65 or BNS 70(2).",
+  "what_changed": [
+   "The core power and the standard conditions carry over from CrPC 438(1)–(3); the cross-reference to conditions is now BNSS 480(3) (formerly CrPC 437(3)).",
+   "The bar in BNSS 482(4) now refers to BNS 65 and 70(2), the BNS provisions on rape of a woman under sixteen and gang rape of a woman under eighteen.",
+   "BNSS 482(1) contains no list of factors and no provision for interim orders, notice to the Public Prosecutor or the applicant's presence at the final hearing, which CrPC 438 (as amended in 2005) contained."
+  ],
+  "remember": "Anticipatory bail under BNSS 482 lies only to the High Court or Court of Session and is wholly barred for BNS 65 and 70(2).",
+  "questions": [
+   {
+    "question": "Which courts can grant a direction for anticipatory bail under BNSS 482(1)?",
+    "options": [
+     "Any Judicial Magistrate of the first class",
+     "Only the Supreme Court",
+     "The Chief Judicial Magistrate and the Court of Session",
+     "The High Court or the Court of Session"
+    ],
+    "answer": 3,
+    "explanation": "BNSS 482(1) allows the application to the High Court or the Court of Session."
+   },
+   {
+    "question": "For which accusation is anticipatory bail unavailable under BNSS 482(4)?",
+    "options": [
+     "Gang rape of a woman under eighteen under BNS 70(2)",
+     "Murder under BNS 103",
+     "Dowry death under BNS 80",
+     "Any offence punishable with life imprisonment"
+    ],
+    "answer": 0,
+    "explanation": "BNSS 482(4) excludes accusations under BNS 65 and BNS 70(2); the others are not mentioned."
+   },
+   {
+    "question": "A person who holds an anticipatory bail direction is later arrested without warrant on the same accusation. What follows under BNSS 482(3)?",
+    "options": [
+     "He must apply afresh to the Magistrate",
+     "He may be kept in police custody for fifteen days",
+     "He shall be released on bail if he is prepared to give bail",
+     "The direction lapses on arrest"
+    ],
+    "answer": 2,
+    "explanation": "BNSS 482(3): if he is prepared to give bail at the time of arrest or while in the officer's custody, he shall be released on bail."
+   }
+  ],
+  "judgments": [
+   {
+    "id": "23c14921-ad94-4712-bdc2-25b839e1c876",
+    "title": "The State of Andhra Pradesh v. N. Sanjay",
+    "date": "2025-07-31",
+    "path": "/judgments/23c14921-ad94-4712-bdc2-25b839e1c876/the-state-of-andhra-pradesh-versus-n-sanjay/",
+    "summary": "The State appealed against the grant of anticipatory bail under Section 482 BNSS to an IPS officer accused of manipulating tenders and approving payments without verification. The Supreme Court held that the High Court…",
+    "under": null
+   },
+   {
+    "id": "6dbc1dc0-edf7-4173-8a84-e455f4da8b6b",
+    "title": "Mohd. Tahir Hussain v. State of Nct of Delhi",
+    "date": "2025-01-22",
+    "path": "/judgments/6dbc1dc0-edf7-4173-8a84-e455f4da8b6b/mohd-tahir-hussain-versus-state-of-nct-of-delhi/",
+    "summary": "A two-Judge Bench delivered a split verdict on an undertrial's plea for interim bail to campaign in the Delhi Assembly Election, 2025. The High Court had refused interim bail but granted custody parole to file his…",
+    "under": null
+   },
+   {
+    "id": "722cbb1f-c476-419a-b5cd-c647c4bcc024",
+    "title": "Neeharika Infrastructure Pvt. Ltd. v. State of Maharashtra and Others",
+    "date": "2021-04-13",
+    "path": "/judgments/722cbb1f-c476-419a-b5cd-c647c4bcc024/neeharika-infrastructure-pvt-ltd-versus-state-of-maharashtra-and-others/",
+    "summary": "The Supreme Court set aside an unexplained interim direction prohibiting coercive measures during a pending FIR-quashing petition. Investigation of cognizable offences ordinarily belongs to the police; exceptional…",
+    "under": "CrPC 438"
+   }
+  ]
+ },
+ {
+  "day": 24,
+  "act": "bnss",
+  "section": "530",
+  "title": "Trials and proceedings in electronic mode",
+  "old": [],
+  "what_it_says": "All trials, inquiries and proceedings under the BNSS may be held in electronic mode, by electronic communication or audio-video electronic means. The section expressly covers the issue, service and execution of summons and warrants, examination of complainants and witnesses, recording of evidence in inquiries and trials, and all appellate and other proceedings. The word used is 'may', so electronic mode is permitted, not mandatory.",
+  "what_changed": [
+   "New: no CrPC equivalent (per the BPRD correspondence table).",
+   "It gives a general statutory basis for electronic and video proceedings across the whole Sanhita, including summons, warrants, evidence and appeals.",
+   "It is enabling ('may be held'), so the choice of mode in a given case remains with the court under the procedure that applies."
+  ],
+  "remember": "BNSS 530 permits, but does not require, every stage from summons to appeal to be conducted electronically.",
+  "questions": [
+   {
+    "question": "Which of these does BNSS 530 expressly include among proceedings that may be held in electronic mode?",
+    "options": [
+     "Only bail hearings",
+     "Issuance, service and execution of summons and warrants",
+     "Only proceedings in the High Court",
+     "Only the recording of confessions"
+    ],
+    "answer": 1,
+    "explanation": "BNSS 530(i) expressly includes issuance, service and execution of summons and warrant."
+   },
+   {
+    "question": "Is holding a trial in electronic mode mandatory under BNSS 530?",
+    "options": [
+     "Yes, for all trials",
+     "Yes, for all appeals",
+     "Only for offences punishable with less than seven years",
+     "No; the section says proceedings 'may' be held in electronic mode"
+    ],
+    "answer": 3,
+    "explanation": "BNSS 530 is enabling: all trials, inquiries and proceedings may be held in electronic mode."
+   },
+   {
+    "question": "Does BNSS 530 extend to appellate proceedings?",
+    "options": [
+     "Yes; it covers all appellate proceedings and any other proceeding",
+     "No; only trials before a Magistrate",
+     "Only appeals against acquittal",
+     "Only if both parties consent in writing"
+    ],
+    "answer": 0,
+    "explanation": "BNSS 530(iv) covers all appellate proceedings or any other proceeding."
+   }
+  ],
+  "judgments": [
+   {
+    "id": "701aa20e-8769-48d9-bd87-50ccebd44b9f",
+    "title": "Satender Kumar Antil v. Central Bureau of Investigation & Anr.",
+    "date": "2025-07-16",
+    "path": "/judgments/701aa20e-8769-48d9-bd87-50ccebd44b9f/satender-kumar-antil-versus-central-bureau-of-investigation-anr/",
+    "summary": "The State of Haryana's application to modify the order of 21.01.2025, which forbade service of notices under Section 41-A CrPC/Section 35 BNSS through WhatsApp or other electronic means, was dismissed. A Section 35…",
+    "under": null
+   }
+  ]
+ },
+ {
+  "day": 25,
+  "act": "bsa",
+  "section": "2",
+  "title": "Definitions: documents and evidence go digital",
+  "old": [
+   {
+    "act": "evidence",
+    "section": "3"
+   },
+   {
+    "act": "evidence",
+    "section": "4"
+   }
+  ],
+  "what_it_says": "BSA 2(1) defines the basic terms of the law of evidence: Court, conclusive proof, disproved, document, evidence, fact, facts in issue, may presume, not proved, proved, relevant and shall presume. A \"document\" is any matter expressed, described or otherwise recorded on any substance by letters, figures, marks or any other means, and it expressly includes electronic and digital records. \"Evidence\" covers oral evidence (including statements given electronically) and documentary evidence (including electronic or digital records). BSA 2(2) says that words not defined in the BSA but defined in the Information Technology Act, 2000, the BNSS or the BNS carry the meaning given there.",
+  "what_changed": [
+   "\"Document\" now covers matter \"otherwise recorded\" by \"any other means\" and expressly \"includes electronic and digital records\"; a new Illustration (vi) lists emails, server logs, documents on computers, laptops or smartphones, messages, websites, locational evidence and voice mail stored on digital devices. Evidence Act 3 had none of this.",
+   "Oral evidence now includes \"statements given electronically\", and documentary evidence covers \"electronic or digital records\" (Evidence Act 3 said only \"electronic records\").",
+   "\"May presume\", \"shall presume\" and \"conclusive proof\", which were in Evidence Act 4, are now clauses (h), (l) and (b) of BSA 2(1).",
+   "BSA 2(2) is new: undefined words take their meaning from the IT Act, the BNSS or the BNS. Evidence Act 3 borrowed only a fixed list of IT Act expressions, and its definition of \"India\" is not carried forward."
+  ],
+  "remember": "Under BSA 2(1)(d), an email, chat message, server log or location data on a device is a \"document\".",
+  "questions": [
+   {
+    "question": "A WhatsApp message stored on the accused's smartphone is produced in court. How does BSA 2(1)(d) classify it?",
+    "options": [
+     "It is not a document, because it is not on paper",
+     "It is a document; Illustration (vi) to BSA 2(1)(d) lists messages stored on digital devices",
+     "It is oral evidence, because it records words spoken or typed by a person",
+     "It is a document only if a printout is signed by the sender"
+    ],
+    "answer": 1,
+    "explanation": "BSA 2(1)(d) says \"document\" includes electronic and digital records, and Illustration (vi) names messages and other electronic records stored on digital devices as documents."
+   },
+   {
+    "question": "With the Court's permission, a witness gives a statement about the facts in issue by video. Under BSA 2(1)(e), what is that statement?",
+    "options": [
+     "Oral evidence",
+     "Documentary evidence",
+     "Secondary evidence",
+     "Not evidence until a transcript is exhibited"
+    ],
+    "answer": 0,
+    "explanation": "BSA 2(1)(e)(i) says statements, \"including statements given electronically\", that the Court permits or requires witnesses to make before it are oral evidence."
+   },
+   {
+    "question": "A word used in the BSA is not defined in the BSA but is defined in the Bharatiya Nagarik Suraksha Sanhita, 2023. What meaning does it carry in the BSA?",
+    "options": [
+     "Its ordinary dictionary meaning",
+     "The meaning the Evidence Act, 1872 gave it",
+     "The meaning the BNSS gives it, under BSA 2(2)",
+     "Whatever meaning the trial court finds fit in the case"
+    ],
+    "answer": 2,
+    "explanation": "BSA 2(2) says words not defined in the BSA but defined in the IT Act, 2000, the BNSS or the BNS have the meanings given in those laws."
+   }
+  ],
+  "judgments": [
+   {
+    "id": "a989ad71-551f-4885-8a29-8bbfeceec48c",
+    "title": "Rajesh Yadav & Anr v. State of U.P.",
+    "date": "2022-02-04",
+    "path": "/judgments/a989ad71-551f-4885-8a29-8bbfeceec48c/rajesh-yadav-anr-versus-state-of-u-p/",
+    "summary": "The Court upheld the High Court’s judgment imposing life imprisonment for a double shooting. The related eyewitnesses were consistent, the recoveries and forensic evidence supported the prosecution, and the absence of…",
+    "under": "Evidence Act 3"
+   },
+   {
+    "id": "4e63f8fb-7a8f-4c5d-8273-511e18208aef",
+    "title": "G H P. Gopalkrishnan @ Dileep v. State of Kerala and Anr.",
+    "date": "2019-11-29",
+    "path": "/judgments/4e63f8fb-7a8f-4c5d-8273-511e18208aef/g-h-p-gopalkrishnan-dileep-versus-state-of-kerala-and-anr/",
+    "summary": "The Court held that relied-on audio-video contents of a memory card were documentary electronic evidence, ordinarily requiring a cloned copy for the accused. In this sexual-offence prosecution, it balanced effective…",
+    "under": "Evidence Act 3"
+   },
+   {
+    "id": "bebd8896-739b-422c-8431-52e00f10f68f",
+    "title": "Parvathi Nairthi (Dead) and Ors. v. Laxmi Nairthy (Dead) through Lrs. and Ors.",
+    "date": "2026-05-21",
+    "path": "/judgments/bebd8896-739b-422c-8431-52e00f10f68f/parvathi-nairthi-dead-and-ors-versus-laxmi-nairthy-dead-through-lrs-and-ors/",
+    "summary": "The Supreme Court declined to disturb concurrent findings upholding a Will by which the testator left his lands to his sister, excluding his wife and children. Execution was proved by an attesting witness; mutation…",
+    "under": "Evidence Act 3"
+   }
+  ]
+ },
+ {
+  "day": 26,
+  "act": "bsa",
+  "section": "23",
+  "title": "Confessions to the police and the discovery rule",
+  "old": [
+   {
+    "act": "evidence",
+    "section": "25"
+   },
+   {
+    "act": "evidence",
+    "section": "26"
+   },
+   {
+    "act": "evidence",
+    "section": "27"
+   }
+  ],
+  "what_it_says": "BSA 23(1) says no confession made to a police officer can be proved against a person accused of any offence. BSA 23(2) says a confession made by a person in police custody cannot be proved against him unless it is made in the immediate presence of a Magistrate. The proviso is the discovery exception: when a fact is discovered because of information from an accused in police custody, so much of that information as relates distinctly to the fact discovered may be proved, whether or not it amounts to a confession.",
+  "what_changed": [
+   "Three Evidence Act sections are merged into one: Evidence Act 25 is now BSA 23(1), Evidence Act 26 is BSA 23(2), and Evidence Act 27 is the proviso to BSA 23.",
+   "The substance of the three rules is unchanged; the wording is lightly modernised (\"whilst\" becomes \"while\", \"unless it be made\" becomes \"unless it is made\").",
+   "The Explanation to Evidence Act 26 (a village headman discharging magisterial functions is not a \"Magistrate\" unless he exercises a Magistrate's powers under the 1882 Code) is not carried into BSA 23."
+  ],
+  "remember": "Old sections 25, 26 and 27 now live together in BSA 23(1), 23(2) and the proviso; cite them that way.",
+  "questions": [
+   {
+    "question": "A person not in custody walks into a police station and confesses to the station house officer. At trial, can the prosecution prove this confession against him?",
+    "options": [
+     "Yes, because he was not in custody when he spoke",
+     "Yes, if the officer records it in writing and the accused signs it",
+     "Yes, if it was voluntary",
+     "No; BSA 23(1) bars proof of any confession made to a police officer"
+    ],
+    "answer": 3,
+    "explanation": "BSA 23(1) bars proof of a confession made to a police officer against an accused. It does not matter whether he was in custody; custody is the test only under BSA 23(2)."
+   },
+   {
+    "question": "An accused in police custody says: \"I killed B with a knife and threw the knife into the well behind my house.\" The police recover the knife from that well. What can be proved under the proviso to BSA 23?",
+    "options": [
+     "The whole statement, because a fact was discovered",
+     "Only \"threw the knife into the well behind my house\", the part that relates distinctly to the knife being found",
+     "Nothing, because the statement is a confession made in custody",
+     "Only \"I killed B\", because that is the fact in issue"
+    ],
+    "answer": 1,
+    "explanation": "The proviso to BSA 23 allows proof of only \"so much of such information... as relates distinctly to the fact discovered\". The confession of killing is not admitted."
+   },
+   {
+    "question": "When can a confession made by a person in police custody be proved against him under BSA 23(2)?",
+    "options": [
+     "When it is made in the immediate presence of a Magistrate",
+     "When it is recorded on video by the investigating officer",
+     "When a senior police officer is present",
+     "Never, under any circumstances"
+    ],
+    "answer": 0,
+    "explanation": "BSA 23(2) bars proof of a confession made in police custody \"unless it is made in the immediate presence of a Magistrate\"."
+   }
+  ],
+  "judgments": [
+   {
+    "id": "9026b5e4-6eb4-4e9e-9622-993045bb4851",
+    "title": "Tofan Singh v. State of Tamil Nadu",
+    "date": "2020-10-29",
+    "path": "/judgments/9026b5e4-6eb4-4e9e-9622-993045bb4851/tofan-singh-versus-state-of-tamil-nadu/",
+    "summary": "By a 2:1 majority, the Court held that officers invested with powers under Section 53 NDPS Act are police officers for Section 25 Evidence Act: confessional statements made to them cannot be used to convict an accused.…",
+    "under": "Evidence Act 25"
+   },
+   {
+    "id": "aeb4e331-c4b3-48e7-8a8d-c5b7c08e6311",
+    "title": "Mohammed Khalid and Another v. the State of Telangana",
+    "date": "2024-03-01",
+    "path": "/judgments/aeb4e331-c4b3-48e7-8a8d-c5b7c08e6311/mohammed-khalid-and-another-versus-the-state-of-telangana/",
+    "summary": "The prosecution failed to prove the identity and safe custody of the seized ganja samples, and the FSL report could not be relied on where sampling was not conducted under Section 52A before a Magistrate. The…",
+    "under": "Evidence Act 25"
+   },
+   {
+    "id": "73e6adc9-cee6-46e3-b568-2d56c7e719a2",
+    "title": "Venkatesh @ Chandra & Anr. Etc v. State of Karnataka",
+    "date": "2022-04-19",
+    "path": "/judgments/73e6adc9-cee6-46e3-b568-2d56c7e719a2/venkatesh-chandra-anr-etc-versus-state-of-karnataka/",
+    "summary": "Four accused challenged robbery convictions founded on police statements, alleged jewellery and weapon recoveries, and a chart of other gang cases. The Court excluded the confessional material beyond lawful discovery…",
+    "under": "Evidence Act 25"
+   }
+  ]
+ },
+ {
+  "day": 27,
+  "act": "bsa",
+  "section": "39",
+  "title": "Expert opinion, now in \"any other field\"",
+  "old": [
+   {
+    "act": "evidence",
+    "section": "45"
+   },
+   {
+    "act": "evidence",
+    "section": "45A"
+   }
+  ],
+  "what_it_says": "BSA 39(1) says that when the Court has to form an opinion on foreign law, science, art, any other field, or the identity of handwriting or finger impressions, the opinions of persons specially skilled in that subject are relevant facts, and such persons are called experts. BSA 39(2) says that when the Court has to form an opinion on information transmitted or stored in a computer resource or in any other electronic or digital form, the opinion of the Examiner of Electronic Evidence referred to in section 79A of the IT Act, 2000 is a relevant fact. The Explanation says that the Examiner is an expert for this purpose.",
+  "what_changed": [
+   "BSA 39(1) adds \"or any other field\" to foreign law, science and art. Evidence Act 45 did not have these words.",
+   "Evidence Act 45A (Examiner of Electronic Evidence) is merged into the same section as BSA 39(2), with its Explanation; the text is otherwise the same.",
+   "The three illustrations of Evidence Act 45 (poison, unsoundness of mind, handwriting) are kept unchanged."
+  ],
+  "remember": "Opinion on electronic data: cite BSA 39(2) and the Examiner of Electronic Evidence notified under IT Act 79A.",
+  "questions": [
+   {
+    "question": "Which words did BSA 39(1) add to the list of subjects on which expert opinion is relevant?",
+    "options": [
+     "\"or medicine\"",
+     "\"or accounts\"",
+     "\"or any other field\"",
+     "\"or electronic signatures\""
+    ],
+    "answer": 2,
+    "explanation": "BSA 39(1) covers \"foreign law or of science or art, or any other field\". Evidence Act 45 stopped at foreign law, science or art, handwriting and finger impressions."
+   },
+   {
+    "question": "The Court has to form an opinion on whether data stored on a seized hard disk was altered. Whose opinion does BSA 39(2) make a relevant fact?",
+    "options": [
+     "The Certifying Authority that issued an Electronic Signature Certificate",
+     "The Examiner of Electronic Evidence referred to in section 79A of the IT Act, 2000",
+     "The investigating officer who seized the disk",
+     "The service provider that sold the disk"
+    ],
+    "answer": 1,
+    "explanation": "BSA 39(2) makes the opinion of the Examiner of Electronic Evidence under IT Act 79A relevant on information stored or transmitted in electronic or digital form. The Certifying Authority's opinion concerns electronic signatures under BSA 41(2)."
+   },
+   {
+    "question": "Under BSA 39(2), what is the status of the Examiner of Electronic Evidence?",
+    "options": [
+     "The Examiner is an expert, by the Explanation to BSA 39(2)",
+     "The Examiner is a public servant whose report is conclusive proof",
+     "The Examiner's opinion is relevant only if the parties consent",
+     "The Examiner is a court witness who cannot be cross-examined"
+    ],
+    "answer": 0,
+    "explanation": "The Explanation to BSA 39(2) says that, for that sub-section, an Examiner of Electronic Evidence \"shall be an expert\". The section makes the opinion a relevant fact, not conclusive proof."
+   }
+  ],
+  "judgments": [
+   {
+    "id": "d9450e6a-e5b1-4588-915e-115de264a41b",
+    "title": "Gastrade International v. Commissioner of Customs, Kandla",
+    "date": "2025-03-28",
+    "path": "/judgments/d9450e6a-e5b1-4588-915e-115de264a41b/gastrade-international-versus-commissioner-of-customs-kandla/",
+    "summary": "Imported oil declared as Base Oil was classified by Customs as High Speed Diesel (a prohibited import) on the strength of three laboratory reports that tested only some of the 21 parameters of IS 1460:2005 and an expert…",
+    "under": "Evidence Act 45"
+   },
+   {
+    "id": "fdf61960-9c2d-4808-990d-bbfe03387e68",
+    "title": "Karandeep Sharma @ Razia @ Raju v. State of Uttarakhand",
+    "date": "2025-03-04",
+    "path": "/judgments/fdf61960-9c2d-4808-990d-bbfe03387e68/karandeep-sharma-razia-raju-versus-state-of-uttarakhand/",
+    "summary": "The appellant was sentenced to death for the rape and murder of a child who went missing from a village Jagran function, and the Uttarakhand High Court confirmed the sentence. The Supreme Court acquitted him, finding…",
+    "under": "Evidence Act 45"
+   },
+   {
+    "id": "2e56eb37-f928-4ebe-84a7-ba0f09726e64",
+    "title": "C. Kamalakkannan v. State of Tamil Nadu Rep. by Inspector of Police C.B.C.I.D., Chennai",
+    "date": "2025-03-03",
+    "path": "/judgments/2e56eb37-f928-4ebe-84a7-ba0f09726e64/c-kamalakkannan-versus-state-of-tamil-nadu-rep-by-inspector-of-police-c-b-c-i-d/",
+    "summary": "The appellant's conviction under Sections 120B, 468 and 471 read with 109 IPC rested on a handwriting expert's opinion that a postal cover used to transmit a forged marksheet bore his handwriting. The Court held that,…",
+    "under": "Evidence Act 45"
+   }
+  ]
+ },
+ {
+  "day": 28,
+  "act": "bsa",
+  "section": "57",
+  "title": "Primary evidence: when an electronic record is the original",
+  "old": [
+   {
+    "act": "evidence",
+    "section": "62"
+   }
+  ],
+  "what_it_says": "BSA 57 says primary evidence means the document itself produced for the inspection of the Court. Explanations 1 to 3 keep the old rules on documents executed in parts or counterparts and on documents made by one uniform process such as printing. Explanations 4 to 7 deal with electronic and digital records: each file is primary evidence where a record is stored in multiple files at the same time or one after another; a record produced from proper custody is primary evidence unless it is disputed; each stored copy of a video that is stored and transmitted at the same time is primary evidence; and each automated storage in a computer resource, including temporary files, is primary evidence.",
+  "what_changed": [
+   "Explanations 4 to 7 on electronic and digital records are new. Evidence Act 62 said nothing about electronic records.",
+   "The counterpart rule, which followed Explanation 1 in Evidence Act 62, is now a separate Explanation 2, and the old Explanation 2 (uniform process) is now Explanation 3.",
+   "The core definition and the placards illustration are unchanged."
+  ],
+  "remember": "An electronic record produced from proper custody is primary evidence unless disputed (BSA 57, Explanation 5).",
+  "questions": [
+   {
+    "question": "CCTV footage is recorded on a shop's DVR and at the same moment transmitted to a security agency, which also stores it. Under BSA 57, what is the status of the two stored recordings?",
+    "options": [
+     "Only the DVR recording is primary evidence; the agency's copy is secondary",
+     "Only the agency's copy is primary evidence, because it is held by a third party",
+     "Neither is primary evidence without a certificate under BSA 63",
+     "Each stored recording is primary evidence"
+    ],
+    "answer": 3,
+    "explanation": "Explanation 6 to BSA 57 says that where a video recording is stored in electronic form and transmitted at the same time, each of the stored recordings is primary evidence."
+   },
+   {
+    "question": "A bank produces account statements kept in electronic form from its proper custody, and the opposite party does not dispute them. Under BSA 57, what are they?",
+    "options": [
+     "Secondary evidence, because they are not paper originals",
+     "Primary evidence, under Explanation 5 to BSA 57",
+     "Oral evidence",
+     "Inadmissible until an Examiner of Electronic Evidence gives an opinion"
+    ],
+    "answer": 1,
+    "explanation": "Explanation 5 to BSA 57 says an electronic or digital record produced from proper custody is primary evidence \"unless it is disputed\"."
+   },
+   {
+    "question": "Five photocopies are made from one original agreement. Under BSA 57, is any photocopy primary evidence of the contents of the original?",
+    "options": [
+     "No; copies of a common original are not primary evidence of its contents",
+     "Yes, each photocopy is primary evidence of the original",
+     "Yes, but only the first photocopy made",
+     "Yes, if all five are produced together"
+    ],
+    "answer": 0,
+    "explanation": "Explanation 3 to BSA 57 says documents made by one uniform process are primary evidence of each other's contents, but copies of a common original are not primary evidence of the contents of the original."
+   }
+  ],
+  "judgments": [
+   {
+    "id": "1889f8d6-af4a-42bf-a0bb-9cbad3bd6434",
+    "title": "Vikram Singh @ Vicky Walia and Anr. v. State of Punjab and Anr.",
+    "date": "2017-07-07",
+    "path": "/judgments/1889f8d6-af4a-42bf-a0bb-9cbad3bd6434/vikram-singh-vicky-walia-and-anr-versus-state-of-punjab-and-anr/",
+    "summary": "Following an oral hearing of the reopened death-sentence reviews, the Court found no review ground and rejected the applications. The original ransom-call cassette was primary evidence, and the remaining objections…",
+    "under": "Evidence Act 62"
+   },
+   {
+    "id": "5cfc71ca-7c04-4fa5-85ac-d4d4ce3ed760",
+    "title": "Narcotics Control Bureau v. Kashif",
+    "date": "2024-12-19",
+    "path": "/judgments/5cfc71ca-7c04-4fa5-85ac-d4d4ce3ed760/narcotics-control-bureau-versus-kashif/",
+    "summary": "The Supreme Court set aside a High Court order granting bail to an NDPS accused solely for belated compliance with Section 52A, holding that Section 52A is a provision for early disposal of seized drugs and any delay or…",
+    "under": "Evidence Act 62"
+   },
+   {
+    "id": "55aa2ddc-7ed3-42ea-9ef2-8de7172beecd",
+    "title": "State of Karnataka v. T. Naseer @ Nasir @ Thandiantavida Naseer @ Umarhazi @ Hazi & Ors.",
+    "date": "2023-11-06",
+    "path": "/judgments/55aa2ddc-7ed3-42ea-9ef2-8de7172beecd/state-of-karnataka-versus-t-naseer-nasir-thandiantavida-naseer-umarhazi-hazi-ors/",
+    "summary": "The Supreme Court permitted the prosecution to recall its forensic witness and produce a Section 65B certificate during the pending Bangalore bomb-blasts trial. The electronic devices and forensic report were already…",
+    "under": "Evidence Act 62"
+   }
+  ]
+ },
+ {
+  "day": 29,
+  "act": "bsa",
+  "section": "61",
+  "title": "Electronic records have the same effect as paper",
+  "old": [],
+  "what_it_says": "BSA 61 says nothing in the BSA can be used to deny the admissibility of an electronic or digital record on the ground that it is an electronic or digital record. Such a record has the same legal effect, validity and enforceability as any other document. That parity is \"subject to section 63\", so the conditions and certificate for electronic records still apply.",
+  "what_changed": [
+   "BSA 61 is a new provision; the BPRD correspondence table shows no matching section in the Evidence Act.",
+   "The rule that the contents of electronic records may be proved in accordance with the special provision (Evidence Act 65A, referring to 65B) continues as BSA 62, which now refers to BSA 63."
+  ],
+  "remember": "\"It is only electronic\" is not an objection under BSA 61, but BSA 63 must still be complied with.",
+  "questions": [
+   {
+    "question": "Opposing counsel objects to an email only because it is an electronic record and not a paper document. Under BSA 61, is that a valid objection?",
+    "options": [
+     "Yes; paper documents are preferred under the BSA",
+     "Yes, unless the sender admits the email in court",
+     "No; BSA 61 bars denying admissibility on the ground that the record is electronic or digital",
+     "No, but only in civil proceedings"
+    ],
+    "answer": 2,
+    "explanation": "BSA 61 says nothing in the Adhiniyam shall apply to deny admissibility of an electronic or digital record on the ground that it is an electronic or digital record."
+   },
+   {
+    "question": "Does BSA 61 make the BSA 63 certificate unnecessary?",
+    "options": [
+     "Yes; BSA 61 gives electronic records the same status as paper documents",
+     "No; BSA 61 is expressly \"subject to section 63\"",
+     "Yes, for records produced from proper custody",
+     "Yes, in criminal trials only"
+    ],
+    "answer": 1,
+    "explanation": "BSA 61 gives electronic and digital records the same legal effect, validity and enforceability as other documents \"subject to section 63\"."
+   },
+   {
+    "question": "Under BSA 62, how may the contents of electronic records be proved?",
+    "options": [
+     "Only by oral evidence of the person who created them",
+     "Only by producing the original device in court",
+     "In any manner the court allows",
+     "In accordance with the provisions of BSA 63"
+    ],
+    "answer": 3,
+    "explanation": "BSA 62 (formerly Evidence Act 65A) says the contents of electronic records may be proved in accordance with the provisions of section 63."
+   }
+  ],
+  "judgments": []
+ },
+ {
+  "day": 30,
+  "act": "bsa",
+  "section": "63",
+  "title": "Electronic records: the BSA 63 certificate and the Schedule",
+  "old": [
+   {
+    "act": "evidence",
+    "section": "65B"
+   }
+  ],
+  "what_it_says": "BSA 63(1) says that information in an electronic record that is printed, stored, recorded or copied in optical or magnetic media or semiconductor memory, produced by a computer or communication device, or otherwise stored in any electronic form (the \"computer output\") is deemed to be a document. If the conditions in BSA 63(2) are met, it is admissible without further proof or production of the original. BSA 63(4) requires a certificate to be submitted along with the electronic record at each instance where it is submitted for admission. The certificate identifies the record and how it was produced, gives particulars of the device, and deals with the conditions in BSA 63(2); it is to be in the form specified in the Schedule. The Schedule has Part A, filled by the party, and Part B, filled by the expert.",
+  "what_changed": [
+   "The section now covers a \"computer or communication device\", adds \"semiconductor memory\" and output \"otherwise stored, recorded or copied in any electronic form\". BSA 63(3) treats devices used in standalone mode, on a computer system or network, on a computer resource or through an intermediary as a single device; Evidence Act 65B(3) spoke only of combinations of computers.",
+   "Under BSA 63(4), the certificate must be submitted along with the electronic record each time it is submitted for admission. It refers to signature by a person in charge of the computer or communication device or the management of the relevant activities \"and an expert\". Evidence Act 65B(4) referred only to a person occupying a responsible official position.",
+   "The certificate now has a prescribed form in the Schedule. Part A (party) covers the device source (computer, mobile, cloud, server, DVR and so on), make, model, serial number, IMEI/UIN/UID/MAC/Cloud ID, lawful control and proper working, and whether the device is owned, maintained, managed or operated by the party. Part B (expert) covers the device source and particulars. Both Parts require the hash value, the algorithm used (SHA1, SHA256, MD5 or another legally acceptable standard) and an enclosed hash report.",
+   "Evidence Act 65B(5)(b) (information supplied by an official to a computer operated outside those activities) and the Explanation on information \"derived\" from other information are not carried into BSA 63(5)."
+  ],
+  "remember": "File the Schedule certificate, Part A and Part B, with hash values and the hash report, each time an electronic record is tendered (BSA 63(4)).",
+  "questions": [
+   {
+    "question": "When must the BSA 63(4) certificate be submitted?",
+    "options": [
+     "Only when the opposite party disputes the electronic record",
+     "Along with the electronic record at each instance where it is submitted for admission",
+     "Only at the stage of framing of charge",
+     "Within thirty days after the record is exhibited"
+    ],
+    "answer": 1,
+    "explanation": "BSA 63(4) says the certificate \"shall be submitted along with the electronic record at each instance where it is being submitted for admission\"."
+   },
+   {
+    "question": "Under the Schedule to the BSA, who fills in Part B of the certificate?",
+    "options": [
+     "The party producing the record",
+     "The presiding judge",
+     "The investigating officer",
+     "The expert"
+    ],
+    "answer": 3,
+    "explanation": "The Schedule (see BSA 63(4)(c)) marks Part A \"To be filled by the Party\" and Part B \"To be filled by the Expert\"."
+   },
+   {
+    "question": "Which detail must both Part A and Part B of the Schedule certificate state?",
+    "options": [
+     "The hash value of the electronic or digital record and the algorithm used, with the hash report enclosed",
+     "The name of the investigating officer",
+     "The date on which the offence was committed",
+     "The amount of court fee paid"
+    ],
+    "answer": 0,
+    "explanation": "Both Parts of the Schedule require the HASH value of the record, the algorithm used (SHA1, SHA256, MD5 or another legally acceptable standard), and say the hash report is to be enclosed with the certificate."
+   }
+  ],
+  "judgments": [
+   {
+    "id": "6aea45c6-e000-46a5-af43-a66db5454cae",
+    "title": "Arjun Panditrao Khotkar v. Kailash Kushanrao Gorantyal and Ors.",
+    "date": "2020-07-14",
+    "path": "/judgments/6aea45c6-e000-46a5-af43-a66db5454cae/arjun-panditrao-khotkar-versus-kailash-kushanrao-gorantyal-and-ors/",
+    "summary": "The Court reaffirmed Anvar P.V.: a Section 65B(4) certificate is mandatory for admitting computer outputs, while production and proof of the original device require no certificate. Courts may compel certification and…",
+    "under": "Evidence Act 65B"
+   },
+   {
+    "id": "47b69a1f-1f88-4698-805c-af5449828acd",
+    "title": "Sonu@Amar v. State of Haryana",
+    "date": "2017-07-18",
+    "path": "/judgments/47b69a1f-1f88-4698-805c-af5449828acd/sonu-amar-versus-state-of-haryana/",
+    "summary": "The Court upheld convictions in a kidnapping-for-ransom and murder case on a complete circumstantial chain. An objection to uncertified call-detail records, admitted without objection at trial, concerned a curable mode…",
+    "under": "Evidence Act 65B"
+   },
+   {
+    "id": "1889f8d6-af4a-42bf-a0bb-9cbad3bd6434",
+    "title": "Vikram Singh @ Vicky Walia and Anr. v. State of Punjab and Anr.",
+    "date": "2017-07-07",
+    "path": "/judgments/1889f8d6-af4a-42bf-a0bb-9cbad3bd6434/vikram-singh-vicky-walia-and-anr-versus-state-of-punjab-and-anr/",
+    "summary": "Following an oral hearing of the reopened death-sentence reviews, the Court found no review ground and rejected the applications. The original ransom-call cassette was primary evidence, and the remaining objections…",
+    "under": "Evidence Act 65B"
+   }
+  ]
+ }
+]

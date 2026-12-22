@@ -68,8 +68,9 @@ def _court_block(court: dict | None) -> tuple[str, str]:
 
 
 def render(user: User, brief: dict, court: dict | None, day: date, unsubscribe_url: str,
-           network: tuple[str, str] = ("", "")) -> ChannelMessage:
-    """``network``: the (text, html) block of waiting connection requests (connection_mail.brief_block), first after the greeting."""
+           network: tuple[str, str] = ("", ""), course: dict | None = None) -> ChannelMessage:
+    """``network``: the (text, html) block of waiting connection requests (connection_mail.brief_block), first after the greeting.
+    ``course``: the member's next lesson of New Criminal Laws in 30 Days (course.service.email_block), after it."""
     lead = brief["lead"]
     kinds = [lead] + [k for k in ORDER if k != lead]
     items = [(k, _item(k, brief)) for k in kinds]
@@ -88,6 +89,15 @@ def render(user: User, brief: dict, court: dict | None, day: date, unsubscribe_u
     if network[0]:
         text.append(network[0])
         html.append(network[1])
+    if course:
+        course_url = f"{base_url()}{course['path']}"
+        head = f"Your course · Day {course['day']} of {course['days']}"
+        text += [head.upper(), course["title"], course_url, ""]
+        html.append(
+            f'<tr><td style="padding:14px 20px;border-top:1px solid #e6e8ef;background:#f4f7fd">'
+            f'<div style="font-size:12px;letter-spacing:.04em;text-transform:uppercase;color:#1f4e8c;font-weight:700">{escape(head)}</div>'
+            f'<div style="margin-top:4px;font-size:15px;font-weight:600;color:#1a1d29">{escape(course["title"])}</div>'
+            f'<div style="margin-top:6px"><a href="{escape(course_url)}" style="color:#1f4e8c">Today\'s lesson and three questions</a></div></td></tr>')
     for k, (heading, title, line, url) in items:
         text += [heading.upper(), title] + ([line] if line else []) + ([url] if url else []) + [""]
         link = f'<div style="margin-top:6px"><a href="{escape(url)}" style="color:#1f4e8c">{"Answer in the app" if k == "quiz" else "Read more"}</a></div>' if url else ""

@@ -892,6 +892,14 @@ larger run fails the rest with `550 5.4.6 Sender Hourly Quota Exceeded`, so sche
 an hour later (`systemd-run --on-calendar=… --unit=vs-announce-retry systemctl start
 vidhisangh-announce.service`).
 
+## New Criminal Laws in 30 Days (22 December 2026)
+
+Migration `0100_course`. Unit `vidhisangh-course-reminders.service` + `.timer` (18:30 IST daily) from
+`infra/jobs/`, with the Firebase credential like VidhiSangh Daily; `--dry-run` prints who would get the
+push. nginx: `location /certificates/` proxies the public certificate pages to the API (in
+`infra/nginx/vidhisangh.conf`). Enrolment is closed to members (superusers only) until
+`VS_COURSE_ENROLMENT_OPEN=true` is set in `backend/.env` and the API is reloaded.
+
 ## Connection requests by email (17 December 2026)
 
 Unit + timer `vidhisangh-connection-mail` (`infra/jobs/`, every 10 minutes from 06:30 to

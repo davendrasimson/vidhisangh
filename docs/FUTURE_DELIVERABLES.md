@@ -16,6 +16,16 @@ The push version is live ([DAILY_BRIEF.md](DAILY_BRIEF.md)). Still to build, in 
 - Quiz bank refresh every 90 days (the bank wraps); a Sunday "week in review" if members ask for one.
 - **Court desk, more courts** ([COURT_DESK.md](COURT_DESK.md), built 16 Nov 2026 for the Supreme Court and Allahabad): a fetcher per High Court reading its public cause-list index. On 16 Nov the Madhya Pradesh, Calcutta, Jharkhand, Karnataka, Bombay, Chhattisgarh, Patna, Kerala, Gauhati, Himachal and Sikkim sites timed out or refused connections from both the server (Delhi) and the owner's machine; retry on other days, then add fetchers for the courts members actually list (Madhya Pradesh, Calcutta, Jharkhand, Karnataka first). Also: court notices and holiday lists on the card; ask a member with no court on their profile once on the Daily page.
 
+## 🎓 New Criminal Laws in 30 Days — what is left (built 22 Dec 2026, enrolment closed until the launch)
+- **Launch**: set `VS_COURSE_ENROLMENT_OPEN=true` with the press launch (plan: late January 2027) and add a "Course" entry to the side menu then (today the entry is the card on the Daily page).
+- **WhatsApp delivery**: the plan delivers the lesson on WhatsApp too. Needs a Meta template (like `vidhisangh_daily`: first name, "Day N of 30", the lesson title) approved, then a step in `course_reminders` sending to members with the `daily` consent.
+- **Public course page** for the press launch and search (`/course/` or `/new-criminal-laws-course/`): what the course covers, the 30 sections, sample lesson, "Join free and start". Not built yet: the in-app page needs an account.
+- **Hindi version** ("Free, in English, with Hindi to follow"): translate `lessons.json` (a second file, chosen by the member's language).
+- **Certificate co-signer** (partners' decision 2): a law college or legal-services body for the July 2027 batch; the certificate page and card would add its name.
+- **Leaderboards by bar association** (the plan says court and bar association): today by court only, from the profile.
+- **Content upkeep**: if BNS 106(2) is notified, update day 6; re-run the judgment export into `lessons.json` when `section-judgments.json` is refreshed.
+- **Source text defects found while writing the lessons**: `frontend/content/acts/bsa.json` lacks Part A of the Schedule (only Part B, appended to s. 170) and BSA 61 is missing words ("electronic or digital record", "such record", "as any other document"); the Gazette text in `public/bare-acts/text/bsa.txt` is correct. The BNSS First Schedule data has the ordinary-theft row of BNS 303(2) merged into the repeat-offender row. These show on the public section pages and should be corrected from the Gazette.
+
 ## 📤 Share to VidhiSangh — what is left (owner's ask, 20 Dec 2026)
 Built: Android 1.0.7 (versionCode 8) lists VidhiSangh in every share sheet for text, links and photos (`ShareInboxPlugin.java`, `core/platform/share-inbox.ts`), and the installed web app has a `share_target` for text and links. Deferred, with the reason:
 - ~~Upload 1.0.7 to Google Play~~ — done 20 Dec 2026 via the Play API (in Google review); phones get the share-sheet entry once they install it.

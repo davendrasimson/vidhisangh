@@ -225,6 +225,15 @@ export const routes: Routes = [
           import('@features/daily/daily-brief.component').then((m) => m.DailyBriefComponent),
       },
       {
+        // New Criminal Laws in 30 Days (22 Dec 2026): the course, then one page per day.
+        path: 'course',
+        loadComponent: () => import('@features/course/course.component').then((m) => m.CourseComponent),
+      },
+      {
+        path: 'course/day/:day',
+        loadComponent: () => import('@features/course/course-lesson.component').then((m) => m.CourseLessonComponent),
+      },
+      {
         path: 'payments',
         loadComponent: () =>
           import('@features/payments/payments.component').then((m) => m.PaymentsComponent),

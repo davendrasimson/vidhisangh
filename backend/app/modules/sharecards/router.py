@@ -2,7 +2,8 @@
 
 * ``GET /share-cards/acts/{act}.jpg`` — a bare Act's contents page (``/acts/<act>/``);
 * ``GET /share-cards/acts/{act}/{section}.jpg`` — a section page (``/acts/<act>/section-<n>/``);
-* ``GET /share-cards/judgments/{id}.jpg`` — a Supreme Court headnote page (``/judgments/<id>/…``).
+* ``GET /share-cards/judgments/{id}.jpg`` — a Supreme Court headnote page (``/judgments/<id>/…``);
+* ``GET /share-cards/certificates/{code}.jpg`` — a course certificate (``/certificates/<code>/``).
 
 Only real pages get a card: the Act and section come from ``acts.json`` (built from the site's bare-act
 texts by ``app.scripts.build_share_index``) and a judgment must have a published headnote, so the
@@ -96,4 +97,27 @@ async def judgment_image(judgment_id: uuid.UUID, session: AsyncSession = Depends
             _judgment_cards.popitem(last=False)
     else:
         _judgment_cards.move_to_end(key)
+    return _jpeg(data)
+
+
+_certificate_cards: OrderedDict[str, bytes] = OrderedDict()
+
+
+@router.get("/certificates/{code}.jpg")
+async def certificate_image(code: str, session: AsyncSession = Depends(get_auth_session)) -> Response:
+    from app.modules.brief.service import IST
+    from app.modules.course import service as course
+
+    e = await course.certificate_by_code(session, code)
+    if e is None or not e.certificate_name or e.certificate_issued_at is None:
+        raise HTTPException(404)
+    data = _certificate_cards.get(e.certificate_code)
+    if data is None:
+        issued = e.certificate_issued_at.astimezone(IST).strftime("%d/%m/%Y")
+        data = card(f"Certificate · {course.TITLE}", e.certificate_name,
+                    f"Completed the course on the BNS, BNSS and BSA on {issued} with {course.percent(e.score)}% of the "
+                    f"answers right. Certificate {e.certificate_code}, checkable at vidhisangh.com.")
+        _certificate_cards[e.certificate_code] = data
+        while len(_certificate_cards) > _JUDGMENT_CACHE:
+            _certificate_cards.popitem(last=False)
     return _jpeg(data)

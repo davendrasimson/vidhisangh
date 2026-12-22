@@ -1,0 +1,11 @@
+[Unit]
+Description=New Criminal Laws in 30 Days reminder at 6.30 pm India time, every day
+
+[Timer]
+OnCalendar=*-*-* 18:30:00 Asia/Kolkata
+RandomizedDelaySec=120
+# Not Persistent: a run missed while the server was down must not push at an odd hour.
+Persistent=false
+
+[Install]
+WantedBy=timers.target

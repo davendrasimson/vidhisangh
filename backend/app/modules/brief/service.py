@@ -503,7 +503,9 @@ async def send_email_briefs(session: AsyncSession, sender: ChannelProvider, day:
         await _commit(session)
         waiting = await connection_mail.pending_for(session, user.id)
         network_block = connection_mail.brief_block(user.full_name or "", waiting[:connection_mail.BUTTONS], len(waiting))
-        message = brief_email.render(user, brief, court_card, day, unsubscribe_url(pref.token), network=network_block)
+        from app.modules.course.service import email_block as course_block
+        message = brief_email.render(user, brief, court_card, day, unsubscribe_url(pref.token), network=network_block,
+                                     course=await course_block(session, user.id, day))
         try:
             await sender.send(message)
         except Exception as exc:  # noqa: BLE001 — the next member still gets theirs
