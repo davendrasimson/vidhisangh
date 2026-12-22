@@ -149,3 +149,10 @@ test('section pages offer save / judgments / discuss, each a sign-up that lands 
   assert.equal(safeNext('/app/research?act=Penal%20Code&section=420'), '/app/research?act=Penal%20Code&section=420');
   for (const bad of ['https://evil.example/app/x', '//evil.example', '/auth/login', '/app\\x', 'javascript:alert(1)']) assert.equal(safeNext(bad), null, bad);
 });
+
+test('section and Act pages use their own share card for link previews', () => {
+  const html = read('public/acts/bns/section-103/index.html');
+  assert.match(html, /<meta property="og:image" content="https:\/\/vidhisangh\.com\/api\/v1\/share-cards\/acts\/bns\/103\.jpg" \/>/);
+  assert.match(html, /<meta property="og:image:height" content="630" \/>/);
+  assert.match(read('public/acts/bns/index.html'), /share-cards\/acts\/bns\.jpg/);
+});

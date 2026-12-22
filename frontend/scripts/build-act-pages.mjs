@@ -82,7 +82,10 @@ function crossReferences() {
   return refs;
 }
 
-function page({ title, description, canonical, body, jsonLd }) {
+// Link-preview cards drawn by the API (backend/app/modules/sharecards): section and Act pages get their own.
+const SHARE_CARDS = `${SITE}/api/v1/share-cards`;
+
+function page({ title, description, canonical, body, jsonLd, image }) {
   return `<!doctype html>
 <html lang="en-IN">
 <head>
@@ -97,7 +100,9 @@ function page({ title, description, canonical, body, jsonLd }) {
 <meta property="og:title" content="${esc(title)}" />
 <meta property="og:description" content="${esc(description)}" />
 <meta property="og:url" content="${canonical}" />
-<meta property="og:image" content="${SITE}/images/landing/og-feature.png" />
+<meta property="og:image" content="${image ?? `${SITE}/images/landing/og-feature.png`}" />
+<meta property="og:image:width" content="${image ? 1200 : 1024}" />
+<meta property="og:image:height" content="${image ? 630 : 500}" />
 <meta name="twitter:card" content="summary_large_image" />
 <meta name="theme-color" content="#215dcc" />
 <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
@@ -519,7 +524,8 @@ ${sectionActions(act, sec.number)}
         ],
       };
       mkdirSync(join(ROOT, 'public', url), { recursive: true });
-      writeFileSync(join(ROOT, 'public', url, 'index.html'), page({ title, description, canonical: SITE + url, body, jsonLd }));
+      writeFileSync(join(ROOT, 'public', url, 'index.html'), page({ title, description, canonical: SITE + url, body, jsonLd,
+        image: `${SHARE_CARDS}/acts/${act.id}/${sec.number.toLowerCase()}.jpg` }));
       urls.push([url, 'yearly', '0.6']);
     });
 
@@ -549,7 +555,7 @@ ${chapters.map((c) => `<section class="toc"><h2>${esc((c.name || 'Sections').rep
     writeFileSync(join(OUT, act.id, 'index.html'), page({
       title: `${act.title} (${act.short}) — all ${act.sections.length} sections | VidhiSangh`,
       description: `Read the ${act.title} (${act.short}) section by section: all ${act.sections.length} sections with headings, chapter by chapter. Free on VidhiSangh.`,
-      canonical: SITE + actUrl, body, jsonLd,
+      canonical: SITE + actUrl, body, jsonLd, image: `${SHARE_CARDS}/acts/${act.id}.jpg`,
     }));
   }
 

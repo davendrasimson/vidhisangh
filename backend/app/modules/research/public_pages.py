@@ -89,7 +89,8 @@ def _paras(paras: list[str]) -> str:
     return f' <span class="para">({mark} {escape(", ".join(paras))})</span>'
 
 
-def _page(*, title: str, description: str, path: str, body: str, json_ld: dict, status: int = 200) -> HTMLResponse:
+def _page(*, title: str, description: str, path: str, body: str, json_ld: dict, status: int = 200,
+          image: str | None = None) -> HTMLResponse:
     html = f"""<!doctype html>
 <html lang="en-IN">
 <head>
@@ -104,7 +105,9 @@ def _page(*, title: str, description: str, path: str, body: str, json_ld: dict, 
 <meta property="og:title" content="{escape(title)}" />
 <meta property="og:description" content="{escape(description)}" />
 <meta property="og:url" content="{SITE}{path}" />
-<meta property="og:image" content="{SITE}/images/landing/og-feature.png" />
+<meta property="og:image" content="{image or SITE + '/images/landing/og-feature.png'}" />
+<meta property="og:image:width" content="{1200 if image else 1024}" />
+<meta property="og:image:height" content="{630 if image else 500}" />
 <meta name="twitter:card" content="summary_large_image" />
 <meta name="theme-color" content="#215dcc" />
 <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
@@ -232,7 +235,8 @@ Paragraph numbers refer to the judgment.</p>
     ]}
     description = hn.summary if len(hn.summary) <= 160 else hn.summary[:157].rsplit(" ", 1)[0] + "…"
     return _page(title=f"{title} ({_day(j.judgment_date)}) — Supreme Court headnote | VidhiSangh",
-                 description=description, path=path, body=body, json_ld=json_ld)
+                 description=description, path=path, body=body, json_ld=json_ld,
+                 image=f"{SITE}/api/v1/share-cards/judgments/{j.id}.jpg")
 
 
 async def _year_counts(session: AsyncSession) -> list[tuple[int, int]]:

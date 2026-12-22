@@ -99,6 +99,10 @@ api_router.include_router(counsel_router)
 api_router.include_router(sampledata_router)
 api_router.include_router(ws_router)  # WebSocket: /api/v1/ws
 
+from app.modules.sharecards.router import router as sharecards_router  # noqa: E402
+
+api_router.include_router(sharecards_router)  # public link-preview images
+
 # ── Roadmap: register additional module routers here ────────────────
 # api_router.include_router(matter_router)
 # api_router.include_router(document_router)

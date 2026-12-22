@@ -33,6 +33,7 @@ dependencies = [
     "httpx>=0.28",
     # ── Misc ────────────────────────────────────────────────────────
     "segno>=1.6",                     # pure-python QR codes (digital visiting card)
+    "Pillow>=11",                     # share-card images (link previews)
     "python-multipart>=0.0.18",       # multipart/form-data (document uploads); <0.0.18 has DoS CVEs
     "pypdf>=5.1",                     # judgment PDF text (research enrichment)
     "python-docx>=1.1",               # DOCX export of drafted documents
