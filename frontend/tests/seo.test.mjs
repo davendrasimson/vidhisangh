@@ -188,6 +188,29 @@ test('section pages: what changed, Supreme Court judgments and questions with FA
   assert.match(read('public/sitemap.xml'), /<loc>https:\/\/vidhisangh\.com\/acts\/ipc\/section-302\/<\/loc><lastmod>\d{4}-\d{2}-\d{2}<\/lastmod>/);
 });
 
+test('bare-act text: margins, headings and Schedules read as in the Gazette', () => {
+  const acts = (id) => JSON.parse(read(`content/acts/${id}.json`));
+  const sec = (id, n) => acts(id).sections.find((s) => s.number === n);
+  // BSA 61's body sits left of the usual margin; its first words used to drop out.
+  const s61 = sec('bsa', '61');
+  assert.equal(s61.heading, 'Electronic or digital record');
+  assert.match(s61.paragraphs[0], /^61\. Nothing in this Adhiniyam shall apply to deny the admissibility/);
+  // Headings split by a line-end hyphen are joined, keeping real hyphens.
+  assert.equal(sec('bns', '330').heading, 'House-trespass and house-breaking');
+  assert.equal(sec('bns', '200').heading, 'Punishment for non-treatment of victim');
+  // The Schedules are not glued onto the last section.
+  assert.ok(sec('bnss', '531').paragraphs.length < 20);
+  assert.ok(sec('bsa', '170').paragraphs.length < 5);
+  // The BSA Schedule (the s. 63 certificate) has its own page, linked from s. 63.
+  const schedule = read('public/acts/bsa/schedule/index.html');
+  assert.match(schedule, /<h2>Part A<\/h2>[^]*To be filled by the Party/);
+  assert.match(schedule, /<h2>Part B<\/h2>[^]*To be filled by the Expert/);
+  assert.match(read('public/acts/bsa/section-63/index.html'), /href="\/acts\/bsa\/schedule\/"/);
+  assert.match(read('public/sitemap.xml'), /\/acts\/bsa\/schedule\//);
+  // The Gazette's First Schedule has no first-conviction row for theft; the page says so.
+  assert.match(read('public/acts/bns/section-303/index.html'), /it has no row for a first conviction/);
+});
+
 test('word diff: carried over, added and removed words', async () => {
   const { wordDiff, diffSummary, sectionWords } = await import('../scripts/section-diff.mjs');
   const same = wordDiff(sectionWords(['302. Whoever commits murder shall be punished.']), sectionWords(['103. (1) Whoever commits murder shall be punished.']));

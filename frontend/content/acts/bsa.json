@@ -759,10 +759,10 @@
   },
   {
    "number": "61",
-   "heading": "Electronic or digital record. or such as",
+   "heading": "Electronic or digital record",
    "chapter": "CHAPTER V — Of Documentary Evidence",
    "paragraphs": [
-    "61. Nothing in this Adhiniyam shall apply to deny the admissibility of an electronic digital record in the evidence on the ground that it is an electronic or digital record and record shall, subject to section 63, have the same legal effect, validity and enforceability other document."
+    "61. Nothing in this Adhiniyam shall apply to deny the admissibility of an electronic or digital record in the evidence on the ground that it is an electronic or digital record and such record shall, subject to section 63, have the same legal effect, validity and enforceability as other document."
    ]
   },
   {
@@ -778,8 +778,8 @@
    "heading": "Admissibility of electronic records",
    "chapter": "CHAPTER V — Of Documentary Evidence",
    "paragraphs": [
-    "63. (1) Notwithstanding anything contained in this Adhiniyam, any information contained in an electronic record which is printed on paper, stored, recorded or copied in optical or magnetic media or semiconductor memory which is produced by a computer or communication device or otherwise stored, recorded or copied in any electronic form",
-    "(hereinafter referred to as the computer output) shall be deemed to be also a document, if conditions mentioned in this section are satisfied in relation to the information and computer in question and shall be admissible in any proceedings, without further proof or production of the original, as evidence or any contents of the original or of any fact stated therein of which direct evidence would be admissible.",
+    "63. (1) Notwithstanding anything contained in this Adhiniyam, any information contained in an electronic record which is printed on paper, stored, recorded or copied in optical or magnetic media or semiconductor memory which is produced by a computer or any communication device or otherwise stored, recorded or copied in any electronic form",
+    "(hereinafter referred to as the computer output) shall be deemed to be also a document, if the conditions mentioned in this section are satisfied in relation to the information and computer in question and shall be admissible in any proceedings, without further proof or production of the original, as evidence or any contents of the original or of any fact stated therein of which direct evidence would be admissible.",
     "(2) The conditions referred to in sub-section (1) in respect of a computer output shall be the following, namely:—",
     "(a) the computer output containing the information was produced by the computer or communication device during the period over which the computer or communication device was used regularly to create, store or process information for the purposes of any activity regularly carried on over that period by the person having lawful control over the use of the computer or communication device;",
     "(b) during the said period, information of the kind contained in the electronic record or of the kind from which the information so contained is derived was regularly fed into the computer or communication device in the ordinary course of the said activities;",
@@ -996,7 +996,7 @@
   },
   {
    "number": "84",
-   "heading": "Presumption as to powers- of-attorney",
+   "heading": "Presumption as to powers-of-attorney",
    "chapter": "CHAPTER V — Of Documentary Evidence",
    "paragraphs": [
     "84. The Court shall presume that every document purporting to be a power-of-attorney, and to have been executed before, and authenticated by, a Notary Public, or any Court, Judge, Magistrate, Indian Consul or Vice-Consul, or representative of the Central Government, was so executed and authenticated."
@@ -1616,7 +1616,7 @@
   },
   {
    "number": "144",
-   "heading": "Cross- examination of person called to produce a document",
+   "heading": "Cross-examination of person called to produce a document",
    "chapter": "CHAPTER X — Of Examination of Witnesses",
    "paragraphs": [
     "144. A person summoned to produce a document does not become a witness by the mere fact that he produces it, and cannot be cross-examined unless and until he is called as a witness."
@@ -1654,7 +1654,7 @@
   },
   {
    "number": "148",
-   "heading": "Cross- examination as to previous statements in writing",
+   "heading": "Cross-examination as to previous statements in writing",
    "chapter": "CHAPTER X — Of Examination of Witnesses",
    "paragraphs": [
     "148. A witness may be cross-examined as to previous statements made by him in writing or reduced into writing, and relevant to matters in question, without such writing being shown to him, or being proved; but, if it is intended to contradict him by the writing, his attention must, before the writing can be proved, be called to those parts of it which are to be used for the purpose of contradicting him."
@@ -1662,7 +1662,7 @@
   },
   {
    "number": "149",
-   "heading": "Questions lawful in cross- examination",
+   "heading": "Questions lawful in cross-examination",
    "chapter": "CHAPTER X — Of Examination of Witnesses",
    "paragraphs": [
     "149. When a witness is cross-examined, he may, in addition to the questions hereinbefore referred to, be asked any questions which tend—",
@@ -1879,25 +1879,7 @@
    "chapter": "CHAPTER XII — Repeal and Savings",
    "paragraphs": [
     "170. (1) The Indian Evidence Act, 1872 is hereby repealed.",
-    "(2) Notwithstanding such repeal, if, immediately before the date on which this Adhiniyam comes into force, there is any application, trial, inquiry, investigation, proceeding or appeal pending, then, such application, trial, inquiry, investigation, proceeding or appeal shall be dealt with under the provisions of the Indian Evidence Act, 1872, as in force immediately before such commencement, as if this Adhiniyam had not come into force.",
-    "PART B",
-    "(To be filled by the Expert) I, ____________________ (Name), Son/daughter/spouse of _____________________ residing/employed at _________________________ do hereby solemnly affirm and sincerely state and submit as follows:—",
-    "The produced electronic record/output of the digital record are obtained from the following device/digital record source (tick mark):—",
-    "Computer / Storage Media",
-    "DVR",
-    "Mobile",
-    "Flash Drive CD/DVD",
-    "Cloud",
-    "Server",
-    "Other Other: ________________________________________ Make & Model: _______________ Color: _______________ Serial Number: _______________ IMEI/UIN/UID/MAC/Cloud ID_____________________ (as applicable) and any other relevant information, if any, about the device/digital record_______(specify).",
-    "I state that the HASH value/s of the electronic/digital record/s is _____________________, obtained through the following algorithm:—",
-    "SHA1:",
-    "SHA256:",
-    "MD5:",
-    "Other__________________ (Legally acceptable standard)",
-    "(Hash report to be enclosed with the certificate)",
-    "(Name, designation and signature) Date (DD/MM/YYYY): _____ Time (IST): ________hours (In 24 hours format) Place: ____________",
-    "DIWAKAR SINGH, Joint Secretary & Legislative Counsel to the Govt. of India. UPLOADED BY THE MANAGER, GOVERNMENT OF INDIA PRESS, MINTO ROAD, NEW DELHI–110002 AND PUBLISHED BY THE CONTROLLER OF PUBLICATIONS, DELHI–110054. MGIPMRND—533GI(S3)—25-12-2023."
+    "(2) Notwithstanding such repeal, if, immediately before the date on which this Adhiniyam comes into force, there is any application, trial, inquiry, investigation, proceeding or appeal pending, then, such application, trial, inquiry, investigation, proceeding or appeal shall be dealt with under the provisions of the Indian Evidence Act, 1872, as in force immediately before such commencement, as if this Adhiniyam had not come into force."
    ]
   }
  ]

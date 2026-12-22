@@ -51,6 +51,22 @@ def _classify(rows, variant: bool = False):
     else:
         left = Counter(round(r['x0']) for r in wide).most_common(1)[0][0]
         left = min(r['x0'] for r in wide if abs(r['x0'] - left) < 30)
+    # The most common start can be a paragraph indent two steps in from the margin (BSA 61's page:
+    # indents at 166 and 142, the body's own left edge at 118), and then the first word of every
+    # flush-left line was read as a side note ("or", "such", "as" went into the heading; 22 Dec
+    # 2026). Step left while wide lines start within 50 points; the side-note column is further out.
+    # Only lines whose first word runs on into the next count: a side-note word printed on the same
+    # line as the body ("and … weakness" beside BNS 357) is followed by a wide gap.
+    def flush(r):
+        w = r['words']
+        return len(w) > 1 and w[1][0] - w[0][1] < 15
+    # A margin is shared by several lines; a one-off start (a footnote) is not one.
+    while True:
+        xs = [r['x0'] for r in wide if left - 50 < r['x0'] < left - 3 and flush(r)]
+        further = [x for x in xs if sum(abs(y - x) < 2.5 for y in xs) >= 2]
+        if not further:
+            break
+        left = min(further)
     # The usual line end, not the widest line: a few lines overrun the column.
     right = Counter(round(r['x1']) for r in wide).most_common(1)[0][0]
     body, margin = [], []
@@ -129,7 +145,10 @@ def parse_pdf(pdf_path: str, variant: bool = False):
     current = None
     chapter, chapter_pending = '', False
     enacted = False
+    finished = False
     for rows in _lines(pdf_path):
+        if finished:
+            break                                       # the Schedules: nothing after them is a section
         if not rows:
             continue
         body, margin, left = _classify(rows, variant)
@@ -149,8 +168,11 @@ def parse_pdf(pdf_path: str, variant: bool = False):
             if CHAPTER.match(t):
                 chapter, chapter_pending = 'CHAPTER ' + CHAPTER.match(t).group(1), True
                 continue
-            if re.match(r'^THE\s+(FIRST\s+|SECOND\s+)?SCHEDULE', t):
-                break                                   # schedules are not sections
+            if re.match(r'^THE\s+(\w+\s+)?SCHEDULE\b', t) or re.match(r'^SCHEDULE\s+[IVX]+\s*$', t):
+                # Schedules are not sections ('THE SCHEDULE', 'THE FIRST SCHEDULE', the Companies Act's 'SCHEDULE I'). Stop for good: the next pages are the Schedules too, and they
+                # were appended to the last section (BSA 170 carried Part B of the certificate; 22 Dec 2026).
+                finished = True
+                break
             if re.match(r'^[A-Z]\.\s*[—–-]', t):              # part heading inside a chapter
                 continue
             if chapter_pending and t.isupper() and not START.match(t):
@@ -562,6 +584,30 @@ def act_meta():
     return meta
 
 
+SPLIT = re.compile(r'(\w+)- (\w+)')
+KEEP_HYPHEN = {'non', 'cross', 'mis', 'self', 'house', 'search', 'audio', 'co', 'ex'}  # 'non-compliance', not 'noncompliance'
+
+
+def _join_heading_breaks(secs) -> None:
+    """Side notes wrap at hyphens: 'Non- attendance', 'commence- ment', 'memoran- dum'. Rejoin each split
+    the way the Act's own text writes the word: with the hyphen if the body has 'non-attendance', without
+    if it has 'commencement'; otherwise keep the hyphen when the first part is a word on its own."""
+    body = ' '.join(p for s in secs for p in s['paragraphs']).lower()
+
+    def join(m):
+        a, b = m.group(1), m.group(2)
+        hyphened, solid = f'{a}-{b}'.lower(), f'{a}{b}'.lower()
+        if re.search(rf'\b{re.escape(hyphened)}', body) or a.lower() in KEEP_HYPHEN:
+            return f'{a}-{b}'
+        if re.search(rf'\b{re.escape(solid)}', body) or solid in WORDS or b.lower() not in WORDS:
+            return f'{a}{b}'     # 'person- ation' → 'personation': '-ation' is no word of its own
+        return f'{a}-{b}'
+
+    for sec in secs:
+        if sec.get('heading'):
+            sec['heading'] = SPLIT.sub(join, sec['heading'])
+
+
 def extract(act_id: str):
     global _footnote_ref
     _footnote_ref = FOOTNOTE_REF_SPACED if act_id in INDIA_CODE_EDITIONS else FOOTNOTE_REF
@@ -575,6 +621,7 @@ def extract(act_id: str):
         secs = parse_inline_pdf(path, merge_fragments=(mode == 'inline-merge'), bare_headings=(mode == 'inline-bare'))
     for sec in secs:
         sec['chapter'] = _tidy_chapter(act_id, sec['chapter'])
+    _join_heading_breaks(secs)
     return secs
 
 

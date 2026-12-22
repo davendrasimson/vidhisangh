@@ -92,6 +92,12 @@ function crossReferences() {
 
 // Link-preview cards drawn by the API (backend/app/modules/sharecards): section and Act pages get their own.
 const SHARE_CARDS = `${SITE}/api/v1/share-cards`;
+// Schedules transcribed from the Gazette (content/schedules/<act>.json, 22 Dec 2026): the section parser stops
+// at the first Schedule, so each gets its own page, linked from the Act's contents and the sections that cite it.
+const SCHEDULE_DIR = join(ROOT, 'content/schedules');
+const SCHEDULES = Object.fromEntries((existsSync(SCHEDULE_DIR) ? readdirSync(SCHEDULE_DIR) : [])
+  .filter((f) => f.endsWith('.json')).map((f) => { const sc = JSON.parse(readFileSync(join(SCHEDULE_DIR, f), 'utf8')); return [sc.act, sc]; }));
+const scheduleUrl = (sc) => `/acts/${sc.act}/${sc.id}/`;
 
 function page({ title, description, canonical, body, jsonLd, image }) {
   return `<!doctype html>
@@ -259,13 +265,18 @@ function whatChanged(act, sec, links, acts) {
 const SCHEDULE_FLAG = { cognizable: 'cognizable', non_cognizable: 'non-cognizable', bailable: 'bailable', non_bailable: 'non-bailable' };
 
 /** BNS offences: the BNSS First Schedule rows for the section, and compoundability (s. 359 BNSS). */
+// Where the official Schedule itself departs from the section (checked against the Gazette, 22 Dec 2026).
+const SCHEDULE_NOTES = {
+  303: 'As printed in the Gazette, the Schedule gives "Theft" only the punishment for a second or subsequent conviction under Section 303(2) BNS; it has no row for a first conviction, which the section punishes with imprisonment of up to three years, or fine, or both.',
+};
+
 function offenceFacts(n) {
   const rows = OFFENCE_SCHEDULE.part_i.filter((r) => base(r.section) === n.toUpperCase());
   if (!rows.length) return [];
   const qa = [];
   const line = (r) => `${r.section}${r.offence ? ` (${r.offence.replace(/\.$/, '')})` : ''}: ${r.punishment.replace(/\.$/, '')}; ${SCHEDULE_FLAG[r.cognizable] ?? r.cognizable_text.replace(/\.$/, '')}; ${SCHEDULE_FLAG[r.bailable] ?? r.bailable_text.replace(/\.$/, '')}; triable by ${r.court.replace(/\.$/, '').replace(/^./, (c) => c.toLowerCase())}.`;
   qa.push([`Is the offence under Section ${n} BNS cognizable and bailable?`,
-    `Under the First Schedule to the BNSS: ${rows.slice(0, 4).map(line).join(' ')}${rows.length > 4 ? ` The Schedule has ${rows.length} entries for this section in all.` : ''}`]);
+    `Under the First Schedule to the BNSS: ${rows.slice(0, 4).map(line).join(' ')}${rows.length > 4 ? ` The Schedule has ${rows.length} entries for this section in all.` : ''}${SCHEDULE_NOTES[n] ? ` ${SCHEDULE_NOTES[n]}` : ''}`]);
   const comp = COMPOUNDING.filter((r) => r.sections.some((x) => base(x) === n.toUpperCase()));
   qa.push([`Is the offence under Section ${n} BNS compoundable?`, comp.length
     ? comp.map((r) => `${r.section_text}: compoundable by ${r.by.replace(/\.$/, '').replace(/^The /, 'the ')}${r.part === 'court' ? ', with the permission of the Court' : ', without the permission of the Court'} (Section 359 BNSS).`).join(' ')
@@ -659,6 +670,7 @@ ${chapterNo ? `<p class="chapter">${esc(chapterNo.replace('CHAPTER', 'Chapter').
 <article class="text">
 ${paragraphs(sec.paragraphs)}
 </article>
+${SCHEDULES[act.id]?.mentioned_in.includes(sec.number) ? `<p class="lede">The form: <a href="${scheduleUrl(SCHEDULES[act.id])}">${esc(SCHEDULES[act.id].title)}</a> (${esc(SCHEDULES[act.id].ref)}).</p>` : ''}
 ${oldLawSection(act, sec, links)}
 ${nowSection(act, sec, now)}
 ${changed.html}
@@ -704,6 +716,7 @@ ${sectionActions(act, sec.number)}
 ${repealed}
 ${cta(act, '')}
 ${chapters.map((c) => `<section class="toc"><h2>${esc((c.name || 'Sections').replace('CHAPTER', 'Chapter').replace('PART', 'Part'))}</h2><ol>${c.sections.map((s) => `<li><a href="${actUrl}section-${s.number.toLowerCase()}/"><b>${esc(s.number)}.</b> ${esc(s.heading || 'Section ' + s.number)}</a></li>`).join('')}</ol></section>`).join('\n')}
+${SCHEDULES[act.id] ? `<section class="toc"><h2>Schedule</h2><ol><li><a href="${scheduleUrl(SCHEDULES[act.id])}">${esc(SCHEDULES[act.id].title)}</a></li></ol></section>` : ''}
 <p class="source">Source: <a href="${act.source}" rel="nofollow noopener" target="_blank">official text</a>.</p>
 </main>`;
     const jsonLd = {
@@ -713,6 +726,32 @@ ${chapters.map((c) => `<section class="toc"><h2>${esc((c.name || 'Sections').rep
         breadcrumbs([['Bare Acts', '/acts/'], [act.short, actUrl]]),
       ],
     };
+    const sc = SCHEDULES[act.id];
+    if (sc) {
+      const url = scheduleUrl(sc);
+      const scBody = `<main>
+<nav class="crumbs" aria-label="Breadcrumb"><a href="/acts/" data-i18n>Bare Acts</a> › <a href="${actUrl}">${esc(act.short)}</a> › <span>Schedule</span></nav>
+<p class="eyebrow">${esc(act.title)}</p>
+<h1>${esc(sc.title)}</h1>
+<p class="lede">${esc(sc.ref)}: ${sc.mentioned_in.map((n) => `<a href="${actUrl}section-${n}/">Section ${esc(n)} ${esc(act.short)}</a>`).join(', ')}.</p>
+${sc.parts.map((part) => `<section class="text"><h2>${esc(part.title)}</h2>${part.note ? `<p class="note">(${esc(part.note)})</p>` : ''}
+${paragraphs(part.paragraphs)}</section>`).join('\n')}
+<p class="actions">${whatsappShare(`${act.short}: ${sc.title}`, url)}</p>
+<p class="source">Source: <a href="${act.source}" rel="nofollow noopener" target="_blank">official text of the ${esc(act.title)}</a>. ${esc(sc.source.split(', transcribed')[0])}.</p>
+</main>`;
+      mkdirSync(join(ROOT, 'public', url), { recursive: true });
+      writeFileSync(join(ROOT, 'public', url, 'index.html'), page({
+        title: `${act.short} ${sc.title} (${sc.ref}) | ${act.title}`,
+        description: `${sc.title} of the ${act.title} (${act.short}), ${sc.ref}: ${sc.parts.map((x) => `${x.title}${x.note ? ` (${x.note.toLowerCase()})` : ''}`).join(' and ')}. Full text, free on VidhiSangh.`,
+        canonical: SITE + url, body: scBody,
+        jsonLd: { '@context': 'https://schema.org', '@graph': [
+          { '@type': 'Legislation', name: `${act.title} — ${sc.title}`, legislationJurisdiction: 'IN', inLanguage: 'en-IN', url: SITE + url,
+            isPartOf: { '@type': 'Legislation', name: act.title, url: SITE + actUrl } },
+          breadcrumbs([['Bare Acts', '/acts/'], [act.short, actUrl], ['Schedule', url]]) ] },
+        image: `${SHARE_CARDS}/acts/${act.id}.jpg`,
+      }));
+      urls.push([url, 'yearly', '0.5']);
+    }
     mkdirSync(join(OUT, act.id), { recursive: true });
     writeFileSync(join(OUT, act.id, 'index.html'), page({
       title: `${act.title} (${act.short}) — all ${act.sections.length} sections | VidhiSangh`,
