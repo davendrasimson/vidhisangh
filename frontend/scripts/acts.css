@@ -108,3 +108,21 @@ h2.group { margin: 2rem 0 .25rem; font-size: 1.1rem; }
 .section-actions a:hover { background: rgba(255,255,255,.2); }
 .section-actions b { display: block; } .section-actions span { display: block; font-size: .9rem; opacity: .85; }
 .section-actions .small { color: rgba(255,255,255,.8); margin-top: .75rem !important; } .section-actions .small a { display: inline; padding: 0; background: none; text-decoration: underline; }
+
+/* One strong page per section (22 Dec 2026): what changed, judgments, questions. */
+.changed, .judgments, .faq, .now-text { margin-top: 1.5rem; }
+.changed h2, .judgments h2, .faq h2, .now-text h2 { font-size: 1.25rem; margin: 0 0 .5rem; }
+.changed h3, .faq h3 { font-size: 1rem; margin: 1rem 0 .25rem; }
+.changed h3 a { text-decoration: none; }
+.diff { padding: .9rem 1.1rem; border-radius: 12px; background: var(--card); border: 1px solid var(--line); font-family: 'Source Serif 4', Georgia, serif; font-size: 1.05rem; line-height: 1.75; }
+.diff del { color: #9b1c1c; background: color-mix(in srgb, #ef4444 14%, transparent); text-decoration: line-through; text-decoration-thickness: 1px; }
+.diff ins { color: inherit; background: color-mix(in srgb, #22c55e 22%, transparent); text-decoration: none; border-bottom: 2px solid color-mix(in srgb, #16a34a 60%, transparent); }
+@media (prefers-color-scheme: dark) { .diff del { color: #fca5a5; } }
+.small del { color: #9b1c1c; } .small ins { text-decoration: none; background: color-mix(in srgb, #22c55e 22%, transparent); }
+.judgments ol { padding-left: 1.25rem; margin: 0; }
+.judgments li { margin: .7rem 0; }
+.judgments li > a { font-weight: 600; text-decoration: none; }
+.judgments li p { margin: .2rem 0 0; color: var(--muted); font-size: .95rem; }
+.faq h3 + p { margin: 0; }
+.quote { margin: .5rem 0; padding: .75rem 1rem; border-left: 3px solid var(--brand); background: var(--card); border-radius: 0 12px 12px 0; }
+.quote p { margin: .2rem 0; }

@@ -65,7 +65,7 @@ test('bare-act pages are generated for every section of every Act', () => {
     assert.match(sitemap, new RegExp(`/acts/${id}/</loc>`));
   }
   assert.ok(untitled <= 30, `${untitled} of ${sections} sections have no heading`);
-  assert.match(read('public/acts/bns/section-103/index.html'), /BNS 103\(1\)<\/b> ← <a href="\/acts\/ipc-to-bns\/section-302\/">IPC 302<\/a>/);
+  assert.match(read('public/acts/bns/section-103/index.html'), /BNS 103\(1\)<\/b> ← <a href="\/acts\/ipc\/section-302\/">IPC 302<\/a>/);
   assert.match(read('public/acts/ipc/section-302/index.html'), /href="\/acts\/bns\/section-103\/"/);
   assert.match(read('public/acts/ipc/section-302/index.html'), /class="repealed"/);
 });
@@ -78,22 +78,31 @@ test('old law to new law: every new-law section is in the BPRD table, with a pag
     assert.equal(covered.size, count, `${id}: every section is in the table`);
     assert.ok(table.entries.every((e) => !('summary' in e)), 'the compiler\'s commentary is not copied');
   }
-  const p420 = read('public/acts/ipc-to-bns/section-420/index.html');
-  assert.match(p420, /<h1>IPC Section 420 is now BNS Section 318\(4\)<\/h1>/);
-  assert.match(p420, /href="https:\/\/wa\.me\/\?text=IPC%20Section%20420/);
+  // One page per old section (22 Dec 2026): the IPC / Evidence Act text page answers "IPC 420 in BNS"; the
+  // converter's page for it redirects there and leaves the sitemap. The CrPC (no text on the site) keeps its own.
+  const p420 = read('public/acts/ipc/section-420/index.html');
+  assert.match(p420, /<title>Section 420 IPC — [^<]* \| now BNS 318\(4\)<\/title>/);
+  assert.match(p420, /<p class="lede">Now <a href="\/acts\/bns\/section-318\/">BNS 318\(4\)<\/a> in the new law\.<\/p>/);
   assert.match(p420, /bprd\.mha\.gov\.in/);
-  assert.match(read('public/acts/crpc-to-bnss/section-438/index.html'), /CrPC Section 438 is now BNSS Section 482/);
-  assert.match(read('public/acts/evidence-to-bsa/section-65b/index.html'), /Evidence Act Section 65B is now BSA Section 63/);
+  const moved = read('public/acts/ipc-to-bns/section-420/index.html');
+  assert.match(moved, /<link rel="canonical" href="https:\/\/vidhisangh\.com\/acts\/ipc\/section-420\/" \/>/);
+  assert.match(moved, /<meta http-equiv="refresh" content="0; url=\/acts\/ipc\/section-420\/" \/>/);
+  assert.match(read('public/acts/evidence-to-bsa/section-65b/index.html'), /url=\/acts\/evidence\/section-65b\//);
+  assert.match(read('public/acts/evidence/section-65b/index.html'), /Now <a href="\/acts\/bsa\/section-63\/">BSA 63/);
+  const p438 = read('public/acts/crpc-to-bnss/section-438/index.html');
+  assert.match(p438, /CrPC Section 438 is now BNSS Section 482/);
+  assert.match(p438, /<h2>The BNSS text<\/h2>/);
   // Dropped from the new law: said plainly, without claiming more than the table does.
-  assert.match(read('public/acts/ipc-to-bns/section-377/index.html'), /lists no BNS provision for IPC section 377/);
-  // Amended IPC sections take the table's subject, not the outdated bundled heading.
-  assert.match(read('public/acts/ipc-to-bns/section-376a/index.html'), /persistent vegetative state/);
+  assert.match(read('public/acts/ipc/section-377/index.html'), /lists no BNS provision for this section/);
+  // Amended IPC sections: the table's subject is shown with the new section.
+  assert.match(read('public/acts/ipc/section-376a/index.html'), /persistent vegetative state/);
   const index = read('public/acts/ipc-to-bns/index.html');
   assert.match(index, /<script src="\/acts\/converter\.js" defer><\/script>/);
   assert.ok((index.match(/<tr data-q=/g) ?? []).length > 500);
   assert.match(read('public/acts/converter.js'), /convert-q/);
   const sitemap = read('public/sitemap.xml');
   for (const u of ['/acts/ipc-to-bns/', '/acts/crpc-to-bnss/section-438/', '/acts/evidence-to-bsa/']) assert.ok(sitemap.includes(`https://vidhisangh.com${u}<`), u);
+  assert.ok(!sitemap.includes('/acts/ipc-to-bns/section-420/'), 'redirected pages leave the sitemap');
   assert.match(read('public/acts/index.html'), /href="\/acts\/ipc-to-bns\/"/);
 });
 
@@ -155,4 +164,36 @@ test('section and Act pages use their own share card for link previews', () => {
   assert.match(html, /<meta property="og:image" content="https:\/\/vidhisangh\.com\/api\/v1\/share-cards\/acts\/bns\/103\.jpg" \/>/);
   assert.match(html, /<meta property="og:image:height" content="630" \/>/);
   assert.match(read('public/acts/bns/index.html'), /share-cards\/acts\/bns\.jpg/);
+});
+
+test('section pages: what changed, Supreme Court judgments and questions with FAQPage data', () => {
+  const html = read('public/acts/bns/section-103/index.html');
+  assert.match(html, /<section class="judgments" id="judgments">/);
+  assert.match(html, /decided under IPC 302/);
+  // The bundled IPC predates 2000: no word comparison against it, and its pages say so.
+  assert.doesNotMatch(html, /id="changed"/);
+  assert.match(read('public/acts/ipc/section-375/index.html'), /<strong>Older edition\.<\/strong>/);
+  const bsa = read('public/acts/bsa/section-63/index.html');
+  assert.match(bsa, /<section class="changed" id="changed"><h2>What changed from the Evidence Act<\/h2>/);
+  assert.match(bsa, /<h3><a href="\/acts\/evidence\/section-65b\/">Evidence Act 65B<\/a> → BSA 63<\/h3>/);
+  assert.match(read('public/acts/evidence/section-65b/index.html'), /href="\/acts\/bsa\/section-63\/#changed">What changed in BSA 63/);
+  const ld = [...html.matchAll(/<script type="application\/ld\+json">(.*?)<\/script>/gs)].map((m) => JSON.parse(m[1]));
+  const faq = ld.flatMap((d) => d['@graph'] ?? [d]).find((x) => x['@type'] === 'FAQPage');
+  assert.ok(faq && faq.mainEntity.some((q) => q.name === 'Which IPC section does BNS 103 replace?'));
+  assert.ok(faq.mainEntity.every((q) => html.includes(q.name.replace(/&/g, '&amp;'))), 'every question is visible on the page');
+  // A BNS offence: classification and compounding from the BNSS First Schedule and s. 359.
+  const p318 = read('public/acts/bns/section-318/index.html');
+  assert.match(p318, /Is the offence under Section 318 BNS cognizable and bailable\?/);
+  assert.match(p318, /318\(4\) \(Cheating and dishonestly inducing delivery of property\): Imprisonment for 7 years and fine; cognizable; non-bailable/);
+  assert.match(read('public/sitemap.xml'), /<loc>https:\/\/vidhisangh\.com\/acts\/ipc\/section-302\/<\/loc><lastmod>\d{4}-\d{2}-\d{2}<\/lastmod>/);
+});
+
+test('word diff: carried over, added and removed words', async () => {
+  const { wordDiff, diffSummary, sectionWords } = await import('../scripts/section-diff.mjs');
+  const same = wordDiff(sectionWords(['302. Whoever commits murder shall be punished.']), sectionWords(['103. (1) Whoever commits murder shall be punished.']));
+  assert.deepEqual(same, [['ins', '(1)'], ['same', 'Whoever commits murder shall be punished.']]);
+  assert.equal(diffSummary(same, 'IPC 302', 'BNS 103').verdict, 'BNS 103 is almost word for word the same as IPC 302.');
+  const cut = wordDiff('a b c d e f g h i j'.split(' '), 'a b c x'.split(' '));
+  assert.equal(diffSummary(cut, 'Old 1', 'New 1').verdict, '30% of the words of Old 1 are carried over into New 1; 7 words are not in it and 1 word is new.');
+  assert.equal(wordDiff(new Array(3000).fill('w'), new Array(3000).fill('w'), 1000), null);
 });

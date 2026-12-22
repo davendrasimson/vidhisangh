@@ -76,6 +76,7 @@ async def test_a_morning_of_official_posts_reaches_every_feed_once(
     assert "Section of the day" not in section["content_html"]
     assert official.case_title("A.K. GHOSH & COMPANY AND OTHERS versus BIMAN BOSE AND OTHERS") == "A.K. Ghosh & Company and Others v. Biman Bose and Others"
     assert official.case_title("JUSTICE K S PUTTASWAMY (RETD.) versus UNION OF INDIA") == "Justice K S Puttaswamy (Retd.) v. Union of India"
+    assert official.case_title("V. GANESAN versus STATE") == "V. Ganesan v. State"  # a leading V. is an initial
     assert section["link_url"].startswith("https://vidhisangh.com/acts/") and section["link_site_name"] == "VidhiSangh Bare Acts"
     assert "Newest v. State" in judgment["content_html"] and "AI-generated summary" in judgment["content_html"]
     assert judgment["link_url"] == f"https://vidhisangh.com/judgments/{ids['newest']}/newest-v-state/"

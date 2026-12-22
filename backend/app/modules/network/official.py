@@ -118,7 +118,7 @@ def case_title(raw: str) -> str:
     out: list[str] = []
     for i, w in enumerate(words):
         low = w.lower()
-        if low in ("versus", "vs.", "vs", "v."):
+        if i and low in ("versus", "vs.", "vs", "v."):  # a leading "V." is an initial: "V. Ganesan v. State"
             out.append("v.")
         elif low == "m/s" or low == "m/s.":
             out.append("M/s")

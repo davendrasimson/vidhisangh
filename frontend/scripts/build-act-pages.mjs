@@ -3,10 +3,11 @@
 // public/sitemap.xml. Plain static HTML: fast, crawlable, no app bootstrap.
 //
 //   node scripts/build-act-pages.mjs        (from frontend/, before `ng build`)
-import { mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { createHash } from 'node:crypto';
 import { I18N_JS } from './acts-i18n.mjs';
+import { diffSummary, sectionWords, wordDiff } from './section-diff.mjs';
 
 const ROOT = new URL('..', import.meta.url).pathname;
 const SITE = 'https://vidhisangh.com';
@@ -33,6 +34,13 @@ const OFFENCE_SCHEDULE_URL = `/tools/bnss-first-schedule.json?v=${createHash('sh
 const NEW_SHORT = { bns: 'BNS', bnss: 'BNSS', bsa: 'BSA' };
 const OLD_SHORT = { ipc: 'IPC', crpc: 'CrPC', evidence: 'Evidence Act' };
 const BPRD = 'https://bprd.mha.gov.in/page/documents_by_bprd';
+// Supreme Court headnotes per section, exported from production by
+// backend/app/scripts/export_section_judgments.py (22 Dec 2026). Missing file: no judgment lists.
+const SJ_PATH = join(ROOT, 'content/section-judgments.json');
+const SECTION_JUDGMENTS = existsSync(SJ_PATH) ? JSON.parse(readFileSync(SJ_PATH, 'utf8')) : { acts: {}, generated: null };
+// Old-law sections with their own text page (IPC, Evidence Act): the converter page for those numbers
+// redirects there, so each old section has one page (22 Dec 2026). Filled in build().
+const OLD_PAGES = new Set();
 // The converter's search box (pages allow scripts from this site only).
 const CONVERTER_JS = `document.addEventListener('DOMContentLoaded', () => {
   const q = document.getElementById('convert-q');
@@ -165,7 +173,8 @@ function cta(act, number) {
 
 const CONVERTERS = { ipc: 'ipc-to-bns', crpc: 'crpc-to-bnss', evidence: 'evidence-to-bsa' };
 const natural = (a, b) => parseInt(a, 10) - parseInt(b, 10) || a.localeCompare(b);
-const converterUrl = (oldAct, o) => `/acts/${CONVERTERS[oldAct]}/section-${o.toLowerCase()}/`;
+const oldPageUrl = (oldAct, o) => `/acts/${oldAct}/section-${o.toLowerCase()}/`;
+const converterUrl = (oldAct, o) => OLD_PAGES.has(`${oldAct}:${o}`) ? oldPageUrl(oldAct, o) : `/acts/${CONVERTERS[oldAct]}/section-${o.toLowerCase()}/`;
 const newLink = (newAct, section) => `<a href="/acts/${newAct}/section-${base(section).toLowerCase()}/">${esc(NEW_SHORT[newAct])} ${esc(section)}</a>`;
 const SOURCE_NOTE = `Correspondence from the <a href="${BPRD}" rel="nofollow noopener" target="_blank">BPRD correspondence tables</a> (Ministry of Home Affairs). It shows where a provision went; wording, punishment and procedure may have changed, so read both sections.`;
 
@@ -186,11 +195,103 @@ function nowSection(act, sec, now) {
   if (!now.length) {
     return `<section class="old-law"><h2 data-i18n>In the new law</h2><p>The BPRD correspondence table lists no ${esc(NEW_SHORT[CORRESPONDENCE.find((t) => t.old_act === act.id).new_act])} provision for this section.</p></section>`;
   }
-  return `<section class="old-law"><h2 data-i18n>Now in the new law</h2><ul>${now.map((r) => `<li>${newLink(r.newAct, r.newSection)} — ${esc(r.subject)}${r.note ? `<br /><span class="small">${esc(r.note)}</span>` : ''}</li>`).join('')}</ul><p class="small"><a href="${converterUrl(act.id, base(sec.number))}">${esc(OLD_SHORT[act.id])} ${esc(sec.number)} in the ${esc(NEW_SHORT[now[0].newAct])}</a> · ${SOURCE_NOTE}</p></section>`;
+  const changed = !COMPARABLE_OLD.has(act.id) ? '' : `<a href="/acts/${now[0].newAct}/section-${base(now[0].newSection).toLowerCase()}/#changed">What changed in ${esc(NEW_SHORT[now[0].newAct])} ${esc(base(now[0].newSection))}</a> · `;
+  return `<section class="old-law"><h2 data-i18n>Now in the new law</h2><ul>${now.map((r) => `<li>${newLink(r.newAct, r.newSection)} — ${esc(r.subject)}${r.note ? `<br /><span class="small">${esc(r.note)}</span>` : ''}</li>`).join('')}</ul><p class="small">${changed}<a href="/acts/${CONVERTERS[act.id]}/">${esc(OLD_SHORT[act.id])} to ${esc(NEW_SHORT[now[0].newAct])} converter</a> · ${SOURCE_NOTE}</p></section>`;
 }
 
 function whatsappShare(text, url) {
   return `<a class="wa" href="https://wa.me/?text=${encodeURIComponent(`${text} ${SITE}${url}`)}" rel="noopener" target="_blank" data-i18n>Share on WhatsApp</a>`;
+}
+
+const ddmmyyyy = (iso) => (iso ? iso.split('-').reverse().join('/') : '');
+const judgmentsOf = (actId, n) => SECTION_JUDGMENTS.acts[actId]?.[String(n).toLowerCase()] ?? [];
+const JUDGMENTS_SHOWN = 8;
+const INHERITED_SHOWN = 5;
+
+/** The Supreme Court headnotes that apply this section; on a new-law section also those decided under the
+ *  provision it replaced (labelled), since the new law is too young to have many of its own. */
+function judgmentRows(own, inherited = []) {
+  const seen = new Set();
+  const items = [];
+  for (const r of own) if (!seen.has(r[0])) { seen.add(r[0]); items.push([r, null]); }
+  // Inherited ones are fewer and listed without their summaries: those are on the old section's page.
+  const room = Math.min(JUDGMENTS_SHOWN, items.length + INHERITED_SHOWN);
+  for (const g of inherited) for (const r of g.rows) if (!seen.has(r[0])) { seen.add(r[0]); items.push([r, g.label]); }
+  return items.slice(0, room);
+}
+
+function judgmentsSection(label, items) {
+  if (!items.length) return '';
+  return `<section class="judgments" id="judgments"><h2>Supreme Court judgments on ${esc(label)}</h2><ol>${items.map(([r, via]) => `<li><a href="${r[3]}">${esc(r[1])}</a> <span class="small">${ddmmyyyy(r[2])}${via ? ` · decided under ${esc(via)}` : ''}</span>${r[4] && !via ? `<p>${esc(r[4])}</p>` : ''}</li>`).join('')}</ol><p class="small">Summaries are AI-generated headnotes of each judgment; read the judgment before relying on it. <a href="/judgments/">All Supreme Court headnotes</a>.</p></section>`;
+}
+
+// Old-law texts current enough to compare word by word. The bundled IPC is an edition from before 2000
+// (no s. 29A of 2000, s. 174A of 2005 or the 2013 and 2018 rape-law changes), so a comparison would credit
+// the BNS with changes the IPC already had; the Evidence Act text is a 2019 edition (22 Dec 2026).
+const COMPARABLE_OLD = new Set(['evidence']);
+const EDITION_NOTE = {
+  ipc: 'This IPC text is from an older edition: it does not include amendments made from 2000 onwards (electronic records in 2000 and 2008, the Criminal Law (Amendment) Acts of 2013 and 2018, among others). For an amended section, check the text as it stood on 30 June 2024 before relying on it.',
+};
+
+/** On a BSA section: word-by-word comparison with each Evidence Act section it replaces. */
+function whatChanged(act, sec, links, acts) {
+  const oldId = CORRESPONDENCE.find((t) => t.new_act === act.id)?.old_act;
+  const oldAct = COMPARABLE_OLD.has(oldId) && acts.find((a) => a.id === oldId);
+  if (!oldAct) return { html: '', verdicts: [] };
+  const olds = [...new Set(links.filter((r) => r.oldAct).flatMap((r) => r.oldSection.split(/,\s*|\s+and\s+/)).filter((o) => /^\d+[A-Z]*$/.test(o)))];
+  const blocks = [];
+  for (const o of olds.slice(0, 2)) {
+    const os = oldAct.sections.find((x) => x.number === o);
+    const runs = os && wordDiff(sectionWords(os.paragraphs), sectionWords(sec.paragraphs));
+    if (!runs) continue;
+    const summary = diffSummary(runs, `${OLD_SHORT[oldId]} ${o}`, `${act.short} ${sec.number}`);
+    const text = runs.map(([op, t]) => (op === 'same' ? esc(t) : op === 'del' ? `<del>${esc(t)}</del>` : `<ins>${esc(t)}</ins>`)).join(' ');
+    blocks.push({ o, summary, text });
+  }
+  if (!blocks.length) return { html: '', verdicts: [] };
+  const oldShort = OLD_SHORT[oldId];
+  return {
+    verdicts: blocks.map((b) => b.summary.verdict),
+    html: `<section class="changed" id="changed"><h2>What changed from the ${esc(oldShort)}</h2>${blocks.map((b) => `<h3><a href="${oldPageUrl(oldId, b.o)}">${esc(oldShort)} ${esc(b.o)}</a> → ${esc(act.short)} ${esc(sec.number)}</h3><p><strong>${esc(b.summary.verdict)}</strong></p><p class="diff">${b.text}</p>`).join('')}<p class="small">Compared word by word from the two official texts: <del>struck through</del> is only in the ${esc(oldShort)}, <ins>highlighted</ins> is new in the ${esc(act.short)}; capitals and punctuation are ignored. A new section often brings several old ones together, and words missing here may have moved to another section (see the correspondence above).</p></section>`,
+  };
+}
+
+const SCHEDULE_FLAG = { cognizable: 'cognizable', non_cognizable: 'non-cognizable', bailable: 'bailable', non_bailable: 'non-bailable' };
+
+/** BNS offences: the BNSS First Schedule rows for the section, and compoundability (s. 359 BNSS). */
+function offenceFacts(n) {
+  const rows = OFFENCE_SCHEDULE.part_i.filter((r) => base(r.section) === n.toUpperCase());
+  if (!rows.length) return [];
+  const qa = [];
+  const line = (r) => `${r.section}${r.offence ? ` (${r.offence.replace(/\.$/, '')})` : ''}: ${r.punishment.replace(/\.$/, '')}; ${SCHEDULE_FLAG[r.cognizable] ?? r.cognizable_text.replace(/\.$/, '')}; ${SCHEDULE_FLAG[r.bailable] ?? r.bailable_text.replace(/\.$/, '')}; triable by ${r.court.replace(/\.$/, '').replace(/^./, (c) => c.toLowerCase())}.`;
+  qa.push([`Is the offence under Section ${n} BNS cognizable and bailable?`,
+    `Under the First Schedule to the BNSS: ${rows.slice(0, 4).map(line).join(' ')}${rows.length > 4 ? ` The Schedule has ${rows.length} entries for this section in all.` : ''}`]);
+  const comp = COMPOUNDING.filter((r) => r.sections.some((x) => base(x) === n.toUpperCase()));
+  qa.push([`Is the offence under Section ${n} BNS compoundable?`, comp.length
+    ? comp.map((r) => `${r.section_text}: compoundable by ${r.by.replace(/\.$/, '').replace(/^The /, 'the ')}${r.part === 'court' ? ', with the permission of the Court' : ', without the permission of the Court'} (Section 359 BNSS).`).join(' ')
+    : 'No. It is in neither table of Section 359 BNSS, so it cannot be compounded; the High Court may still quash proceedings on a settlement under Section 528 BNSS.']);
+  return qa;
+}
+
+function faqSection(qa) {
+  if (!qa.length) return { html: '', ld: null };
+  return {
+    html: `<section class="faq"><h2>Questions</h2>${qa.map(([q, a]) => `<h3>${esc(q)}</h3><p>${esc(a)}</p>`).join('')}</section>`,
+    ld: { '@type': 'FAQPage', mainEntity: qa.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) },
+  };
+}
+
+const opening = (paragraphs, max = 320) => {
+  const t = paragraphs.join(' ').replace(/^\s*\d+[A-Z]*\.\s*/, '').replace(/\s+/g, ' ').trim();
+  return t.length > max ? `${t.slice(0, max).replace(/\s+\S*$/, '')}…` : t;
+};
+
+function redirectPage(to, title) {
+  return `<!doctype html>
+<html lang="en-IN"><head><meta charset="utf-8" /><title>${esc(title)}</title>
+<link rel="canonical" href="${SITE}${to}" /><meta http-equiv="refresh" content="0; url=${to}" /></head>
+<body><p>This page has moved: <a href="${to}">${esc(title)}</a>.</p></body></html>
+`;
 }
 
 /** /acts/ipc-to-bns/ and one page per IPC section; same for CrPC and the Evidence Act. */
@@ -214,7 +315,26 @@ function converterPages(acts, refs, urls) {
       const heading = rows[0]?.subject || oldHeadings[o] || '';
       const targets = rows.map((e) => e.new);
       const targetText = targets.length > 1 ? `${newShort} Sections ${targets.slice(0, -1).join(', ')} and ${targets.at(-1)}` : targets.length ? `${newShort} Section ${targets[0]}` : '';
+      if (OLD_PAGES.has(`${oldId}:${o}`)) {
+        // One page per old section: the IPC / Evidence Act text page carries the correspondence, the
+        // comparison and the judgments, so the converter's own page for it redirects there.
+        const to = oldPageUrl(oldId, o);
+        listing.push({ o, url: to, heading, targets });
+        mkdirSync(join(ROOT, 'public', url), { recursive: true });
+        writeFileSync(join(ROOT, 'public', url, 'index.html'), redirectPage(to, `Section ${o} ${oldShort}`));
+        return;
+      }
       listing.push({ o, url, heading, targets });
+      const newAct = acts.find((a) => a.id === newId);
+      const newText = targets.slice(0, 2).map((t) => newAct?.sections.find((x) => x.number === base(t)))
+        .filter(Boolean).filter((x, k, all) => all.indexOf(x) === k);
+      const quotes = newText.map((x) => `<blockquote class="quote"><p><a href="/acts/${newId}/section-${x.number.toLowerCase()}/"><b>${esc(newShort)} ${esc(x.number)}${x.heading ? ` — ${esc(x.heading)}` : ''}</b></a></p><p>${esc(opening(x.paragraphs, 600))}</p></blockquote>`).join('');
+      const items = judgmentRows(judgmentsOf(oldId, o));
+      const faq = faqSection([
+        ...(targets.length ? [[`What is ${oldShort} Section ${o} in the ${newShort}?`, `${oldShort} Section ${o}${heading ? ` (${heading})` : ''} corresponds to ${targetText}, according to the BPRD correspondence table (Ministry of Home Affairs).`]] : []),
+        ...(oldId === 'crpc' ? [[`Is the CrPC still in force?`, 'The Code of Criminal Procedure, 1973 was repealed by Section 531 of the BNSS from 1 July 2024. Appeals, applications, trials, inquiries and investigations pending on that date continue under the CrPC; everything after it is under the BNSS.']] : []),
+        ...(items.length ? [[`Which Supreme Court judgments apply Section ${o} ${oldShort}?`, `Among them: ${items.slice(0, 3).map(([r]) => `${r[1]} (${ddmmyyyy(r[2])})`).join('; ')}. The list on this page has ${items.length}.`]] : []),
+      ]);
       const h1 = targets.length ? `${oldShort} Section ${o} is now ${targetText}` : `${oldShort} Section ${o} in the ${newShort}`;
       const share = targets.length ? `${oldShort} Section ${o}${heading ? ` (${heading})` : ''} is now ${targetText}.` : `${oldShort} Section ${o}: no ${newShort} equivalent listed.`;
       const prev = sorted[i - 1], next = sorted[i + 1];
@@ -227,8 +347,11 @@ ${targets.length ? `<table class="convert"><thead><tr><th>${esc(newShort)}</th><
     : `<p>The BPRD correspondence table lists no ${esc(newShort)} provision for ${esc(oldShort)} section ${esc(o)}.</p>`}
 <p class="actions">${whatsappShare(share, url)}${oldAct?.sections.some((s) => s.number === o) ? `<a class="ghost" href="/acts/${oldId}/section-${o.toLowerCase()}/">Read ${esc(oldShort)} ${esc(o)}</a>` : ''}${targets[0] ? `<a class="ghost" href="/acts/${newId}/section-${base(targets[0]).toLowerCase()}/">Read ${esc(newShort)} ${esc(base(targets[0]))}</a>` : ''}</p>
 <p class="small">${SOURCE_NOTE}</p>
+${quotes ? `<section class="now-text"><h2>The ${esc(newShort)} text</h2>${quotes}</section>` : ''}
+${judgmentsSection(`Section ${o} ${oldShort}`, items)}
+${faq.html}
 ${cta({ id: newId, short: newShort }, targets[0] ? base(targets[0]) : '')}
-<nav class="pager">${prev ? `<a href="/acts/${slug}/section-${prev.toLowerCase()}/">← ${esc(oldShort)} ${esc(prev)}</a>` : '<span></span>'}${next ? `<a class="next" href="/acts/${slug}/section-${next.toLowerCase()}/">${esc(oldShort)} ${esc(next)} →</a>` : ''}</nav>
+<nav class="pager">${prev ? `<a href="${converterUrl(oldId, prev)}">← ${esc(oldShort)} ${esc(prev)}</a>` : '<span></span>'}${next ? `<a class="next" href="${converterUrl(oldId, next)}">${esc(oldShort)} ${esc(next)} →</a>` : ''}</nav>
 </main>`;
       const description = targets.length
         ? `${oldShort} Section ${o}${heading ? ` (${heading})` : ''} corresponds to ${targetText} under the new criminal law. See the new section, compare both and share on WhatsApp.`
@@ -239,9 +362,11 @@ ${cta({ id: newId, short: newShort }, targets[0] ? base(targets[0]) : '')}
         description: description.slice(0, 158).replace(/\s+\S*$/, '') + (description.length > 158 ? '…' : ''),
         canonical: SITE + url,
         body,
-        jsonLd: { '@context': 'https://schema.org', ...breadcrumbs([['Bare Acts', '/acts/'], [`${oldShort} to ${newShort}`, `/acts/${slug}/`], [`Section ${o}`, url]]) },
+        jsonLd: faq.ld
+          ? { '@context': 'https://schema.org', '@graph': [breadcrumbs([['Bare Acts', '/acts/'], [`${oldShort} to ${newShort}`, `/acts/${slug}/`], [`Section ${o}`, url]]), faq.ld] }
+          : { '@context': 'https://schema.org', ...breadcrumbs([['Bare Acts', '/acts/'], [`${oldShort} to ${newShort}`, `/acts/${slug}/`], [`Section ${o}`, url]]) },
       }));
-      urls.push([url, 'yearly', '0.6']);
+      urls.push([url, 'yearly', '0.6', items.length ? SECTION_JUDGMENTS.generated : null]);
     });
 
     const body = `<main>
@@ -471,6 +596,7 @@ function build() {
   writeFileSync(join(OUT, 'i18n.js'), I18N_JS);
   const urls = [];
   const acts = ACT_IDS.map((id) => JSON.parse(readFileSync(join(ROOT, `content/acts/${id}.json`), 'utf8')));
+  for (const act of acts) if (CONVERTERS[act.id]) for (const sec of act.sections) OLD_PAGES.add(`${act.id}:${sec.number}`);
 
   for (const act of acts) {
     const actUrl = `/acts/${act.id}/`;
@@ -487,15 +613,47 @@ function build() {
       const links = refs[`${act.id}:${base(sec.number)}`] ?? [];
       const now = links.filter((r) => r.newAct);
       const first = sec.paragraphs.join(' ').replace(/^\d+[A-Z]*\.\s*/, '');
-      const description = `Section ${sec.number}, ${act.title} (${act.short})${sec.heading ? `: ${sec.heading}` : ''}. ${first}`.slice(0, 158).replace(/\s+\S*$/, '') + '…';
-      const title = sec.heading
-        ? `Section ${sec.number} ${act.short} — ${sec.heading} | ${act.title}`
-        : `Section ${sec.number}, ${act.title} (${act.short}) | VidhiSangh`;
+      // An old-law section's page is also the answer to "IPC 420 in BNS" (the converter page for it now
+      // redirects here), so its title, description and first line say where it went.
+      const nowText = [...new Set(now.map((r) => `${NEW_SHORT[r.newAct]} ${r.newSection}`))].join(', ');
+      const description = `${nowText ? `Section ${sec.number} ${act.short} is now ${nowText}. ` : ''}Section ${sec.number}, ${act.title} (${act.short})${sec.heading ? `: ${sec.heading}` : ''}. ${first}`.slice(0, 158).replace(/\s+\S*$/, '') + '…';
+      const title = nowText
+        ? `Section ${sec.number} ${act.short}${sec.heading ? ` — ${sec.heading}` : ''} | now ${nowText}`
+        : sec.heading
+          ? `Section ${sec.number} ${act.short} — ${sec.heading} | ${act.title}`
+          : `Section ${sec.number}, ${act.title} (${act.short}) | VidhiSangh`;
       const [chapterNo, chapterName = ''] = sec.chapter.split(' — ');
+      // One strong page per section (22 Dec 2026): what changed from the old law, the judgments, questions.
+      const n = base(sec.number);
+      const changed = whatChanged(act, sec, links, acts);
+      const oldOf = CORRESPONDENCE.find((t) => t.new_act === act.id)?.old_act;
+      const predecessors = [...new Set(links.filter((r) => r.oldAct).flatMap((r) => r.oldSection.split(/,\s*|\s+and\s+/)).filter((o) => /^\d+[A-Z]*$/.test(o)))];
+      const items = judgmentRows(judgmentsOf(act.id, sec.number),
+        predecessors.map((o) => ({ label: `${OLD_SHORT[oldOf]} ${o}`, rows: judgmentsOf(oldOf, o) })));
+      const mapped = links.filter((r) => r.oldAct || r.isNew);
+      const qa = [[`What does Section ${sec.number} of the ${act.title} provide?`,
+        `Section ${sec.number} ${act.short}${sec.heading ? ` (${sec.heading})` : ''}: ${opening(sec.paragraphs)}`]];
+      if (mapped.length && oldOf) {
+        qa.push([`Which ${OLD_SHORT[oldOf]} section does ${act.short} ${sec.number} replace?`, `${mapped.map((r) => r.isNew
+          ? `${act.short} ${r.section} is a new provision with no ${OLD_SHORT[oldOf]} equivalent.`
+          : `${act.short} ${r.section} corresponds to ${OLD_SHORT[r.oldAct]} ${r.oldSection} (${r.subject}).`).join(' ')} Source: the BPRD correspondence table (Ministry of Home Affairs).`]);
+      }
+      if (changed.verdicts.length) qa.push([`What changed from the ${OLD_SHORT[oldOf]}?`, changed.verdicts.join(' ')]);
+      if (now.length) {
+        qa.push([`Is Section ${sec.number} ${act.short} still in force?`, act.status === 'repealed'
+          ? `No. ${act.statusNote || `The ${act.title} has been repealed.`}`
+          : `Yes.`]);
+        qa.push([`What is ${act.short} ${sec.number} in the ${NEW_SHORT[now[0].newAct]}?`, `${now.map((r) => `${NEW_SHORT[r.newAct]} ${r.newSection} (${r.subject})`).join('; ')}, according to the BPRD correspondence table.`]);
+      }
+      if (act.id === 'bns') qa.push(...offenceFacts(n));
+      if (items.length) qa.push([`Which Supreme Court judgments apply Section ${sec.number} ${act.short}?`, `Among them: ${items.slice(0, 3).map(([r, via]) => `${r[1]} (${ddmmyyyy(r[2])}${via ? `, under ${via}` : ''})`).join('; ')}.`]);
+      const faq = faqSection(qa);
       const body = `<main>
 <nav class="crumbs" aria-label="Breadcrumb"><a href="/acts/" data-i18n>Bare Acts</a> › <a href="${actUrl}">${esc(act.short)}</a>${chapterNo ? ` › <span>${esc(chapterNo.replace('CHAPTER', 'Chapter').replace('PART', 'Part'))}</span>` : ''}</nav>
 <p class="eyebrow">${esc(act.title)}</p>
 <h1>${esc(label(sec))}</h1>
+${EDITION_NOTE[act.id] ? `<p class="repealed"><strong>Older edition.</strong> ${esc(EDITION_NOTE[act.id])}</p>` : ''}
+${nowText ? `<p class="lede">Now ${now.map((r) => newLink(r.newAct, r.newSection)).filter((x, k, all) => all.indexOf(x) === k).join(', ')} in the new law.</p>` : ''}
 ${repealed}
 ${chapterNo ? `<p class="chapter">${esc(chapterNo.replace('CHAPTER', 'Chapter').replace('PART', 'Part'))}${chapterName ? ` — ${esc(chapterName)}` : ''}</p>` : ''}
 <article class="text">
@@ -503,6 +661,9 @@ ${paragraphs(sec.paragraphs)}
 </article>
 ${oldLawSection(act, sec, links)}
 ${nowSection(act, sec, now)}
+${changed.html}
+${judgmentsSection(`Section ${sec.number} ${act.short}`, items)}
+${faq.html}
 <p class="actions">${whatsappShare(`Section ${sec.number} ${act.short}${sec.heading ? ` — ${sec.heading}` : ''}:`, url)}</p>
 ${sectionActions(act, sec.number)}
 <nav class="pager">${prev ? `<a href="${actUrl}section-${prev.number.toLowerCase()}/">← ${esc(label(prev))}</a>` : '<span></span>'}${next ? `<a class="next" href="${actUrl}section-${next.number.toLowerCase()}/">${esc(label(next))} →</a>` : ''}</nav>
@@ -521,12 +682,13 @@ ${sectionActions(act, sec.number)}
             isPartOf: { '@type': 'Legislation', name: act.title, url: SITE + actUrl },
           },
           breadcrumbs([['Bare Acts', '/acts/'], [act.short, actUrl], [`Section ${sec.number}`, url]]),
+          ...(faq.ld ? [faq.ld] : []),
         ],
       };
       mkdirSync(join(ROOT, 'public', url), { recursive: true });
       writeFileSync(join(ROOT, 'public', url, 'index.html'), page({ title, description, canonical: SITE + url, body, jsonLd,
         image: `${SHARE_CARDS}/acts/${act.id}/${sec.number.toLowerCase()}.jpg` }));
-      urls.push([url, 'yearly', '0.6']);
+      urls.push([url, 'yearly', '0.6', items.length ? SECTION_JUDGMENTS.generated : null]);
     });
 
     // Act contents page, grouped by chapter.
@@ -605,7 +767,7 @@ ${cta({ id: 'bns', short: 'Acts' }, '')}
 
   // Sitemap: the app's public pages, then every act page.
   const fixed = [['/', 'weekly', '1.0'], ['/auth/register', 'monthly', '0.8'], ['/auth/login', 'monthly', '0.5'], ['/help', 'monthly', '0.6'], ['/about', 'yearly', '0.5'], ['/trust', 'monthly', '0.4'], ['/privacy', 'yearly', '0.3'], ['/terms', 'yearly', '0.3']];
-  const xml = [...fixed, ...urls].map(([u, f, p]) => `  <url><loc>${SITE}${u}</loc><changefreq>${f}</changefreq><priority>${p}</priority></url>`).join('\n');
+  const xml = [...fixed, ...urls].map(([u, f, p, mod]) => `  <url><loc>${SITE}${u}</loc>${mod ? `<lastmod>${mod}</lastmod>` : ''}<changefreq>${f}</changefreq><priority>${p}</priority></url>`).join('\n');
   writeFileSync(join(ROOT, 'public/sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${xml}\n</urlset>\n`);
   console.log(`acts pages: ${urls.length}; sitemap urls: ${fixed.length + urls.length}`);
 }
