@@ -78,8 +78,9 @@ async def section_image(act_id: str, section: str) -> Response:
 
 @router.get("/judgments/{judgment_id}.jpg")
 async def judgment_image(judgment_id: uuid.UUID, session: AsyncSession = Depends(get_auth_session)) -> Response:
+    from app.modules.network.official import case_title
     from app.modules.research.models import Judgment
-    from app.modules.research.public_pages import _day, _published, _title
+    from app.modules.research.public_pages import _day, _published
 
     j = await session.scalar(select(Judgment).where(Judgment.id == judgment_id, *_published()))
     if j is None:
@@ -89,7 +90,7 @@ async def judgment_image(judgment_id: uuid.UUID, session: AsyncSession = Depends
     if data is None:
         summary = (j.ai_headnote or {}).get("summary") or ""
         kicker = "Supreme Court of India" + (f" · {_day(j.judgment_date)}" if j.judgment_date else "") + " · AI headnote"
-        data = card(kicker, _title(j), summary)
+        data = card(kicker, case_title(j.cause_title or j.case_name), summary)  # as Daily writes it
         _judgment_cards[key] = data
         while len(_judgment_cards) > _JUDGMENT_CACHE:
             _judgment_cards.popitem(last=False)
