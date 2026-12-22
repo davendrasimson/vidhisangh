@@ -95,9 +95,25 @@ const SHARE_CARDS = `${SITE}/api/v1/share-cards`;
 // Schedules transcribed from the Gazette (content/schedules/<act>.json, 22 Dec 2026): the section parser stops
 // at the first Schedule, so each gets its own page, linked from the Act's contents and the sections that cite it.
 const SCHEDULE_DIR = join(ROOT, 'content/schedules');
-const SCHEDULES = Object.fromEntries((existsSync(SCHEDULE_DIR) ? readdirSync(SCHEDULE_DIR) : [])
-  .filter((f) => f.endsWith('.json')).map((f) => { const sc = JSON.parse(readFileSync(join(SCHEDULE_DIR, f), 'utf8')); return [sc.act, sc]; }));
+// A schedule is either one form in parts (BSA) or a list of numbered forms (BNSS Second Schedule, by scripts/bnss_forms.py).
+const SCHEDULES = {};
+for (const f of (existsSync(SCHEDULE_DIR) ? readdirSync(SCHEDULE_DIR) : []).filter((f) => f.endsWith('.json')).sort()) {
+  const sc = JSON.parse(readFileSync(join(SCHEDULE_DIR, f), 'utf8'));
+  (SCHEDULES[sc.act] ??= []).push(sc);
+}
 const scheduleUrl = (sc) => `/acts/${sc.act}/${sc.id}/`;
+const formUrl = (sc, form) => `${scheduleUrl(sc)}form-${form.number}/`;
+const scheduleCrumb = (sc) => sc.title.split(':')[0].replace(/^The /, '');
+/** "The form: …" / "Forms: …" lines for a section page: the schedules it cites and the forms that cite it. */
+function scheduleLinks(act, n) {
+  const out = [];
+  for (const sc of SCHEDULES[act.id] ?? []) {
+    if (sc.mentioned_in.includes(n)) out.push(`<p class="lede">${sc.forms ? 'The forms' : 'The form'}: <a href="${scheduleUrl(sc)}">${esc(sc.title)}</a> (${esc(sc.ref)}).</p>`);
+    const forms = (sc.forms ?? []).filter((f) => f.sections.includes(n));
+    if (forms.length) out.push(`<p class="lede">${forms.length > 1 ? 'Forms' : 'Form'} under this section (${esc(scheduleCrumb(sc))}): ${forms.map((f) => `<a href="${formUrl(sc, f)}">Form No. ${f.number}, ${esc(f.title)}</a>`).join('; ')}.</p>`);
+  }
+  return out.join('\n');
+}
 
 function page({ title, description, canonical, body, jsonLd, image }) {
   return `<!doctype html>
@@ -263,6 +279,91 @@ function whatChanged(act, sec, links, acts) {
 }
 
 const SCHEDULE_FLAG = { cognizable: 'cognizable', non_cognizable: 'non-cognizable', bailable: 'bailable', non_bailable: 'non-bailable' };
+
+/** A schedule's page: the form in parts (BSA), or the list of forms with one page per form (BNSS Second Schedule). */
+function schedulePages(act, actUrl, sc, urls) {
+  const url = scheduleUrl(sc);
+  const crumb = scheduleCrumb(sc);
+  const cites = (list) => list.map((n) => `<a href="${actUrl}section-${n}/">Section ${esc(n)} ${esc(act.short)}</a>`).join(', ');
+  const source = `<p class="source">Source: <a href="${act.source}" rel="nofollow noopener" target="_blank">official text of the ${esc(act.title)}</a>. ${esc(sc.source.split(', transcribed')[0])}.</p>`;
+  const ld = (name, crumbs, pageUrl) => ({ '@context': 'https://schema.org', '@graph': [
+    { '@type': 'Legislation', name, legislationJurisdiction: 'IN', inLanguage: 'en-IN', url: SITE + pageUrl,
+      isPartOf: { '@type': 'Legislation', name: act.title, url: SITE + actUrl } },
+    breadcrumbs([['Bare Acts', '/acts/'], [act.short, actUrl], ...crumbs]) ] });
+  const write = (pageUrl, opts) => {
+    mkdirSync(join(ROOT, 'public', pageUrl), { recursive: true });
+    writeFileSync(join(ROOT, 'public', pageUrl, 'index.html'), page({ canonical: SITE + pageUrl, image: `${SHARE_CARDS}/acts/${act.id}.jpg`, ...opts }));
+  };
+  const sign = (p) => /^\((Seal|Signature)|^Signature|^Name and Designation/.test(p);
+  const text = (list) => list.map((p) => sign(p) ? `<p class="sign">${esc(p)}</p>` : paragraphs([p])).join('\n');
+  const head = `<nav class="crumbs" aria-label="Breadcrumb"><a href="/acts/" data-i18n>Bare Acts</a> › <a href="${actUrl}">${esc(act.short)}</a> › `;
+
+  if (!sc.forms) {
+    write(url, {
+      title: `${act.short} ${sc.title} (${sc.ref}) | ${act.title}`,
+      description: `${sc.title} of the ${act.title} (${act.short}), ${sc.ref}: ${sc.parts.map((x) => `${x.title}${x.note ? ` (${x.note.toLowerCase()})` : ''}`).join(' and ')}. Full text, free on VidhiSangh.`,
+      body: `<main>
+${head}<span>${esc(crumb)}</span></nav>
+<p class="eyebrow">${esc(act.title)}</p>
+<h1>${esc(sc.title)}</h1>
+<p class="lede">${esc(sc.ref)}: ${cites(sc.mentioned_in)}.</p>
+${sc.parts.map((part) => `<section class="text"><h2>${esc(part.title)}</h2>${part.note ? `<p class="note">(${esc(part.note)})</p>` : ''}
+${paragraphs(part.paragraphs)}</section>`).join('\n')}
+<p class="actions">${whatsappShare(`${act.short}: ${sc.title}`, url)}</p>
+${source}
+</main>`,
+      jsonLd: ld(`${act.title} — ${sc.title}`, [[crumb, url]], url),
+    });
+    urls.push([url, 'yearly', '0.5']);
+    return;
+  }
+
+  write(url, {
+    title: `${act.short} ${sc.title}: all ${sc.forms.length} forms (${sc.ref}) | ${act.title}`,
+    description: `All ${sc.forms.length} forms of the ${sc.title.split(':')[0].replace(/^The /, '')} to the ${act.title} (${act.short}): summons, warrants, bonds, proclamations, charges and more, each with the section it is used under. Full text, free on VidhiSangh.`,
+    body: `<main>
+${head}<span>${esc(crumb)}</span></nav>
+<p class="eyebrow">${esc(act.title)}</p>
+<h1>${esc(sc.title)}</h1>
+<p class="lede">${esc(sc.ref)}: ${cites(sc.mentioned_in)}. The forms may be used with such variations as the circumstances of each case require.</p>
+<section class="toc"><h2>${sc.forms.length} forms</h2><ol>${sc.forms.map((f) => `<li><a href="${formUrl(sc, f)}"><b>${f.number}.</b> ${esc(f.title)} <span class="small">(${esc(f.ref)})</span></a></li>`).join('')}</ol></section>
+<p class="actions">${whatsappShare(`${act.short}: ${sc.title}`, url)}</p>
+${source}
+</main>`,
+    jsonLd: ld(`${act.title} — ${sc.title}`, [[crumb, url]], url),
+  });
+  urls.push([url, 'yearly', '0.5']);
+
+  sc.forms.forEach((f, k) => {
+    const fUrl = formUrl(sc, f);
+    const prev = sc.forms[k - 1];
+    const next = sc.forms[k + 1];
+    const name = `Form No. ${f.number}: ${f.title}`;
+    const plain = (p) => p.replace(/\.{3,}/g, '…').replace(/\s+/g, ' ');
+    const opening = f.paragraphs.map(plain).find((p) => p.replace(/…/g, '').length > 80) ?? '';
+    const gist = opening.length > 150 ? `${opening.slice(0, 150).replace(/\s\S*$/, '')}…` : opening;
+    const used = f.ref.replace(/^See s/, 'S');
+    write(fUrl, {
+      title: `${act.short} ${name} (${used}) | ${act.title}`,
+      description: `${name}, ${crumb} to the ${act.title} (${act.short}), used under ${used}. ${gist} Full text, free on VidhiSangh.`,
+      body: `<main>
+${head}<a href="${url}">${esc(crumb)}</a> › <span>Form No. ${f.number}</span></nav>
+<p class="eyebrow">${esc(act.title)} · ${esc(crumb)}</p>
+<h1>${esc(name)}</h1>
+<p class="lede">Used under ${cites(f.sections)}${f.ref.includes('(') ? ` (${esc(f.ref)})` : ''}.</p>
+<article class="text form">
+${text(f.paragraphs)}
+</article>
+<p class="small">The dotted lines are the blanks of the printed form. Forms in the ${esc(crumb)} may be used with such variations as the circumstances of each case require (Section 522 ${esc(act.short)}).</p>
+<p class="actions">${whatsappShare(`${act.short} ${name}:`, fUrl)}</p>
+<nav class="pager">${prev ? `<a href="${formUrl(sc, prev)}">← Form No. ${prev.number}</a>` : '<span></span>'}${next ? `<a class="next" href="${formUrl(sc, next)}">Form No. ${next.number} →</a>` : ''}</nav>
+${source}
+</main>`,
+      jsonLd: ld(`${act.title} — ${crumb}, ${name}`, [[crumb, url], [`Form No. ${f.number}`, fUrl]], fUrl),
+    });
+    urls.push([fUrl, 'yearly', '0.5']);
+  });
+}
 
 /** BNS offences: the BNSS First Schedule rows for the section, and compoundability (s. 359 BNSS). */
 // Where the official Schedule itself departs from the section (checked against the Gazette, 22 Dec 2026).
@@ -670,7 +771,7 @@ ${chapterNo ? `<p class="chapter">${esc(chapterNo.replace('CHAPTER', 'Chapter').
 <article class="text">
 ${paragraphs(sec.paragraphs)}
 </article>
-${SCHEDULES[act.id]?.mentioned_in.includes(sec.number) ? `<p class="lede">The form: <a href="${scheduleUrl(SCHEDULES[act.id])}">${esc(SCHEDULES[act.id].title)}</a> (${esc(SCHEDULES[act.id].ref)}).</p>` : ''}
+${scheduleLinks(act, sec.number)}
 ${oldLawSection(act, sec, links)}
 ${nowSection(act, sec, now)}
 ${changed.html}
@@ -716,7 +817,7 @@ ${sectionActions(act, sec.number)}
 ${repealed}
 ${cta(act, '')}
 ${chapters.map((c) => `<section class="toc"><h2>${esc((c.name || 'Sections').replace('CHAPTER', 'Chapter').replace('PART', 'Part'))}</h2><ol>${c.sections.map((s) => `<li><a href="${actUrl}section-${s.number.toLowerCase()}/"><b>${esc(s.number)}.</b> ${esc(s.heading || 'Section ' + s.number)}</a></li>`).join('')}</ol></section>`).join('\n')}
-${SCHEDULES[act.id] ? `<section class="toc"><h2>Schedule</h2><ol><li><a href="${scheduleUrl(SCHEDULES[act.id])}">${esc(SCHEDULES[act.id].title)}</a></li></ol></section>` : ''}
+${SCHEDULES[act.id] ? `<section class="toc"><h2>${SCHEDULES[act.id].length > 1 ? 'Schedules' : 'Schedule'}</h2><ol>${SCHEDULES[act.id].map((sc) => `<li><a href="${scheduleUrl(sc)}">${esc(sc.title)}${sc.forms ? ` (${sc.forms.length} forms)` : ''}</a></li>`).join('')}</ol></section>` : ''}
 <p class="source">Source: <a href="${act.source}" rel="nofollow noopener" target="_blank">official text</a>.</p>
 </main>`;
     const jsonLd = {
@@ -726,32 +827,7 @@ ${SCHEDULES[act.id] ? `<section class="toc"><h2>Schedule</h2><ol><li><a href="${
         breadcrumbs([['Bare Acts', '/acts/'], [act.short, actUrl]]),
       ],
     };
-    const sc = SCHEDULES[act.id];
-    if (sc) {
-      const url = scheduleUrl(sc);
-      const scBody = `<main>
-<nav class="crumbs" aria-label="Breadcrumb"><a href="/acts/" data-i18n>Bare Acts</a> › <a href="${actUrl}">${esc(act.short)}</a> › <span>Schedule</span></nav>
-<p class="eyebrow">${esc(act.title)}</p>
-<h1>${esc(sc.title)}</h1>
-<p class="lede">${esc(sc.ref)}: ${sc.mentioned_in.map((n) => `<a href="${actUrl}section-${n}/">Section ${esc(n)} ${esc(act.short)}</a>`).join(', ')}.</p>
-${sc.parts.map((part) => `<section class="text"><h2>${esc(part.title)}</h2>${part.note ? `<p class="note">(${esc(part.note)})</p>` : ''}
-${paragraphs(part.paragraphs)}</section>`).join('\n')}
-<p class="actions">${whatsappShare(`${act.short}: ${sc.title}`, url)}</p>
-<p class="source">Source: <a href="${act.source}" rel="nofollow noopener" target="_blank">official text of the ${esc(act.title)}</a>. ${esc(sc.source.split(', transcribed')[0])}.</p>
-</main>`;
-      mkdirSync(join(ROOT, 'public', url), { recursive: true });
-      writeFileSync(join(ROOT, 'public', url, 'index.html'), page({
-        title: `${act.short} ${sc.title} (${sc.ref}) | ${act.title}`,
-        description: `${sc.title} of the ${act.title} (${act.short}), ${sc.ref}: ${sc.parts.map((x) => `${x.title}${x.note ? ` (${x.note.toLowerCase()})` : ''}`).join(' and ')}. Full text, free on VidhiSangh.`,
-        canonical: SITE + url, body: scBody,
-        jsonLd: { '@context': 'https://schema.org', '@graph': [
-          { '@type': 'Legislation', name: `${act.title} — ${sc.title}`, legislationJurisdiction: 'IN', inLanguage: 'en-IN', url: SITE + url,
-            isPartOf: { '@type': 'Legislation', name: act.title, url: SITE + actUrl } },
-          breadcrumbs([['Bare Acts', '/acts/'], [act.short, actUrl], ['Schedule', url]]) ] },
-        image: `${SHARE_CARDS}/acts/${act.id}.jpg`,
-      }));
-      urls.push([url, 'yearly', '0.5']);
-    }
+    for (const sc of SCHEDULES[act.id] ?? []) schedulePages(act, actUrl, sc, urls);
     mkdirSync(join(OUT, act.id), { recursive: true });
     writeFileSync(join(OUT, act.id, 'index.html'), page({
       title: `${act.title} (${act.short}) — all ${act.sections.length} sections | VidhiSangh`,

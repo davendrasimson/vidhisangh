@@ -207,6 +207,19 @@ test('bare-act text: margins, headings and Schedules read as in the Gazette', ()
   assert.match(schedule, /<h2>Part B<\/h2>[^]*To be filled by the Expert/);
   assert.match(read('public/acts/bsa/section-63/index.html'), /href="\/acts\/bsa\/schedule\/"/);
   assert.match(read('public/sitemap.xml'), /\/acts\/bsa\/schedule\//);
+  // The BNSS Second Schedule: a contents page and a page per form, each linked from the section it is used under.
+  const forms = JSON.parse(read('content/schedules/bnss.json')).forms;
+  assert.deepEqual(forms.map((f) => f.number), Array.from({ length: 58 }, (_, i) => i + 1));
+  assert.equal(forms[1].title, 'Summons to an accused person');
+  assert.deepEqual(forms[5].sections, ['84', '90', '93']);
+  assert.match(read('public/acts/bnss/second-schedule/index.html'), /href="\/acts\/bnss\/second-schedule\/form-58\/"/);
+  const form2 = read('public/acts/bnss/second-schedule/form-2/index.html');
+  assert.match(form2, /<h1>Form No\. 2: Summons to an accused person<\/h1>/);
+  assert.match(form2, /WHEREAS your attendance is necessary to answer to a charge of/);
+  assert.doesNotMatch(form2, /THE GAZETTE OF INDIA|EXTRAORDINARY/);
+  assert.match(read('public/acts/bnss/section-63/index.html'), /href="\/acts\/bnss\/second-schedule\/form-34\/">Form No\. 34, Summons to witness/);
+  assert.match(read('public/acts/bnss/index.html'), /The Second Schedule: Forms \(58 forms\)/);
+  assert.match(read('public/sitemap.xml'), /\/acts\/bnss\/second-schedule\/form-33\//);
   // The Gazette's First Schedule has no first-conviction row for theft; the page says so.
   assert.match(read('public/acts/bns/section-303/index.html'), /it has no row for a first conviction/);
 });
