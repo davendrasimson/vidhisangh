@@ -28,3 +28,21 @@ export function readFlag(key: string): boolean {
 export function writeFlag(key: string): void {
   try { localStorage.setItem(key, '1'); } catch { /* private mode: the card returns next visit */ }
 }
+
+/**
+ * The one-time "Help colleagues find you" step (22 Dec 2026): of 62 members who signed up in 30 days,
+ * 1 had a photo and courts. Shown once per member on this device, right after sign-up (and once to
+ * existing members still missing either), until saved or skipped.
+ */
+export const PROFILE_SETUP_KEY = (userId: string): string => `vs-profile-setup-done:${userId}`;
+
+export function needsProfileSetup(s: { photo: boolean; courts: number; superuser: boolean; canEdit: boolean; done: boolean }): boolean {
+  return !s.superuser && s.canEdit && !s.done && (!s.photo || s.courts === 0);
+}
+
+/** Adds a court typed by the member: spaces tidied, at most 120 characters, no duplicate (any case), at most 50. */
+export function addCourt(courts: readonly string[], typed: string): string[] {
+  const name = typed.replace(/\s+/g, ' ').trim().slice(0, 120);
+  if (!name || courts.length >= 50 || courts.some((c) => c.toLowerCase() === name.toLowerCase())) return [...courts];
+  return [...courts, name];
+}

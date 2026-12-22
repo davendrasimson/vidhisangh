@@ -20,3 +20,24 @@ test('photo without courts is not done; connections count towards the goal', () 
   assert.equal(steps[1].done, false);
   assert.match(steps[1].hint, /1 of 3 so far; 2 more/);
 });
+
+const { needsProfileSetup, addCourt, PROFILE_SETUP_KEY } = await import('../src/app/core/home/first-week.ts');
+
+test('the setup step shows until the member has a photo and a court, or has saved or skipped it', () => {
+  const base = { photo: false, courts: 0, superuser: false, canEdit: true, done: false };
+  assert.equal(needsProfileSetup(base), true);
+  assert.equal(needsProfileSetup({ ...base, photo: true }), true);
+  assert.equal(needsProfileSetup({ ...base, courts: 1 }), true);
+  assert.equal(needsProfileSetup({ ...base, photo: true, courts: 1 }), false);
+  assert.equal(needsProfileSetup({ ...base, done: true }), false);
+  assert.equal(needsProfileSetup({ ...base, superuser: true }), false);
+  assert.equal(needsProfileSetup({ ...base, canEdit: false }), false);
+  assert.equal(PROFILE_SETUP_KEY('u1'), 'vs-profile-setup-done:u1');
+});
+
+test('a typed court is tidied and never added twice', () => {
+  assert.deepEqual(addCourt([], '  Allahabad   High Court '), ['Allahabad High Court']);
+  assert.deepEqual(addCourt(['Allahabad High Court'], 'allahabad high court'), ['Allahabad High Court']);
+  assert.deepEqual(addCourt(['High Court'], '   '), ['High Court']);
+  assert.equal(addCourt([], 'x'.repeat(200))[0].length, 120);
+});

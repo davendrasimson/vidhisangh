@@ -18,6 +18,7 @@ import { RealtimeService } from '@core/services/realtime.service';
 import { NotificationsBellComponent } from './notifications-bell.component';
 import { TermsUpdatePromptComponent } from './terms-update-prompt.component';
 import { ConfirmAccountBannerComponent } from './confirm-account-banner.component';
+import { ProfileSetupComponent } from './profile-setup.component';
 import { SupportDialogComponent } from './support-dialog.component';
 import { SampleDataService } from '@core/services/sample-data.service';
 import { NotificationService } from '@core/services/notification.service';
@@ -58,6 +59,7 @@ interface NavGroup {
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
     ConfirmAccountBannerComponent,
+    ProfileSetupComponent,
     RouterOutlet, RouterLink, RouterLinkActive,
     MatSidenavModule, MatToolbarModule, MatListModule, MatIconModule,
     MatButtonModule, MatMenuModule, MatTooltipModule, NotificationsBellComponent, LanguageToggleComponent,
