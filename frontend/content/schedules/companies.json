@@ -1,0 +1,3810 @@
+{
+ "act": "companies",
+ "edition": "These are the Schedules as printed in the Gazette of 30 August 2013. Several have since been amended or substituted (Schedule VII from 2014, Schedule III into Divisions I–III, Schedule V, among others); check the current text on India Code before relying on them.",
+ "source": "Gazette of India, Extraordinary, Part II, Section 1, 30 August 2013 (Act 18 of 2013), transcribed from public/bare-acts/companies.pdf by scripts/companies_schedules.py.",
+ "schedules": [
+  {
+   "id": "schedule-i",
+   "number": "I",
+   "title": "Schedule I: Forms of memorandum and articles of association",
+   "ref": "See sections 4 and 5",
+   "mentioned_in": [
+    "4",
+    "5"
+   ],
+   "blocks": [
+    {
+     "p": "TABLE -A MEMORANDUM OF ASSOCIATION OF A COMPANY LIMITED BY SHARES",
+     "h": true
+    },
+    {
+     "p": "1st    The name of the company is ‘‘..................................Limited / Private Limited’’."
+    },
+    {
+     "p": "2nd The registered office of the company will be situated in the State of..................................."
+    },
+    {
+     "p": "3rd    (a) The objects to be pursued by the company on its incorporation are:—"
+    },
+    {
+     "p": "(b) Matters which are necessary for furtherance of the objects specified in clause 3(a)"
+    },
+    {
+     "p": "are:—"
+    },
+    {
+     "p": "4th    The liability of the member(s) is limited and this liability is limited to the amount unpaid, if any, on the shares held by them."
+    },
+    {
+     "p": "5th    The share capital of the company is..................................rupees, divided into..................................shares of..................................rupees each."
+    },
+    {
+     "p": "6th    We, the several persons, whose names and addresses are subscribed, are desirous of being formed into a company in pursuance of this memorandum of association, and we respectively agree to take the number of shares in the capital of the company set against our respective names:—"
+    },
+    {
+     "table": " Names, addresses,             No. of shares taken            Signature of    Signature, names,\n descriptions and              by each subscriber             subscriber      addresses, descriptions\n occupations of                                                               and occupations of\n subscribers                                                                  witnesses\n\n A.B. of........Merchant       ..............                                 Signed before me:\n                                                                              Signature......................\n C.D. of........Merchant       ..............                                 Signed before me:\n                                                                              Signature......................\n E.F. of........Merchant       ..............                                 Signed before me:\n                                                                              Signature......................\n G.H. of........Merchant       ..............                                 Signed before me:\n                                                                              Signature......................\n I.J. of........Merchant       ..............                                 Signed before me:\n                                                                              Signature......................\n K.L. of........Merchant       ..............                                 Signed before me:\n                                                                              Signature......................\n M.N. of........Merchant       ..............                                 Signed before me:\n                                                                              Signature......................\n Total shares taken:\n\n7th    I, whose name and address is given below, am desirous of forming a company in\n       pursuance of this memorandum of association and agree to take all the shares in the\n       capital of the company (Applicable in case of one person company):—\n Name, address, description                       Signature of subscriber                      Signature, name, address,\n and occupation of subscriber                                                                  description and occupation\n                                                                                               of witness\n\n A.B. ........Merchant                                                                          Signed before me:"
+    },
+    {
+     "p": "Signature......................"
+    },
+    {
+     "p": "8th    Shri/Smt.................., son/daughter of ......................., resident of............ aged............ years shall be the nominee in the event of death of the sole member (Applicable in case of one person company)"
+    },
+    {
+     "p": "Dated........................................ the day of .........................."
+    },
+    {
+     "p": "TABLE -B MEMORANDUM OF ASSOCIATION OF A COMPANY LIMITED BY GUARANTEE AND NOT HAVING A SHARE CAPITAL",
+     "h": true
+    },
+    {
+     "p": "1st    The name of the company is ‘‘..................................Limited/Private Limited’’."
+    },
+    {
+     "p": "2nd The registered office of the company will be situated in the State of.................................."
+    },
+    {
+     "p": "3rd    (a) The objects to be pursued by the company on its incorporation are:—"
+    },
+    {
+     "p": "(b) Matters which are necessary for furtherance of the objects specified in clause 3(a)"
+    },
+    {
+     "p": "are:—"
+    },
+    {
+     "p": "4th    The liability of the member(s) is limited."
+    },
+    {
+     "p": "5th    Every member of the company undertakes to contribute:"
+    },
+    {
+     "p": "(i) to the assets of the company in the event of its being wound up while he is a member, or within one year after he ceases to be a member, for payment of the debts and liabilities of the company or of such debts and liabilities as may have been contracted before he ceases to be a member; and"
+    },
+    {
+     "p": "(ii) to the costs, charges and expenses of winding up (and for the adjustment of the rights of the contributories among themselves), such amount as may be required, not exceeding..................................rupees."
+    },
+    {
+     "p": "6th    We, the several persons, whose names and addresses are subscribed, are desirous of being formed into a company in pursuance of this memorandum of association."
+    },
+    {
+     "table": " Names, addresses, descriptions                            Signature of                      Signature, names, addresses,\n and occupations of                                        subscriber                        descriptions and occupations\n subscribers                                                                                 of witnesses\n\n A.B. of................Merchant                                                             Signed before me:\n                                                                                             Signature......................\n C.D. of................Merchant                                                             Signed before me:\n                                                                                             Signature......................\n E.F. of................Merchant                                                             Signed before me:\n                                                                                             Signature......................\n G.H. of................Merchant                                                             Signed before me:\n                                                                                             Signature......................\n I.J. of................Merchant                                                             Signed before me:\n                                                                                             Signature......................\n K.L. of................Merchant                                                             Signed before me:\n                                                                                             Signature......................\n M.N. of................Merchant                                                             Signed before me:\n                                                                                             Signature......................\n7th    I, whose name and address is given below, am desirous of forming a company in\n       pursuance of this memorandum of association (Applicable in case of one person\n       company):—\n Name, address, description                      Signature of subscriber             Signature, name, address,\n and occupation of subscriber                                                        description and occupation\n                                                                                     of witness\n\n A.B. ........Merchant                                                               Signed before me:"
+    },
+    {
+     "p": "Signature......................"
+    },
+    {
+     "p": "8th    Shri/Smt............., son/daugther of .................., resident of............ aged............ years shall be the nominee in the event of death of the sole member (Applicable in case of one person company)"
+    },
+    {
+     "p": "Dated............................ the day of .............................."
+    },
+    {
+     "p": "TABLE -C",
+     "h": true
+    },
+    {
+     "p": "MEMORANDUM OF ASSOCIATION OF A COMPANY LIMITED BY GUARANTEE AND HAVING A SHARE CAPITAL",
+     "h": true
+    },
+    {
+     "p": "1st    The name of the company is ‘‘..................................Limited/Private Limited’’."
+    },
+    {
+     "p": "2nd The registered office of the company will be situated in the State of.................................."
+    },
+    {
+     "p": "3rd    (a) The objects to be pursued by the company on its incorporation are:—"
+    },
+    {
+     "p": "(b) Matters which are necessary for furtherance of the objects specified in clause 3(a)"
+    },
+    {
+     "p": "are:—"
+    },
+    {
+     "p": "4th    The liability of the member(s) is limited."
+    },
+    {
+     "p": "5th    Every member of the company undertakes to contribute:"
+    },
+    {
+     "p": "(i) to the assets of the company in the event of its being wound up while he is a member, or within one year after he ceases to be a member, for payment of the debts and liabilities of the company or of such debts and liabilities as may have been contracted before he ceases to be a member; and"
+    },
+    {
+     "p": "(ii) to the costs, charges and expenses of winding up (and for the adjustment of the rights of the contributories among themselves),"
+    },
+    {
+     "p": "such amount as may be required, not exceeding..................................rupees."
+    },
+    {
+     "p": "6th    The share capital of the company is..................................rupees, divided into..................................shares of..................................rupees each"
+    },
+    {
+     "p": "7th    We, the several persons, whose names, addresses are subscribed, are desirous of being formed into a company in pursuance of this memorandum of association and we respectively agree to take the number of shares in the capital of the company set against our respective names:—"
+    },
+    {
+     "table": " Names, addresses,                   No. of shares taken              Signature of      Signature, names,\n descriptions and                    by each subscriber               subscriber        addresses, descriptions\n occupations of                                                                         and occupations of\n subscribers                                                                            witnesses\n\n A.B. of........Merchant             ..............                                     Signed before me:\n                                                                                        Signature......................\n C.D. of........Merchant             ..............                                     Signed before me:\n                                                                                        Signature......................\n E.F. of........Merchant             ..............                                     Signed before me:\n                                                                                        Signature......................\n G.H. of........Merchant             ..............                                     Signed before me:\n                                                                                        Signature......................\n I.J. of........Merchant             ..............                                     Signed before me:\n                                                                                        Signature......................\n K.L. of........Merchant             ..............                                     Signed before me:\n                                                                                        Signature......................\n M.N. of........Merchant             ..............                                     Signed before me:\n                                                                                        Signature......................\n8th    I, whose name and address is given below, am desirous of forming a company in\n       pursuance of this memorandum of association and agree to take all the shares in the\n       capital of the company (Applicable in case of one person company):—\n Name, address, description                           Signature of subscriber        Signature, name, address,\n and occupation of subscriber                                                        description and occupation\n                                                                                     of witness\n\n A.B. of........Merchant                                                             Signed before me:"
+    },
+    {
+     "p": "Signature......................"
+    },
+    {
+     "p": "9th    Shri/Smt.............., son/daughter of .................., resident of............ aged............ years shall be the nominee in the event of death of the sole member (Applicable in case of one person company)"
+    },
+    {
+     "p": "Dated............................ the day of..........................."
+    },
+    {
+     "p": "TABLE -D MEMORANDUM OF ASSOCIATION OF AN UNLIMITED COMPANY AND NOT HAVING SHARE CAPITAL",
+     "h": true
+    },
+    {
+     "p": "1st    The name of the company is ‘‘..................................Company’’."
+    },
+    {
+     "p": "2nd The registered office of the company will be situated in the State of.................................."
+    },
+    {
+     "p": "3rd    (a) The objects to be pursued by the company on its incorporation are:—"
+    },
+    {
+     "p": "(b) Matters which are necessary for furtherance of the objects specified in clause 3(a)"
+    },
+    {
+     "p": "are:—"
+    },
+    {
+     "p": "4th    The liability of the member(s) is unlimited."
+    },
+    {
+     "p": "5th    We, the several persons, whose names and addresses are subscribed are desirous of being formed into a company in pursuance of this memorandum of association."
+    },
+    {
+     "table": "  Names, addresses, descriptions Signature of subscriber                          Signature, names, addresses,\n  and occupations of                                                              descriptions and occupations\n  subscribers                                                                     of witnesses\n  A.B. of........Merchant                                                          Signed before me:\n                                                                                   Signature......................\n  C.D. of........Merchant                                                          Signed before me:\n                                                                                   Signature......................\n  E.F. of........Merchant                                                          Signed before me:\n                                                                                   Signature......................\n  G.H. of........Merchant                                                          Signed before me:\n                                                                                   Signature......................\n  I.J. of........Merchant                                                          Signed before me:\n                                                                                   Signature......................\n  K.L. of........Merchant                                                          Signed before me:\n                                                                                   Signature......................\n  M.N. of........Merchant                                                          Signed before me:\n                                                                                   Signature......................\n\n6th     I, whose name and address is given below, am desirous of forming a company in\n        pursuance of this memorandum of association (Applicable in case of one person\n        company):—\n  Name, address, description                     Signature of subscriber          Signature, name, address,\n  and occupation of                                                               description and occupation\n  subscriber                                                                      of witness\n  A.B. .......Merchant                                                             Signed before me:"
+    },
+    {
+     "p": "Signature....................."
+    },
+    {
+     "p": "7th     Shri/Smt.........., son/daughter of ....................., resident of............ aged............ years shall be the nominee in the event of death of the sole member (Applicable in case of one person company)"
+    },
+    {
+     "p": "Dated...................... the day of...................."
+    },
+    {
+     "p": "TABLE -E MEMORANDUM OF ASSOCIATION OF AN UNLIMITED COMPANY AND HAVING SHARE CAPITAL",
+     "h": true
+    },
+    {
+     "p": "1st     The name of the company is ‘‘..................................Company’’."
+    },
+    {
+     "p": "2nd The registered office of the company will be situated in the State of..................................."
+    },
+    {
+     "p": "3rd     (a) The objects to be pursued by the company on its incorporation are:—"
+    },
+    {
+     "p": "(b) Matters which are necessary for furtherance of the objects specified in clause 3(a)"
+    },
+    {
+     "p": "are:—"
+    },
+    {
+     "p": "4th     The liability of the member(s) is unlimited."
+    },
+    {
+     "p": "5th     The share capital of the company is..................................rupees, divided into..................................shares of..................................rupees each."
+    },
+    {
+     "p": "6th     We, the several persons, whose names, and addresses are subscribed, are desirous of being formed into a company in pursuance of this memorandum of association and we respectively agree to take the number of shares in the capital of the company set against our respective names:—"
+    },
+    {
+     "table": "  Names, addresses,                        No. of shares                  Signature of Signature, names, addresses,\n  descriptions and                         taken by each                  subscriber descriptions and\n  occupations of                           subscriber                                  occupations of witnesses\n  subscribers\n  A.B. of........Merchant                   ..............                              Signed before me:\n                                                                                        Signature......................\n  C.D. of........Merchant                   ..............                              Signed before me:\n                                                                                        Signature......................\n  E.F. of........Merchant                   ..............                              Signed before me:\n                                                                                        Signature......................\n  G.H. of........Merchant                   ..............                              Signed before me:\n                                                                                        Signature......................\n  I.J. of........Merchant                   ..............                              Signed before me:\n                                                                                        Signature......................\n  K.L. of........Merchant                   ..............                              Signed before me:\n                                                                                        Signature......................\n  M.N. of........Merchant                   ..............                              Signed before me:\n                                                                                        Signature......................\n7th      I, whose name and address is given below, am desirous of forming a company in\n         pursuance of this memorandum of association and agree to take all the shares in the\n         capital of the company (Applicable in case of one person company):—\n  Name, address, description                         Signature of subscriber          Signature, name, address,\n  and occupation of                                                                   description and occupation\n  subscriber                                                                          of witness\n  A.B. ........Merchant                                                                Signed before me:"
+    },
+    {
+     "p": "Signature....................."
+    },
+    {
+     "p": "8th      Shri/Smt..........., son/daughter of ...................., resident of............ aged............ years shall be the nominee in the event of death of the sole member (Applicable in case of one person company)"
+    },
+    {
+     "p": "Dated.............................. the day of ............................."
+    },
+    {
+     "p": "TABLE -F",
+     "h": true
+    },
+    {
+     "p": "ARTICLES OF ASSOCIATION OF A COMPANY LIMITED BY SHARES",
+     "h": true
+    },
+    {
+     "p": "Interpretation"
+    },
+    {
+     "p": "I. (1) In these regulations—"
+    },
+    {
+     "p": "(a) “the Act” means the Companies Act, 2013,"
+    },
+    {
+     "p": "(b) “the seal” means the common seal of the company."
+    },
+    {
+     "p": "(2) Unless the context otherwise requires, words or expressions contained in these regulations shall bear the same meaning as in the Act or any statutory modification thereof in force at the date at which these regulations become binding on the company. Share capital and variation of rights"
+    },
+    {
+     "p": "II. 1. Subject to the provisions of the Act and these Articles, the shares in the capital of the company shall be under the control of the Directors who may issue, allot or otherwise dispose of the same or any of them to such persons, in such proportion and on such terms and conditions and either at a premium or at par and at such time as they may from time to time think fit."
+    },
+    {
+     "p": "2. (i) Every person whose name is entered as a member in the register of members shall be entitled to receive within two months after incorporation, in case of subscribers to the memorandum or after allotment or within one month after the application for the registration of transfer or transmission or within such other period as the conditions of issue shall be provided,—"
+    },
+    {
+     "p": "(a) one certificate for all his shares without payment of any charges; or"
+    },
+    {
+     "p": "(b) several certificates, each for one or more of his shares, upon payment of twenty rupees for each certificate after the first."
+    },
+    {
+     "p": "(ii) Every certificate shall be under the seal and shall specify the shares to which it relates and the amount paid-up thereon."
+    },
+    {
+     "p": "(iii) In respect of any share or shares held jointly by several persons, the company shall not be bound to issue more than one certificate, and delivery of a certificate for a share to one of several joint holders shall be sufficient delivery to all such holders."
+    },
+    {
+     "p": "3. (i) If any share certificate be worn out, defaced, mutilated or torn or if there be no further space on the back for endorsement of transfer, then upon production and surrender thereof to the company, a new certificate may be issued in lieu thereof, and if any certificate is lost or destroyed then upon proof thereof to the satisfaction of the company and on execution of such indemnity as the company deem adequate, a new certificate in lieu thereof shall be given. Every certificate under this Article shall be issued on payment of twenty rupees for each certificate."
+    },
+    {
+     "p": "(ii) The provisions of Articles (2) and (3) shall mutatis mutandis apply to debentures of the company."
+    },
+    {
+     "p": "4. Except as required by law, no person shall be recognised by the company as holding any share upon any trust, and the company shall not be bound by, or be compelled in any way to recognise (even when having notice thereof) any equitable, contingent, future or partial interest in any share, or any interest in any fractional part of a share, or (except only as by these regulations or by law otherwise provided) any other rights in respect of any share except an absolute right to the entirety thereof in the registered holder."
+    },
+    {
+     "p": "5. (i) The company may exercise the powers of paying commissions conferred by sub-section (6) of section 40, provided that the rate per cent. or the amount of the commission paid or agreed to be paid shall be disclosed in the manner required by that section and rules made thereunder."
+    },
+    {
+     "p": "(ii) The rate or amount of the commission shall not exceed the rate or amount prescribed in rules made under sub-section (6) of section 40."
+    },
+    {
+     "p": "(iii) The commission may be satisfied by the payment of cash or the allotment of fully or partly paid shares or partly in the one way and partly in the other."
+    },
+    {
+     "p": "6. (i) If at any time the share capital is divided into different classes of shares, the rights attached to any class (unless otherwise provided by the terms of issue of the shares of that class) may, subject to the provisions of section 48, and whether or not the company is being wound up, be varied with the consent in writing of the holders of three-fourths of the issued shares of that class, or with the sanction of a special resolution passed at a separate meeting of the holders of the shares of that class."
+    },
+    {
+     "p": "(ii) To every such separate meeting, the provisions of these regulations relating to general meetings shall mutatis mutandis apply, but so that the necessary quorum shall be at least two persons holding at least one-third of the issued shares of the class in question."
+    },
+    {
+     "p": "7. The rights conferred upon the holders of the shares of any class issued with preferred or other rights shall not, unless otherwise expressly provided by the terms of issue of the shares of that class, be deemed to be varied by the creation or issue of further shares ranking pari passu therewith."
+    },
+    {
+     "p": "8. Subject to the provisions of section 55, any preference shares may, with the sanction of an ordinary resolution, be issued on the terms that they are to be redeemed on such terms and in such manner as the company before the issue of the shares may, by special resolution, determine."
+    },
+    {
+     "p": "Lien"
+    },
+    {
+     "p": "9. (i) The company shall have a first and paramount lien—"
+    },
+    {
+     "p": "(a) on every share (not being a fully paid share), for all monies (whether presently payable or not) called, or payable at a fixed time, in respect of that share; and"
+    },
+    {
+     "p": "(b) on all shares (not being fully paid shares) standing registered in the name of a single person, for all monies presently payable by him or his estate to the company:"
+    },
+    {
+     "p": "Provided that the Board of directors may at any time declare any share to be wholly or in part exempt from the provisions of this clause."
+    },
+    {
+     "p": "(ii) The company’s lien, if any, on a share shall extend to all dividends payable and bonuses declared from time to time in respect of such shares."
+    },
+    {
+     "p": "10. The company may sell, in such manner as the Board thinks fit, any shares on which the company has a lien:"
+    },
+    {
+     "p": "Provided that no sale shall be made—"
+    },
+    {
+     "p": "(a) unless a sum in respect of which the lien exists is presently payable; or"
+    },
+    {
+     "p": "(b) until the expiration of fourteen days after a notice in writing stating and demanding payment of such part of the amount in respect of which the lien exists as is presently payable, has been given to the registered holder for the time being of the share or the person entitled thereto by reason of his death or insolvency."
+    },
+    {
+     "p": "11. (i) To give effect to any such sale, the Board may authorise some person to transfer the shares sold to the purchaser thereof."
+    },
+    {
+     "p": "(ii) The purchaser shall be registered as the holder of the shares comprised in any such transfer."
+    },
+    {
+     "p": "(iii) The purchaser shall not be bound to see to the application of the purchase money, nor shall his title to the shares be affected by any irregularity or invalidity in the proceedings in reference to the sale."
+    },
+    {
+     "p": "12. (i) The proceeds of the sale shall be received by the company and applied in payment of such part of the amount in respect of which the lien exists as is presently payable."
+    },
+    {
+     "p": "(ii) The residue, if any, shall, subject to a like lien for sums not presently payable as existed upon the shares before the sale, be paid to the person entitled to the shares at the date of the sale."
+    },
+    {
+     "p": "Calls on shares"
+    },
+    {
+     "p": "13. (i) The Board may, from time to time, make calls upon the members in respect of any monies unpaid on their shares (whether on account of the nominal value of the shares or by way of premium) and not by the conditions of allotment thereof made payable at fixed times:"
+    },
+    {
+     "p": "Provided that no call shall exceed one-fourth of the nominal value of the share or be payable at less than one month from the date fixed for the payment of the last preceding call."
+    },
+    {
+     "p": "(ii) Each member shall, subject to receiving at least fourteen days’ notice specifying the time or times and place of payment, pay to the company, at the time or times and place so specified, the amount called on his shares."
+    },
+    {
+     "p": "(iii) A call may be revoked or postponed at the discretion of the Board."
+    },
+    {
+     "p": "14. A call shall be deemed to have been made at the time when the resolution of the Board authorising the call was passed and may be required to be paid by instalments."
+    },
+    {
+     "p": "15. The joint holders of a share shall be jointly and severally liable to pay all calls in respect thereof."
+    },
+    {
+     "p": "16. (i) If a sum called in respect of a share is not paid before or on the day appointed for payment thereof, the person from whom the sum is due shall pay interest thereon from the day appointed for payment thereof to the time of actual payment at ten per cent. per annum or at such lower rate, if any, as the Board may determine."
+    },
+    {
+     "p": "(ii) The Board shall be at liberty to waive payment of any such interest wholly or in part."
+    },
+    {
+     "p": "17. (i) Any sum which by the terms of issue of a share becomes payable on allotment or at any fixed date, whether on account of the nominal value of the share or by way of premium, shall, for the purposes of these regulations, be deemed to be a call duly made and payable on the date on which by the terms of issue such sum becomes payable."
+    },
+    {
+     "p": "(ii) In case of non-payment of such sum, all the relevant provisions of these regulations as to payment of interest and expenses, forfeiture or otherwise shall apply as if such sum had become payable by virtue of a call duly made and notified."
+    },
+    {
+     "p": "18. The Board—"
+    },
+    {
+     "p": "(a) may, if it thinks fit, receive from any member willing to advance the same, all or any part of the monies uncalled and unpaid upon any shares held by him; and"
+    },
+    {
+     "p": "(b) upon all or any of the monies so advanced, may (until the same would, but for such advance, become presently payable) pay interest at such rate not exceeding, unless the company in general meeting shall otherwise direct, twelve per cent. per annum, as may be agreed upon between the Board and the member paying the sum in advance."
+    },
+    {
+     "p": "Transfer of shares"
+    },
+    {
+     "p": "19. (i) The instrument of transfer of any share in the company shall be executed by or on behalf of both the transferor and transferee."
+    },
+    {
+     "p": "(ii) The transferor shall be deemed to remain a holder of the share until the name of the transferee is entered in the register of members in respect thereof."
+    },
+    {
+     "p": "20. The Board may, subject to the right of appeal conferred by section 58 decline to register—"
+    },
+    {
+     "p": "(a) the transfer of a share, not being a fully paid share, to a person of whom they do not approve; or"
+    },
+    {
+     "p": "(b) any transfer of shares on which the company has a lien."
+    },
+    {
+     "p": "21. The Board may decline to recognise any instrument of transfer unless—"
+    },
+    {
+     "p": "(a) the instrument of transfer is in the form as prescribed in rules made under sub-section (1) of section 56;"
+    },
+    {
+     "p": "(b) the instrument of transfer is accompanied by the certificate of the shares to which it relates, and such other evidence as the Board may reasonably require to show the right of the transferor to make the transfer; and"
+    },
+    {
+     "p": "(c) the instrument of transfer is in respect of only one class of shares."
+    },
+    {
+     "p": "22. On giving not less than seven days’ previous notice in accordance with section 91 and rules made thereunder, the registration of transfers may be suspended at such times and for such periods as the Board may from time to time determine:"
+    },
+    {
+     "p": "Provided that such registration shall not be suspended for more than thirty days at any one time or for more than forty-five days in the aggregate in any year. Transmission of shares"
+    },
+    {
+     "p": "23. (i) On the death of a member, the survivor or survivors where the member was a joint holder, and his nominee or nominees or legal representatives where he was a sole holder, shall be the only persons recognised by the company as having any title to his interest in the shares."
+    },
+    {
+     "p": "(ii) Nothing in clause (i) shall release the estate of a deceased joint holder from any liability in respect of any share which had been jointly held by him with other persons."
+    },
+    {
+     "p": "24. (i) Any person becoming entitled to a share in consequence of the death or insolvency of a member may, upon such evidence being produced as may from time to time properly be required by the Board and subject as hereinafter provided, elect, either—"
+    },
+    {
+     "p": "(a) to be registered himself as holder of the share; or"
+    },
+    {
+     "p": "(b) to make such transfer of the share as the deceased or insolvent member could have made."
+    },
+    {
+     "p": "(ii) The Board shall, in either case, have the same right to decline or suspend registration as it would have had, if the deceased or insolvent member had transferred the share before his death or insolvency."
+    },
+    {
+     "p": "25. (i) If the person so becoming entitled shall elect to be registered as holder of the share himself, he shall deliver or send to the company a notice in writing signed by him stating that he so elects."
+    },
+    {
+     "p": "(ii) If the person aforesaid shall elect to transfer the share, he shall testify his election by executing a transfer of the share."
+    },
+    {
+     "p": "(iii) All the limitations, restrictions and provisions of these regulations relating to the right to transfer and the registration of transfers of shares shall be applicable to any such notice or transfer as aforesaid as if the death or insolvency of the member had not occurred and the notice or transfer were a transfer signed by that member."
+    },
+    {
+     "p": "26. A person becoming entitled to a share by reason of the death or insolvency of the holder shall be entitled to the same dividends and other advantages to which he would be entitled if he were the registered holder of the share, except that he shall not, before being registered as a member in respect of the share, be entitled in respect of it to exercise any right conferred by membership in relation to meetings of the company:"
+    },
+    {
+     "p": "Provided that the Board may, at any time, give notice requiring any such person to elect either to be registered himself or to transfer the share, and if the notice is not complied with within ninety days, the Board may thereafter withhold payment of all dividends, bonuses or other monies payable in respect of the share, until the requirements of the notice have been complied with."
+    },
+    {
+     "p": "27. In case of a One Person Company—"
+    },
+    {
+     "p": "(i) on the death of the sole member, the person nominated by such member shall be the person recognised by the company as having title to all the shares of the member;"
+    },
+    {
+     "p": "(ii) the nominee on becoming entitled to such shares in case of the member’s death shall be informed of such event by the Board of the company;"
+    },
+    {
+     "p": "(iii) such nominee shall be entitled to the same dividends and other rights and liabilities to which such sole member of the company was entitled or liable;"
+    },
+    {
+     "p": "(iv) on becoming member, such nominee shall nominate any other person with the prior written consent of such person who, shall in the event of the death of the member, become the member of the company."
+    },
+    {
+     "p": "Forfeiture of shares"
+    },
+    {
+     "p": "28. If a member fails to pay any call, or instalment of a call, on the day appointed for payment thereof, the Board may, at any time thereafter during such time as any part of the call or instalment remains unpaid, serve a notice on him requiring payment of so much of the call or instalment as is unpaid, together with any interest which may have accrued."
+    },
+    {
+     "p": "29. The notice aforesaid shall—"
+    },
+    {
+     "p": "(a) name a further day (not being earlier than the expiry of fourteen days from the date of service of the notice) on or before which the payment required by the notice is to be made; and"
+    },
+    {
+     "p": "(b) state that, in the event of non-payment on or before the day so named, the shares in respect of which the call was made shall be liable to be forfeited."
+    },
+    {
+     "p": "30. If the requirements of any such notice as aforesaid are not complied with, any share in respect of which the notice has been given may, at any time thereafter, before the payment required by the notice has been made, be forfeited by a resolution of the Board to that effect."
+    },
+    {
+     "p": "31. (i) A forfeited share may be sold or otherwise disposed of on such terms and in such manner as the Board thinks fit."
+    },
+    {
+     "p": "(ii) At any time before a sale or disposal as aforesaid, the Board may cancel the forfeiture on such terms as it thinks fit."
+    },
+    {
+     "p": "32. (i) A person whose shares have been forfeited shall cease to be a member in respect of the forfeited shares, but shall, notwithstanding the forfeiture, remain liable to pay to the company all monies which, at the date of forfeiture, were presently payable by him to the company in respect of the shares."
+    },
+    {
+     "p": "(ii) The liability of such person shall cease if and when the company shall have received payment in full of all such monies in respect of the shares."
+    },
+    {
+     "p": "33. (i) A duly verified declaration in writing that the declarant is a director, the manager or the secretary, of the company, and that a share in the company has been duly forfeited on a date stated in the declaration, shall be conclusive evidence of the facts therein stated as against all persons claiming to be entitled to the share;"
+    },
+    {
+     "p": "(ii) The company may receive the consideration, if any, given for the share on any sale or disposal thereof and may execute a transfer of the share in favour of the person to whom the share is sold or disposed of;"
+    },
+    {
+     "p": "(iii) The transferee shall thereupon be registered as the holder of the share; and"
+    },
+    {
+     "p": "(iv) The transferee shall not be bound to see to the application of the purchase money, if any, nor shall his title to the share be affected by any irregularity or invalidity in the proceedings in reference to the forfeiture, sale or disposal of the share."
+    },
+    {
+     "p": "34. The provisions of these regulations as to forfeiture shall apply in the case of non-payment of any sum which, by the terms of issue of a share, becomes payable at a fixed time, whether on account of the nominal value of the share or by way of premium, as if the same had been payable by virtue of a call duly made and notified."
+    },
+    {
+     "p": "Alteration of capital"
+    },
+    {
+     "p": "35. The company may, from time to time, by ordinary resolution increase the share capital by such sum, to be divided into shares of such amount, as may be specified in the resolution."
+    },
+    {
+     "p": "36. Subject to the provisions of section 61, the company may, by ordinary resolution,—"
+    },
+    {
+     "p": "(a) consolidate and divide all or any of its share capital into shares of larger amount than its existing shares;"
+    },
+    {
+     "p": "(b) convert all or any of its fully paid-up shares into stock, and reconvert that stock into fully paid-up shares of any denomination;"
+    },
+    {
+     "p": "(c) sub-divide its existing shares or any of them into shares of smaller amount than is fixed by the memorandum;"
+    },
+    {
+     "p": "(d) cancel any shares which, at the date of the passing of the resolution, have not been taken or agreed to be taken by any person."
+    },
+    {
+     "p": "37. Where shares are converted into stock,—"
+    },
+    {
+     "p": "(a) the holders of stock may transfer the same or any part thereof in the same manner as, and subject to the same regulations under which, the shares from which the stock arose might before the conversion have been transferred, or as near thereto as circumstances admit:"
+    },
+    {
+     "p": "Provided that the Board may, from time to time, fix the minimum amount of stock transferable, so, however, that such minimum shall not exceed the nominal amount of the shares from which the stock arose."
+    },
+    {
+     "p": "(b) the holders of stock shall, according to the amount of stock held by them, have the same rights, privileges and advantages as regards dividends, voting at meetings of the company, and other matters, as if they held the shares from which the stock arose; but no such privilege or advantage (except participation in the dividends and profits of the company and in the assets on winding up) shall be conferred by an amount of stock which would not, if existing in shares, have conferred that privilege or advantage."
+    },
+    {
+     "p": "(c) such of the regulations of the company as are applicable to paid-up shares shall apply to stock and the words “share” and “shareholder” in those regulations shall include “stock” and “stock-holder” respectively."
+    },
+    {
+     "p": "38. The company may, by special resolution, reduce in any manner and with, and subject to, any incident authorised and consent required by law,—"
+    },
+    {
+     "p": "(a) its share capital;"
+    },
+    {
+     "p": "(b) any capital redemption reserve account; or"
+    },
+    {
+     "p": "(c) any share premium account."
+    },
+    {
+     "p": "Capitalisation of profits"
+    },
+    {
+     "p": "39. (i) The company in general meeting may, upon the recommendation of the Board, resolve—"
+    },
+    {
+     "p": "(a) that it is desirable to capitalise any part of the amount for the time being standing to the credit of any of the company’s reserve accounts, or to the credit of the profit and loss account, or otherwise available for distribution; and"
+    },
+    {
+     "p": "(b) that such sum be accordingly set free for distribution in the manner specified in clause (ii) amongst the members who would have been entitled thereto, if distributed by way of dividend and in the same proportions."
+    },
+    {
+     "p": "(ii) The sum aforesaid shall not be paid in cash but shall be applied, subject to the provision contained in clause (iii), either in or towards—"
+    },
+    {
+     "p": "(A) paying up any amounts for the time being unpaid on any shares held by such members respectively;"
+    },
+    {
+     "p": "(B) paying up in full, unissued shares of the company to be allotted and distributed, credited as fully paid-up, to and amongst such members in the proportions aforesaid;"
+    },
+    {
+     "p": "(C) partly in the way specified in sub-clause (A) and partly in that specified in sub-clause (B);"
+    },
+    {
+     "p": "(D) A securities premium account and a capital redemption reserve account may, for the purposes of this regulation, be applied in the paying up of unissued shares to be issued to members of the company as fully paid bonus shares; (E) The Board shall give effect to the resolution passed by the company in pursuance of this regulation."
+    },
+    {
+     "p": "40. (i) Whenever such a resolution as aforesaid shall have been passed, the Board shall—"
+    },
+    {
+     "p": "(a) make all appropriations and applications of the undivided profits resolved to be capitalised thereby, and all allotments and issues of fully paid shares if any; and"
+    },
+    {
+     "p": "(b) generally do all acts and things required to give effect thereto."
+    },
+    {
+     "p": "(ii) The Board shall have power—"
+    },
+    {
+     "p": "(a) to make such provisions, by the issue of fractional certificates or by payment in cash or otherwise as it thinks fit, for the case of shares becoming distributable in fractions; and"
+    },
+    {
+     "p": "(b) to authorise any person to enter, on behalf of all the members entitled thereto, into an agreement with the company providing for the allotment to them respectively, credited as fully paid-up, of any further shares to which they may be entitled upon such capitalisation, or as the case may require, for the payment by the company on their behalf, by the application thereto of their respective proportions of profits resolved to be capitalised, of the amount or any part of the amounts remaining unpaid on their existing shares;"
+    },
+    {
+     "p": "(iii) Any agreement made under such authority shall be effective and binding on such members."
+    },
+    {
+     "p": "Buy-back of shares"
+    },
+    {
+     "p": "41. Notwithstanding anything contained in these articles but subject to the provisions of sections 68 to 70 and any other applicable provision of the Act or any other law for the time being in force, the company may purchase its own shares or other specified securities. General meetings"
+    },
+    {
+     "p": "42. All general meetings other than annual general meeting shall be called extra-ordinary general meeting."
+    },
+    {
+     "p": "43. (i) The Board may, whenever it thinks fit, call an extraordinary general meeting."
+    },
+    {
+     "p": "(ii) If at any time directors capable of acting who are sufficient in number to form a quorum are not within India, any director or any two members of the company may call an extraordinary general meeting in the same manner, as nearly as possible, as that in which such a meeting may be called by the Board."
+    },
+    {
+     "p": "Proceedings at general meetings"
+    },
+    {
+     "p": "44. (i) No business shall be transacted at any general meeting unless a quorum of members is present at the time when the meeting proceeds to business."
+    },
+    {
+     "p": "(ii) Save as otherwise provided herein, the quorum for the general meetings shall be as provided in section 103."
+    },
+    {
+     "p": "45. The chairperson, if any, of the Board shall preside as Chairperson at every general meeting of the company."
+    },
+    {
+     "p": "46. If there is no such Chairperson, or if he is not present within fifteen minutes after the time appointed for holding the meeting, or is unwilling to act as chairperson of the meeting, the directors present shall elect one of their members to be Chairperson of the meeting."
+    },
+    {
+     "p": "47. If at any meeting no director is willing to act as Chairperson or if no director is present within fifteen minutes after the time appointed for holding the meeting, the members present shall choose one of their members to be Chairperson of the meeting."
+    },
+    {
+     "p": "48. In case of a One Person Company—"
+    },
+    {
+     "p": "(i) the resolution required to be passed at the general meetings of the company shall be deemed to have been passed if the resolution is agreed upon by the sole member and communicated to the company and entered in the minutes book maintained under section 118;"
+    },
+    {
+     "p": "(ii) such minutes book shall be signed and dated by the member;"
+    },
+    {
+     "p": "(iii) the resolution shall become effective from the date of signing such minutes by the sole member."
+    },
+    {
+     "p": "Adjournment of meeting"
+    },
+    {
+     "p": "49. (i) The Chairperson may, with the consent of any meeting at which a quorum is present, and shall, if so directed by the meeting, adjourn the meeting from time to time and from place to place."
+    },
+    {
+     "p": "(ii) No business shall be transacted at any adjourned meeting other than the business left unfinished at the meeting from which the adjournment took place."
+    },
+    {
+     "p": "(iii) When a meeting is adjourned for thirty days or more, notice of the adjourned meeting shall be given as in the case of an original meeting."
+    },
+    {
+     "p": "(iv) Save as aforesaid, and as provided in section 103 of the Act, it shall not be necessary to give any notice of an adjournment or of the business to be transacted at an adjourned meeting."
+    },
+    {
+     "p": "Voting rights"
+    },
+    {
+     "p": "50. Subject to any rights or restrictions for the time being attached to any class or classes of shares,—"
+    },
+    {
+     "p": "(a) on a show of hands, every member present in person shall have one vote; and"
+    },
+    {
+     "p": "(b) on a poll, the voting rights of members shall be in proportion to his share in the paid-up equity share capital of the company."
+    },
+    {
+     "p": "51. A member may exercise his vote at a meeting by electronic means in accordance with section 108 and shall vote only once."
+    },
+    {
+     "p": "52. (i) In the case of joint holders, the vote of the senior who tenders a vote, whether in person or by proxy, shall be accepted to the exclusion of the votes of the other joint holders."
+    },
+    {
+     "p": "(ii) For this purpose, seniority shall be determined by the order in which the names stand in the register of members."
+    },
+    {
+     "p": "53. A member of unsound mind, or in respect of whom an order has been made by any court having jurisdiction in lunacy, may vote, whether on a show of hands or on a poll, by his committee or other legal guardian, and any such committee or guardian may, on a poll, vote by proxy."
+    },
+    {
+     "p": "54. Any business other than that upon which a poll has been demanded may be proceeded with, pending the taking of the poll."
+    },
+    {
+     "p": "55. No member shall be entitled to vote at any general meeting unless all calls or other sums presently payable by him in respect of shares in the company have been paid."
+    },
+    {
+     "p": "56. (i) No objection shall be raised to the qualification of any voter except at the meeting or adjourned meeting at which the vote objected to is given or tendered, and every vote not disallowed at such meeting shall be valid for all purposes."
+    },
+    {
+     "p": "(ii) Any such objection made in due time shall be referred to the Chairperson of the meeting, whose decision shall be final and conclusive."
+    },
+    {
+     "p": "Proxy"
+    },
+    {
+     "p": "57. The instrument appointing a proxy and the power-of-attorney or other authority, if any, under which it is signed or a notarised copy of that power or authority, shall be deposited at the registered office of the company not less than 48 hours before the time for holding the meeting or adjourned meeting at which the person named in the instrument proposes to vote, or, in the case of a poll, not less than 24 hours before the time appointed for the taking of the poll; and in default the instrument of proxy shall not be treated as valid."
+    },
+    {
+     "p": "58. An instrument appointing a proxy shall be in the form as prescribed in the rules made under section 105."
+    },
+    {
+     "p": "59. A vote given in accordance with the terms of an instrument of proxy shall be valid, notwithstanding the previous death or insanity of the principal or the revocation of the proxy or of the authority under which the proxy was executed, or the transfer of the shares in respect of which the proxy is given:"
+    },
+    {
+     "p": "Provided that no intimation in writing of such death, insanity, revocation or transfer shall have been received by the company at its office before the commencement of the meeting or adjourned meeting at which the proxy is used."
+    },
+    {
+     "p": "Board of Directors"
+    },
+    {
+     "p": "60. The number of the directors and the names of the first directors shall be determined in writing by the subscribers of the memorandum or a majority of them."
+    },
+    {
+     "p": "61. (i) The remuneration of the directors shall, in so far as it consists of a monthly payment, be deemed to accrue from day-to-day."
+    },
+    {
+     "p": "(ii) In addition to the remuneration payable to them in pursuance of the Act, the directors may be paid all travelling, hotel and other expenses properly incurred by them—"
+    },
+    {
+     "p": "(a) in attending and returning from meetings of the Board of Directors or any committee thereof or general meetings of the company; or"
+    },
+    {
+     "p": "(b) in connection with the business of the company."
+    },
+    {
+     "p": "62. The Board may pay all expenses incurred in getting up and registering the company."
+    },
+    {
+     "p": "63. The company may exercise the powers conferred on it by section 88 with regard to the keeping of a foreign register; and the Board may (subject to the provisions of that section) make and vary such regulations as it may thinks fit respecting the keeping of any such register."
+    },
+    {
+     "p": "64. All cheques, promissory notes, drafts, hundis, bills of exchange and other negotiable instruments, and all receipts for monies paid to the company, shall be signed, drawn, accepted, endorsed, or otherwise executed, as the case may be, by such person and in such manner as the Board shall from time to time by resolution determine."
+    },
+    {
+     "p": "65. Every director present at any meeting of the Board or of a committee thereof shall sign his name in a book to be kept for that purpose."
+    },
+    {
+     "p": "66. (i) Subject to the provisions of section 149, the Board shall have power at any time, and from time to time, to appoint a person as an additional director, provided the number of the directors and additional directors together shall not at any time exceed the maximum strength fixed for the Board by the articles."
+    },
+    {
+     "p": "(ii) Such person shall hold office only up to the date of the next annual general meeting of the company but shall be eligible for appointment by the company as a director at that meeting subject to the provisions of the Act."
+    },
+    {
+     "p": "Proceedings of the Board"
+    },
+    {
+     "p": "67. (i) The Board of Directors may meet for the conduct of business, adjourn and otherwise regulate its meetings, as it thinks fit."
+    },
+    {
+     "p": "(ii) A director may, and the manager or secretary on the requisition of a director shall, at any time, summon a meeting of the Board."
+    },
+    {
+     "p": "68. (i) Save as otherwise expressly provided in the Act, questions arising at any meeting of the Board shall be decided by a majority of votes."
+    },
+    {
+     "p": "(ii) In case of an equality of votes, the Chairperson of the Board, if any, shall have a second or casting vote."
+    },
+    {
+     "p": "69. The continuing directors may act notwithstanding any vacancy in the Board; but, if and so long as their number is reduced below the quorum fixed by the Act for a meeting of the Board, the continuing directors or director may act for the purpose of increasing the number of directors to that fixed for the quorum, or of summoning a general meeting of the company, but for no other purpose."
+    },
+    {
+     "p": "70. (i) The Board may elect a Chairperson of its meetings and determine the period for which he is to hold office."
+    },
+    {
+     "p": "(ii) If no such Chairperson is elected, or if at any meeting the Chairperson is not present within five minutes after the time appointed for holding the meeting, the directors present may choose one of their number to be Chairperson of the meeting."
+    },
+    {
+     "p": "71. (i) The Board may, subject to the provisions of the Act, delegate any of its powers to committees consisting of such member or members of its body as it thinks fit."
+    },
+    {
+     "p": "(ii) Any committee so formed shall, in the exercise of the powers so delegated, conform to any regulations that may be imposed on it by the Board."
+    },
+    {
+     "p": "72. (i) A committee may elect a Chairperson of its meetings."
+    },
+    {
+     "p": "(ii) If no such Chairperson is elected, or if at any meeting the Chairperson is not present within five minutes after the time appointed for holding the meeting, the members present may choose one of their members to be Chairperson of the meeting."
+    },
+    {
+     "p": "73. (i) A committee may meet and adjourn as it thinks fit."
+    },
+    {
+     "p": "(ii) Questions arising at any meeting of a committee shall be determined by a majority of votes of the members present, and in case of an equality of votes, the Chairperson shall have a second or casting vote."
+    },
+    {
+     "p": "74. All acts done in any meeting of the Board or of a committee thereof or by any person acting as a director, shall, notwithstanding that it may be afterwards discovered that there was some defect in the appointment of any one or more of such directors or of any person acting as aforesaid, or that they or any of them were disqualified, be as valid as if every such director or such person had been duly appointed and was qualified to be a director."
+    },
+    {
+     "p": "75. Save as otherwise expressly provided in the Act, a resolution in writing, signed by all the members of the Board or of a committee thereof, for the time being entitled to receive notice of a meeting of the Board or committee, shall be valid and effective as if it had been passed at a meeting of the Board or committee, duly convened and held."
+    },
+    {
+     "p": "76. In case of a One Person Company—"
+    },
+    {
+     "p": "(i) where the company is having only one director, all the businesses to be transacted at the meeting of the Board shall be entered into minutes book maintained under section 118;"
+    },
+    {
+     "p": "(ii) such minutes book shall be signed and dated by the director;"
+    },
+    {
+     "p": "(iii) the resolution shall become effective from the date of signing such minutes by the director."
+    },
+    {
+     "p": "Chief Executive Officer, Manager, Company Secretary or Chief Financial Officer"
+    },
+    {
+     "p": "77. Subject to the provisions of the Act,—"
+    },
+    {
+     "p": "(i) A chief executive officer, manager, company secretary or chief financial officer may be appointed by the Board for such term, at such remuneration and upon such conditions as it may thinks fit; and any chief executive officer, manager, company secretary or chief financial officer so appointed may be removed by means of a resolution of the Board;"
+    },
+    {
+     "p": "(ii) A director may be appointed as chief executive officer, manager, company secretary or chief financial officer."
+    },
+    {
+     "p": "78. A provision of the Act or these regulations requiring or authorising a thing to be done by or to a director and chief executive officer, manager, company secretary or chief financial officer shall not be satisfied by its being done by or to the same person acting both as director and as, or in place of, chief executive officer, manager, company secretary or chief financial officer."
+    },
+    {
+     "p": "The Seal"
+    },
+    {
+     "p": "79. (i) The Board shall provide for the safe custody of the seal."
+    },
+    {
+     "p": "(ii) The seal of the company shall not be affixed to any instrument except by the authority of a resolution of the Board or of a committee of the Board authorised by it in that behalf, and except in the presence of at least two directors and of the secretary or such other person as the Board may appoint for the purpose; and those two directors and the secretary or other person aforesaid shall sign every instrument to which the seal of the company is so affixed in their presence."
+    },
+    {
+     "p": "Dividends and Reserve"
+    },
+    {
+     "p": "80. The company in general meeting may declare dividends, but no dividend shall exceed the amount recommended by the Board."
+    },
+    {
+     "p": "81. Subject to the provisions of section 123, the Board may from time to time pay to the members such interim dividends as appear to it to be justified by the profits of the company."
+    },
+    {
+     "p": "82. (i) The Board may, before recommending any dividend, set aside out of the profits of the company such sums as it thinks fit as a reserve or reserves which shall, at the discretion of the Board, be applicable for any purpose to which the profits of the company may be properly applied, including provision for meeting contingencies or for equalising dividends; and pending such application, may, at the like discretion, either be employed in the business of the company or be invested in such investments (other than shares of the company) as the Board may, from time to time, thinks fit."
+    },
+    {
+     "p": "(ii) The Board may also carry forward any profits which it may consider necessary not to divide, without setting them aside as a reserve."
+    },
+    {
+     "p": "83. (i) Subject to the rights of persons, if any, entitled to shares with special rights as to dividends, all dividends shall be declared and paid according to the amounts paid or credited as paid on the shares in respect whereof the dividend is paid, but if and so long as nothing is paid upon any of the shares in the company, dividends may be declared and paid according to the amounts of the shares."
+    },
+    {
+     "p": "(ii) No amount paid or credited as paid on a share in advance of calls shall be treated for the purposes of this regulation as paid on the share."
+    },
+    {
+     "p": "(iii) All dividends shall be apportioned and paid proportionately to the amounts paid or credited as paid on the shares during any portion or portions of the period in respect of which the dividend is paid; but if any share is issued on terms providing that it shall rank for dividend as from a particular date such share shall rank for dividend accordingly."
+    },
+    {
+     "p": "84. The Board may deduct from any dividend payable to any member all sums of money, if any, presently payable by him to the company on account of calls or otherwise in relation to the shares of the company."
+    },
+    {
+     "p": "85. (i) Any dividend, interest or other monies payable in cash in respect of shares may be paid by cheque or warrant sent through the post directed to the registered address of the holder or, in the case of joint holders, to the registered address of that one of the joint holders who is first named on the register of members, or to such person and to such address as the holder or joint holders may in writing direct."
+    },
+    {
+     "p": "(ii) Every such cheque or warrant shall be made payable to the order of the person to whom it is sent."
+    },
+    {
+     "p": "86. Any one of two or more joint holders of a share may give effective receipts for any dividends, bonuses or other monies payable in respect of such share."
+    },
+    {
+     "p": "87. Notice of any dividend that may have been declared shall be given to the persons entitled to share therein in the manner mentioned in the Act."
+    },
+    {
+     "p": "88. No dividend shall bear interest against the company."
+    },
+    {
+     "p": "Accounts"
+    },
+    {
+     "p": "89. (i) The Board shall from time to time determine whether and to what extent and at what times and places and under what conditions or regulations, the accounts and books of the company, or any of them, shall be open to the inspection of members not being directors."
+    },
+    {
+     "p": "(ii) No member (not being a director) shall have any right of inspecting any account or book or document of the company except as conferred by law or authorised by the Board or by the company in general meeting."
+    },
+    {
+     "p": "Winding up"
+    },
+    {
+     "p": "90. Subject to the provisions of Chapter XX of the Act and rules made thereunder—"
+    },
+    {
+     "p": "(i) If the company shall be wound up, the liquidator may, with the sanction of a special resolution of the company and any other sanction required by the Act, divide amongst the members, in specie or kind, the whole or any part of the assets of the company, whether they shall consist of property of the same kind or not."
+    },
+    {
+     "p": "(ii) For the purpose aforesaid, the liquidator may set such value as he deems fair upon any property to be divided as aforesaid and may determine how such division shall be carried out as between the members or different classes of members."
+    },
+    {
+     "p": "(iii) The liquidator may, with the like sanction, vest the whole or any part of such assets in trustees upon such trusts for the benefit of the contributories if he considers necessary, but so that no member shall be compelled to accept any shares or other securities whereon there is any liability."
+    },
+    {
+     "p": "Indemnity"
+    },
+    {
+     "p": "91. Every officer of the company shall be indemnified out of the assets of the company against any liability incurred by him in defending any proceedings, whether civil or criminal, in which judgment is given in his favour or in which he is acquitted or in which relief is granted to him by the court or the Tribunal."
+    },
+    {
+     "p": "Note: The Articles shall be signed by each subscriber of the memorandum of association who shall add his address, description and occupation, if any, in the presence of at least one witness who shall attest the signature and shall likewise add his address, description and occupation, if any, and such signatures shall be in form specified below:"
+    },
+    {
+     "table": "Names, addresses, descriptions                       Witnesses (along with names, addresses,\nand occupations of subscribers                       descriptions and occupations)\nA.B. of………….Merchant                                 Signed before me\n                                                     Signature…………….\nC.D. of………….Merchant                                 Signed before me\n                                                     Signature…………….\nE.F. of………….Merchant                                 Signed before me\n                                                     Signature…………….\nG.H. of………….Merchant                                 Signed before me\n                                                     Signature…………….\nI.J. of………….Merchant                                 Signed before me\n                                                     Signature…………….\nK.L. of………….Merchant                                 Signed before me\n                                                     Signature…………….\nM.N. of………….Merchant                                 Signed before me"
+    },
+    {
+     "p": "Signature……………."
+    },
+    {
+     "p": "Dated the……..day of ………20……"
+    },
+    {
+     "p": "Place: ................................"
+    },
+    {
+     "p": "TABLE – G",
+     "h": true
+    },
+    {
+     "p": "ARTICLES OF ASSOCIATION OF A COMPANY LIMITED BY GUARANTEE AND HAVING A SHARE CAPITAL",
+     "h": true
+    },
+    {
+     "p": "1. The number of members with which the company proposes to be registered is hundred, but the Board of Directors may, from time to time, register an increase of members."
+    },
+    {
+     "p": "2. All the articles of Table F in Schedule I annexed to the Companies Act, 2013 shall be deemed to be incorporated with these articles and to apply to the company."
+    },
+    {
+     "p": "TABLE - H",
+     "h": true
+    },
+    {
+     "p": "ARTICLES OF ASSOCIATION OF A COMPANY LIMITED BY GUARANTEE AND NOT HAVING SHARE CAPITAL",
+     "h": true
+    },
+    {
+     "p": "Interpretation"
+    },
+    {
+     "p": "I. (1) In these regulations—"
+    },
+    {
+     "p": "(a) “the Act” means the Companies Act, 2013;"
+    },
+    {
+     "p": "(b) “the seal” means the common seal of the company."
+    },
+    {
+     "p": "(2) Unless the context otherwise requires, words or expressions contained in these regulations shall have the same meaning as in the Act or any statutory modification thereof in force at the date at which these regulations become binding on the company. Members"
+    },
+    {
+     "p": "II. 1. The number of members with which the company proposes to be registered is hundred, but the Board of Directors may, from time to time, whenever the company or the business of the company requires it, register an increase of members."
+    },
+    {
+     "p": "2. The subscribers to the memorandum and such other persons as the Board shall admit to membership shall be members of the company."
+    },
+    {
+     "p": "General meetings"
+    },
+    {
+     "p": "3. All general meetings other than annual general meeting shall be called extraordinary general meeting."
+    },
+    {
+     "p": "4. (i) The Board may, whenever it thinks fit, call an extraordinary general meeting."
+    },
+    {
+     "p": "(ii) If at any time directors capable of acting who are sufficient in number to form a quorum are not within India, any director or any two members of the company may call an extraordinary general meeting in the same manner, as nearly as possible, as that in which such a meeting may be called by the Board."
+    },
+    {
+     "p": "Proceedings at general meetings"
+    },
+    {
+     "p": "5. (i) No business shall be transacted at any general meeting unless a quorum of members is present at the time when the meeting proceeds to business."
+    },
+    {
+     "p": "(ii) Save as otherwise provided herein, the quorum for the general meetings shall be as provided in section 103."
+    },
+    {
+     "p": "6. The Chairperson, if any, of the Board shall preside as Chairperson at every general meeting of the company."
+    },
+    {
+     "p": "7. If there is no such Chairperson, or if he is not present within fifteen minutes after the time appointed for holding the meeting, or is unwilling to act as Chairperson of the meeting, the directors present shall elect one of their members to be Chairperson of the meeting."
+    },
+    {
+     "p": "8. If at any meeting no director is willing to act as Chairperson or if no director is present within fifteen minutes after the time appointed for holding the meeting, the members present shall choose one of their members to be Chairperson of the meeting. Adjournment of meeting"
+    },
+    {
+     "p": "9. (i) The Chairperson may, with the consent of any meeting at which a quorum is present, and shall, if so directed by the meeting, adjourn the meeting from time to time and from place to place."
+    },
+    {
+     "p": "(ii) No business shall be transacted at any adjourned meeting other than the business left unfinished at the meeting from which the adjournment took place."
+    },
+    {
+     "p": "(iii) When a meeting is adjourned for thirty days or more, notice of the adjourned meeting shall be given as in the case of an original meeting."
+    },
+    {
+     "p": "(iv) Save as aforesaid, and as provided in section 103 of the Act, it shall not be necessary to give any notice of an adjournment or of the business to be transacted at an adjourned meeting."
+    },
+    {
+     "p": "Voting rights"
+    },
+    {
+     "p": "10. Every member shall have one vote."
+    },
+    {
+     "p": "11. A member of unsound mind, or in respect of whom an order has been made by any Court having jurisdiction in lunacy, may vote, whether on a show of hands or on a poll, by his committee or other legal guardian, and any such committee or guardian may, on a poll, vote by proxy."
+    },
+    {
+     "p": "12. No member shall be entitled to vote at any general meeting unless all sums presently payable by him to the company have been paid."
+    },
+    {
+     "p": "13. (i) No objection shall be raised to the qualification of any voter except at the meeting or adjourned meeting at which the vote objected to is given or tendered, and every vote not disallowed at such meeting shall be valid for all purposes."
+    },
+    {
+     "p": "(ii) Any such objection made in due time shall be referred to the Chairperson of the meeting, whose decision shall be final and conclusive."
+    },
+    {
+     "p": "14. A vote given in accordance with the terms of an instrument of proxy shall be valid, notwithstanding the previous death or insanity of the principal or the revocation of the proxy or of the authority under which the proxy was executed, or the transfer of the shares in respect of which the proxy is given:"
+    },
+    {
+     "p": "Provided that no intimation in writing of such death, insanity, revocation or transfer shall have been received by the company at its office before the commencement of the meeting or adjourned meeting at which the proxy is used."
+    },
+    {
+     "p": "15. A member may exercise his vote at a meeting by electronic means in accordance with section 108 and shall vote only once."
+    },
+    {
+     "p": "16. Any business other than that upon which a poll has been demanded may be proceeded with, pending the taking of the poll."
+    },
+    {
+     "p": "Board of Directors"
+    },
+    {
+     "p": "17. The number of the directors and the names of the first directors shall be determined in writing by the subscribers of the memorandum or a majority of them."
+    },
+    {
+     "p": "18. (i) The remuneration of the directors shall, in so far as it consists of a monthly payment, be deemed to accrue from day-to-day."
+    },
+    {
+     "p": "(ii) In addition to the remuneration payable to them in pursuance of the Act, the directors may be paid all travelling, hotel and other expenses properly incurred by them—"
+    },
+    {
+     "p": "(a) in attending and returning from meetings of the Board of Directors or any committee thereof or general meetings of the company; or"
+    },
+    {
+     "p": "(b) in connection with the business of the company."
+    },
+    {
+     "p": "Proceedings of the Board"
+    },
+    {
+     "p": "19. (i) The Board of Directors may meet for the conduct of business, adjourn and otherwise regulate its meetings, as it thinks fit."
+    },
+    {
+     "p": "(ii) A director may, and the manager or secretary on the requisition of a director shall, at any time, summon a meeting of the Board."
+    },
+    {
+     "p": "20. (i) Save as otherwise expressly provided in the Act, questions arising at any meeting of the Board shall be decided by a majority of votes."
+    },
+    {
+     "p": "(ii) In case of an equality of votes, the Chairperson of the Board, if any, shall have a second or casting vote."
+    },
+    {
+     "p": "21. The continuing directors may act notwithstanding any vacancy in the Board; but, if and so long as their number is reduced below the quorum fixed by the Act for a meeting of the Board, the continuing directors or director may act for the purpose of increasing the number of directors to that fixed for the quorum, or of summoning a general meeting of the company, but for no other purpose."
+    },
+    {
+     "p": "22. (i) The Board may elect a Chairperson of its meetings and determine the period for which he is to hold office."
+    },
+    {
+     "p": "(ii) If no such chairperson is elected, or if at any meeting the Chairperson is not present within five minutes after the time appointed for holding the meeting, the directors present may choose one of their members to be Chairperson of the meeting."
+    },
+    {
+     "p": "23. (i) The Board may, subject to the provisions of the Act, delegate any of its powers to committees consisting of such member or members of its body as it thinks fit."
+    },
+    {
+     "p": "(ii) Any committee so formed shall, in the exercise of the powers so delegated, conform to any regulations that may be imposed on it by the Board."
+    },
+    {
+     "p": "24. (i) A committee may elect a Chairperson of its meetings."
+    },
+    {
+     "p": "(ii) If no such Chairperson is elected, or if at any meeting the chairperson is not present within five minutes after the time appointed for holding the meeting, the members present may choose one of their members to be Chairperson of the meeting."
+    },
+    {
+     "p": "25. (i) A committee may meet and adjourn as it thinks proper."
+    },
+    {
+     "p": "(ii) Questions arising at any meeting of a committee shall be determined by a majority of votes of the members present, and in case of an equality of votes, the chairman shall have a second or casting vote."
+    },
+    {
+     "p": "26. All acts done by any meeting of the Board or of a committee thereof or by any person acting as a director, shall, notwithstanding that it may be afterwards discovered that there was some defect in the appointment of any one or more of such directors or of any person acting as aforesaid, or that they or any of them were disqualified, be as valid as if every such director or such person had been duly appointed and was qualified to be a director."
+    },
+    {
+     "p": "27. Save as otherwise expressly provided in the Act, a resolution in writing, signed by all the members of the Board or of a committee thereof, for the time being entitled to receive notice of a meeting of the Board or committee, shall be as valid and effective as if it had been passed at a meeting of the Board or committee, duly convened and held."
+    },
+    {
+     "p": "Chief Executive Officer, Manager, Company Secretary or"
+    },
+    {
+     "p": "Chief Financial Officer"
+    },
+    {
+     "p": "28. Subject to the provisions of the Act,—"
+    },
+    {
+     "p": "(i) A chief executive officer, manager, company secretary or chief financial officer may be appointed by the Board for such term, at such remuneration and upon such conditions as it thinks fit; and any chief executive officer, manager, company secretary or chief financial officer so appointed may be removed by means of a resolution of the Board."
+    },
+    {
+     "p": "(ii) A director may be appointed as chief executive officer, manager, company secretary or chief financial officer."
+    },
+    {
+     "p": "29. A provision of the Act or these regulations requiring or authorising a thing to be done by or to a director and chief executive officer, manager, company secretary or chief financial officer shall not be satisfied by its being done by or to the same person acting both as director and as, or in place of, chief executive officer, manager, company secretary or chief financial officer."
+    },
+    {
+     "p": "The Seal"
+    },
+    {
+     "p": "30. (i) The Board shall provide for the safe custody of the seal."
+    },
+    {
+     "p": "(ii) The seal of the company shall not be affixed to any instrument except by the authority of a resolution of the Board or of a committee of the Board authorised by it in that behalf, and except in the presence of at least two directors and of the secretary or such other person as the Board may appoint for the purpose; and those two directors and the secretary or other person aforesaid shall sign every instrument to which the seal of the company is so affixed in their presence."
+    },
+    {
+     "p": "Note: The Articles shall be signed by each subscriber of the memorandum of association who shall add his address, description and occupation, if any, in the presence of at least one witness who shall attest the signature and shall likewise add his address, description and occupation, if any, and such signatures shall be in form specified below:"
+    },
+    {
+     "table": "Names, addresses, descriptions                            Witnesses (along with names, addresses,\nand occupations of subscribers                            descriptions and occupations)\nA.B. of………….Merchant                                      Signed before me\n                                                          Signature…………….\nC.D. of………….Merchant                                      Signed before me\n                                                          Signature…………….\nE.F. of………….Merchant                                      Signed before me\n                                                          Signature…………….\nG.H. of………….Merchant                                      Signed before me\n                                                          Signature…………….\nI.J. of………….Merchant                                      Signed before me\n                                                          Signature…………….\nK.L. of………….Merchant                                      Signed before me\n                                                          Signature…………….\nM.N. of………….Merchant                                      Signed before me"
+    },
+    {
+     "p": "Signature……………."
+    },
+    {
+     "p": "Dated the……..day of ………20……"
+    },
+    {
+     "p": "Place: ................................"
+    },
+    {
+     "p": "TABLE – I ARTICLES OF ASSOCIATION OF AN UNLIMITED COMPANY AND HAVING A SHARE CAPITAL",
+     "h": true
+    },
+    {
+     "p": "1. The number of members with which the company proposes to be registered is hundred, but the Board of Directors may, from time to time, register an increase of members."
+    },
+    {
+     "p": "2. All the articles of Table F in Schedule I annexed to the Companies Act, 2013 shall be deemed to be incorporated with these articles and to apply to the company."
+    },
+    {
+     "p": "TABLE - J ARTICLES OF ASSOCIATION OF AN UNLIMITED COMPANY AND NOT HAVING SHARE CAPITAL",
+     "h": true
+    },
+    {
+     "p": "1. The number of members with which the company proposes to be registered is hundred, but the Board of Directors may, from time to time, whenever the company or the business of the company requires it, register an increase of members."
+    },
+    {
+     "p": "2. The subscribers to the memorandum and such other persons as the Board shall admit to membership shall be members of the company."
+    },
+    {
+     "p": "3. All the articles of Table H in Schedule I annexed to the Companies Act, 2013 shall be deemed to be incorporated with these articles and to apply to the company."
+    }
+   ]
+  },
+  {
+   "id": "schedule-ii",
+   "number": "II",
+   "title": "Schedule II: Useful lives to compute depreciation",
+   "ref": "See section 123",
+   "mentioned_in": [
+    "123"
+   ],
+   "blocks": [
+    {
+     "p": "USEFUL LIVES TO COMPUTE DEPRECIATION",
+     "h": true
+    },
+    {
+     "p": "PART ‘A’",
+     "h": true
+    },
+    {
+     "p": "1. Depreciation is the systematic allocation of the depreciable amount of an asset over its useful life. The depreciable amount of an asset is the cost of an asset or other amount substituted for cost, less its residual value. The useful life of an asset is the period over which an asset is expected to be available for use by an entity, or the number of production or similar units expected to be obtained from the asset by the entity."
+    },
+    {
+     "p": "2. For the purpose of this Schedule, the term depreciation includes amortisation."
+    },
+    {
+     "p": "3. Without prejudice to the foregoing provisions of paragraph 1,—"
+    },
+    {
+     "p": "(i) In case of such class of companies, as may be prescribed and whose financial statements comply with the accounting standards prescribed for such class of companies under section 133 the useful life of an asset shall not normally be different from the useful life and the residual value shall not be different from that as indicated in Part C, provided that if such a company uses a useful life or residual value which is different from the useful life or residual value indicated therein, it shall disclose the justification for the same."
+    },
+    {
+     "p": "(ii) In respect of other companies the useful life of an asset shall not be longer than the useful life and the residual value shall not be higher than that prescribed in Part C."
+    },
+    {
+     "p": "(iii) For intangible assets, the provisions of the Accounting Standards mentioned under sub-para (i) or (ii), as applicable, shall apply."
+    },
+    {
+     "p": "PART ‘B’",
+     "h": true
+    },
+    {
+     "p": "4. The useful life or residual value of any specific asset, as notified for accounting purposes by a Regulatory Authority constituted under an Act of Parliament or by the Central Government shall be applied in calculating the depreciation to be provided for such asset irrespective of the requirements of this Schedule."
+    },
+    {
+     "p": "PART ‘C’",
+     "h": true
+    },
+    {
+     "p": "5. Subject to Parts A and B above, the following are the useful lives of various tangible assets:"
+    },
+    {
+     "rows": [
+      [
+       "Nature of assets",
+       "Useful Life"
+      ],
+      [
+       "I. Buildings [NESD]",
+       ""
+      ],
+      [
+       "(a) Buildings (other than factory buildings) RCC Frame Structure",
+       "60 Years"
+      ],
+      [
+       "(b) Buildings (other than factory buildings) other than RCC Frame Structure",
+       "30 Years"
+      ],
+      [
+       "(c) Factory buildings",
+       "-do-"
+      ],
+      [
+       "(d) Fences, wells, tube wells",
+       "5 Years"
+      ],
+      [
+       "(e) Others (including temporary structure, etc.)",
+       "3 Years"
+      ],
+      [
+       "II. Bridges, culverts, bunders, etc. [NESD]",
+       "30 Years"
+      ],
+      [
+       "III. Roads [NESD]",
+       ""
+      ],
+      [
+       "(a) Carpeted roads",
+       ""
+      ],
+      [
+       "(i) Carpeted Roads-RCC",
+       "10 Years"
+      ],
+      [
+       "(ii) Carpeted Roads-other than RCC",
+       "5 Years"
+      ],
+      [
+       "(b) Non-carpeted roads",
+       "3 Years"
+      ],
+      [
+       "IV. Plant and Machinery",
+       ""
+      ],
+      [
+       "(i) General rate applicable to plant and machinery not covered under special plant and machinery",
+       ""
+      ],
+      [
+       "(a) Plant and Machinery other than continuous process plant not covered under specific industries",
+       "15 Years"
+      ],
+      [
+       "(b) continuous process plant for which no special rate has been prescribed under (ii) below [NESD]",
+       "8 Years"
+      ],
+      [
+       "(ii) Special Plant and Machinery",
+       ""
+      ],
+      [
+       "(a) Plant and Machinery related to production and exhibition of Motion Picture Films",
+       ""
+      ],
+      [
+       "1. Cinematograph films—Machinery used in the production and exhibition of cinematograph films, recording and reproducing equipments, developing machines, printing machines, editing machines, synchronizers and studio lights except bulbs",
+       "13 Years"
+      ],
+      [
+       "2. Projecting equipment for exhibition of films",
+       "-do-"
+      ],
+      [
+       "(b) Plant and Machinery used in glass manufacturing",
+       ""
+      ],
+      [
+       "1. Plant and Machinery except direct fire glass melting furnaces — Recuperative and regenerative glass melting furnaces",
+       "13 Years"
+      ],
+      [
+       "2. Plant and Machinery except direct fire glass melting furnaces — Moulds [NESD]",
+       "8 Years"
+      ],
+      [
+       "3. Float Glass Melting Furnaces [NESD]",
+       "10 Years"
+      ],
+      [
+       "(c) Plant and Machinery used in mines and quarries—Portable underground machinery and earth moving machinery used in open cast mining [NESD]",
+       "8 Years"
+      ],
+      [
+       "(d) Plant and Machinery used in Telecommunications [NESD]",
+       ""
+      ],
+      [
+       "1. Towers",
+       "18 Years"
+      ],
+      [
+       "2. Telecom transceivers, switching centres, transmission and other network equipment",
+       "13 Years"
+      ],
+      [
+       "3. Telecom—Ducts, Cables and optical fibre",
+       "18 Years"
+      ],
+      [
+       "4. Satellites",
+       "-do-"
+      ],
+      [
+       "(e) Plant and Machinery used in exploration, production and refining oil and gas [NESD]",
+       ""
+      ],
+      [
+       "1. Refineries",
+       "25 Years"
+      ],
+      [
+       "2. Oil and gas assets (including wells), processing plant and facilities",
+       "-do-"
+      ],
+      [
+       "3. Petrochemical Plant",
+       "-do-"
+      ],
+      [
+       "4. Storage tanks and related equipment",
+       "-do-"
+      ],
+      [
+       "5. Pipelines",
+       "30 Years"
+      ],
+      [
+       "6. Drilling Rig",
+       "-do-"
+      ],
+      [
+       "7. Field operations (above ground) Portable boilers, drilling tools, well-head tanks, etc.",
+       "8 Years"
+      ],
+      [
+       "8. Loggers",
+       "-do-"
+      ],
+      [
+       "(f ) Plant and Machinery used in generation, transmission and distribution of power [NESD]",
+       ""
+      ],
+      [
+       "1. Thermal/ Gas/ Combined Cycle Power Generation Plant",
+       "40 Years"
+      ],
+      [
+       "2. Hydro Power Generation Plant",
+       "-do-"
+      ],
+      [
+       "3. Nuclear Power Generation Plant",
+       "-do-"
+      ],
+      [
+       "4. Transmission lines, cables and other network assets",
+       "-do-"
+      ],
+      [
+       "5. Wind Power Generation Plant",
+       "22 Years"
+      ],
+      [
+       "6. Electric Distribution Plant",
+       "35 Years"
+      ],
+      [
+       "7. Gas Storage and Distribution Plant",
+       "30 Years"
+      ],
+      [
+       "8. Water Distribution Plant including pipelines",
+       "-do-"
+      ],
+      [
+       "(g) Plant and Machinery used in manufacture of steel",
+       ""
+      ],
+      [
+       "1. Sinter Plant",
+       "20 Years"
+      ],
+      [
+       "2. Blast Furnace",
+       "-do-"
+      ],
+      [
+       "3. Coke ovens",
+       "-do-"
+      ],
+      [
+       "4. Rolling mill in steel plant",
+       "-do-"
+      ],
+      [
+       "5. Basic oxygen Furnace Converter",
+       "25 Years"
+      ],
+      [
+       "(h) Plant and Machinery used in manufacture of non-ferrous metals",
+       ""
+      ],
+      [
+       "1. Metal pot line [NESD]",
+       "40 Years"
+      ],
+      [
+       "2. Bauxite crushing and grinding section [NESD]",
+       "-do-"
+      ],
+      [
+       "3. Digester Section [NESD]",
+       "-do-"
+      ],
+      [
+       "4. Turbine [NESD]",
+       "-do-"
+      ],
+      [
+       "5. Equipments for Calcination [NESD]",
+       "-do-"
+      ],
+      [
+       "6. Copper Smelter [NESD]",
+       "-do-"
+      ],
+      [
+       "7. Roll Grinder",
+       "40 Years"
+      ],
+      [
+       "8. Soaking Pit",
+       "30 Years"
+      ],
+      [
+       "9. Annealing Furnace",
+       "-do-"
+      ],
+      [
+       "10. Rolling Mills",
+       "-do-"
+      ],
+      [
+       "11. Equipments for Scalping, Slitting , etc. [NESD]",
+       "-do-"
+      ],
+      [
+       "12. Surface Miner, Ripper Dozer, etc., used in mines",
+       "25 Years"
+      ],
+      [
+       "13. Copper refining plant [NESD]",
+       "-do-"
+      ],
+      [
+       "(i) Plant and Machinery used in medical and surgical operations [NESD]",
+       ""
+      ],
+      [
+       "1. Electrical Machinery, X-ray and electrotherapeutic apparatus and accessories thereto, medical, diagnostic equipments, namely, Cat-scan, Ultrasound Machines, ECG Monitors, etc.",
+       "13 Years"
+      ],
+      [
+       "2. Other Equipments.",
+       "15 Years"
+      ],
+      [
+       "(j) Plant and Machinery used in manufacture of pharmaceuticals and chemicals [NESD]",
+       ""
+      ],
+      [
+       "1. Reactors",
+       "20 Years"
+      ],
+      [
+       "2. Distillation Columns",
+       "-do-"
+      ],
+      [
+       "3. Drying equipments/Centrifuges and Decanters",
+       "-do-"
+      ],
+      [
+       "4. Vessel/storage tanks",
+       "-do-"
+      ],
+      [
+       "(k) Plant and Machinery used in civil construction",
+       ""
+      ],
+      [
+       "1. Concreting, Crushing, Piling Equipments and Road Making Equipments",
+       "12 Years"
+      ],
+      [
+       "2. Heavy Lift Equipments— Cranes with capacity of more than 100 tons",
+       "20 Years"
+      ],
+      [
+       "Cranes with capacity of less than 100 tons",
+       "15 Years"
+      ],
+      [
+       "3. Transmission line, Tunneling Equipments [NESD]",
+       "10 Years"
+      ],
+      [
+       "4. Earth-moving equipments",
+       "9 Years"
+      ],
+      [
+       "5. Others including Material Handling /Pipeline/Welding Equipments [NESD]",
+       "12 Years"
+      ],
+      [
+       "(l) Plant and Machinery used in salt works [NESD]",
+       "15 Years"
+      ],
+      [
+       "V. Furniture and fittings [NESD]",
+       ""
+      ],
+      [
+       "(i) General furniture and fittings",
+       "10 Years"
+      ],
+      [
+       "(ii) Furniture and fittings used in hotels, restaurants and boarding houses, schools, colleges and other educational institutions, libraries; welfare centres; meeting halls, cinema houses; theatres and circuses; and furniture and fittings let out on hire for use on the occasion of marriages and similar functions.",
+       "8 Years"
+      ],
+      [
+       "VI. Motor Vehicles [NESD]",
+       ""
+      ],
+      [
+       "1. Motor cycles, scooters and other mopeds",
+       "10 Years"
+      ],
+      [
+       "2. Motor buses, motor lorries, motor cars and motor taxies used in a business of running them on hire",
+       "6 Years"
+      ],
+      [
+       "3. Motor buses, motor lorries and motor cars other than those used in a business of running them on hire",
+       "8 Years"
+      ],
+      [
+       "4. Motor tractors, harvesting combines and heavy vehicles",
+       "-do-"
+      ],
+      [
+       "5. Electrically operated vehicles including battery powered or fuel cell powered vehicles",
+       "8 Years"
+      ],
+      [
+       "VII. Ships [NESD]",
+       ""
+      ],
+      [
+       "1. Ocean-going ships",
+       ""
+      ],
+      [
+       "(i) Bulk Carriers and liner vessels",
+       "25 Years"
+      ],
+      [
+       "(ii) Crude tankers, product carriers and easy chemical carriers with or without conventional tank coatings.",
+       "20 Years"
+      ],
+      [
+       "(iii) Chemicals and Acid Carriers:",
+       ""
+      ],
+      [
+       "(a) With Stainless steel tanks",
+       "25 Years"
+      ],
+      [
+       "(b) With other tanks",
+       "20 Years"
+      ],
+      [
+       "(iv) Liquified gas carriers",
+       "30 Years"
+      ],
+      [
+       "(v) Conventional large passenger vessels which are used for cruise purpose also",
+       "-do-"
+      ],
+      [
+       "(vi) Coastal service ships of all categories",
+       "-do-"
+      ],
+      [
+       "(vii) Offshore supply and support vessels",
+       "20 Years"
+      ],
+      [
+       "(viii) Catamarans and other high speed passenger for ships or boats",
+       "-do-"
+      ],
+      [
+       "(ix) Drill ships",
+       "25 Years"
+      ],
+      [
+       "(x) Hovercrafts",
+       "15 Years"
+      ],
+      [
+       "(xi) Fishing vessels with wooden hull",
+       "10 Years"
+      ],
+      [
+       "(xii) Dredgers, tugs, barges, survey launches and other similar ships used mainly for dredging purposes",
+       "14 Years"
+      ],
+      [
+       "2. Vessels ordinarily operating on inland waters—",
+       ""
+      ],
+      [
+       "(i) Speed boats",
+       "13 Years"
+      ],
+      [
+       "(ii) Other vessels",
+       "28 Years"
+      ],
+      [
+       "VIII. Aircrafts or Helicopters [NESD]",
+       "20 Years"
+      ],
+      [
+       "IX. Railways sidings, locomotives, rolling stocks, tramways and railways used by concerns, excluding railway concerns [NESD]",
+       "15 Years"
+      ],
+      [
+       "X. Ropeway structures [NESD]",
+       "15 Years"
+      ],
+      [
+       "XI. Office equipment [NESD]",
+       "5 Years"
+      ],
+      [
+       "XII. Computers and data processing units [NESD]",
+       ""
+      ],
+      [
+       "(i) Servers and networks",
+       "6 Years"
+      ],
+      [
+       "(ii) End user devices, such as, desktops, laptops, etc.",
+       "3 Years"
+      ],
+      [
+       "XIII. Laboratory equipment [NESD]",
+       ""
+      ],
+      [
+       "(i) General laboratory equipment",
+       "10 Years"
+      ],
+      [
+       "(ii) Laboratory equipments used in educational institutions",
+       "5 Years"
+      ],
+      [
+       "XIV. Electrical Installations and Equipment [NESD]",
+       "10 years"
+      ],
+      [
+       "XV. Hydraulic works, pipelines and sluices [NESD]",
+       "15 Years"
+      ]
+     ]
+    },
+    {
+     "p": "Notes.—"
+    },
+    {
+     "p": "1. \"Factory buildings\" does not include offices, godowns, staff quarters."
+    },
+    {
+     "p": "2. Where, during any financial year, any addition has been made to any asset, or where any asset has been sold, discarded, demolished or destroyed, the depreciation on such assets shall be calculated on a pro rata basis from the date of such addition or, as the case may be, up to the date on which such asset has been sold, discarded, demolished or destroyed."
+    },
+    {
+     "p": "3. The following information shall also be disclosed in the accounts, namely:—"
+    },
+    {
+     "p": "(i) depreciation methods used; and"
+    },
+    {
+     "p": "(ii) the useful lives of the assets for computing depreciation, if they are different from the life specified in the Schedule."
+    },
+    {
+     "p": "4. Useful life specified in Part C of the Schedule is for whole of the asset. Where cost of a part of the asset is significant to total cost of the asset and useful life of that part is different from the useful life of the remaining asset, useful life of that significant part shall be determined separately."
+    },
+    {
+     "p": "5. Depreciable amount is the cost of an asset, or other amount substituted for cost, less its residual value. Ordinarily, the residual value of an asset is often insignificant but it should generally be not more than 5% of the original cost of the asset."
+    },
+    {
+     "p": "6. The useful lives of assets working on shift basis have been specified in the Schedule based on their single shift working. Except for assets in respect of which no extra shift depreciation is permitted (indicated by NESD in Part C above), if an asset is used for any time during the year for double shift, the depreciation will increase by 50% for that period and in case of the triple shift the depreciation shall be calculated on the basis of 100% for that period."
+    },
+    {
+     "p": "7. From the date this Schedule comes into effect, the carrying amount of the asset as on that date—"
+    },
+    {
+     "p": "(a) shall be depreciated over the remaining useful life of the asset as per this Schedule;"
+    },
+    {
+     "p": "(b) after retaining the residual value, shall be recognised in the opening balance of retained earnings where the remaining useful life of an asset is nil."
+    },
+    {
+     "p": "8. ‘‘Continuous process plant’’ means a plant which is required and designed to operate for twenty-four hours a day."
+    }
+   ]
+  },
+  {
+   "id": "schedule-iii",
+   "number": "III",
+   "title": "Schedule III: Balance sheet and statement of profit and loss",
+   "ref": "See section 129",
+   "mentioned_in": [
+    "129"
+   ],
+   "blocks": [
+    {
+     "p": "GENERAL INSTRUCTIONS FOR PREPARATION OF BALANCE SHEET AND STATEMENT OF PROFIT AND LOSS OF A COMPANY GENERAL INSTRUCTIONS",
+     "h": true
+    },
+    {
+     "p": "1. Where compliance with the requirements of the Act including Accounting Standards as applicable to the companies require any change in treatment or disclosure including addition, amendment, substitution or deletion in the head or sub-head or any changes, inter se, in the financial statements or statements forming part thereof, the same shall be made and the requirements of this Schedule shall stand modified accordingly."
+    },
+    {
+     "p": "2. The disclosure requirements specified in this Schedule are in addition to and not in substitution of the disclosure requirements specified in the Accounting Standards prescribed under the Companies Act, 2013. Additional disclosures specified in the Accounting Standards shall be made in the notes to accounts or by way of additional statement unless required to be disclosed on the face of the Financial Statements. Similarly, all other disclosures as required by the Companies Act shall be made in the notes to accounts in addition to the requirements set out in this Schedule."
+    },
+    {
+     "p": "3. (i) Notes to accounts shall contain information in addition to that presented in the Financial Statements and shall provide where required (a) narrative descriptions or disaggregations of items recognised in those statements; and (b) information about items that do not qualify for recognition in those statements."
+    },
+    {
+     "p": "(ii) Each item on the face of the Balance Sheet and Statement of Profit and Loss shall be cross-referenced to any related information in the notes to accounts. In preparing the Financial Statements including the notes to accounts, a balance shall be maintained between providing excessive detail that may not assist users of financial statements and not providing important information as a result of too much aggregation."
+    },
+    {
+     "p": "4. (i) Depending upon the turnover of the company, the figures appearing in the Financial Statements may be rounded off as given below:—"
+    },
+    {
+     "table": "            Turnover                                      Rounding off\n\n(a) less than one hundred crore rupees          To the nearest hundreds, thousands, lakhs\n                                                or millions, or decimals thereof.\n\n(b) one hundred crore rupees or more            To the nearest lakhs, millions or crores, or"
+    },
+    {
+     "p": "decimals thereof."
+    },
+    {
+     "p": "(ii) Once a unit of measurement is used, it shall be used uniformly in the Financial Statements."
+    },
+    {
+     "p": "5. Except in the case of the first Financial Statements laid before the Company (after its incorporation) the corresponding amounts (comparatives) for the immediately preceding reporting period for all items shown in the Financial Statements including notes shall also be given."
+    },
+    {
+     "p": "6. For the purpose of this Schedule, the terms used herein shall be as per the applicable Accounting Standards."
+    },
+    {
+     "p": "Note:—This part of Schedule sets out the minimum requirements for disclosure on the face of the Balance Sheet, and the Statement of Profit and Loss (hereinafter referred to as “Financial Statements” for the purpose of this Schedule) and Notes. Line items, sub-line items and sub-totals shall be presented as an addition or substitution on the face of the Financial Statements when such presentation is relevant to an understanding of the company’s financial position or performance or to cater to industry/sector-specific disclosure requirements or when required for compliance with the amendments to the Companies Act or under the Accounting Standards."
+    },
+    {
+     "p": "PART I — BALANCE SHEET",
+     "h": true
+    },
+    {
+     "p": "Name of the Company……………………."
+    },
+    {
+     "p": "Balance Sheet as at ………………………"
+    },
+    {
+     "p": "(Rupees in…………)"
+    },
+    {
+     "table": "Particulars                    Note       Figures as at the     Figures as at the\n                               No.         end of current     end of the previous\n                                          reporting period      reporting period\n\n   1                             2               3                    4"
+    },
+    {
+     "p": "I. EQUITY AND LIABILITIES"
+    },
+    {
+     "p": "(1) Shareholders’ funds"
+    },
+    {
+     "p": "(a) Share capital"
+    },
+    {
+     "p": "(b) Reserves and surplus"
+    },
+    {
+     "p": "(c) Money received against share warrants"
+    },
+    {
+     "p": "(2) Share application money pending allotment"
+    },
+    {
+     "p": "(3) Non-current liabilities"
+    },
+    {
+     "p": "(a) Long-term borrowings"
+    },
+    {
+     "p": "(b) Deferred tax liabilities (Net)"
+    },
+    {
+     "p": "(c) Other Long term liabilities"
+    },
+    {
+     "p": "(d) Long-term provisions"
+    },
+    {
+     "p": "(4) Current liabilities"
+    },
+    {
+     "p": "(a) Short-term borrowings"
+    },
+    {
+     "p": "(b) Trade payables"
+    },
+    {
+     "p": "(c) Other current liabilities"
+    },
+    {
+     "p": "(d) Short-term provisions"
+    },
+    {
+     "p": "TOTAL",
+     "h": true
+    },
+    {
+     "p": "II. ASSETS"
+    },
+    {
+     "p": "Non-current assets"
+    },
+    {
+     "p": "(1) (a) Fixed assets"
+    },
+    {
+     "p": "(i) Tangible assets"
+    },
+    {
+     "p": "(ii) Intangible assets"
+    },
+    {
+     "p": "(iii) Capital work-in-progress"
+    },
+    {
+     "p": "(iv) Intangible assets under development"
+    },
+    {
+     "p": "(b) Non-current investments"
+    },
+    {
+     "p": "(c) Deferred tax assets (net)"
+    },
+    {
+     "p": "(d) Long-term loans and advances"
+    },
+    {
+     "p": "(e) Other non-current assets"
+    },
+    {
+     "p": "(2) Current assets"
+    },
+    {
+     "p": "(a) Current investments"
+    },
+    {
+     "p": "(b) Inventories"
+    },
+    {
+     "p": "(c) Trade receivables"
+    },
+    {
+     "p": "(d) Cash and cash equivalents"
+    },
+    {
+     "p": "(e) Short-term loans and advances"
+    },
+    {
+     "p": "(f) Other current assets"
+    },
+    {
+     "p": "TOTAL",
+     "h": true
+    },
+    {
+     "p": "See accompanying notes to the Financial Statements."
+    },
+    {
+     "p": "Notes"
+    },
+    {
+     "p": "GENERAL INSTRUCTIONS FOR PREPARATION OF BALANCE SHEET",
+     "h": true
+    },
+    {
+     "p": "1. An asset shall be classified as current when it satisfies any of the following criteria:—"
+    },
+    {
+     "p": "(a) it is expected to be realised in, or is intended for sale or consumption in, the company’s normal operating cycle;"
+    },
+    {
+     "p": "(b) it is held primarily for the purpose of being traded;"
+    },
+    {
+     "p": "(c) it is expected to be realised within twelve months after the reporting date; or"
+    },
+    {
+     "p": "(d) it is cash or cash equivalent unless it is restricted from being exchanged or used to settle a liability for at least twelve months after the reporting date. All other assets shall be classified as non-current."
+    },
+    {
+     "p": "2. An operating cycle is the time between the acquisition of assets for processing and their realisation in cash or cash equivalents. Where the normal operating cycle cannot be identified, it is assumed to have a duration of twelve months."
+    },
+    {
+     "p": "3. A liability shall be classified as current when it satisfies any of the following criteria:—"
+    },
+    {
+     "p": "(a) it is expected to be settled in the company’s normal operating cycle;"
+    },
+    {
+     "p": "(b) it is held primarily for the purpose of being traded;"
+    },
+    {
+     "p": "(c) it is due to be settled within twelve months after the reporting date; or"
+    },
+    {
+     "p": "(d) the company does not have an unconditional right to defer settlement of the liability for at least twelve months after the reporting date. Terms of a liability that could, at the option of the counterparty, result in its settlement by the issue of equity instruments do not affect its classification."
+    },
+    {
+     "p": "All other liabilities shall be classified as non-current."
+    },
+    {
+     "p": "4. A receivable shall be classified as a “trade receivable” if it is in respect of the amount due on account of goods sold or services rendered in the normal course of business."
+    },
+    {
+     "p": "5. A payable shall be classified as a “trade payable” if it is in respect of the amount due on account of goods purchased or services received in the normal course of business."
+    },
+    {
+     "p": "6. A company shall disclose the following in the notes to accounts."
+    },
+    {
+     "p": "A. Share Capital"
+    },
+    {
+     "p": "For each class of share capital (different classes of preference shares to be treated separately):"
+    },
+    {
+     "p": "(a) the number and amount of shares authorised;"
+    },
+    {
+     "p": "(b) the number of shares issued, subscribed and fully paid, and subscribed but not fully paid;"
+    },
+    {
+     "p": "(c) par value per share;"
+    },
+    {
+     "p": "(d) a reconciliation of the number of shares outstanding at the beginning and at the end of the reporting period;"
+    },
+    {
+     "p": "(e) the rights, preferences and restrictions attaching to each class of shares including restrictions on the distribution of dividends and the repayment of capital;"
+    },
+    {
+     "p": "(f) shares in respect of each class in the company held by its holding company or its ultimate holding company including shares held by or by subsidiaries or associates of the holding company or the ultimate holding company in aggregate;"
+    },
+    {
+     "p": "(g) shares in the company held by each shareholder holding more than 5 per cent. shares specifying the number of shares held;"
+    },
+    {
+     "p": "(h) shares reserved for issue under options and contracts/commitments for the sale of shares/disinvestment, including the terms and amounts;"
+    },
+    {
+     "p": "(i) for the period of five years immediately preceding the date as at which the Balance Sheet is prepared:"
+    },
+    {
+     "p": "(A) Aggregate number and class of shares allotted as fully paid-up pursuant to contract(s) without payment being received in cash."
+    },
+    {
+     "p": "(B) Aggregate number and class of shares allotted as fully paid-up by way of bonus shares."
+    },
+    {
+     "p": "(C) Aggregate number and class of shares bought back."
+    },
+    {
+     "p": "(j) terms of any securities convertible into equity/preference shares issued along with the earliest date of conversion in descending order starting from the farthest such date;"
+    },
+    {
+     "p": "(k) calls unpaid (showing aggregate value of calls unpaid by directors and officers);"
+    },
+    {
+     "p": "(l) forfeited shares (amount originally paid-up)."
+    },
+    {
+     "p": "B. Reserves and Surplus"
+    },
+    {
+     "p": "(i) Reserves and Surplus shall be classified as:"
+    },
+    {
+     "p": "(a) Capital Reserves;"
+    },
+    {
+     "p": "(b) Capital Redemption Reserve;"
+    },
+    {
+     "p": "(c) Securities Premium Reserve;"
+    },
+    {
+     "p": "(d) Debenture Redemption Reserve;"
+    },
+    {
+     "p": "(e) Revaluation Reserve;"
+    },
+    {
+     "p": "(f) Share Options Outstanding Account;"
+    },
+    {
+     "p": "(g) Other Reserves–(specify the nature and purpose of each reserve and the amount in respect thereof);"
+    },
+    {
+     "p": "(h) Surplus i.e., balance in Statement of Profit and Loss disclosing allocations and appropriations such as dividend, bonus shares and transfer to/from reserves, etc.;"
+    },
+    {
+     "p": "(Additions and deductions since last balance sheet to be shown under each of the specified heads);"
+    },
+    {
+     "p": "(ii) A reserve specifically represented by earmarked investments shall be termed as a “fund”."
+    },
+    {
+     "p": "(iii) Debit balance of statement of profit and loss shall be shown as a negative figure under the head “Surplus”. Similarly, the balance of “Reserves and Surplus”, after adjusting negative balance of surplus, if any, shall be shown under the head “Reserves and Surplus” even if the resulting figure is in the negative."
+    },
+    {
+     "p": "C. Long-Term Borrowings"
+    },
+    {
+     "p": "(i) Long-term borrowings shall be classified as:"
+    },
+    {
+     "p": "(a) Bonds/debentures;"
+    },
+    {
+     "p": "(b) Term loans:"
+    },
+    {
+     "p": "(A) from banks."
+    },
+    {
+     "p": "(B) from other parties."
+    },
+    {
+     "p": "(c) Deferred payment liabilities;"
+    },
+    {
+     "p": "(d) Deposits;"
+    },
+    {
+     "p": "(e) Loans and advances from related parties;"
+    },
+    {
+     "p": "(f) Long term maturities of finance lease obligations;"
+    },
+    {
+     "p": "(g) Other loans and advances (specify nature)."
+    },
+    {
+     "p": "(ii) Borrowings shall further be sub-classified as secured and unsecured. Nature of security shall be specified separately in each case."
+    },
+    {
+     "p": "(iii) Where loans have been guaranteed by directors or others, the aggregate amount of such loans under each head shall be disclosed."
+    },
+    {
+     "p": "(iv) Bonds/debentures (along with the rate of interest and particulars of redemption or conversion, as the case may be) shall be stated in descending order of maturity or conversion, starting from farthest redemption or conversion date, as the case may be. Where bonds/debentures are redeemable by instalments, the date of maturity for this purpose must be reckoned as the date on which the first instalment becomes due."
+    },
+    {
+     "p": "(v) Particulars of any redeemed bonds/debentures which the company has power to reissue shall be disclosed."
+    },
+    {
+     "p": "(vi) Terms of repayment of term loans and other loans shall be stated."
+    },
+    {
+     "p": "(vii) Period and amount of continuing default as on the balance sheet date in repayment of loans and interest, shall be specified separately in each case."
+    },
+    {
+     "p": "D. Other Long-term Liabilities"
+    },
+    {
+     "p": "Other Long-term Liabilities shall be classified as:"
+    },
+    {
+     "p": "(a) Trade payables;"
+    },
+    {
+     "p": "(b) Others."
+    },
+    {
+     "p": "E. Long-term provisions"
+    },
+    {
+     "p": "The amounts shall be classified as:"
+    },
+    {
+     "p": "(a) Provision for employee benefits;"
+    },
+    {
+     "p": "(b) Others (specify nature)."
+    },
+    {
+     "p": "F. Short-term borrowings"
+    },
+    {
+     "p": "(i) Short-term borrowings shall be classified as:"
+    },
+    {
+     "p": "(a) Loans repayable on demand;"
+    },
+    {
+     "p": "(A) from banks."
+    },
+    {
+     "p": "(B) from other parties."
+    },
+    {
+     "p": "(b) Loans and advances from related parties;"
+    },
+    {
+     "p": "(c) Deposits;"
+    },
+    {
+     "p": "(d) Other loans and advances (specify nature)."
+    },
+    {
+     "p": "(ii) Borrowings shall further be sub-classified as secured and unsecured. Nature of security shall be specified separately in each case."
+    },
+    {
+     "p": "(iii) Where loans have been guaranteed by directors or others, the aggregate amount of such loans under each head shall be disclosed."
+    },
+    {
+     "p": "(iv) Period and amount of default as on the balance sheet date in repayment of loans and interest, shall be specified separately in each case."
+    },
+    {
+     "p": "G. Other current liabilities"
+    },
+    {
+     "p": "The amounts shall be classified as:"
+    },
+    {
+     "p": "(a) Current maturities of long-term debt;"
+    },
+    {
+     "p": "(b) Current maturities of finance lease obligations;"
+    },
+    {
+     "p": "(c) Interest accrued but not due on borrowings;"
+    },
+    {
+     "p": "(d) Interest accrued and due on borrowings;"
+    },
+    {
+     "p": "(e) Income received in advance;"
+    },
+    {
+     "p": "(f) Unpaid dividends;"
+    },
+    {
+     "p": "(g) Application money received for allotment of securities and due for refund and interest accrued thereon. Share application money includes advances towards allotment of share capital. The terms and conditions including the number of shares proposed to be issued, the amount of premium, if any, and the period before which shares shall be allotted shall be disclosed. It shall also be disclosed whether the company has sufficient authorised capital to cover the share capital amount resulting from allotment of shares out of such share application money. Further, the period for which the share application money has been pending beyond the period for allotment as mentioned in the document inviting application for shares along with the reason for such share application money being pending shall be disclosed. Share application money not exceeding the issued capital and to the extent not refundable shall be shown under the head Equity and share application money to the extent refundable, i.e., the amount in excess of subscription or in case the requirements of minimum subscription are not met, shall be separately shown under “Óther current liabilities”;"
+    },
+    {
+     "p": "(h) Unpaid matured deposits and interest accrued thereon;"
+    },
+    {
+     "p": "(i) Unpaid matured debentures and interest accrued thereon;"
+    },
+    {
+     "p": "(j) Other payables (specify nature)."
+    },
+    {
+     "p": "H. Short-term provisions"
+    },
+    {
+     "p": "The amounts shall be classified as:"
+    },
+    {
+     "p": "(a) Provision for employee benefits."
+    },
+    {
+     "p": "(b) Others (specify nature)."
+    },
+    {
+     "p": "I. Tangible assets"
+    },
+    {
+     "p": "(i) Classification shall be given as:"
+    },
+    {
+     "p": "(a) Land;"
+    },
+    {
+     "p": "(b) Buildings;"
+    },
+    {
+     "p": "(c) Plant and Equipment;"
+    },
+    {
+     "p": "(d) Furniture and Fixtures;"
+    },
+    {
+     "p": "(e) Vehicles;"
+    },
+    {
+     "p": "(f) Office equipment;"
+    },
+    {
+     "p": "(g) Others (specify nature)."
+    },
+    {
+     "p": "(ii) Assets under lease shall be separately specified under each class of asset."
+    },
+    {
+     "p": "(iii) A reconciliation of the gross and net carrying amounts of each class of assets at the beginning and end of the reporting period showing additions, disposals, acquisitions through business combinations and other adjustments and the related depreciation and impairment losses/reversals shall be disclosed separately."
+    },
+    {
+     "p": "(iv) Where sums have been written-off on a reduction of capital or revaluation of assets or where sums have been added on revaluation of assets, every balance sheet subsequent to date of such write-off, or addition shall show the reduced or increased figures as applicable and shall by way of a note also show the amount of the reduction or increase as applicable together with the date thereof for the first five years subsequent to the date of such reduction or increase."
+    },
+    {
+     "p": "J. Intangible assets"
+    },
+    {
+     "p": "(i) Classification shall be given as:"
+    },
+    {
+     "p": "(a) Goodwill;"
+    },
+    {
+     "p": "(b) Brands /trademarks;"
+    },
+    {
+     "p": "(c) Computer software;"
+    },
+    {
+     "p": "(d) Mastheads and publishing titles;"
+    },
+    {
+     "p": "(e) Mining rights;"
+    },
+    {
+     "p": "(f) Copyrights, and patents and other intellectual property rights, services and operating rights;"
+    },
+    {
+     "p": "(g) Recipes, formulae, models, designs and prototypes;"
+    },
+    {
+     "p": "(h) Licences and franchise;"
+    },
+    {
+     "p": "(i) Others (specify nature)."
+    },
+    {
+     "p": "(ii) A reconciliation of the gross and net carrying amounts of each class of assets at the beginning and end of the reporting period showing additions, disposals, acquisitions through business combinations and other adjustments and the related amortization and impairment losses/reversals shall be disclosed separately."
+    },
+    {
+     "p": "(iii) Where sums have been written-off on a reduction of capital or revaluation of assets or where sums have been added on revaluation of assets, every balance sheet subsequent to date of such write-off, or addition shall show the reduced or increased figures as applicable and shall by way of a note also show the amount of the reduction or increase as applicable together with the date thereof for the first five years subsequent to the date of such reduction or increase."
+    },
+    {
+     "p": "K. Non-current investments"
+    },
+    {
+     "p": "(i) Non-current investments shall be classified as trade investments and other investments and further classified as:"
+    },
+    {
+     "p": "(a) Investment property;"
+    },
+    {
+     "p": "(b) Investments in Equity Instruments;"
+    },
+    {
+     "p": "(c) Investments in preference shares;"
+    },
+    {
+     "p": "(d) Investments in Government or trust securities;"
+    },
+    {
+     "p": "(e) Investments in debentures or bonds;"
+    },
+    {
+     "p": "(f) Investments in Mutual Funds;"
+    },
+    {
+     "p": "(g) Investments in partnership firms;"
+    },
+    {
+     "p": "(h) Other non-current investments (specify nature)."
+    },
+    {
+     "p": "Under each classification, details shall be given of names of the bodies corporate indicating separately whether such bodies are (i) subsidiaries, (ii) associates,"
+    },
+    {
+     "p": "(iii) joint ventures, or (iv) controlled special purpose entities in whom investments have been made and the nature and extent of the investment so made in each such body corporate (showing separately investments which are partly-paid). In regard to investments in the capital of partnership firms, the names of the firms (with the names of all their partners, total capital and the shares of each partner) shall be given."
+    },
+    {
+     "p": "(ii) Investments carried at other than at cost should be separately stated specifying the basis for valuation thereof;"
+    },
+    {
+     "p": "(iii) The following shall also be disclosed:"
+    },
+    {
+     "p": "(a) Aggregate amount of quoted investments and market value thereof;"
+    },
+    {
+     "p": "(b) Aggregate amount of unquoted investments;"
+    },
+    {
+     "p": "(c) Aggregate provision for diminution in value of investments."
+    },
+    {
+     "p": "L. Long-term loans and advances"
+    },
+    {
+     "p": "(i) Long-term loans and advances shall be classified as:"
+    },
+    {
+     "p": "(a) Capital Advances;"
+    },
+    {
+     "p": "(b) Security Deposits;"
+    },
+    {
+     "p": "(c) Loans and advances to related parties (giving details thereof);"
+    },
+    {
+     "p": "(d) Other loans and advances (specify nature)."
+    },
+    {
+     "p": "(ii) The above shall also be separately sub-classified as:"
+    },
+    {
+     "p": "(a) Secured, considered good;"
+    },
+    {
+     "p": "(b) Unsecured, considered good;"
+    },
+    {
+     "p": "(c) Doubtful."
+    },
+    {
+     "p": "(iii) Allowance for bad and doubtful loans and advances shall be disclosed under the relevant heads separately."
+    },
+    {
+     "p": "(iv) Loans and advances due by directors or other officers of the company or any of them either severally or jointly with any other persons or amounts due by firms or private companies respectively in which any director is a partner or a director or a member should be separately stated."
+    },
+    {
+     "p": "M. Other non-current assets"
+    },
+    {
+     "p": "Other non-current assets shall be classified as:"
+    },
+    {
+     "p": "(i) Long-term Trade Receivables (including trade receivables on deferred credit terms);"
+    },
+    {
+     "p": "(ii) Others (specify nature);"
+    },
+    {
+     "p": "(iii) Long term Trade Receivables, shall be sub-classified as: (A) (a) Secured, considered good;"
+    },
+    {
+     "p": "(B) Unsecured, considered good;"
+    },
+    {
+     "p": "(C) Doubtful."
+    },
+    {
+     "p": "(b) Allowance for bad and doubtful debts shall be disclosed under the relevant heads separately."
+    },
+    {
+     "p": "(c) Debts due by directors or other officers of the company or any of them either severally or jointly with any other person or debts due by firms or private companies respectively in which any director is a partner or a director or a member should be separately stated."
+    },
+    {
+     "p": "N. Current Investments"
+    },
+    {
+     "p": "(i) Current investments shall be classified as:"
+    },
+    {
+     "p": "(a) Investments in Equity Instruments;"
+    },
+    {
+     "p": "(b) Investment in Preference Shares;"
+    },
+    {
+     "p": "(c) Investments in Government or trust securities;"
+    },
+    {
+     "p": "(d) Investments in debentures or bonds;"
+    },
+    {
+     "p": "(e) Investments in Mutual Funds;"
+    },
+    {
+     "p": "(f) Investments in partnership firms;"
+    },
+    {
+     "p": "(g) Other investments (specify nature)."
+    },
+    {
+     "p": "Under each classification, details shall be given of names of the bodies corporate [indicating separately whether such bodies are: (i) subsidiaries, (ii) associates,"
+    },
+    {
+     "p": "(iii) joint ventures, or (iv) controlled special purpose entities] in whom investments have been made and the nature and extent of the investment so made in each such body corporate (showing separately investments which are partly paid). In regard to investments in the capital of partnership firms, the names of the firms (with the names of all their partners, total capital and the shares of each partner) shall be given."
+    },
+    {
+     "p": "(ii) The following shall also be disclosed:"
+    },
+    {
+     "p": "(a) The basis of valuation of individual investments;"
+    },
+    {
+     "p": "(b) Aggregate amount of quoted investments and market value thereof;"
+    },
+    {
+     "p": "(c) Aggregate amount of unquoted investments;"
+    },
+    {
+     "p": "(d) Aggregate provision made for diminution in value of investments."
+    },
+    {
+     "p": "O. Inventories"
+    },
+    {
+     "p": "(i) Inventories shall be classified as:"
+    },
+    {
+     "p": "(a) Raw materials;"
+    },
+    {
+     "p": "(b) Work-in-progress;"
+    },
+    {
+     "p": "(c) Finished goods;"
+    },
+    {
+     "p": "(d) Stock-in-trade (in respect of goods acquired for trading);"
+    },
+    {
+     "p": "(e) Stores and spares;"
+    },
+    {
+     "p": "(f) Loose tools;"
+    },
+    {
+     "p": "(g) Others (specify nature)."
+    },
+    {
+     "p": "(ii) Goods-in-transit shall be disclosed under the relevant sub-head of inventories."
+    },
+    {
+     "p": "(iii) Mode of valuation shall be stated."
+    },
+    {
+     "p": "P. Trade Receivables"
+    },
+    {
+     "p": "(i) Aggregate amount of Trade Receivables outstanding for a period exceeding six months from the date they are due for payment should be separately stated."
+    },
+    {
+     "p": "(ii) Trade receivables shall be sub-classified as:"
+    },
+    {
+     "p": "(a) Secured, considered good;"
+    },
+    {
+     "p": "(b) Unsecured, considered good;"
+    },
+    {
+     "p": "(c) Doubtful."
+    },
+    {
+     "p": "(iii) Allowance for bad and doubtful debts shall be disclosed under the relevant heads separately."
+    },
+    {
+     "p": "(iv) Debts due by directors or other officers of the company or any of them either severally or jointly with any other person or debts due by firms or private companies respectively in which any director is a partner or a director or a member should be separately stated."
+    },
+    {
+     "p": "Q. Cash and cash equivalents"
+    },
+    {
+     "p": "(i) Cash and cash equivalents shall be classified as:"
+    },
+    {
+     "p": "(a) Balances with banks;"
+    },
+    {
+     "p": "(b) Cheques, drafts on hand;"
+    },
+    {
+     "p": "(c) Cash on hand;"
+    },
+    {
+     "p": "(d) Others (specify nature)."
+    },
+    {
+     "p": "(ii) Earmarked balances with banks (for example, for unpaid dividend) shall be separately stated."
+    },
+    {
+     "p": "(iii) Balances with banks to the extent held as margin money or security against the borrowings, guarantees, other commitments shall be disclosed separately."
+    },
+    {
+     "p": "(iv) Repatriation restrictions, if any, in respect of cash and bank balances shall be separately stated."
+    },
+    {
+     "p": "(v) Bank deposits with more than twelve months maturity shall be disclosed separately."
+    },
+    {
+     "p": "R. Short-term loans and advances"
+    },
+    {
+     "p": "(i) Short-term loans and advances shall be classified as:"
+    },
+    {
+     "p": "(a) Loans and advances to related parties (giving details thereof);"
+    },
+    {
+     "p": "(b) Others (specify nature)."
+    },
+    {
+     "p": "(ii) The above shall also be sub-classified as:"
+    },
+    {
+     "p": "(a) Secured, considered good;"
+    },
+    {
+     "p": "(b) Unsecured, considered good;"
+    },
+    {
+     "p": "(c) Doubtful."
+    },
+    {
+     "p": "(iii) Allowance for bad and doubtful loans and advances shall be disclosed under the relevant heads separately."
+    },
+    {
+     "p": "(iv) Loans and advances due by directors or other officers of the company or any of them either severally or jointly with any other person or amounts due by firms or private companies respectively in which any director is a partner or a director or a member shall be separately stated."
+    },
+    {
+     "p": "S. Other current assets (specify nature)"
+    },
+    {
+     "p": "This is an all-inclusive heading, which incorporates current assets that do not fit into any other asset categories."
+    },
+    {
+     "p": "T. Contingent liabilities and commitments (to the extent not provided for)"
+    },
+    {
+     "p": "(i) Contingent liabilities shall be classified as:"
+    },
+    {
+     "p": "(a) Claims against the company not acknowledged as debt;"
+    },
+    {
+     "p": "(b) Guarantees;"
+    },
+    {
+     "p": "(c) Other money for which the company is contingently liable."
+    },
+    {
+     "p": "(ii) Commitments shall be classified as:"
+    },
+    {
+     "p": "(a) Estimated amount of contracts remaining to be executed on capital account and not provided for;"
+    },
+    {
+     "p": "(b) Uncalled liability on shares and other investments partly paid;"
+    },
+    {
+     "p": "(c) Other commitments (specify nature)."
+    },
+    {
+     "p": "U. The amount of dividends proposed to be distributed to equity and preference shareholders for the period and the related amount per share shall be disclosed separately. Arrears of fixed cumulative dividends on preference shares shall also be disclosed separately."
+    },
+    {
+     "p": "V. Where in respect of an issue of securities made for a specific purpose, the whole or part of the amount has not been used for the specific purpose at the balance sheet date, there shall be indicated by way of note how such unutilised amounts have been used or invested."
+    },
+    {
+     "p": "W. If, in the opinion of the Board, any of the assets other than fixed assets and non-current investments do not have a value on realisation in the ordinary course of business at least equal to the amount at which they are stated, the fact that the Board is of that opinion, shall be stated."
+    },
+    {
+     "p": "PART II – STATEMENT OF PROFIT AND LOSS",
+     "h": true
+    },
+    {
+     "p": "Name of the Company……………………."
+    },
+    {
+     "p": "Profit and loss statement for the year ended ………………………"
+    },
+    {
+     "p": "(Rupees in…………)"
+    },
+    {
+     "table": "                 Particulars                       Note         Figures as at the   Figures as at\n                                                   No.          end of current      the end of\n                                                                reporting period    the previous\n                                                                                    reporting\n                                                                                    period\n\n                  1                                2                3                   4\n\n    I.      Revenue from operations                                 xxx                 xxx\n   II.      Other income                                            xxx                 xxx\n  III.      Total Revenue (I + II)                                  xxx                 xxx\n                1                              2     3       4\n\n  IV.     Expenses:\n          Cost of materials consumed\n          Purchases of Stock-in-Trade\n          Changes in inventories of\n          finished goods                             xxx     xxx\n          work-in-progress and                       xxx     xxx\n          Stock-in-Trade                             xxx     xxx\n          Employee benefits expense                  xxx     xxx\n          Finance costs\n          Depreciation and amortisation\n          expense\n          Other expenses\n          Total expenses                             xxx     xxx\n     V.   Profit before exceptional and              xxx     xxx\n          extraordinary items and tax\n          (III - IV)\n  VI.     Exceptional items                          xxx     xxx\n VII.     Profit before extraordinary items          xxx     xxx\n          and tax (V - VI)\nVIII.     Extraordinary items                        xxx     xxx\n IX.      Profit before tax (VII- VIII)              xxx     xxx\n  X.      Tax expense:\n          (1) Current tax                            xxx     xxx\n          (2) Deferred tax                           xxx     xxx\n XI.      Profit (Loss) for the period from          xxx     xxx\n          continuing operations (VII-VIII)\n XII.     Profit/(loss) from discontinuing           xxx     xxx\n          operations\nXIII.     Tax expense of discontinuing               xxx     xxx\n          operations\nXIV.      Profit/(loss) from Discontinuing           xxx     xxx\n          operations (after tax) (XII-XIII)\n XV.      Profit (Loss) for the period (XI + XIV)    xxx     xxx\nXVI.      Earnings per equity share:\n          (1) Basic                                  xxx     xxx\n          (2) Diluted                                xxx     xxx"
+    },
+    {
+     "p": "See accompanying notes to the financial statements."
+    },
+    {
+     "p": "GENERAL INSTRUCTIONS FOR PREPARATION OF STATEMENT OF PROFIT AND LOSS",
+     "h": true
+    },
+    {
+     "p": "1. The provisions of this Part shall apply to the income and expenditure account referred to in sub-clause (ii) of clause (40) of section 2 in like manner as they apply to a statement of profit and loss."
+    },
+    {
+     "p": "2. (A) In respect of a company other than a finance company revenue from operations shall disclose separately in the notes revenue from—"
+    },
+    {
+     "p": "(a) Sale of products;"
+    },
+    {
+     "p": "(b) Sale of services;"
+    },
+    {
+     "p": "(c) Other operating revenues;"
+    },
+    {
+     "p": "Less:"
+    },
+    {
+     "p": "(d) Excise duty."
+    },
+    {
+     "p": "(B) In respect of a finance company, revenue from operations shall include revenue from—"
+    },
+    {
+     "p": "(a) Interest; and"
+    },
+    {
+     "p": "(b) Other financial services."
+    },
+    {
+     "p": "Revenue under each of the above heads shall be disclosed separately by way of notes to accounts to the extent applicable."
+    },
+    {
+     "p": "3. Finance Costs"
+    },
+    {
+     "p": "Finance costs shall be classified as:"
+    },
+    {
+     "p": "(a) Interest expense;"
+    },
+    {
+     "p": "(b) Other borrowing costs;"
+    },
+    {
+     "p": "(c) Applicable net gain/loss on foreign currency transactions and translation."
+    },
+    {
+     "p": "4. Other income"
+    },
+    {
+     "p": "Other income shall be classified as:"
+    },
+    {
+     "p": "(a) Interest Income (in case of a company other than a finance company);"
+    },
+    {
+     "p": "(b) Dividend Income;"
+    },
+    {
+     "p": "(c) Net gain/loss on sale of investments;"
+    },
+    {
+     "p": "(d) Other non-operating income (net of expenses directly attributable to such income)."
+    },
+    {
+     "p": "5. Additional Information"
+    },
+    {
+     "p": "A Company shall disclose by way of notes additional information regarding aggregate expenditure and income on the following items:—"
+    },
+    {
+     "p": "(i) (a) Employee Benefits Expense [showing separately (i) salaries and wages,"
+    },
+    {
+     "p": "(ii) contribution to provident and other funds, (iii) expense on Employee Stock Option"
+    },
+    {
+     "p": "Scheme (ESOP) and Employee Stock Purchase Plan (ESPP), (iv) staff welfare expenses]."
+    },
+    {
+     "p": "(b) Depreciation and amortisation expense;"
+    },
+    {
+     "p": "(c) Any item of income or expenditure which exceeds one per cent. of the revenue from operations or Rs.1,00,000, whichever is higher;"
+    },
+    {
+     "p": "(d) Interest Income;"
+    },
+    {
+     "p": "(e) Interest expense;"
+    },
+    {
+     "p": "(f) Dividend income;"
+    },
+    {
+     "p": "(g) Net gain/loss on sale of investments;"
+    },
+    {
+     "p": "(h) Adjustments to the carrying amount of investments;"
+    },
+    {
+     "p": "(i) Net gain or loss on foreign currency transaction and translation (other than considered as finance cost);"
+    },
+    {
+     "p": "(j) Payments to the auditor as (a) auditor; (b) for taxation matters; (c) for company law matters; (d) for management services; (e) for other services; and (f) for reimbursement of expenses;"
+    },
+    {
+     "p": "(k) In case of Companies covered under section 135, amount of expenditure incurred on corporate social responsibility activities;"
+    },
+    {
+     "p": "(l) Details of items of exceptional and extraordinary nature;"
+    },
+    {
+     "p": "(m) Prior period items;"
+    },
+    {
+     "p": "(ii) (a) In the case of manufacturing companies,—"
+    },
+    {
+     "p": "(1) Raw materials under broad heads."
+    },
+    {
+     "p": "(2) goods purchased under broad heads."
+    },
+    {
+     "p": "(b) In the case of trading companies, purchases in respect of goods traded in by the company under broad heads."
+    },
+    {
+     "p": "(c) In the case of companies rendering or supplying services, gross income derived from services rendered or supplied under broad heads."
+    },
+    {
+     "p": "(d) In the case of a company, which falls under more than one of the categories mentioned in (a), (b) and (c) above, it shall be sufficient compliance with the requirements herein if purchases, sales and consumption of raw material and the gross income from services rendered is shown under broad heads."
+    },
+    {
+     "p": "(e) In the case of other companies, gross income derived under broad heads."
+    },
+    {
+     "p": "(iii) In the case of all concerns having works in progress, works-in-progress under broad heads."
+    },
+    {
+     "p": "(iv) (a) The aggregate, if material, of any amounts set aside or proposed to be set aside, to reserve, but not including provisions made to meet any specific liability, contingency or commitment known to exist at the date as to which the balance sheet is made up."
+    },
+    {
+     "p": "(b) The aggregate, if material, of any amounts withdrawn from such reserves."
+    },
+    {
+     "p": "(v) (a) The aggregate, if material, of the amounts set aside to provisions made for meeting specific liabilities, contingencies or commitments."
+    },
+    {
+     "p": "(b) The aggregate, if material, of the amounts withdrawn from such provisions, as no longer required."
+    },
+    {
+     "p": "(vi) Expenditure incurred on each of the following items, separately for each item:—"
+    },
+    {
+     "p": "(a) Consumption of stores and spare parts;"
+    },
+    {
+     "p": "(b) Power and fuel;"
+    },
+    {
+     "p": "(c) Rent;"
+    },
+    {
+     "p": "(d) Repairs to buildings;"
+    },
+    {
+     "p": "(e) Repairs to machinery;"
+    },
+    {
+     "p": "(f) Insurance;"
+    },
+    {
+     "p": "(g) Rates and taxes, excluding, taxes on income;"
+    },
+    {
+     "p": "(h) Miscellaneous expenses,"
+    },
+    {
+     "p": "(vii) (a) Dividends from subsidiary companies."
+    },
+    {
+     "p": "(b) Provisions for losses of subsidiary companies."
+    },
+    {
+     "p": "(viii) The profit and loss account shall also contain by way of a note the following information, namely:—"
+    },
+    {
+     "p": "(a) Value of imports calculated on C.I.F basis by the company during the financial year in respect of—"
+    },
+    {
+     "p": "I. Raw materials;"
+    },
+    {
+     "p": "II. Components and spare parts;"
+    },
+    {
+     "p": "III. Capital goods;"
+    },
+    {
+     "p": "(b) Expenditure in foreign currency during the financial year on account of royalty, know-how, professional and consultation fees, interest, and other matters;"
+    },
+    {
+     "p": "(c) Total value if all imported raw materials, spare parts and components consumed during the financial year and the total value of all indigenous raw materials, spare parts and components similarly consumed and the percentage of each to the total consumption;"
+    },
+    {
+     "p": "(d) The amount remitted during the year in foreign currencies on account of dividends with a specific mention of the total number of non-resident shareholders, the total number of shares held by them on which the dividends were due and the year to which the dividends related;"
+    },
+    {
+     "p": "(e) Earnings in foreign exchange classified under the following heads, namely:—"
+    },
+    {
+     "p": "I. Export of goods calculated on F.O.B. basis;"
+    },
+    {
+     "p": "II. Royalty, know-how, professional and consultation fees;"
+    },
+    {
+     "p": "III. Interest and dividend;"
+    },
+    {
+     "p": "IV. Other income, indicating the nature thereof."
+    },
+    {
+     "p": "Note:— Broad heads shall be decided taking into account the concept of materiality and presentation of true and fair view of financial statements."
+    },
+    {
+     "p": "GENERAL INSTRUCTIONS FOR THE PREPARATION OF CONSOLIDATED FINANCIAL STATEMENTS",
+     "h": true
+    },
+    {
+     "p": "1. Where a company is required to prepare Consolidated Financial Statements, i.e., consolidated balance sheet and consolidated statement of profit and loss, the company shall mutatis mutandis follow the requirements of this Schedule as applicable to a company in the preparation of balance sheet and statement of profit and loss. In addition, the consolidated financial statements shall disclose the information as per the requirements specified in the applicable Accounting Standards including the following:"
+    },
+    {
+     "p": "(i) Profit or loss attributable to “minority interest” and to owners of the parent in the statement of profit and loss shall be presented as allocation for the period."
+    },
+    {
+     "p": "(ii) “Minority interests” in the balance sheet within equity shall be presented separately from the equity of the owners of the parent."
+    },
+    {
+     "p": "2. In Consolidated Financial Statements, the following shall be disclosed by way of additional information:"
+    },
+    {
+     "table": "Name of the                Net Assets, i.e., total                  Share in profit\nentity in the           assets minus total liabilities                 or loss\n                      As % of              Amount           As % of            Amount\n                    consolidated                          consolidated\n                     net assets                           profit or loss\n1                         2                    3                4                     5"
+    },
+    {
+     "p": "Parent"
+    },
+    {
+     "p": "Subsidiaries"
+    },
+    {
+     "p": "Indian 1."
+    },
+    {
+     "p": "2."
+    },
+    {
+     "p": "3."
+    },
+    {
+     "p": "."
+    },
+    {
+     "p": "."
+    },
+    {
+     "p": "Foreign 1."
+    },
+    {
+     "p": "2."
+    },
+    {
+     "p": "3."
+    },
+    {
+     "p": "."
+    },
+    {
+     "p": "."
+    },
+    {
+     "p": "Minority"
+    },
+    {
+     "p": "Interests in all subsidiaries"
+    },
+    {
+     "p": "Associates"
+    },
+    {
+     "p": "(Investment as per the equity method)"
+    },
+    {
+     "p": "Indian 1."
+    },
+    {
+     "p": "2."
+    },
+    {
+     "p": "3."
+    },
+    {
+     "p": "."
+    },
+    {
+     "p": "."
+    },
+    {
+     "p": "Foreign 1."
+    },
+    {
+     "p": "2."
+    },
+    {
+     "p": "3."
+    },
+    {
+     "p": "."
+    },
+    {
+     "p": "."
+    },
+    {
+     "p": "Joint Ventures"
+    },
+    {
+     "p": "(as per pro-"
+    },
+    {
+     "p": "portionate consolidation/"
+    },
+    {
+     "p": "investment as per the equity method)"
+    },
+    {
+     "p": "Indian 1."
+    },
+    {
+     "p": "2."
+    },
+    {
+     "p": "3."
+    },
+    {
+     "p": "."
+    },
+    {
+     "p": "."
+    },
+    {
+     "p": "Foreign 1."
+    },
+    {
+     "p": "2."
+    },
+    {
+     "p": "3."
+    },
+    {
+     "p": "."
+    },
+    {
+     "p": "."
+    },
+    {
+     "p": "TOTAL",
+     "h": true
+    },
+    {
+     "p": "3. All subsidiaries, associates and joint ventures (whether Indian or foreign) will be covered under consolidated financial statements."
+    },
+    {
+     "p": "4. An entity shall disclose the list of subsidiaries or associates or joint ventures which have not been consolidated in the consolidated financial statements along with the reasons of not consolidating."
+    }
+   ]
+  },
+  {
+   "id": "schedule-iv",
+   "number": "IV",
+   "title": "Schedule IV: Code for independent directors",
+   "ref": "See section 149(8)",
+   "mentioned_in": [
+    "149"
+   ],
+   "blocks": [
+    {
+     "p": "CODE FOR INDEPENDENT DIRECTORS",
+     "h": true
+    },
+    {
+     "p": "The Code is a guide to professional conduct for independent directors. Adherence to these standards by independent directors and fulfilment of their responsibilities in a professional and faithful manner will promote confidence of the investment community, particularly minority shareholders, regulators and companies in the institution of independent directors."
+    },
+    {
+     "p": "I. Guidelines of professional conduct:"
+    },
+    {
+     "p": "An independent director shall:"
+    },
+    {
+     "p": "(1) uphold ethical standards of integrity and probity;"
+    },
+    {
+     "p": "(2) act objectively and constructively while exercising his duties;"
+    },
+    {
+     "p": "(3) exercise his responsibilities in a bona fide manner in the interest of the company;"
+    },
+    {
+     "p": "(4) devote sufficient time and attention to his professional obligations for informed and balanced decision making;"
+    },
+    {
+     "p": "(5) not allow any extraneous considerations that will vitiate his exercise of objective independent judgment in the paramount interest of the company as a whole, while concurring in or dissenting from the collective judgment of the Board in its decision making;"
+    },
+    {
+     "p": "(6) not abuse his position to the detriment of the company or its shareholders or for the purpose of gaining direct or indirect personal advantage or advantage for any associated person;"
+    },
+    {
+     "p": "(7) refrain from any action that would lead to loss of his independence;"
+    },
+    {
+     "p": "(8) where circumstances arise which make an independent director lose his independence, the independent director must immediately inform the Board accordingly;"
+    },
+    {
+     "p": "(9) assist the company in implementing the best corporate governance practices."
+    },
+    {
+     "p": "II. Role and functions:"
+    },
+    {
+     "p": "The independent directors shall:"
+    },
+    {
+     "p": "(1) help in bringing an independent judgment to bear on the Board’s deliberations especially on issues of strategy, performance, risk management, resources, key appointments and standards of conduct;"
+    },
+    {
+     "p": "(2) bring an objective view in the evaluation of the performance of board and management;"
+    },
+    {
+     "p": "(3) scrutinise the performance of management in meeting agreed goals and objectives and monitor the reporting of performance;"
+    },
+    {
+     "p": "(4) satisfy themselves on the integrity of financial information and that financial controls and the systems of risk management are robust and defensible;"
+    },
+    {
+     "p": "(5) safeguard the interests of all stakeholders, particularly the minority shareholders;"
+    },
+    {
+     "p": "(6) balance the conflicting interest of the stakeholders;"
+    },
+    {
+     "p": "(7) determine appropriate levels of remuneration of executive directors, key managerial personnel and senior management and have a prime role in appointing and where necessary recommend removal of executive directors, key managerial personnel and senior management;"
+    },
+    {
+     "p": "(8) moderate and arbitrate in the interest of the company as a whole, in situations of conflict between management and shareholder’s interest."
+    },
+    {
+     "p": "III. Duties :"
+    },
+    {
+     "p": "The independent directors shall—"
+    },
+    {
+     "p": "(1) undertake appropriate induction and regularly update and refresh their skills, knowledge and familiarity with the company;"
+    },
+    {
+     "p": "(2) seek appropriate clarification or amplification of information and, where necessary, take and follow appropriate professional advice and opinion of outside experts at the expense of the company;"
+    },
+    {
+     "p": "(3) strive to attend all meetings of the Board of Directors and of the Board committees of which he is a member;"
+    },
+    {
+     "p": "(4) participate constructively and actively in the committees of the Board in which they are chairpersons or members;"
+    },
+    {
+     "p": "(5) strive to attend the general meetings of the company;"
+    },
+    {
+     "p": "(6) where they have concerns about the running of the company or a proposed action, ensure that these are addressed by the Board and, to the extent that they are not resolved, insist that their concerns are recorded in the minutes of the Board meeting;"
+    },
+    {
+     "p": "(7) keep themselves well informed about the company and the external environment in which it operates;"
+    },
+    {
+     "p": "(8) not to unfairly obstruct the functioning of an otherwise proper Board or committee of the Board;"
+    },
+    {
+     "p": "(9) pay sufficient attention and ensure that adequate deliberations are held before approving related party transactions and assure themselves that the same are in the interest of the company;"
+    },
+    {
+     "p": "(10) ascertain and ensure that the company has an adequate and functional vigil mechanism and to ensure that the interests of a person who uses such mechanism are not prejudicially affected on account of such use;"
+    },
+    {
+     "p": "(11) report concerns about unethical behaviour, actual or suspected fraud or violation of the company’s code of conduct or ethics policy;"
+    },
+    {
+     "p": "(12) acting within his authority, assist in protecting the legitimate interests of the company, shareholders and its employees;"
+    },
+    {
+     "p": "(13) not disclose confidential information, including commercial secrets, technologies, advertising and sales promotion plans, unpublished price sensitive information, unless such disclosure is expressly approved by the Board or required by law."
+    },
+    {
+     "p": "IV. Manner of appointment:"
+    },
+    {
+     "p": "(1) Appointment process of independent dir ectors shall be independent of the company management; while selecting independent directors the Board shall ensure that there is appropriate balance of skills, experience and knowledge in the Board so as to enable the Board to discharge its functions and duties effectively."
+    },
+    {
+     "p": "(2) The appointment of independent director(s) of the company shall be approved at the meeting of the shareholders."
+    },
+    {
+     "p": "(3) The explanatory statement attached to the notice of the meeting for approving the appointment of independent director shall include a statement that in the opinion of the Board, the independent director proposed to be appointed fulfils the conditions specified in the Act and the rules made thereunder and that the proposed director is independent of the management."
+    },
+    {
+     "p": "(4) The appointment of independent directors shall be formalised through a letter of appointment, which shall set out :"
+    },
+    {
+     "p": "(a) the term of appointment;"
+    },
+    {
+     "p": "(b) the expectation of the Board from the appointed director; the Board-level committee(s) in which the director is expected to serve and its tasks;"
+    },
+    {
+     "p": "(c) the fiduciary duties that come with such an appointment along with accompanying liabilities;"
+    },
+    {
+     "p": "(d) provision for Directors and Officers (D and O) insurance, if any;"
+    },
+    {
+     "p": "(e) the Code of Business Ethics that the company expects its directors and employees to follow;"
+    },
+    {
+     "p": "(f) the list of actions that a director should not do while functioning as such in the company; and"
+    },
+    {
+     "p": "(g) the remuneration, mentioning periodic fees, reimbursement of expenses for participation in the Boards and other meetings and profit related commission, if any."
+    },
+    {
+     "p": "(5) The terms and conditions of appointment of independent directors shall be open for inspection at the registered office of the company by any member during normal business hours."
+    },
+    {
+     "p": "(6) The terms and conditions of appointment of independent directors shall also be posted on the company’s website."
+    },
+    {
+     "p": "V. Re-appointment:"
+    },
+    {
+     "p": "The re-appointment of independent director shall be on the basis of report of performance evaluation."
+    },
+    {
+     "p": "VI. Resignation or removal:"
+    },
+    {
+     "p": "(1) The resignation or removal of an independent director shall be in the same manner as is provided in sections 168 and 169 of the Act."
+    },
+    {
+     "p": "(2) An independent director who resigns or is removed from the Board of the company shall be replaced by a new independent director within a period of not more than one hundred and eighty days from the date of such resignation or removal, as the case may be."
+    },
+    {
+     "p": "(3) Where the company fulfils the requirement of independent directors in its Board even without filling the vacancy created by such resignation or removal, as the case may be, the requirement of replacement by a new independent director shall not apply."
+    },
+    {
+     "p": "VII. Separate meetings:"
+    },
+    {
+     "p": "(1) The independent directors of the company shall hold at least one meeting in a year, without the attendance of non-independent directors and members of management;"
+    },
+    {
+     "p": "(2) All the independent directors of the company shall strive to be present at such meeting;"
+    },
+    {
+     "p": "(3) The meeting shall:"
+    },
+    {
+     "p": "(a) review the performance of non-independent directors and the Board as a whole;"
+    },
+    {
+     "p": "(b) review the performance of the Chairperson of the company, taking into account the views of executive directors and non-executive directors;"
+    },
+    {
+     "p": "(c) assess the quality, quantity and timeliness of flow of information between the company management and the Board that is necessary for the Board to effectively and reasonably perform their duties."
+    },
+    {
+     "p": "VIII. Evaluation mechanism:"
+    },
+    {
+     "p": "(1) The performance evaluation of independent directors shall be done by the entire Board of Directors, excluding the director being evaluated."
+    },
+    {
+     "p": "(2) On the basis of the report of performance evaluation, it shall be determined whether to extend or continue the term of appointment of the independent director."
+    }
+   ]
+  },
+  {
+   "id": "schedule-v",
+   "number": "V",
+   "title": "Schedule V: Appointment and remuneration of managerial persons",
+   "ref": "See sections 196 and 197",
+   "mentioned_in": [
+    "196",
+    "197"
+   ],
+   "blocks": [
+    {
+     "p": "PART I CONDITIONS TO BE FULFILLED FOR THE APPOINTMENT OF A MANAGING OR WHOLE-TIME DIRECTOR OR A MANAGER WITHOUT THE APPROVAL OF THE CENTRAL GOVERNMENT APPOINTMENTS",
+     "h": true
+    },
+    {
+     "p": "No person shall be eligible for appointment as a managing or whole-time director or a manager (hereinafter referred to as managerial person) of a company unless he satisfies the following conditions, namely:—"
+    },
+    {
+     "p": "(a) he had not been sentenced to imprisonment for any period, or to a fine exceeding one thousand rupees, for the conviction of an offence under any of the following Acts, namely:—"
+    },
+    {
+     "p": "(i) the Indian Stamp Act, 1899 (2 of 1899);"
+    },
+    {
+     "p": "(ii) the Central Excise Act, 1944 (1 of 1944);"
+    },
+    {
+     "p": "(iii) the Industries (Development and Regulation) Act, 1951 (65 of 1951);"
+    },
+    {
+     "p": "(iv) the Prevention of Food Adulteration Act, 1954 (37 of 1954);"
+    },
+    {
+     "p": "(v) the Essential Commodities Act, 1955 (10 of 1955);"
+    },
+    {
+     "p": "(vi) the Companies Act, 2013;"
+    },
+    {
+     "p": "(vii) the Securities Contracts (Regulation) Act, 1956 (42 of 1956);"
+    },
+    {
+     "p": "(viii) the Wealth-tax Act, 1957 (27 of 1957);"
+    },
+    {
+     "p": "(ix) the Income-tax Act, 1961 (43 of 1961);"
+    },
+    {
+     "p": "(x) the Customs Act, 1962 (52 of 1962);"
+    },
+    {
+     "p": "(xi) the Competition Act, 2002 (12 of 2003);"
+    },
+    {
+     "p": "(xii) the Foreign Exchange Management Act, 1999 (42 of 1999);"
+    },
+    {
+     "p": "(xiii) the Sick Industrial Companies (Special Provisions) Act, 1985 (1 of 1986);"
+    },
+    {
+     "p": "(xiv) the Securities and Exchange Board of India Act, 1992 (15 of 1992);"
+    },
+    {
+     "p": "(xv) the Foreign Trade (Development and Regulation) Act, 1922 (22 of 1922);"
+    },
+    {
+     "p": "(xvi) the Prevention of Money-Laundering Act, 2002 (15 of 2003);"
+    },
+    {
+     "p": "(b) he had not been detained for any period under the Conservation of Foreign Exchange and Prevention of Smuggling Activities Act, 1974 (52 of 1974):"
+    },
+    {
+     "p": "Provided that where the Central Government has given its approval to the appointment of a person convicted or detained under sub-paragraph (a) or sub-paragraph (b), as the case may be, no further approval of the Central Government shall be necessary for the subsequent appointment of that person if he had not been so convicted or detained subsequent to such approval."
+    },
+    {
+     "p": "(c) he has completed the age of twenty-one years and has not attained the age of seventy years:"
+    },
+    {
+     "p": "Provided that where he has attained the age of seventy years; and where his appointment is approved by a special resolution passed by the company in general meeting, no further approval of the Central Government shall be necessary for such appointment;"
+    },
+    {
+     "p": "(d) where he is a managerial person in more than one company, he draws remuneration from one or more companies subject to the ceiling provided in section V of Part II;"
+    },
+    {
+     "p": "(e) he is resident of India."
+    },
+    {
+     "p": "Explanation I.—For the purpose of this Schedule, resident in India includes a person who has been staying in India for a continuous period of not less than twelve months immediately preceding the date of his appointment as a managerial person and who has come to stay in India,—"
+    },
+    {
+     "p": "(i) for taking up employment in India; or"
+    },
+    {
+     "p": "(ii) for carrying on a business or vacation in India."
+    },
+    {
+     "p": "Explanation II.—This condition shall not apply to the companies in Special Economic Zones as notified by Department of Commerce from time to time:"
+    },
+    {
+     "p": "Provided that a person, being a non-resident in India shall enter India only after obtaining a proper Employment Visa from the concerned Indian mission abroad. For this purpose, such person shall be required to furnish, along with the visa application form, profile of the company, the principal employer and terms and conditions of such person’s appointment."
+    },
+    {
+     "p": "REMUNERATION",
+     "h": true
+    },
+    {
+     "p": "Section I.— Remuneration payable by companies having profits: Subject to the provisions of section 197, a company having profits in a financial year may pay remuneration to a managerial person or persons not exceeding the limits specified in such section."
+    },
+    {
+     "p": "Section II.— Remuneration payable by companies having no profit or inadequate profit without Central Government approval:"
+    },
+    {
+     "p": "Where in any financial year during the currency of tenure of a managerial person, a company has no profits or its profits are inadequate, it may, without Central Government approval, pay remuneration to the managerial person not exceeding the higher of the limits under (A) and (B) given below:—"
+    },
+    {
+     "p": "(A):",
+     "h": true
+    },
+    {
+     "table": "             (1)                                               (2)\nWhere the effective capital is                           Limit of yearly remuneration\n                                                         payable shall not exceed (Rupees)\n   (i) Negative or less than 5 crores                    30 lakhs\n   (ii) 5 crores and above but less than                 42 lakhs\n        100 crores\n  (iii) 100 crores and above but less than               60 lakhs\n        250 crores\n  (iv) 250 crores and above                              60 lakhs plus 0.01% of the effective"
+    },
+    {
+     "p": "capital in excess of Rs. 250 crores:"
+    },
+    {
+     "p": "Provided that the above limits shall be doubled if the resolution passed by the shareholders is a special resolution."
+    },
+    {
+     "p": "Explanation.—It is hereby clarified that for a period less than one year, the limits shall be pro-rated."
+    },
+    {
+     "p": "(B) In the case of a managerial person who was not a security holder holding securities of the company of nominal value of rupees five lakh or more or an employee or a director of the company or not related to any director or promoter at any time during the two years prior to his appointment as a managerial person, — 2.5% of the current relevant profit:"
+    },
+    {
+     "p": "Provided that if the resolution passed by the shareholders is a special resolution, this limit shall be doubled:"
+    },
+    {
+     "p": "Provided further that the limits specified under this section shall apply, if—"
+    },
+    {
+     "p": "(i) payment of remuneration is approved by a resolution passed by the Board and, in the case of a company covered under sub-section (1) of section 178 also by the Nomination and Remuneration Committee;"
+    },
+    {
+     "p": "(ii) the company has not made any default in repayment of any of its debts (including public deposits) or debentures or interest payable thereon for a continuous period of thirty days in the preceding financial year before the date of appointment of such managerial person;"
+    },
+    {
+     "p": "(iii) a special resolution has been passed at the general meeting of the company for payment of remuneration for a period not exceeding three years;"
+    },
+    {
+     "p": "(iv) a statement along with a notice calling the general meeting referred to in clause (iii) is given to the shareholders containing the following information, namely:—"
+    },
+    {
+     "p": "I. General Information:"
+    },
+    {
+     "p": "(1) Nature of industry"
+    },
+    {
+     "p": "(2) Date or expected date of commencement of commercial production"
+    },
+    {
+     "p": "(3) In case of new companies, expected date of commencement of activities as per project approved by financial institutions appearing in the prospectus"
+    },
+    {
+     "p": "(4) Financial performance based on given indicators"
+    },
+    {
+     "p": "(5) Foreign investments or collaborations, if any."
+    },
+    {
+     "p": "II. Information about the appointee:"
+    },
+    {
+     "p": "(1) Background details"
+    },
+    {
+     "p": "(2) Past remuneration"
+    },
+    {
+     "p": "(3) Recognition or awards"
+    },
+    {
+     "p": "(4) Job profile and his suitability"
+    },
+    {
+     "p": "(5) Remuneration proposed"
+    },
+    {
+     "p": "(6) Comparative remuneration profile with respect to industry, size of the company, profile of the position and person (in case of expatriates the relevant details would be with respect to the country of his origin)"
+    },
+    {
+     "p": "(7) Pecuniary relationship directly or indirectly with the company, or relationship with the managerial personnel, if any."
+    },
+    {
+     "p": "III. Other information:"
+    },
+    {
+     "p": "(1) Reasons of loss or inadequate profits"
+    },
+    {
+     "p": "(2) Steps taken or proposed to be taken for improvement"
+    },
+    {
+     "p": "(3) Expected increase in productivity and profits in measurable terms."
+    },
+    {
+     "p": "IV. Disclosures:"
+    },
+    {
+     "p": "The following disclosures shall be mentioned in the Board of Director’s report under the heading “Corporate Governance”, if any, attached to the financial statement:—"
+    },
+    {
+     "p": "(i) all elements of remuneration package such as salary, benefits, bonuses, stock options, pension, etc., of all the directors;"
+    },
+    {
+     "p": "(ii) details of fixed component and performance linked incentives along with the performance criteria;"
+    },
+    {
+     "p": "(iii) service contracts, notice period, severance fees;"
+    },
+    {
+     "p": "(iv) stock option details, if any, and whether the same has been issued at a discount as well as the period over which accrued and over which exercisable."
+    },
+    {
+     "p": "Section III.— Remuneration payable by companies having no profit or inadequate profit without Central Government approval in certain special circumstances: In the following circumstances a company may, without the Central Government approval, pay remuneration to a managerial person in excess of the amounts provided in"
+    },
+    {
+     "p": "Section II above:—"
+    },
+    {
+     "p": "(a) where the remuneration in excess of the limits specified in Section I or II is paid by any other company and that other company is either a foreign company or has got the approval of its shareholders in general meeting to make such payment, and treats this amount as managerial remuneration for the purpose of section 197 and the total managerial remuneration payable by such other company to its managerial persons including such amount or amounts is within permissible limits under section 197."
+    },
+    {
+     "p": "(b) where the company—"
+    },
+    {
+     "p": "(i) is a newly incorporated company, for a period of seven years from the date of its incorporation, or"
+    },
+    {
+     "p": "(ii) is a sick company, for whom a scheme of revival or rehabilitation has been ordered by the Board for Industrial and Financial Reconstruction or National Company Law Tribunal, for a period of five years from the date of sanction of scheme of revival, it may pay remuneration up to two times the amount permissible under Section II."
+    },
+    {
+     "p": "(c) where remuneration of a managerial person exceeds the limits in Section II but the remuneration has been fixed by the Board for Industrial and Financial Reconstruction or the National Company Law Tribunal:"
+    },
+    {
+     "p": "Provided that the limits under this Section shall be applicable subject to meeting all the conditions specified under Section II and the following additional conditions:—"
+    },
+    {
+     "p": "(i) except as provided in para (a) of this Section, the managerial person is not receiving remuneration from any other company;"
+    },
+    {
+     "p": "(ii) the auditor or Company Secretary of the company or where the company has not appointed a Secretary, a Secretary in whole-time practice, certifies that all secured creditors and term lenders have stated in writing that they have no objection for the appointment of the managerial person as well as the quantum of remuneration and such certificate is filed along with the return as prescribed under sub-section (4) of section 196."
+    },
+    {
+     "p": "(iii) the auditor or Company Secretary or where the company has not appointed a secretary, a secretary in whole-time practice certifies that there is no default on payments to any creditors, and all dues to deposit holders are being settled on time."
+    },
+    {
+     "p": "(d) a company in a Special Economic Zone as notified by Department of Commerce from time to time which has not raised any money by public issue of shares or debentures in India, and has not made any default in India in repayment of any of its debts (including public deposits) or debentures or interest payable thereon for a continuous period of thirty days in any financial year, may pay remuneration up to Rs. 2,40,00,000 per annum."
+    },
+    {
+     "p": "Section IV.— Perquisites not included in managerial remuneration:"
+    },
+    {
+     "p": "1. A managerial person shall be eligible for the following perquisites which shall not be included in the computation of the ceiling on remuneration specified in Section II and Section III:—"
+    },
+    {
+     "p": "(a) contribution to provident fund, superannuation fund or annuity fund to the extent these either singly or put together are not taxable under the Income-tax Act, 1961 (43 of 1961);"
+    },
+    {
+     "p": "(b) gratuity payable at a rate not exceeding half a month’s salary for each completed year of service; and"
+    },
+    {
+     "p": "(c) encashment of leave at the end of the tenure."
+    },
+    {
+     "p": "2. In addition to the perquisites specified in paragraph 1 of this section, an expatriate managerial person (including a non-resident Indian) shall be eligible to the following perquisites which shall not be included in the computation of the ceiling on remuneration specified in Section II or Section III—"
+    },
+    {
+     "p": "(a) Children’s education allowance: In case of children studying in or outside India, an allowance limited to a maximum of Rs. 12,000 per month per child or actual expenses incurred, whichever is less. Such allowance is admissible up to a maximum of two children."
+    },
+    {
+     "p": "(b) Holiday passage for children studying outside India or family staying abroad: Return holiday passage once in a year by economy class or once in two years by first class to children and to the members of the family from the place of their study or stay abroad to India if they are not residing in India, with the managerial person."
+    },
+    {
+     "p": "(c) Leave travel concession: Return passage for self and family in accordance with the rules specified by the company where it is proposed that the leave be spent in home country instead of anywhere in India."
+    },
+    {
+     "p": "Explanation I.— For the purposes of Section II of this Part, “effective capital” means the aggregate of the paid-up share capital (excluding share application money or advances against shares); amount, if any, for the time being standing to the credit of share premium account; reserves and surplus (excluding revaluation reserve); long-term loans and deposits repayable after one year (excluding working capital loans, over drafts, interest due on loans unless funded, bank guarantee, etc., and other short-term arrangements) as reduced by the aggregate of any investments (except in case of investment by an investment company whose principal business is acquisition of shares, stock, debentures or other securities), accumulated losses and preliminary expenses not written off."
+    },
+    {
+     "p": "Explanation II.— (a) Where the appointment of the managerial person is made in the year in which company has been incorporated, the effective capital shall be calculated as on the date of such appointment;"
+    },
+    {
+     "p": "(b) In any other case the effective capital shall be calculated as on the last date of the financial year preceding the financial year in which the appointment of the managerial person is made."
+    },
+    {
+     "p": "Explanation III.— For the purposes of this Schedule, ‘‘family’’ means the spouse, dependent children and dependent parents of the managerial person."
+    },
+    {
+     "p": "Explanation IV.— The Nomination and Remuneration Committee while approving the remuneration under Section II or Section III, shall—"
+    },
+    {
+     "p": "(a) take into account, financial position of the company, trend in the industry, appointee’s qualification, experience, past performance, past remuneration, etc.;"
+    },
+    {
+     "p": "(b) be in a position to bring about objectivity in determining the remuneration package while striking a balance between the interest of the company and the shareholders."
+    },
+    {
+     "p": "Explanation V.— For the purposes of this Schedule, “negative effective capital” means the effective capital which is calculated in accordance with the provisions contained in"
+    },
+    {
+     "p": "Explanation I of this Part is less than zero."
+    },
+    {
+     "p": "Explanation VI.— For the purposes of this Schedule:—"
+    },
+    {
+     "p": "(A) “current relevant profit” means the profit as calculated under section 198 but without deducting the excess of expenditure over income referred to in sub-section 4"
+    },
+    {
+     "p": "(l) thereof in respect of those years during which the managerial person was not an employee, director or shareholder of the company or its holding or subsidiary companies."
+    },
+    {
+     "p": "(B) “Remuneration” means remuneration as defined in clause (78) of section 2 and includes reimbursement of any direct taxes to the managerial person. Section V. —Remuneration payable to a managerial person in two companies: Subject to the provisions of sections I to IV, a managerial person shall draw remuneration from one or both companies, provided that the total remuneration drawn from the companies does not exceed the higher maximum limit admissible from any one of the companies of which he is a managerial person."
+    },
+    {
+     "p": "PART III",
+     "h": true
+    },
+    {
+     "p": "Provisions applicable to Parts I and II of this Schedule"
+    },
+    {
+     "p": "1. The appointment and remuneration referred to in Part I and Part II of this Schedule shall be subject to approval by a resolution of the shareholders in general meeting."
+    },
+    {
+     "p": "2. The auditor or the Secretary of the company or where the company is not required to appointed a Secretary, a Secretary in whole-time practice shall certify that the requirement of this Schedule have been complied with and such certificate shall be incorporated in the return filed with the Registrar under sub-section (4) of section 196."
+    },
+    {
+     "p": "PART IV",
+     "h": true
+    },
+    {
+     "p": "The Central Government may, by notification, exempt any class or classes of companies from any of the requirements contained in this Schedule."
+    }
+   ]
+  },
+  {
+   "id": "schedule-vi",
+   "number": "VI",
+   "title": "Schedule VI: Infrastructural projects and facilities",
+   "ref": "See sections 55 and 186",
+   "mentioned_in": [
+    "55",
+    "186"
+   ],
+   "blocks": [
+    {
+     "p": "The term “infrastructural projects” or “infrastructural facilities” includes the following projects or activities:—"
+    },
+    {
+     "p": "(1) Transportation (including inter modal transportation), includes the following:—"
+    },
+    {
+     "p": "(a) roads, national highways, state highways, major district roads, other district roads and village roads, including toll roads, bridges, highways, road transport providers and other road-related services;"
+    },
+    {
+     "p": "(b) rail system, rail transport providers, metro rail roads and other railway related services;"
+    },
+    {
+     "p": "(c) ports (including minor ports and harbours), inland waterways, coastal shipping including shipping lines and other port related services;"
+    },
+    {
+     "p": "(d) aviation, including airports, heliports, airlines and other airport related services;"
+    },
+    {
+     "p": "(e) logistics services."
+    },
+    {
+     "p": "(2) Agriculture, including the following, namely:—"
+    },
+    {
+     "p": "(a) infrastructure related to storage facilities;"
+    },
+    {
+     "p": "(b) construction relating to projects involving agro-processing and supply of inputs to agriculture;"
+    },
+    {
+     "p": "(c) construction for preservation and storage of processed agro-products, perishable goods such as fruits, vegetables and flowers including testing facilities for quality."
+    },
+    {
+     "p": "(3) Water management, including the following, namely:—"
+    },
+    {
+     "p": "(a) water supply or distribution;"
+    },
+    {
+     "p": "(b) irrigation;"
+    },
+    {
+     "p": "(c) water treatment."
+    },
+    {
+     "p": "(4) Telecommunication, including the following, namely:—"
+    },
+    {
+     "p": "(a) basic or cellular, including radio paging;"
+    },
+    {
+     "p": "(b) domestic satellite service (i.e., satellite owned and operated by an Indian company for providing telecommunication service);"
+    },
+    {
+     "p": "(c) network of trunking, broadband network and internet services."
+    },
+    {
+     "p": "(5) Industrial, commercial and social development and maintenance, including the following, namely:—"
+    },
+    {
+     "p": "(a) real estate development, including an industrial park or special economic zone;"
+    },
+    {
+     "p": "(b) tourism, including hotels, convention centres and entertainment centres;"
+    },
+    {
+     "p": "(c) public markets and buildings, trade fair, convention, exhibition, cultural centres, sports and recreation infrastructure, public gardens and parks;"
+    },
+    {
+     "p": "(d) construction of educational institutions and hospitals;"
+    },
+    {
+     "p": "(e) other urban development, including solid waste management systems, sanitation and sewerage systems."
+    },
+    {
+     "p": "(6) Power, including the following:—"
+    },
+    {
+     "p": "(a) generation of power through thermal, hydro, nuclear, fossil fuel, wind and other renewable sources;"
+    },
+    {
+     "p": "(b) transmission, distribution or trading of power by laying a network of new transmission or distribution lines."
+    },
+    {
+     "p": "(7) Petroleum and natural gas, including the following:—"
+    },
+    {
+     "p": "(a) exploration and production;"
+    },
+    {
+     "p": "(b) import terminals;"
+    },
+    {
+     "p": "(c) liquefaction and re-gasification;"
+    },
+    {
+     "p": "(d) storage terminals;"
+    },
+    {
+     "p": "(e) transmission networks and distribution networks including city gas infrastructure."
+    },
+    {
+     "p": "(8) Housing, including the following:—"
+    },
+    {
+     "p": "(a) urban and rural housing including public / mass housing, slum rehabilitation, etc;"
+    },
+    {
+     "p": "(b) other allied activities such as drainage, lighting, laying of roads, sanitation and facilities."
+    },
+    {
+     "p": "(9) Other miscellaneous facilities/services, including the following:—"
+    },
+    {
+     "p": "(a) mining and related activities;"
+    },
+    {
+     "p": "(b) technology related infrastructure;"
+    },
+    {
+     "p": "(c) manufacturing of components and materials or any other utilities or facilities required by the infrastructure sector like energy saving devices and metering devices;"
+    },
+    {
+     "p": "(d) environment related infrastructure;"
+    },
+    {
+     "p": "(e) disaster management services;"
+    },
+    {
+     "p": "(f) preservation of monuments and icons;"
+    },
+    {
+     "p": "(g) emergency services (including medical, police, fire and rescue)."
+    },
+    {
+     "p": "(10) such other facility service as may be prescribed."
+    }
+   ]
+  },
+  {
+   "id": "schedule-vii",
+   "number": "VII",
+   "title": "Schedule VII: Corporate social responsibility activities",
+   "ref": "See sections 135",
+   "mentioned_in": [
+    "135"
+   ],
+   "blocks": [
+    {
+     "p": "Activities which may be included by companies in their Corporate Social Responsibility Policies"
+    },
+    {
+     "p": "Activities relating to:—"
+    },
+    {
+     "p": "(i) eradicating extreme hunger and poverty;"
+    },
+    {
+     "p": "(ii) promotion of education;"
+    },
+    {
+     "p": "(iii) promoting gender equality and empowering women;"
+    },
+    {
+     "p": "(iv) reducing child mortlity and improving maternal health;"
+    },
+    {
+     "p": "(v) combating human immunodeficiency virus, acquired immune deficiency syndrome, malaria and other diseases;"
+    },
+    {
+     "p": "(vi) ensuring environmental sustainability;"
+    },
+    {
+     "p": "(vii) employment enhancing vocational skills;"
+    },
+    {
+     "p": "(viii) social business projects;"
+    },
+    {
+     "p": "(ix) contribution to the Prime Minister's National Relief Fund or any other fund set up by the Central Government or the State Governments for socio-economic development and relief and funds for the welfare of the Scheduled Castes, the Scheduled Tribes, other backward classes, minorities and women; and"
+    },
+    {
+     "p": "(x) such other matters as may be prescribed."
+    }
+   ]
+  }
+ ]
+}

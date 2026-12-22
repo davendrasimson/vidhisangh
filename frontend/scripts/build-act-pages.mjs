@@ -99,7 +99,8 @@ const SCHEDULE_DIR = join(ROOT, 'content/schedules');
 const SCHEDULES = {};
 for (const f of (existsSync(SCHEDULE_DIR) ? readdirSync(SCHEDULE_DIR) : []).filter((f) => f.endsWith('.json')).sort()) {
   const sc = JSON.parse(readFileSync(join(SCHEDULE_DIR, f), 'utf8'));
-  (SCHEDULES[sc.act] ??= []).push(sc);
+  // A file holds one schedule, or several sharing the Act, source and edition note (Companies Act).
+  for (const one of sc.schedules ?? [sc]) (SCHEDULES[sc.act] ??= []).push({ act: sc.act, source: sc.source, edition: sc.edition, ...one });
 }
 const scheduleUrl = (sc) => `/acts/${sc.act}/${sc.id}/`;
 const formUrl = (sc, form) => `${scheduleUrl(sc)}form-${form.number}/`;
@@ -108,7 +109,7 @@ const scheduleCrumb = (sc) => sc.title.split(':')[0].replace(/^The /, '');
 function scheduleLinks(act, n) {
   const out = [];
   for (const sc of SCHEDULES[act.id] ?? []) {
-    if (sc.mentioned_in.includes(n)) out.push(`<p class="lede">${sc.forms ? 'The forms' : 'The form'}: <a href="${scheduleUrl(sc)}">${esc(sc.title)}</a> (${esc(sc.ref)}).</p>`);
+    if (sc.mentioned_in.includes(n)) out.push(`<p class="lede">${sc.forms ? 'The forms' : sc.parts ? 'The form' : 'See'}: <a href="${scheduleUrl(sc)}">${esc(sc.title)}</a> (${esc(sc.ref)}).</p>`);
     const forms = (sc.forms ?? []).filter((f) => f.sections.includes(n));
     if (forms.length) out.push(`<p class="lede">${forms.length > 1 ? 'Forms' : 'Form'} under this section (${esc(scheduleCrumb(sc))}): ${forms.map((f) => `<a href="${formUrl(sc, f)}">Form No. ${f.number}, ${esc(f.title)}</a>`).join('; ')}.</p>`);
   }
@@ -252,6 +253,7 @@ function judgmentsSection(label, items) {
 // the BNS with changes the IPC already had; the Evidence Act text is a 2019 edition (22 Dec 2026).
 const COMPARABLE_OLD = new Set(['evidence']);
 const EDITION_NOTE = {
+  companies: 'This text of the Companies Act is as enacted (Gazette of 30 August 2013): it does not show the amendments made since, including by the Companies (Amendment) Acts of 2015, 2017, 2019 and 2020. Check the current text on India Code before relying on a section.',
   ipc: 'This IPC text is from an older edition: it does not include amendments made from 2000 onwards (electronic records in 2000 and 2008, the Criminal Law (Amendment) Acts of 2013 and 2018, among others). For an amended section, check the text as it stood on 30 June 2024 before relying on it.',
 };
 
@@ -280,10 +282,19 @@ function whatChanged(act, sec, links, acts) {
 
 const SCHEDULE_FLAG = { cognizable: 'cognizable', non_cognizable: 'non-cognizable', bailable: 'bailable', non_bailable: 'non-bailable' };
 
+/** A two-column table of the Schedule (first row the header); "-do-" is explained once below it. */
+function scheduleTable(rows) {
+  const [head, ...body] = rows;
+  return `<table class="lives"><thead><tr><th>${esc(head[0])}</th><th>${esc(head[1])}</th></tr></thead><tbody>${body.map(([a, b]) => b
+    ? `<tr><td>${esc(a)}</td><td>${esc(b)}</td></tr>` : `<tr class="group"><td colspan="2">${esc(a)}</td></tr>`).join('')}</tbody></table>${body.some(([, b]) => b === '-do-') ? '<p class="small">“-do-” (ditto): the same as the line above.</p>' : ''}`;
+}
+
 /** A schedule's page: the form in parts (BSA), or the list of forms with one page per form (BNSS Second Schedule). */
-function schedulePages(act, actUrl, sc, urls) {
+function schedulePages(act, actUrl, sc, urls, before, after) {
   const url = scheduleUrl(sc);
   const crumb = scheduleCrumb(sc);
+  // "See sections 135" is printed so; say Section or Sections by the count of sections cited.
+  const used = (x) => x.ref.replace(/^See sections?/, x.mentioned_in.length > 1 ? 'Sections' : 'Section');
   const cites = (list) => list.map((n) => `<a href="${actUrl}section-${n}/">Section ${esc(n)} ${esc(act.short)}</a>`).join(', ');
   const source = `<p class="source">Source: <a href="${act.source}" rel="nofollow noopener" target="_blank">official text of the ${esc(act.title)}</a>. ${esc(sc.source.split(', transcribed')[0])}.</p>`;
   const ld = (name, crumbs, pageUrl) => ({ '@context': 'https://schema.org', '@graph': [
@@ -297,6 +308,30 @@ function schedulePages(act, actUrl, sc, urls) {
   const sign = (p) => /^\((Seal|Signature)|^Signature|^Name and Designation/.test(p);
   const text = (list) => list.map((p) => sign(p) ? `<p class="sign">${esc(p)}</p>` : paragraphs([p])).join('\n');
   const head = `<nav class="crumbs" aria-label="Breadcrumb"><a href="/acts/" data-i18n>Bare Acts</a> › <a href="${actUrl}">${esc(act.short)}</a> › `;
+
+  if (sc.blocks) {
+    const intro = sc.blocks.find((b) => b.p && !b.h)?.p ?? '';
+    write(url, {
+      title: `${act.short} ${sc.title} (${used(sc)}) | ${act.title}`,
+      description: `${sc.title} to the ${act.title}, ${used(sc).toLowerCase()}, as enacted in 2013. ${intro.length > 140 ? `${intro.slice(0, 140).replace(/\s\S*$/, '')}…` : intro.replace(/([^.:;—])$/, '$1.')} Full text, free on VidhiSangh.`,
+      body: `<main>
+${head}<span>${esc(crumb)}</span></nav>
+<p class="eyebrow">${esc(act.title)}</p>
+<h1>${esc(sc.title)}</h1>
+<p class="lede">${esc(sc.ref)}: ${cites(sc.mentioned_in)}.</p>
+${sc.edition ? `<p class="repealed"><strong>As enacted.</strong> ${esc(sc.edition)}</p>` : ''}
+<article class="text schedule">
+${sc.blocks.map((b) => b.rows ? scheduleTable(b.rows) : b.table ? `<pre class="table" tabindex="0">${esc(b.table)}</pre>` : b.h ? `<h2>${esc(b.p)}</h2>` : paragraphs([b.p])).join('\n')}
+</article>
+<p class="actions">${whatsappShare(`${act.short}: ${sc.title}`, url)}</p>
+<nav class="pager">${before ? `<a href="${scheduleUrl(before)}">← ${esc(scheduleCrumb(before))}</a>` : '<span></span>'}${after ? `<a class="next" href="${scheduleUrl(after)}">${esc(scheduleCrumb(after))} →</a>` : ''}</nav>
+${source}
+</main>`,
+      jsonLd: ld(`${act.title} — ${sc.title}`, [[crumb, url]], url),
+    });
+    urls.push([url, 'yearly', '0.5']);
+    return;
+  }
 
   if (!sc.forms) {
     write(url, {
@@ -827,7 +862,7 @@ ${SCHEDULES[act.id] ? `<section class="toc"><h2>${SCHEDULES[act.id].length > 1 ?
         breadcrumbs([['Bare Acts', '/acts/'], [act.short, actUrl]]),
       ],
     };
-    for (const sc of SCHEDULES[act.id] ?? []) schedulePages(act, actUrl, sc, urls);
+    (SCHEDULES[act.id] ?? []).forEach((sc, k, all) => schedulePages(act, actUrl, sc, urls, all[k - 1], all[k + 1]));
     mkdirSync(join(OUT, act.id), { recursive: true });
     writeFileSync(join(OUT, act.id, 'index.html'), page({
       title: `${act.title} (${act.short}) — all ${act.sections.length} sections | VidhiSangh`,

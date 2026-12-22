@@ -220,6 +220,20 @@ test('bare-act text: margins, headings and Schedules read as in the Gazette', ()
   assert.match(read('public/acts/bnss/section-63/index.html'), /href="\/acts\/bnss\/second-schedule\/form-34\/">Form No\. 34, Summons to witness/);
   assert.match(read('public/acts/bnss/index.html'), /The Second Schedule: Forms \(58 forms\)/);
   assert.match(read('public/sitemap.xml'), /\/acts\/bnss\/second-schedule\/form-33\//);
+  // The Companies Act Schedules I–VII (as enacted, and saying so), the useful lives as a table that wraps.
+  const cos = JSON.parse(read('content/schedules/companies.json')).schedules;
+  assert.deepEqual(cos.map((x) => x.id), ['i', 'ii', 'iii', 'iv', 'v', 'vi', 'vii'].map((n) => `schedule-${n}`));
+  const lives = read('public/acts/companies/schedule-ii/index.html');
+  assert.match(lives, /<td>\(ii\) End user devices, such as, desktops, laptops, etc\.<\/td><td>3 Years<\/td>/);
+  assert.match(lives, /<strong>As enacted\.<\/strong> These are the Schedules as printed in the Gazette of 30 August 2013/);
+  const csr = read('public/acts/companies/schedule-vii/index.html');
+  assert.match(csr, /<title>Companies Act Schedule VII: Corporate social responsibility activities \(Section 135\)/);
+  assert.match(csr, /\(v\) combating human immunodeficiency virus, acquired immune deficiency syndrome, malaria and other diseases;/);
+  assert.match(read('public/acts/companies/schedule-iv/index.html'), /<p>\(1\) uphold ethical standards of integrity and probity;<\/p>/);
+  const s135 = read('public/acts/companies/section-135/index.html');
+  assert.match(s135, /<strong>Older edition\.<\/strong> This text of the Companies Act is as enacted/);
+  assert.match(s135, /href="\/acts\/companies\/schedule-vii\/"/);
+  assert.match(read('public/sitemap.xml'), /\/acts\/companies\/schedule-iii\//);
   // The Gazette's First Schedule has no first-conviction row for theft; the page says so.
   assert.match(read('public/acts/bns/section-303/index.html'), /it has no row for a first conviction/);
 });
