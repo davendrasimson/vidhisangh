@@ -60,7 +60,8 @@ import { linkedInCertificationUrl, nextDay, opensOn } from './course-utils';
           <div class="h-full bg-brand" [style.width.%]="100 * doneDays() / c.days"></div>
         </div>
         @if (next(); as n) {
-          <a mat-flat-button color="primary" class="mt-3" [routerLink]="['/app/course/day', n.day]">Day {{ n.day }}: {{ n.title }}</a>
+          <a class="mt-3 flex items-center gap-2 rounded-card bg-brand text-white px-4 py-2.5 text-sm font-semibold hover:opacity-90" [routerLink]="['/app/course/day', n.day]">
+            <span class="flex-1 min-w-0">Day {{ n.day }}: {{ n.title }}</span><mat-icon class="material-icons-outlined shrink-0">arrow_forward</mat-icon></a>
         } @else if (!c.completed) {
           <p class="text-sm text-content-muted mt-3">All done for today. Day {{ (c.today ?? 0) + 1 }} opens tomorrow.</p>
         }
