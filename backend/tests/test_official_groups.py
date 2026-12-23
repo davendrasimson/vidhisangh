@@ -36,7 +36,8 @@ async def test_official_groups_are_seeded_once_and_open_to_join(client: AsyncCli
     r2 = await client.post(f"{API}/auth/register", json={"organisation_name": "Student", "full_name": "Asha Student",
                                                           "email": "asha@example.com", "password": strong_password, "accept_terms": True})
     h2 = {"Authorization": f"Bearer {r2.json()['access_token']}"}
-    found = (await client.get(f"{API}/groups", headers=h2, params={"limit": 50})).json()
+    # `size`, not `limit`: with the default page of 20 the group was sometimes on the second page (flaky, seen 23 Dec 2026).
+    found = (await client.get(f"{API}/groups", headers=h2, params={"size": 100})).json()
     ask = next(g for g in found if g["slug"] == "ask-a-senior")
     assert (await client.post(f"{API}/groups/{ask['id']}/join", headers=h2)).status_code in (200, 201)
     posts = (await client.get(f"{API}/groups/{ask['id']}/posts", headers=h2)).json()
