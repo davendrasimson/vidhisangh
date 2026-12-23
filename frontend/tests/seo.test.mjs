@@ -280,12 +280,24 @@ test('bare-act text: margins, headings and Schedules read as in the Gazette', ()
   const equity = grids.find((g) => g.cols === 15); // a heading in two levels
   assert.ok(equity.rows[0].some((c) => c.t === 'Reserves and Surplus' && c.cs === 4 && c.h));
   assert.ok(equity.rows[0].some((c) => c.t === 'Debt instruments through Other Comprehensive Income' && c.rs === 2));
+  // The Division II balance sheet: India Code's copy garbles Equity and Liabilities; ours follows the notifications, and says so.
+  const ii = grids.find((g) => g.rows.some((r) => r[1]?.t === 'Total Equity and Liabilities') && g.rows.some((r) => r[1]?.t.startsWith('ASSETS')));
+  const labels = ii.rows.map((r) => r[1]?.t);
+  const from = labels.indexOf('EQUITY AND LIABILITIES');
+  assert.deepEqual(labels.slice(from, from + 6), ['EQUITY AND LIABILITIES', 'Equity', '(a) Equity Share capital', '(b) Other Equity', 'LIABILITIES', 'Non-current liabilities']);
+  assert.equal(labels.filter((t) => t === '(ii) [Trade Payables:-').length, 2);
+  assert.equal(labels.filter((t) => t === '[(ia) Lease liabilities]').length, 2);
+  assert.ok(!labels.includes('(ii) Trade payables') && !labels.some((t) => /EQUITY and LIABILITIES/.test(t ?? '')));
+  assert.ok(ii.rows.every((r) => r.length === 5));
+  assert.match(ii.note, /G\.S\.R\. 404\(E\)[^]*1022\(E\)[^]*207\(E\)/);
   const page3 = read('public/acts/companies/schedule-iii/index.html');
   assert.equal(page3.match(/<div class="grid/g).length, 66);
   assert.ok(!page3.includes('<pre class="table"'));
   assert.match(page3, /<th colspan="4">Reserves and Surplus<\/th>/);
   assert.match(page3, /<td class="i2">\(a\) Share capital<\/td><td><\/td><td><\/td><td><\/td>/);
   assert.match(page3, /<th>\[Total Income\]<\/th><th>Rounding off<\/th>/);
+  assert.match(page3, /<td>\(b\) Other Equity<\/td>/);
+  assert.match(page3, /<p class="note">Corrected by VidhiSangh: in India Code’s copy of this table/);
   assert.match(read('public/acts/companies/schedule-iv/index.html'), /<p>\(1\) uphold ethical standards of integrity and probity;<\/p>/);
   assert.match(read('public/sitemap.xml'), /\/acts\/companies\/section-378zo\//);
   // The Gazette's First Schedule has no first-conviction row for theft; the page says so.

@@ -291,7 +291,7 @@ function scheduleTable(rows) {
 }
 
 /** A ruled table of the Schedule, cell by cell (scripts/companies_tables.py): spans, heading cells, the indent
- *  of an item. A table of many columns scrolls sideways inside the page. */
+ *  of an item. A table of many columns scrolls sideways inside the page. `note`: what we corrected in it, and from what. */
 function scheduleGrid(g) {
   const cell = (c) => {
     const tag = c.h ? 'th' : 'td';
@@ -304,7 +304,7 @@ function scheduleGrid(g) {
   const body = g.rows.slice(head.length);
   const cols = Array.from({ length: g.cols }, (_, k) => (k === g.lab ? '<col class="lab">' : '<col>')).join('');
   const width = g.cols >= 10 ? ' w10' : g.cols >= 7 ? ' w7' : g.cols >= 5 ? ' w5' : g.cols >= 3 ? ' w3' : '';
-  return `<div class="grid${width}" tabindex="0" role="region" aria-label="Table"><table><colgroup>${cols}</colgroup>${head.length ? `<thead>${head.map(row).join('')}</thead>` : ''}<tbody>${body.map(row).join('')}</tbody></table></div>`;
+  return `<div class="grid${width}" tabindex="0" role="region" aria-label="Table"><table><colgroup>${cols}</colgroup>${head.length ? `<thead>${head.map(row).join('')}</thead>` : ''}<tbody>${body.map(row).join('')}</tbody></table></div>${g.note ? `<p class="note">${esc(g.note)}</p>` : ''}`;
 }
 
 /** A schedule's page: the form in parts (BSA), or the list of forms with one page per form (BNSS Second Schedule). */

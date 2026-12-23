@@ -6629,59 +6629,7 @@
          "t": ""
         },
         {
-         "t": "[Trade Payables",
-         "i": 1
-        },
-        {
-         "t": ""
-        },
-        {
-         "t": ""
-        },
-        {
-         "t": ""
-        }
-       ],
-       [
-        {
-         "t": ""
-        },
-        {
-         "t": "(A) total outstanding dues of micro enterprises and small enterprises; and"
-        },
-        {
-         "t": ""
-        },
-        {
-         "t": ""
-        },
-        {
-         "t": ""
-        }
-       ],
-       [
-        {
-         "t": ""
-        },
-        {
-         "t": "(B) total outstanding dues of creditors other than micro enterprises and small enterprises.]"
-        },
-        {
-         "t": ""
-        },
-        {
-         "t": ""
-        },
-        {
-         "t": ""
-        }
-       ],
-       [
-        {
-         "t": "(1)"
-        },
-        {
-         "t": "(a) EQUITY and LIABILITIES",
+         "t": "EQUITY AND LIABILITIES",
          "b": 1
         },
         {
@@ -6697,6 +6645,76 @@
        [
         {
          "t": ""
+        },
+        {
+         "t": "Equity",
+         "b": 1
+        },
+        {
+         "t": ""
+        },
+        {
+         "t": ""
+        },
+        {
+         "t": ""
+        }
+       ],
+       [
+        {
+         "t": ""
+        },
+        {
+         "t": "(a) Equity Share capital"
+        },
+        {
+         "t": ""
+        },
+        {
+         "t": ""
+        },
+        {
+         "t": ""
+        }
+       ],
+       [
+        {
+         "t": ""
+        },
+        {
+         "t": "(b) Other Equity"
+        },
+        {
+         "t": ""
+        },
+        {
+         "t": ""
+        },
+        {
+         "t": ""
+        }
+       ],
+       [
+        {
+         "t": ""
+        },
+        {
+         "t": "LIABILITIES",
+         "b": 1
+        },
+        {
+         "t": ""
+        },
+        {
+         "t": ""
+        },
+        {
+         "t": ""
+        }
+       ],
+       [
+        {
+         "t": "(1)"
         },
         {
          "t": "Non-current liabilities",
@@ -6753,7 +6771,7 @@
         },
         {
          "t": "[(ia) Lease liabilities]",
-         "i": 2
+         "i": 1
         },
         {
          "t": ""
@@ -6770,7 +6788,7 @@
          "t": ""
         },
         {
-         "t": "[Trade Payables",
+         "t": "(ii) [Trade Payables:-",
          "i": 1
         },
         {
@@ -6789,7 +6807,7 @@
         },
         {
          "t": "(A) total outstanding dues of micro enterprises and small enterprises; and",
-         "i": 1
+         "i": 2
         },
         {
          "t": ""
@@ -6803,11 +6821,11 @@
        ],
        [
         {
-         "t": "(2)"
+         "t": ""
         },
         {
          "t": "(B) total outstanding dues of creditors other than micro enterprises and small enterprises.]",
-         "i": 1
+         "i": 2
         },
         {
          "t": ""
@@ -6824,7 +6842,8 @@
          "t": ""
         },
         {
-         "t": "(iii) Other financial liabilities (other than those specified in item (b), to be specified)"
+         "t": "(iii) Other financial liabilities (other than those specified in item (b), to be specified)",
+         "i": 1
         },
         {
          "t": ""
@@ -6889,7 +6908,7 @@
        ],
        [
         {
-         "t": ""
+         "t": "(2)"
         },
         {
          "t": "Current liabilities",
@@ -6963,8 +6982,44 @@
          "t": ""
         },
         {
-         "t": "(ii) Trade payables",
+         "t": "(ii) [Trade Payables:-",
          "i": 1
+        },
+        {
+         "t": ""
+        },
+        {
+         "t": ""
+        },
+        {
+         "t": ""
+        }
+       ],
+       [
+        {
+         "t": ""
+        },
+        {
+         "t": "(A) total outstanding dues of micro enterprises and small enterprises; and",
+         "i": 2
+        },
+        {
+         "t": ""
+        },
+        {
+         "t": ""
+        },
+        {
+         "t": ""
+        }
+       ],
+       [
+        {
+         "t": ""
+        },
+        {
+         "t": "(B) total outstanding dues of creditors other than micro enterprises and small enterprises.]",
+         "i": 2
         },
         {
          "t": ""
@@ -7064,7 +7119,8 @@
         }
        ]
       ],
-      "lab": 1
+      "lab": 1,
+      "note": "Corrected by VidhiSangh: in India Code’s copy of this table the rows from “EQUITY AND LIABILITIES” to the total are out of order (the Equity items are not printed and the Trade Payables entry is misplaced). Those rows are given here as notified: G.S.R. 404(E) of 6 April 2016, as amended by G.S.R. 1022(E) of 11 October 2018 (Trade Payables) and G.S.R. 207(E) of 24 March 2021 (Lease liabilities)."
      }
     },
     {

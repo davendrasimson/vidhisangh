@@ -281,6 +281,51 @@ def side_by_side(text: str) -> dict | None:
     return {'grid': {'cols': 2, 'rows': [[{'t': MARK.sub('', c), **({'h': 1} if k == 0 else {})} for c in row] for k, row in enumerate(rows)]}}
 
 
+# India Code's PDF (as on 1 September 2026) garbles one table: in the Division II balance sheet the rows from
+# "EQUITY AND LIABILITIES" to the total are out of order. The "Equity" items are not printed at all, the
+# Trade Payables entry substituted in 2018 is printed once at the head of the column and once in place, and
+# "(ii) Trade payables" under Current liabilities is left unsubstituted. These rows are therefore set from
+# the notifications themselves (checked 23 Dec 2026): G.S.R. 404(E) of 6 April 2016 (the table), G.S.R. 1022(E)
+# of 11 October 2018 ("Trade payables" substituted "at both the places where they occur") and G.S.R. 207(E)
+# of 24 March 2021 ("(ia) Lease liabilities" inserted after (i) in both). Square brackets as India Code uses them.
+TRADE_PAYABLES = [('(ii) [Trade Payables:-', 1), ('(A) total outstanding dues of micro enterprises and small enterprises; and', 2),
+                  ('(B) total outstanding dues of creditors other than micro enterprises and small enterprises.]', 2)]
+DIVISION_II_LIABILITIES = [
+    ('', 'EQUITY AND LIABILITIES', 'b'), ('', 'Equity', 'b'), ('', '(a) Equity Share capital', 0), ('', '(b) Other Equity', 0),
+    ('', 'LIABILITIES', 'b'),
+    ('(1)', 'Non-current liabilities', 'b'), ('', '(a) Financial Liabilities', 0), ('', '(i) Borrowings', 1), ('', '[(ia) Lease liabilities]', 1),
+    *[('', t, i) for t, i in TRADE_PAYABLES],
+    ('', '(iii) Other financial liabilities (other than those specified in item (b), to be specified)', 1),
+    ('', '(b) Provisions', 0), ('', '(c) Deferred tax liabilities (Net)', 0), ('', '(d) Other non-current liabilities', 0),
+    ('(2)', 'Current liabilities', 'b'), ('', '(a) Financial Liabilities', 0), ('', '(i) Borrowings', 1), ('', '[(ia) Lease liabilities]', 1),
+    *[('', t, i) for t, i in TRADE_PAYABLES],
+    ('', '(iii) Other financial liabilities (other than those specified in item (c)', 1),
+    ('', '(b) Other current liabilities', 0), ('', '(c) Provisions', 0), ('', '(d) Current Tax Liabilities (Net)', 0),
+]
+DIVISION_II_NOTE = ('Corrected by VidhiSangh: in India Code’s copy of this table the rows from “EQUITY AND LIABILITIES” to the total are '
+                    'out of order (the Equity items are not printed and the Trade Payables entry is misplaced). Those rows are given here '
+                    'as notified: G.S.R. 404(E) of 6 April 2016, as amended by G.S.R. 1022(E) of 11 October 2018 (Trade Payables) and '
+                    'G.S.R. 207(E) of 24 March 2021 (Lease liabilities).')
+
+
+def correct_division_ii(tables: list[dict | None]) -> None:
+    """Sets the Equity and Liabilities rows of the Division II balance sheet from the notifications (see above).
+    Stops if India Code's copy no longer reads as it did when this was checked: then the correction needs a fresh look."""
+    table = next(t for t in tables if t and any(len(r) > 1 and r[1]['t'] == 'Total Equity and Liabilities' for r in t['rows'])
+                 and any(len(r) > 1 and r[1]['t'].startswith('ASSETS') for r in t['rows']))
+    label = [r[1]['t'] if len(r) > 1 else '' for r in table['rows']]
+    a, b = label.index('Total Assets') + 1, label.index('Total Equity and Liabilities')
+    printed = ' / '.join(label[a:b])
+    if '(a) EQUITY and LIABILITIES' not in printed or 'Other Equity' in printed or printed.count('[Trade Payables') != 2:
+        raise SystemExit('The Division II balance sheet no longer reads as it did on 23 Dec 2026: review correct_division_ii().\n' + printed)
+    rows = []
+    for number, text, style in DIVISION_II_LIABILITIES:
+        cell = {'t': text, **({'b': 1} if style == 'b' else {'i': style} if style else {})}
+        rows.append([{'t': number}, cell] + [{'t': ''} for _ in range(table['cols'] - 2)])
+    table['rows'][a:b] = rows
+    table['note'] = DIVISION_II_NOTE
+
+
 def blocks(lines: list[str], tables: list[dict | None] | None = None) -> list[dict]:
     """Table runs as preformatted blocks; the rest as paragraphs; a TABLE line as its ruled table."""
     if any(l.startswith(TABLE) for l in lines):
@@ -379,6 +424,7 @@ def main() -> None:
     words = ' '.join(l for l in lines if not l.startswith(TABLE))
     words += ' '.join(p for s in json.loads((ROOT / 'content/acts/companies.json').read_text(encoding='utf-8'))['sections'] for p in s['paragraphs'])
     built = grids(tables, {w.lower().strip('.,;:()[]*') for w in words.split()})
+    correct_division_ii(built)
     found, cur = [], None
     for line in lines:
         m = SCHEDULE.match(line)
