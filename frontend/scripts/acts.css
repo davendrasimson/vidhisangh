@@ -45,6 +45,25 @@ h1 { margin: 0; font: 700 clamp(1.7rem, 4.5vw, 2.5rem)/1.15 'Source Serif 4', Ge
 .text.schedule table.lives th, .text.schedule table.lives td { padding: .4rem .5rem; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
 .text.schedule table.lives tr:not(.group) td:last-child, .text.schedule table.lives th:last-child { white-space: nowrap; text-align: right; }
 .text.schedule table.lives tr.group td { font-weight: 600; padding-top: .9rem; }
+/* A ruled table read cell by cell (Companies Act Schedule III). Many columns: it scrolls sideways in its own box. */
+.text.schedule .grid { overflow-x: auto; margin: 0 0 1rem; border: 1px solid var(--line); border-radius: 8px; -webkit-overflow-scrolling: touch; }
+.text.schedule .grid table { width: 100%; border-collapse: collapse; font: .82rem/1.4 system-ui, -apple-system, "Segoe UI", sans-serif; }
+.text.schedule .grid.w3 table { min-width: 26rem; }
+.text.schedule .grid.w5 table { min-width: 34rem; }
+.text.schedule .grid.w7 table { min-width: 46rem; }
+.text.schedule .grid.w10 table { min-width: 72rem; }
+.text.schedule .grid col.lab { width: 13rem; }
+.text.schedule .grid.w3 col.lab, .text.schedule .grid.w5 col.lab { width: 50%; }
+.text.schedule .grid th, .text.schedule .grid td { padding: .35rem .5rem; border: 1px solid var(--line); text-align: left; vertical-align: top; overflow-wrap: break-word; }
+.text.schedule .grid th { font-weight: 600; background: var(--bg, #f5f6f8); }
+.text.schedule .grid tr > :first-child { border-left: 0; }
+.text.schedule .grid tr > :last-child { border-right: 0; }
+.text.schedule .grid tr:first-child > * { border-top: 0; }
+.text.schedule .grid tbody tr:last-child > * { border-bottom: 0; }
+.text.schedule .grid td.i1 { padding-left: 1.25rem; }
+.text.schedule .grid td.i2 { padding-left: 2rem; }
+.text.schedule .grid td.i3 { padding-left: 2.75rem; }
+.text.schedule .grid td.i4 { padding-left: 3.5rem; }
 .text.schedule pre.table { overflow-x: auto; margin: 0 0 1rem; padding: .75rem; background: var(--bg, #f5f6f8); border: 1px solid var(--line); border-radius: 8px; font: .78rem/1.45 ui-monospace, SFMono-Regular, Menlo, monospace; }
 
 .old-law { margin-top: 1rem; padding: 1rem 1.25rem; border-radius: 14px; background: color-mix(in srgb, var(--brand) 8%, var(--card)); border: 1px solid color-mix(in srgb, var(--brand) 30%, var(--line)); }

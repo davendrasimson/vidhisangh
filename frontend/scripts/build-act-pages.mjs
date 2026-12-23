@@ -290,6 +290,23 @@ function scheduleTable(rows) {
     ? `<tr><td>${esc(a)}</td><td>${esc(b)}</td></tr>` : `<tr class="group"><td colspan="2">${esc(a)}</td></tr>`).join('')}</tbody></table>${body.some(([, b]) => b === '-do-') ? '<p class="small">“-do-” (ditto): the same as the line above.</p>' : ''}`;
 }
 
+/** A ruled table of the Schedule, cell by cell (scripts/companies_tables.py): spans, heading cells, the indent
+ *  of an item. A table of many columns scrolls sideways inside the page. */
+function scheduleGrid(g) {
+  const cell = (c) => {
+    const tag = c.h ? 'th' : 'td';
+    const text = esc(c.t).replace(/\n/g, '<br>');
+    return `<${tag}${c.cs ? ` colspan="${c.cs}"` : ''}${c.rs ? ` rowspan="${c.rs}"` : ''}${c.i ? ` class="i${c.i}"` : ''}>${c.b ? `<strong>${text}</strong>` : text}</${tag}>`;
+  };
+  const row = (r) => `<tr>${r.map(cell).join('')}</tr>`;
+  const split = g.rows.findIndex((r) => !r.every((c) => c.h));
+  const head = g.rows.slice(0, split < 0 ? g.rows.length : split);
+  const body = g.rows.slice(head.length);
+  const cols = Array.from({ length: g.cols }, (_, k) => (k === g.lab ? '<col class="lab">' : '<col>')).join('');
+  const width = g.cols >= 10 ? ' w10' : g.cols >= 7 ? ' w7' : g.cols >= 5 ? ' w5' : g.cols >= 3 ? ' w3' : '';
+  return `<div class="grid${width}" tabindex="0" role="region" aria-label="Table"><table><colgroup>${cols}</colgroup>${head.length ? `<thead>${head.map(row).join('')}</thead>` : ''}<tbody>${body.map(row).join('')}</tbody></table></div>`;
+}
+
 /** A schedule's page: the form in parts (BSA), or the list of forms with one page per form (BNSS Second Schedule). */
 function schedulePages(act, actUrl, sc, urls, before, after) {
   const url = scheduleUrl(sc);
@@ -322,7 +339,7 @@ ${head}<span>${esc(crumb)}</span></nav>
 <p class="lede">${esc(sc.ref)}: ${cites(sc.mentioned_in)}.</p>
 ${sc.edition ? `<p class="repealed"><strong>As enacted.</strong> ${esc(sc.edition)}</p>` : ''}${sc.as_on ? `<p class="small">Text ${esc(sc.as_on)} (India Code). Words in [square brackets] were inserted or substituted by amendment.</p>` : ''}
 <article class="text schedule">
-${sc.blocks.map((b) => b.rows ? scheduleTable(b.rows) : b.table ? `<pre class="table" tabindex="0">${esc(b.table)}</pre>` : b.h ? `<h2>${esc(b.p)}</h2>` : paragraphs([b.p])).join('\n')}
+${sc.blocks.map((b) => b.grid ? scheduleGrid(b.grid) : b.rows ? scheduleTable(b.rows) : b.table ? `<pre class="table" tabindex="0">${esc(b.table)}</pre>` : b.h ? `<h2>${esc(b.p)}</h2>` : paragraphs([b.p])).join('\n')}
 </article>
 <p class="actions">${whatsappShare(`${act.short}: ${sc.title}`, url)}</p>
 <nav class="pager">${before ? `<a href="${scheduleUrl(before)}">← ${esc(scheduleCrumb(before))}</a>` : '<span></span>'}${after ? `<a class="next" href="${scheduleUrl(after)}">${esc(scheduleCrumb(after))} →</a>` : ''}</nav>

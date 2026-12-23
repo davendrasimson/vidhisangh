@@ -252,6 +252,40 @@ test('bare-act text: margins, headings and Schedules read as in the Gazette', ()
   assert.match(csr, /\[\(xii\) disaster management, including relief, rehabilitation and reconstruction activities\.\]/);
   assert.doesNotMatch(csr, /Subs\. by|w\.e\.f\./);
   assert.match(read('public/acts/companies/schedule-iii/index.html'), /Division II/);
+  // Schedule III's formats are real tables, read cell by cell from the PDF's rules (scripts/companies_tables.py).
+  const iii = cos.find((x) => x.id === 'schedule-iii');
+  const grids = iii.blocks.filter((b) => b.grid).map((b) => b.grid);
+  assert.equal(grids.length, 66);
+  assert.equal(iii.blocks.filter((b) => b.table).length, 0, 'no table of Schedule III is left preformatted');
+  for (const g of grids) { // every row's cells, with their spans, fill the table's columns exactly
+    const busy = new Set();
+    g.rows.forEach((row, r) => {
+      let col = 0;
+      for (const c of row) {
+        while (busy.has(`${r},${col}`)) col += 1;
+        for (let dr = 0; dr < (c.rs ?? 1); dr += 1) for (let dc = 0; dc < (c.cs ?? 1); dc += 1) busy.add(`${r + dr},${col + dc}`);
+        col += c.cs ?? 1;
+      }
+    });
+    assert.equal(busy.size, g.rows.length * g.cols, `a table of ${g.cols} columns starting "${g.rows[0][0].t}"`);
+  }
+  const cellText = grids.flatMap((g) => g.rows.flat().map((c) => c.t));
+  assert.ok(!cellText.some((t) => /Subs\.|Ins\.|w\.e\.f\.|\d \[|Compre-|Comprehen |Amor-/.test(t)), 'no footnote marks or broken words in a cell');
+  const balance = grids.find((g) => g.rows.some((r) => r[0].t === 'I. EQUITY AND LIABILITIES')); // Division I: ruled across only
+  assert.deepEqual(balance.rows[0].map((c) => c.t), ['Particulars', 'Note No.', 'Figures as at the end of current reporting period', 'Figures as at the end of the previous reporting period']);
+  assert.ok(balance.rows.some((r) => r[0].t === '(a) Share capital' && r[0].i === 2 && r.length === 4));
+  assert.ok(balance.rows.some((r) => r[0].t === 'II. ASSETS'), 'the balance sheet runs over the page as one table');
+  const pl = grids.find((g) => g.rows.some((r) => r[0].t === 'I. Revenue from operations'));
+  assert.deepEqual(pl.rows.find((r) => r[0].t.startsWith('XV.')).map((c) => c.t), ['XV. Profit (Loss) for the period (XI + XIV)', '', 'xxx', 'xxx']);
+  const equity = grids.find((g) => g.cols === 15); // a heading in two levels
+  assert.ok(equity.rows[0].some((c) => c.t === 'Reserves and Surplus' && c.cs === 4 && c.h));
+  assert.ok(equity.rows[0].some((c) => c.t === 'Debt instruments through Other Comprehensive Income' && c.rs === 2));
+  const page3 = read('public/acts/companies/schedule-iii/index.html');
+  assert.equal(page3.match(/<div class="grid/g).length, 66);
+  assert.ok(!page3.includes('<pre class="table"'));
+  assert.match(page3, /<th colspan="4">Reserves and Surplus<\/th>/);
+  assert.match(page3, /<td class="i2">\(a\) Share capital<\/td><td><\/td><td><\/td><td><\/td>/);
+  assert.match(page3, /<th>\[Total Income\]<\/th><th>Rounding off<\/th>/);
   assert.match(read('public/acts/companies/schedule-iv/index.html'), /<p>\(1\) uphold ethical standards of integrity and probity;<\/p>/);
   assert.match(read('public/sitemap.xml'), /\/acts\/companies\/section-378zo\//);
   // The Gazette's First Schedule has no first-conviction row for theft; the page says so.
