@@ -104,14 +104,14 @@ export const ACTS: ActGuide[] = [
   },
   {
     id: 'companies', short: 'Companies Act', title: 'Companies Act, 2013', area: 'Business & money',
-    status: 'in-force', statusNote: 'In force. Provisions were commenced in stages and the applicable position also depends on current amendments, MCA rules, notifications and exemptions.',
+    status: 'in-force', statusNote: 'In force, as amended up to 1 September 2026 (India Code). Provisions were commenced in stages, and the applicable position also depends on MCA rules, notifications and exemptions.',
     summary: 'The main framework for forming and running companies, including directors, shareholders, accounts and company governance.',
     usefulFor: ['Start a company', 'Directors', 'Shareholders', 'Annual filings'],
     example: 'You become a company director and need to understand your duties and the records the company must maintain.',
     provisions: [{ reference: 'Section 7', meaning: 'Covers incorporation of a company.' }, { reference: 'Section 92', meaning: 'Covers the annual return.' }, { reference: 'Section 166', meaning: 'Sets out directors’ duties.' }, { reference: 'Section 129', meaning: 'Deals with financial statements.' }],
     prepare: ['Keep incorporation documents and the company identification number.', 'Collect relevant resolutions, registers and filings.'],
     note: 'Requirements depend on company type, exemptions and rules. Check current MCA forms, notifications and filing dates.',
-    source: 'https://www.indiacode.nic.in/indiacode/handle/123456789/2114?view_type=browse', related: ['contract', 'ibc'],
+    source: 'https://indiacode.gov.in/handle/123456789/496128', related: ['contract', 'ibc'],
   },
   {
     id: 'contract', short: 'Contract Act', title: 'Indian Contract Act, 1872', area: 'Business & money',

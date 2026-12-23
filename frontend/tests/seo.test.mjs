@@ -220,20 +220,40 @@ test('bare-act text: margins, headings and Schedules read as in the Gazette', ()
   assert.match(read('public/acts/bnss/section-63/index.html'), /href="\/acts\/bnss\/second-schedule\/form-34\/">Form No\. 34, Summons to witness/);
   assert.match(read('public/acts/bnss/index.html'), /The Second Schedule: Forms \(58 forms\)/);
   assert.match(read('public/sitemap.xml'), /\/acts\/bnss\/second-schedule\/form-33\//);
-  // The Companies Act Schedules I–VII (as enacted, and saying so), the useful lives as a table that wraps.
+  // The Companies Act from India Code (as amended up to 1 Sep 2026): amended text, inserted and omitted
+  // sections, no footnotes or watermark in the text, and the current Schedules.
+  const co = acts('companies').sections;
+  assert.equal(co.length, 523);
+  const csec = (n) => co.find((x) => x.number === n);
+  assert.ok(csec('135').paragraphs.some((x) => x.startsWith('(9) Where the amount to be spent by a company under sub-section (5) does not exceed fifty lakh rupees')));
+  assert.equal(csec('378ZA').heading, 'Annual general meetings');   // India Code prints '37ZA.'
+  assert.equal(csec('378ZO').heading, 'Disputes');                  // … and '378Z-O.'
+  assert.equal(csec('378A').chapter, 'CHAPTER XXIA — Producer Companies');
+  assert.equal(csec('11').omitted, 'Omitted by the Companies (Amendment) Act, 2015 (21 of 2015), s. 4, with effect from 29-5-2015.');
+  assert.equal(csec('195').omitted, 'Omitted by s. 65 of the Companies (Amendment) Act, 2017 (1 of 2018), with effect from 9-2-2018.');
+  assert.match(csec('1').paragraphs[2], /shall come into force on such date as the Central Government may/);
+  const leftovers = /\b(Subs\.|Ins\.|ibid|w\.e\.f\.|Notifn\.)|\d\s?\*\*\*|\b[A-Z] [A-Z]{2,}\b|\w- \w/;
+  assert.deepEqual(co.filter((x) => x.paragraphs.some((para) => leftovers.test(para))).map((x) => x.number), []);
+  const omitted = read('public/acts/companies/section-11/index.html');
+  assert.match(omitted, /<title>Section 11 Companies Act \(omitted\) — Commencement of business, etc \| Companies Act, 2013<\/title>/);
+  assert.match(omitted, /<strong>No longer in the Act\.<\/strong> Omitted by the Companies \(Amendment\) Act, 2015/);
+  const s135 = read('public/acts/companies/section-135/index.html');
+  assert.doesNotMatch(s135, /Older edition/);
+  assert.match(s135, /\(India Code, as amended up to 1 September 2026\)/);
+  assert.match(s135, /href="\/acts\/companies\/schedule-vii\/"/);
   const cos = JSON.parse(read('content/schedules/companies.json')).schedules;
   assert.deepEqual(cos.map((x) => x.id), ['i', 'ii', 'iii', 'iv', 'v', 'vi', 'vii'].map((n) => `schedule-${n}`));
   const lives = read('public/acts/companies/schedule-ii/index.html');
   assert.match(lives, /<td>\(ii\) End user devices, such as, desktops, laptops, etc\.<\/td><td>3 Years<\/td>/);
-  assert.match(lives, /<strong>As enacted\.<\/strong> These are the Schedules as printed in the Gazette of 30 August 2013/);
+  assert.match(lives, /<td>\[\(b\) continuous process plant for which no special rate has been prescribed under \(ii\) below \[NESD\]\]<\/td><td>25 Years<\/td>/);
+  assert.match(lives, /Text as amended up to 1 September 2026 \(India Code\)/);
   const csr = read('public/acts/companies/schedule-vii/index.html');
   assert.match(csr, /<title>Companies Act Schedule VII: Corporate social responsibility activities \(Section 135\)/);
-  assert.match(csr, /\(v\) combating human immunodeficiency virus, acquired immune deficiency syndrome, malaria and other diseases;/);
+  assert.match(csr, /\[\(xii\) disaster management, including relief, rehabilitation and reconstruction activities\.\]/);
+  assert.doesNotMatch(csr, /Subs\. by|w\.e\.f\./);
+  assert.match(read('public/acts/companies/schedule-iii/index.html'), /Division II/);
   assert.match(read('public/acts/companies/schedule-iv/index.html'), /<p>\(1\) uphold ethical standards of integrity and probity;<\/p>/);
-  const s135 = read('public/acts/companies/section-135/index.html');
-  assert.match(s135, /<strong>Older edition\.<\/strong> This text of the Companies Act is as enacted/);
-  assert.match(s135, /href="\/acts\/companies\/schedule-vii\/"/);
-  assert.match(read('public/sitemap.xml'), /\/acts\/companies\/schedule-iii\//);
+  assert.match(read('public/sitemap.xml'), /\/acts\/companies\/section-378zo\//);
   // The Gazette's First Schedule has no first-conviction row for theft; the page says so.
   assert.match(read('public/acts/bns/section-303/index.html'), /it has no row for a first conviction/);
 });

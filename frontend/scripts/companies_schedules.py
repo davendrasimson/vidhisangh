@@ -1,16 +1,16 @@
-"""The Schedules to the Companies Act, 2013 (as enacted) from the Gazette PDF.
+"""The Schedules to the Companies Act, 2013, from India Code's consolidated text (as on 1 September 2026).
 
 Writes content/schedules/companies.json, which build-act-pages.mjs turns into
-/acts/companies/schedule-i/ … /schedule-vii/. Run once:
+/acts/companies/schedule-i/ … /schedule-vii/. Run once after the PDF changes:
     python3 scripts/companies_schedules.py
-
-The bundled PDF is the Gazette of 30 August 2013: the Schedules as enacted, before
-later substitutions (Schedule VII in 2014 and after, Schedule III's Divisions, and
-others). The pages say so.
 
 Text comes from `pdftotext -layout`, which keeps the columns of the tables. Runs of
 lines with a column gap become "table" blocks (shown preformatted); the rest is
-joined back into paragraphs, using the first-line indent the layout keeps.
+joined back into paragraphs, using the first-line indent the layout keeps. India
+Code's page furniture is removed: the diagonal "India Code" watermark, page numbers,
+the amendment footnotes at the foot of each page and the footnote marks in the text
+("1[", "2 ***"); the square brackets India Code puts round amended words stay.
+(Until 22 Dec 2026 the bundled PDF was the 2013 Gazette, as enacted.)
 """
 import json
 import re
@@ -20,34 +20,45 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 PDF = ROOT / 'public/bare-acts/companies.pdf'
 OUT = ROOT / 'content/schedules/companies.json'
-FIRST_PAGE, LAST_PAGE = 236, 294
+EDITION = 'As on 1 September 2026'
 
 TITLES = {
     'I': 'Forms of memorandum and articles of association',
     'II': 'Useful lives to compute depreciation',
-    'III': 'Balance sheet and statement of profit and loss',
+    'III': 'Financial statements (balance sheet and statement of profit and loss)',
     'IV': 'Code for independent directors',
     'V': 'Appointment and remuneration of managerial persons',
     'VI': 'Infrastructural projects and facilities',
     'VII': 'Corporate social responsibility activities',
 }
-HEAD = re.compile(r'THE GAZETTE OF INDIA|^\s*\[?PART II\W*$|^\s*SEC\. 1\]\s*$|^\s*\d{1,3}\s*$')
+HEAD = re.compile(r'^\s*\d{1,3}\s*$|^\s*(e|od|aC|di|In)\s*$')  # page numbers, footnote marks on their own line, watermark
 SCHEDULE = re.compile(r'^\s*SCHEDULE ([IVX]+)\s*$')
 REF = re.compile(r'^\s*[(\[]See (sections?) (.+?)[)\]]\s*$')
 IMPRINT = re.compile(r'PRINTED BY|PUBLISHED BY|CONTROLLER OF PUBLICATIONS')
-END = re.compile(r'^\s*—{3,}\s*$')  # the rule before the Secretary's signature
+END = re.compile(r'^\s*STATEMENT OF OBJECTS AND REASONS')  # what follows the last Schedule
+WATERMARK_TAIL = re.compile(r'\s{3,}(e|od|aC|di|In)\s*$')
+# The first amendment footnote at the foot of a page: '1. Subs. by Notifn. No. G.S.R. 627(E) …', '2. Paragraph 5 omitted by …'.
+FOOTNOTE = re.compile(r'^\s*\d{1,3}\.\s?\S.*\b(Notifn\.|ibid|w\.e\.f\.|by Act\b|by s\.\s?\d|omitted by|Subs\.|Ins\.|G\.S\.R\.)')
+MARK = re.compile(r'(?<![\w.(])\d{1,2}\s?(?=\[)|(?<![\w.(])\d{1,2}\s?(?=\*\s?\*\s?\*)')
 ENUM = re.compile(r'^(\(?[0-9]{1,3}[.)]|\(?[ivxlcIVXLC]{1,6}[.)]|\([a-z]{1,3}\)|\d+(st|nd|rd|th))\s+')
 OPENER = re.compile(r'^([A-Z]\.\s+[A-Z][a-z]|\(?[0-9]{1,3}[.)]\s|\(?[ivxlcIVXLC]{1,6}[.)]\s|\([a-z]{1,3}\)\s|\d+(st|nd|rd|th)\b|Note|Explanation|Provided|TABLE)')
 
 
 def pages() -> list[list[str]]:
+    """The pages from the first Schedule to the Statement of Objects and Reasons, furniture removed."""
+    text = subprocess.run(['pdftotext', '-layout', str(PDF), '-'], capture_output=True, text=True, check=True).stdout
+    sheets = text.split('\f')
+    first = next(i for i, p in enumerate(sheets) if i > 100 and re.search(r'^\s*SCHEDULE I\s*$', p, re.M))
+    last = next(i for i, p in enumerate(sheets) if i > first and re.search(r'^\s*STATEMENT OF OBJECTS AND REASONS', p, re.M))
     out = []
-    for n in range(FIRST_PAGE, LAST_PAGE + 1):
-        text = subprocess.run(['pdftotext', '-layout', '-f', str(n), '-l', str(n), str(PDF), '-'],
-                              capture_output=True, text=True, check=True).stdout
-        lines = [l.rstrip() for l in text.replace('\f', '').splitlines()]
-        lines = [l for l in lines if not HEAD.search(l)]
-        # The body margin: the least indent of full-length lines, leaving out the printer's imprint.
+    for sheet in sheets[first:last + 1]:
+        # The watermark's letters: at a line's end, or inside a table between wide gaps (blanked, so columns stay).
+        lines = [re.sub(r'(?<=   )(od|aC|di)(?=   |$)', lambda m: ' ' * len(m.group(0)), WATERMARK_TAIL.sub('', l.rstrip()))
+                 for l in sheet.splitlines()]
+        # Footnotes: from the first footnote line in the lower part of the page to its end.
+        body_end = next((k for k, l in enumerate(lines) if k > len(lines) * 0.3 and FOOTNOTE.match(l)), len(lines))
+        lines = [MARK.sub('', l) for l in lines[:body_end] if not HEAD.search(l)]
+        # The body margin: the least indent of full-length lines.
         full = [len(l) - len(l.lstrip()) for l in lines if len(l.strip()) >= 50 and not IMPRINT.search(l)]
         margin = min(full, default=0)
         lines = [l[min(margin, len(l) - len(l.lstrip())):] for l in lines]
@@ -59,9 +70,13 @@ def pages() -> list[list[str]]:
     return out
 
 
+FIGURE = r'\[?\d+ [Yy]ears\]?|-do-'
+
+
 def tabular(line: str) -> bool:
     s = ENUM.sub('', line.strip())
-    return bool(re.search(r'\S {4,}\S', s))
+    # ... or a useful life printed on a line of its own, far to the right.
+    return bool(re.search(r'\S {4,}\S', s)) or bool(re.fullmatch(rf'\s{{30,}}({FIGURE})\s*', line))
 
 
 def two_columns(text: str) -> dict | None:
@@ -74,27 +89,45 @@ def two_columns(text: str) -> dict | None:
         m = ENUM.match(line)  # "1.     Towers": the gap after an item number is not a column
         if m:
             line = m.group(1) + ' ' + line[m.end():]
-        return re.split(r'\s{4,}', line)
+        parts = re.split(r'\s{4,}', line)
+        if len(parts) > 2 and re.fullmatch(FIGURE, parts[-1]):  # a justified description with wide word gaps
+            parts = [' '.join(parts[:-1]), parts[-1]]
+        return parts
     cells = [split(l) for l in text.splitlines() if l.strip()]
     figures = [c[1] for c in cells if len(c) == 2]
     if (max(len(c) for c in cells) > 2 or len(figures) < 5
-            or sum(bool(re.fullmatch(r'\d+ [Yy]ears|-do-', f)) for f in figures) < 0.9 * len(figures)):
+            or sum(bool(re.fullmatch(FIGURE, f)) for f in figures) < 0.9 * len(figures)):
         return None
     rows: list[list[str]] = []
     pending: list[str] | None = None
+    carry = ''  # a figure printed just above the row it belongs to
     for c in cells:
         line = c[0]
-        if pending is not None and (ENUM.match(line) or re.match(r'^[IVX]+\.', line)):
-            rows.append([' '.join(pending), ''])
-            pending = None
+        if len(c) == 1 and re.fullmatch(FIGURE, line):
+            if pending is not None:
+                rows.append([' '.join(pending), ''])
+                pending = None
+            carry = line
+            continue
+        starts = bool(ENUM.match(line) or re.match(r'^\[?[IVX]+\.', line) or re.match(r'^\[\(', line))
+        if pending is not None and starts:
+            rows.append([' '.join(pending), carry])
+            pending, carry = None, ''
+        # The figure can sit on a row's first line, the rest of the description wrapping below it.
+        if pending is None and not starts and len(c) == 1 and rows and rows[-1][1] and len(rows) > 1:
+            rows[-1][0] += ' ' + line
+            continue
         pending = (pending or []) + [line]
         if len(c) == 2:
             rows.append([' '.join(pending), c[1]])
             pending = None
     if pending:
-        rows.append([' '.join(pending), ''])
+        rows.append([' '.join(pending), carry])
+    for r in rows:  # '[(b) … 25 Years]': the amendment bracket closes after the figure
+        if r[1].endswith(']') and not r[1].startswith('['):
+            r[:] = [r[0] + ']', r[1][:-1]]
     for r in rows:  # a narrower gap before the figure ("… facilities   -do-")
-        m = re.fullmatch(r'(.*\S)\s{2,}(\d+ [Yy]ears|-do-)', r[0])
+        m = re.fullmatch(rf'(.*\S)\s{{2,}}({FIGURE})', r[0])
         if m and not r[1]:
             r[:] = [m.group(1), m.group(2)]
     return {'rows': rows}
@@ -152,8 +185,9 @@ def blocks(lines: list[str]) -> list[dict]:
                  and not (len(prev) < 40 and s[:1].isupper())  # nor a new sentence after a short heading line
                  and (len(prev) >= 60 or re.search(r'[a-z,]$', prev)))
         # A lowercase start after a line that stopped mid-sentence is always a run-on, at any indent.
-        joins = joins or (last is not None and prev and not last.get('h') and not OPENER.match(s)
-                          and re.match(r'[a-z]', s) and re.search(r'[a-z,]$', prev))
+        # (Blank lines left by the watermark or a page break do not stop it.)
+        joins = joins or (last is not None and not last.get('h') and not OPENER.match(s)
+                          and re.match(r'[a-z]', s) and re.search(r'[a-z,]$', last['p']))
         if joins:
             last['p'] += ('' if last['p'].endswith(('-', '/')) else ' ') + s
         elif heading and last is not None and last.get('h') and prev:
@@ -177,8 +211,7 @@ def main() -> None:
         elif cur is None:
             continue
         elif END.match(line):
-            if cur['no'] == 'VII':
-                break
+            break
         elif cur['ref'] is None and REF.match(line):
             cur['ref'] = line.strip()[1:-1].strip()
         else:
@@ -194,10 +227,8 @@ def main() -> None:
         })
     doc = {
         'act': 'companies',
-        'edition': 'These are the Schedules as printed in the Gazette of 30 August 2013. Several have since been '
-                   'amended or substituted (Schedule VII from 2014, Schedule III into Divisions I–III, Schedule V, '
-                   'among others); check the current text on India Code before relying on them.',
-        'source': 'Gazette of India, Extraordinary, Part II, Section 1, 30 August 2013 (Act 18 of 2013), '
+        'as_on': 'as amended up to 1 September 2026',
+        'source': f'India Code, the Companies Act, 2013 (18 of 2013) {EDITION.lower()}, '
                   'transcribed from public/bare-acts/companies.pdf by scripts/companies_schedules.py.',
         'schedules': schedules,
     }

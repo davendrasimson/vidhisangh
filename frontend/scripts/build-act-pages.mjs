@@ -100,7 +100,7 @@ const SCHEDULES = {};
 for (const f of (existsSync(SCHEDULE_DIR) ? readdirSync(SCHEDULE_DIR) : []).filter((f) => f.endsWith('.json')).sort()) {
   const sc = JSON.parse(readFileSync(join(SCHEDULE_DIR, f), 'utf8'));
   // A file holds one schedule, or several sharing the Act, source and edition note (Companies Act).
-  for (const one of sc.schedules ?? [sc]) (SCHEDULES[sc.act] ??= []).push({ act: sc.act, source: sc.source, edition: sc.edition, ...one });
+  for (const one of sc.schedules ?? [sc]) (SCHEDULES[sc.act] ??= []).push({ act: sc.act, source: sc.source, edition: sc.edition, as_on: sc.as_on, ...one });
 }
 const scheduleUrl = (sc) => `/acts/${sc.act}/${sc.id}/`;
 const formUrl = (sc, form) => `${scheduleUrl(sc)}form-${form.number}/`;
@@ -252,8 +252,9 @@ function judgmentsSection(label, items) {
 // (no s. 29A of 2000, s. 174A of 2005 or the 2013 and 2018 rape-law changes), so a comparison would credit
 // the BNS with changes the IPC already had; the Evidence Act text is a 2019 edition (22 Dec 2026).
 const COMPARABLE_OLD = new Set(['evidence']);
+// India Code editions consolidated to a date: shown beside the source on every section page.
+const AS_ON = { companies: 'as amended up to 1 September 2026' };
 const EDITION_NOTE = {
-  companies: 'This text of the Companies Act is as enacted (Gazette of 30 August 2013): it does not show the amendments made since, including by the Companies (Amendment) Acts of 2015, 2017, 2019 and 2020. Check the current text on India Code before relying on a section.',
   ipc: 'This IPC text is from an older edition: it does not include amendments made from 2000 onwards (electronic records in 2000 and 2008, the Criminal Law (Amendment) Acts of 2013 and 2018, among others). For an amended section, check the text as it stood on 30 June 2024 before relying on it.',
 };
 
@@ -313,13 +314,13 @@ function schedulePages(act, actUrl, sc, urls, before, after) {
     const intro = sc.blocks.find((b) => b.p && !b.h)?.p ?? '';
     write(url, {
       title: `${act.short} ${sc.title} (${used(sc)}) | ${act.title}`,
-      description: `${sc.title} to the ${act.title}, ${used(sc).toLowerCase()}, as enacted in 2013. ${intro.length > 140 ? `${intro.slice(0, 140).replace(/\s\S*$/, '')}…` : intro.replace(/([^.:;—])$/, '$1.')} Full text, free on VidhiSangh.`,
+      description: `${sc.title} to the ${act.title}, ${used(sc).toLowerCase()}${sc.as_on ? `, ${sc.as_on}` : ''}. ${intro.length > 140 ? `${intro.slice(0, 140).replace(/\s\S*$/, '')}…` : intro.replace(/([^.:;—])$/, '$1.')} Full text, free on VidhiSangh.`,
       body: `<main>
 ${head}<span>${esc(crumb)}</span></nav>
 <p class="eyebrow">${esc(act.title)}</p>
 <h1>${esc(sc.title)}</h1>
 <p class="lede">${esc(sc.ref)}: ${cites(sc.mentioned_in)}.</p>
-${sc.edition ? `<p class="repealed"><strong>As enacted.</strong> ${esc(sc.edition)}</p>` : ''}
+${sc.edition ? `<p class="repealed"><strong>As enacted.</strong> ${esc(sc.edition)}</p>` : ''}${sc.as_on ? `<p class="small">Text ${esc(sc.as_on)} (India Code). Words in [square brackets] were inserted or substituted by amendment.</p>` : ''}
 <article class="text schedule">
 ${sc.blocks.map((b) => b.rows ? scheduleTable(b.rows) : b.table ? `<pre class="table" tabindex="0">${esc(b.table)}</pre>` : b.h ? `<h2>${esc(b.p)}</h2>` : paragraphs([b.p])).join('\n')}
 </article>
@@ -764,7 +765,9 @@ function build() {
       // redirects here), so its title, description and first line say where it went.
       const nowText = [...new Set(now.map((r) => `${NEW_SHORT[r.newAct]} ${r.newSection}`))].join(', ');
       const description = `${nowText ? `Section ${sec.number} ${act.short} is now ${nowText}. ` : ''}Section ${sec.number}, ${act.title} (${act.short})${sec.heading ? `: ${sec.heading}` : ''}. ${first}`.slice(0, 158).replace(/\s+\S*$/, '') + '…';
-      const title = nowText
+      const title = sec.omitted
+        ? `Section ${sec.number} ${act.short} (omitted)${sec.heading ? ` — ${sec.heading}` : ''} | ${act.title}`
+        : nowText
         ? `Section ${sec.number} ${act.short}${sec.heading ? ` — ${sec.heading}` : ''} | now ${nowText}`
         : sec.heading
           ? `Section ${sec.number} ${act.short} — ${sec.heading} | ${act.title}`
@@ -778,8 +781,12 @@ function build() {
       const items = judgmentRows(judgmentsOf(act.id, sec.number),
         predecessors.map((o) => ({ label: `${OLD_SHORT[oldOf]} ${o}`, rows: judgmentsOf(oldOf, o) })));
       const mapped = links.filter((r) => r.oldAct || r.isNew);
-      const qa = [[`What does Section ${sec.number} of the ${act.title} provide?`,
-        `Section ${sec.number} ${act.short}${sec.heading ? ` (${sec.heading})` : ''}: ${opening(sec.paragraphs)}`]];
+      // An omitted section keeps its page (the old URL): what it was, what omitted it and when.
+      const qa = sec.omitted
+        ? [[`Is Section ${sec.number} of the ${act.title} still in force?`,
+          `No. Section ${sec.number} ${act.short}${sec.heading ? ` (${sec.heading})` : ''} is no longer in the Act. ${sec.omitted}`]]
+        : [[`What does Section ${sec.number} of the ${act.title} provide?`,
+          `Section ${sec.number} ${act.short}${sec.heading ? ` (${sec.heading})` : ''}: ${opening(sec.paragraphs)}`]];
       if (mapped.length && oldOf) {
         qa.push([`Which ${OLD_SHORT[oldOf]} section does ${act.short} ${sec.number} replace?`, `${mapped.map((r) => r.isNew
           ? `${act.short} ${r.section} is a new provision with no ${OLD_SHORT[oldOf]} equivalent.`
@@ -803,9 +810,11 @@ ${EDITION_NOTE[act.id] ? `<p class="repealed"><strong>Older edition.</strong> ${
 ${nowText ? `<p class="lede">Now ${now.map((r) => newLink(r.newAct, r.newSection)).filter((x, k, all) => all.indexOf(x) === k).join(', ')} in the new law.</p>` : ''}
 ${repealed}
 ${chapterNo ? `<p class="chapter">${esc(chapterNo.replace('CHAPTER', 'Chapter').replace('PART', 'Part'))}${chapterName ? ` — ${esc(chapterName)}` : ''}</p>` : ''}
-<article class="text">
+${sec.omitted
+    ? `<p class="repealed"><strong>No longer in the Act.</strong> ${esc(sec.omitted)} The heading above is the one the section had.</p>`
+    : `<article class="text">
 ${paragraphs(sec.paragraphs)}
-</article>
+</article>`}
 ${scheduleLinks(act, sec.number)}
 ${oldLawSection(act, sec, links)}
 ${nowSection(act, sec, now)}
@@ -815,7 +824,7 @@ ${faq.html}
 <p class="actions">${whatsappShare(`Section ${sec.number} ${act.short}${sec.heading ? ` — ${sec.heading}` : ''}:`, url)}</p>
 ${sectionActions(act, sec.number)}
 <nav class="pager">${prev ? `<a href="${actUrl}section-${prev.number.toLowerCase()}/">← ${esc(label(prev))}</a>` : '<span></span>'}${next ? `<a class="next" href="${actUrl}section-${next.number.toLowerCase()}/">${esc(label(next))} →</a>` : ''}</nav>
-<p class="source">Source: <a href="${act.source}" rel="nofollow noopener" target="_blank">official text of the ${esc(act.title)}</a>.</p>
+<p class="source">Source: <a href="${act.source}" rel="nofollow noopener" target="_blank">official text of the ${esc(act.title)}</a>${AS_ON[act.id] ? ` (India Code, ${AS_ON[act.id]})` : ''}.</p>
 </main>`;
       const jsonLd = {
         '@context': 'https://schema.org',
@@ -851,7 +860,7 @@ ${sectionActions(act, sec.number)}
 <h1>${esc(act.title)} (${esc(act.short)})</h1>
 ${repealed}
 ${cta(act, '')}
-${chapters.map((c) => `<section class="toc"><h2>${esc((c.name || 'Sections').replace('CHAPTER', 'Chapter').replace('PART', 'Part'))}</h2><ol>${c.sections.map((s) => `<li><a href="${actUrl}section-${s.number.toLowerCase()}/"><b>${esc(s.number)}.</b> ${esc(s.heading || 'Section ' + s.number)}</a></li>`).join('')}</ol></section>`).join('\n')}
+${chapters.map((c) => `<section class="toc"><h2>${esc((c.name || 'Sections').replace('CHAPTER', 'Chapter').replace('PART', 'Part'))}</h2><ol>${c.sections.map((s) => `<li><a href="${actUrl}section-${s.number.toLowerCase()}/"><b>${esc(s.number)}.</b> ${esc(s.heading || 'Section ' + s.number)}${s.omitted ? ' <span class="small">(omitted)</span>' : ''}</a></li>`).join('')}</ol></section>`).join('\n')}
 ${SCHEDULES[act.id] ? `<section class="toc"><h2>${SCHEDULES[act.id].length > 1 ? 'Schedules' : 'Schedule'}</h2><ol>${SCHEDULES[act.id].map((sc) => `<li><a href="${scheduleUrl(sc)}">${esc(sc.title)}${sc.forms ? ` (${sc.forms.length} forms)` : ''}</a></li>`).join('')}</ol></section>` : ''}
 <p class="source">Source: <a href="${act.source}" rel="nofollow noopener" target="_blank">official text</a>.</p>
 </main>`;

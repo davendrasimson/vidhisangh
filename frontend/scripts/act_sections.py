@@ -17,24 +17,29 @@ from collections import Counter
 # by their width (a real two-letter word is under 15 points wide).
 WATERMARK = {'In', 'di', 'aC', 'od', 'e'}
 LINE = re.compile(r'<line xMin="([\d.]+)" yMin="([\d.]+)" xMax="([\d.]+)" yMax="([\d.]+)">(.*?)</line>', re.S)
-WORD = re.compile(r'<word xMin="([\d.]+)" yMin="[\d.]+" xMax="([\d.]+)" yMax="[\d.]+">([^<]*)</word>')
+WORD = re.compile(r'<word xMin="([\d.]+)" yMin="([\d.]+)" xMax="([\d.]+)" yMax="([\d.]+)">([^<]*)</word>')
 PAGE = re.compile(r'<page width="([\d.]+)" height="([\d.]+)">(.*?)</page>', re.S)
 START = re.compile(r'^(\d{1,3})([A-Z]{0,2})\.\s*(?=\S)')
 CHAPTER = re.compile(r'^CHAPTER\s*([IVXLC]+[A-Z]?)\b')
 
 
-def _lines(pdf_path: str):
+def _lines(pdf_path: str, drop_superscripts: bool = False):
     out = subprocess.run(['pdftotext', '-bbox-layout', pdf_path, '-'], capture_output=True, text=True, check=True).stdout
     for page_no, (w, h, body) in enumerate(PAGE.findall(out)):
         rows = []
         for x0, y0, x1, y1, inner in LINE.findall(body):
-            words = [(float(a), float(b), html.unescape(t)) for a, b, t in WORD.findall(inner)
-                     if not (html.unescape(t) in WATERMARK and float(b) - float(a) > 15)]
+            boxes = [(float(a), float(ya), float(b), float(yb), html.unescape(t)) for a, ya, b, yb, t in WORD.findall(inner)]
+            if drop_superscripts and boxes:
+                # A footnote mark is a raised, small number ('date¹ as'): drop it, keep 'section 5 of'.
+                base = max(yb for _, _, _, yb, _ in boxes)
+                tall = max(yb - ya for _, ya, _, yb, _ in boxes)
+                boxes = [w for w in boxes if not (re.fullmatch(r'\*?\d{1,3}\*?', w[4]) and w[3] - w[1] < 0.75 * tall and w[3] < base - 2)]
+            words = [(a, b, t) for a, _, b, _, t in boxes if not (t in WATERMARK and b - a > 15)]
             text = ' '.join(w[2] for w in words).strip()
             if not text or set(text) <= set('_—-. '):
                 continue
             rows.append({'x0': float(x0), 'y0': float(y0), 'x1': float(x1), 'text': text, 'words': words,
-                         'page': page_no, 'h': float(h)})
+                         'page': page_no, 'h': float(h), 'lh': float(y1) - float(y0)})
         yield rows
 
 
@@ -227,8 +232,14 @@ HEAD_LOOSE = re.compile(r'^([A-Z“\[][^(),—–―]{1,110}?)\s*[—–―]\s*(
 FOOTNOTE_REF = re.compile(r'(?<![\w\d])\d{1,3}\*?(?=\[)|(?<![\w\d])\d{1,3}(?=\*{3,})')
 # The India Code 'as on' editions set the reference off with a space ('4. 3 [(1)] Whoever');
 # only those editions use this form, so a real 'Section 30 [note]' elsewhere is left alone.
-FOOTNOTE_REF_SPACED = re.compile(r'(?<![\w\d])\d{1,3}\*?\s?(?=\[)|(?<![\w\d])\d{1,3}(?=\*{3,})')
-INDIA_CODE_EDITIONS = {'pocso', 'rti', 'cheque'}
+FOOTNOTE_REF_SPACED = re.compile(r'(?<![\w\d])\d{1,3}\*?\s?(?=\[)|(?<![\w\d])\d{1,3}\s?(?=\*{3,})')
+INDIA_CODE_EDITIONS = {'pocso', 'rti', 'cheque', 'companies'}
+# Acts whose omitted sections keep a short page (the old URL, the old heading, what omitted it and when).
+KEEP_OMITTED = {'companies'}
+# Line height (points) below which a line is footnote type: body text is 9.9–12.2, footnotes 5.4–8.1.
+SMALL_PRINT = {'companies': 8.5}
+# Section numbers India Code misprints in the Companies Act (the arrangement of sections has them right).
+NUMBER_MISPRINTS = {'37ZA.': '378ZA.', '378Z-O.': '378ZO.'}
 _footnote_ref = FOOTNOTE_REF
 
 
@@ -240,7 +251,7 @@ def _head(text: str):
 # A page's amendment footnotes start at the first numbered line in India Code's
 # footnote vocabulary; everything below it on that page is a footnote.
 FOOTNOTE_START = re.compile(
-    r'^\d{1,3}\.\s*(Subs\.|Ins\.|Rep\.|Added|Omitted|Renumbered|Cl\.|Clause|Ss?\.\s*\d|Sub-s|The (words|word|brackets|figures|letters?|proviso|Explanation|original)|Now\b|See\b|Vide\b|w\.e\.f|Am\. by|Amended|Inserted|Substituted|This (section|Act)|Certain words|Explanation|Proviso)',
+    r'^\d{1,3}\s?\.\s*(Subs\.|Ins\.|Rep\.|Added|Omitted|Renumbered|Cl\.|Clause|Ss?\.\s*\d|Sub-s|The (words|word|brackets|figures|letters?|proviso|Explanation|original)|Now\b|See\b|Vide\b|w\.e\.f|Am\. by|Amended|Inserted|Substituted|This (section|Act)|Certain words|Explanation|Proviso)',
     re.I)
 # Footnote marks in front of a section line: '8*[4. ...', '[16. ...', '1*479. ...', '7 60. ...'.
 AMENDMENT_NOTE = re.compile(
@@ -256,11 +267,12 @@ def _clean_inline(text: str) -> str:
     return re.sub(r'\s{2,}', ' ', _footnote_ref.sub('', text)).strip()
 
 
-def parse_inline_pdf(pdf_path: str, merge_fragments: bool = False, bare_headings: bool = False):
+def parse_inline_pdf(pdf_path: str, merge_fragments: bool = False, bare_headings: bool = False, keep_omitted: bool = False,
+                     small_print: float = 0.0):
     """India Code layout: no side notes; each section opens 'N. Heading.—Text'
     (the heading may stand alone on the first line). Amendment footnotes sit
     left of the body column at the foot of the page and are skipped."""
-    pages = [rows for rows in _lines(pdf_path) if rows]
+    pages = [rows for rows in _lines(pdf_path, drop_superscripts=bool(small_print)) if rows]
     all_rows = [r for rows in pages for r in rows]
     wide = [r for r in all_rows if r['x1'] - r['x0'] > 300]
     # The body's left edge: the leftmost of the common line starts (the most
@@ -270,6 +282,7 @@ def parse_inline_pdf(pdf_path: str, merge_fragments: bool = False, bare_headings
     pending_letter, letter_y = None, -1.0
     chapter, chapter_pending, enacted, title_just_set = '', False, False, False
     done = False
+    part_title = False
     for rows in pages:
         if done:
             break
@@ -303,7 +316,25 @@ def parse_inline_pdf(pdf_path: str, merge_fragments: bool = False, bare_headings
                 if re.fullmatch(r'\d{1,4}', r['text'].strip()):
                     in_footnotes = False
                 continue
+            # Footnotes in small type (the Companies Act's commencement note runs over five pages, its
+            # continuation lines indistinguishable from text but for their size).
+            if small_print and r['lh'] < small_print and not re.fullmatch(r'\d{1,4}', r['text'].strip()):
+                continue
+            # The second line of an omitted Part's note ('s. 255 and the Eleventh Schedule (w.e.f. 15-11-2016).').
+            if small_print and re.match(r'^s\.\s?\d+.*\(w\.e\.f\.\s*[\d-]+\)\.?$', r['text']):
+                continue
             t = LEAD_MARK.sub('', r['text'])            # '8*[4. Extension' -> '4. Extension'
+            for wrong, right in NUMBER_MISPRINTS.items() if small_print else ():
+                if t.startswith(wrong):
+                    t = right + t[len(wrong):]
+            # A Part inside a Chapter ('PART IV' / 'GENERAL MEETINGS' in Chapter XXIA) is not the chapter.
+            if small_print and chapter.startswith('CHAPTER') and re.fullmatch(r'PART\s+[IVXLC]+[A-Z]?\.?', t.strip()):
+                part_title = True
+                continue
+            if small_print and part_title:
+                part_title = False
+                if t.isupper() and not INLINE.match(t):
+                    continue
             if r['x0'] < left - 8:                    # footnotes / page furniture
                 continue
             if re.fullmatch(r'\d{1,3}', t):
@@ -316,7 +347,7 @@ def parse_inline_pdf(pdf_path: str, merge_fragments: bool = False, bare_headings
                 if re.search(r'it\s+enacted|enacted as follows|enacted by parliament', t, re.I):
                     enacted = True
                 continue
-            if re.match(r'^THE\s+(FIRST\s+|SECOND\s+)?SCHEDULE', t):
+            if re.match(r'^THE\s+(FIRST\s+|SECOND\s+)?SCHEDULE', t) or re.fullmatch(r'SCHEDULE\s+[IVX]+\.?', t.strip()):
                 done = True                            # schedules are not sections
                 break
             # A letter-spaced heading ('C H A P T E R V', 'O F P R E S E N T M E N T'):
@@ -332,6 +363,10 @@ def parse_inline_pdf(pdf_path: str, merge_fragments: bool = False, bare_headings
             # A part heading inside a chapter ('A.—PENETRATIVE SEXUAL ASSAULT …') is
             # not section text.
             if re.match(r'^[A-Z]\.\s*[—–―-]', t) and not re.search(r'[a-z]', t):
+                continue
+            # ... or 'PART I.—Public offer' in small capitals ('P ART'), sometimes in amendment brackets.
+            if re.match(r'^\]?\s*\[?P\s?ART\s+[IVXLC]+[A-Z]?\.\s*[—–―-]', t, re.I) and (t.split('—')[0].isupper()
+                                                                               or re.search(r'\]\s*(Omitted|Rep\.)', t)):
                 continue
             if CHAPTER.match(t) or re.match(r'^PART\s+[IVXLC]+[A-Z]?\b', t):
                 chapter, chapter_pending = t.split()[0].title().upper() + ' ' + t.split()[1].rstrip('.'), True
@@ -466,6 +501,10 @@ def parse_inline_pdf(pdf_path: str, merge_fragments: bool = False, bare_headings
     for sec in sections:
         paras = [_clean_inline(p) for p in sec['paragraphs'] if p.strip()]
         sec['paragraphs'] = [p for p in paras if p and not re.fullmatch(r'\d{1,3}[A-Z]{0,3}\.?|\*+', p)]
+        # A heading that wrapped onto the next printed line ('… for appointment of' / 'directors.— Notwithstanding').
+        if not sec['heading'] and len(sec['paragraphs']) > 1 and not _head(re.sub(r'^\d{1,3}[A-Z]{0,3}\.\s*', '', sec['paragraphs'][0])) \
+                and len(sec['paragraphs'][0]) < 200 and re.match(r'^[a-z]', sec['paragraphs'][1]):
+            sec['paragraphs'][:2] = [f"{sec['paragraphs'][0]} {sec['paragraphs'][1]}"]
         if not sec['heading'] and sec['paragraphs']:
             first = sec['paragraphs'][0]
             num = re.match(r'^\d{1,3}[A-Z]{0,3}\.?\s*', first)
@@ -475,6 +514,7 @@ def parse_inline_pdf(pdf_path: str, merge_fragments: bool = False, bare_headings
                 sec['paragraphs'][0] = f"{sec['number']}. {h.group(2)}".strip()
     # Pass 2: trim what belongs to the next section or to the footnotes.
     out = []
+    last_act = ''
     for i, sec in enumerate(sections):
         nxt = sections[i + 1]['heading'] if i + 1 < len(sections) else None
         paras = sec['paragraphs']
@@ -492,7 +532,15 @@ def parse_inline_pdf(pdf_path: str, merge_fragments: bool = False, bare_headings
                 paras.pop()                            # the group heading stood alone
         # Amendment notes that escaped the footnote filter (never the opening paragraph).
         sec['paragraphs'] = paras[:1] + [p for p in paras[1:] if p and not AMENDMENT_NOTE.match(p)]
+        if small_print:
+            sec['paragraphs'] = _rejoin(sec['paragraphs'])
         body = ' '.join(sec['paragraphs'])
+        if keep_omitted:
+            gone = _omitted(sec, last_act)
+            if gone:
+                last_act = gone.pop('_act')
+                out.append(gone)
+                continue
         # Repealed or omitted sections carry no text worth a page.
         if re.match(r'^\d+[A-Z]*\.\s*(\[[^\]]*\]\s*[—–-]*\s*)?(Rep\.|\[?Omitted)', body) and len(body) < 260:
             continue
@@ -500,8 +548,56 @@ def parse_inline_pdf(pdf_path: str, merge_fragments: bool = False, bare_headings
     return out
 
 
+REF_END = re.compile(r'\b(sub-clauses?|clauses?|sub-sections?|sections?|items?|paragraphs?|provisos?|Schedule|Part|Chapter|Form)$')
+
+
+def _rejoin(paras: list[str]) -> list[str]:
+    """Breaks the line reader put in the wrong place (India Code, Companies Act): 'sub- section' at a line-end
+    hyphen, a line that opens with a lowercase word or a clause reference ('under clause' / '(b) of sub-section (1)'),
+    and a lone 'and' or 'or' printed after a clause."""
+    out: list[str] = []
+    for p in paras:
+        p = re.sub(r'\b(\w+)- (?=\w)', r'\1-', p)
+        if out:
+            prev = out[-1].rstrip()
+            open_end = not re.search(r'[.;:—–)\]”"]$', prev)
+            if re.fullmatch(r'(and|or|and/or)', p.strip()) \
+                    or (open_end and re.match(r'^[a-z]', p)) \
+                    or (REF_END.search(prev) and re.match(r'^\(\w{1,5}\)', p)):
+                out[-1] = f'{prev} {p}'
+                continue
+        out.append(p)
+    return out
+
+
+OMITTED = re.compile(r'^\[?(?P<title>[^\]]{3,240})\]\s*[.—–-]*\s*(?P<how>Omitted|Rep\.)\s+by\s+(?P<by>.*)$', re.S)
+AMENDING_ACT = re.compile(r'(?:the\s+)?([A-Z][A-Za-z() ]+?,\s*\d{4}\s*\(\d+ of \d{4}\))')
+
+
+def _omitted(sec, last_act: str):
+    """An omitted section ('194. [Old heading.] Omitted by the … Act, 2017 (1 of 2018), s. 64 (w.e.f. 9-2-2018).')
+    as a short entry: the old heading and the note, with 'ibid' spelt out as the Act named just before."""
+    first = re.sub(r'^\d{1,3}[A-Z]{0,3}\.\s*', '', ' '.join(sec['paragraphs']))
+    text = f"{sec['heading']}] {first}" if sec['heading'] and not sec['heading'].startswith('[') and ']' not in first[:3] and first[:1] != '[' else first
+    text = re.sub(r'\s+', ' ', (sec['heading'] + ' ' + first) if sec['heading'] and ']' in sec['heading'] else text).strip()
+    m = OMITTED.match(text)
+    if not m or len(text) > 420:
+        return None
+    by = m.group('by').strip().rstrip('.')
+    act = AMENDING_ACT.search(by)
+    act = act.group(1).strip() if act else last_act
+    by = re.sub(r',?\s*ibid\.?', f' of the {last_act}' if last_act else '', by) if 'ibid' in by else by
+    when = re.search(r'\(?w\.e\.f\.\s*([\d-]+)\)?', by)
+    by = re.sub(r'\s*\(?w\.e\.f\.\s*[\d-]+\)?', '', by).strip(' ,.')
+    by = re.sub(r's\. ?(\d+)and', r's. \1 and', by)
+    note = f"{'Omitted' if m.group('how') == 'Omitted' else 'Repealed'} by {by}" + (f", with effect from {when.group(1)}" if when else '') + '.'
+    return {'number': sec['number'], 'heading': m.group('title').strip(' .[]'), 'chapter': sec['chapter'],
+            'paragraphs': [f"{sec['number']}. {note}"], 'omitted': note, '_act': act}
+
+
 CHAPTER_FIXES = {
     # Titles the PDF wraps or letter-spaces beyond what the rules recover.
+    ('companies', 'CHAPTER XXIA'): 'Producer Companies',
     ('bns', 'CHAPTER VIII'): 'Of Offences Relating to the Army, Navy and Air Force',
     ('bns', 'CHAPTER XV'): 'Of Offences Affecting the Public Health, Safety, Convenience, Decency and Morals',
     ('bns', 'CHAPTER XIX'): 'Of Criminal Intimidation, Insult, Annoyance, Defamation, etc.',
@@ -559,7 +655,7 @@ def parse_act(act_id: str, pdf_path: str):
 # not published: CrPC and IPC — India Code dropped both after their repeal and the
 # bundled copies lost their line structure in conversion (see FUTURE_DELIVERABLES).
 MODES = {
-    'bns': 'gazette', 'bnss': 'gazette', 'bsa': 'gazette', 'companies': 'gazette',
+    'bns': 'gazette', 'bnss': 'gazette', 'bsa': 'gazette',
     'consumer': 'gazette-variant', 'rera': 'gazette-variant',
     'ipc': 'inline-merge',
     'cpc': 'inline', 'contract': 'inline', 'evidence': 'inline', 'arbitration': 'inline',
@@ -568,6 +664,8 @@ MODES = {
     'ibc': 'inline', 'it': 'inline-bare',
     # India Code 'as on' editions downloaded 31 Oct 2026 (indiacode.gov.in, DSpace API).
     'pocso': 'inline', 'rti': 'inline', 'cheque': 'inline',
+    # Companies Act: India Code edition as on 1 Sep 2026 (downloaded 22 Dec 2026), replacing the 2013 Gazette.
+    'companies': 'inline',
 }
 
 
@@ -618,7 +716,8 @@ def extract(act_id: str):
     elif mode == 'gazette-variant':
         secs = parse_pdf(path, variant=True)
     else:
-        secs = parse_inline_pdf(path, merge_fragments=(mode == 'inline-merge'), bare_headings=(mode == 'inline-bare'))
+        secs = parse_inline_pdf(path, merge_fragments=(mode == 'inline-merge'), bare_headings=(mode == 'inline-bare'),
+                                keep_omitted=act_id in KEEP_OMITTED, small_print=SMALL_PRINT.get(act_id, 0.0))
     for sec in secs:
         sec['chapter'] = _tidy_chapter(act_id, sec['chapter'])
     _join_heading_breaks(secs)
