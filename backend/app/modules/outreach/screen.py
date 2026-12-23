@@ -134,8 +134,11 @@ def screen_reason(email: str) -> str | None:
 BREAKER_MIN_TRIED = 50     # judge a list only after this many sends to screened addresses
 BREAKER_MAX_BOUNCE = 0.12  # hold the rest of a list once more than this share of its sends bounced
 GUARD_WINDOW_DAYS = 7      # recent bounces …
-GUARD_MAX_BOUNCE = 0.05    # … above this share cap the daily number …
-GUARD_DAILY = 100          # … at this (the owner's week-one pace, 2 Nov 2026)
+GUARD_MAX_BOUNCE = 0.05    # … above this share the daily number cannot go over …
+GUARD_DAILY = 300          # … this (the owner's pace, 23 Dec 2026). It was 100 from 20 Dec, and that never lifted:
+                           #   screened lists still bounce about 8%, so the week never falls under 5%.
+GUARD_HIGH_BOUNCE = 0.12   # … and above this share (the line at which a single list is stopped) it falls back to …
+GUARD_HIGH_DAILY = 100     # … the week-one pace (2 Nov 2026)
 
 
 def source_breaker(tried: int, bounced: int) -> bool:
@@ -145,6 +148,11 @@ def source_breaker(tried: int, bounced: int) -> bool:
 
 def guarded_budget(daily_limit: int, recent_sent: int, recent_bounced: int) -> tuple[int, bool]:
     """The daily number after the bounce guard, and whether the guard is on."""
-    if recent_sent >= BREAKER_MIN_TRIED and recent_bounced / recent_sent > GUARD_MAX_BOUNCE:
+    if recent_sent < BREAKER_MIN_TRIED:
+        return daily_limit, False
+    share = recent_bounced / recent_sent
+    if share > GUARD_HIGH_BOUNCE:
+        return min(daily_limit, GUARD_HIGH_DAILY), True
+    if share > GUARD_MAX_BOUNCE:
         return min(daily_limit, GUARD_DAILY), True
     return daily_limit, False

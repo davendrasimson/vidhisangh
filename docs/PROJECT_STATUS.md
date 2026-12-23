@@ -534,6 +534,13 @@ Third of the Claude-for-Legal-style tools (the Indian analogue of the access-to-
 - **After-sign-up funnel** (`support/growth.activation_funnel`, Growth → *After sign-up*, 30 / 90 days): own sign-ups in the period → confirmed email or WhatsApp → came back on a later day (`last_login_at`, reliable from 19 Dec only) → photo and courts → an accepted connection → a post or comment, each as a share of those who joined.
 - Tests: `test_unconfirmed_members_get_two_finish_setting_up_reminders` (now the third and no fourth), `test_last_reminder_skips_accounts_older_than_60_days`, `test_publishing_gate_points_to_whatsapp`, `test_activation_funnel_counts_where_new_members_stop`.
 
+## Invitations: 300 a day, to every bar — 23 December 2026
+- **Owner's instruction**: "Increase daily email quota to 300 and let it open for all the bars now."
+- **Finding**: the number was already set to 299, but only 100 a day had gone out since 21 Dec. The bounce guard of 20 Dec capped the day at 100 while the 7-day bounce rate was over 5%, and the rate was 10.7% (95 of 884). It would never have lifted: addresses that pass the screen still bounce 8.4% (727 of 8,640).
+- **Guard** (`outreach/screen.py`, `guarded_budget`): two steps now. Over 5%: at most **300** a day (`GUARD_DAILY`). Over **12%** (`GUARD_HIGH_BOUNCE`, the line at which a single list is stopped): back to 100 (`GUARD_HIGH_DAILY`). The overview's `bounce_guard` gains `high_bounce` and `high_daily`; the Outreach screen states both steps and the number going out. Tests: `test_outreach_screen.py` (thresholds; 10% → 300, 13% → 100).
+- **Production settings** (set with `service.update_settings`): daily number **300**, Focus **`Random`** (every court, contacts picked at random; was "Allahabad, Madhya Pradesh"). Scheduled sending stays on (Mon–Sat, about 10:30 IST; 300 messages take about 100 minutes; up to 100 of them are reminders).
+- **Queue on 23 Dec**: 102,168 waiting, 91,401 of them in lists still open (3 lists are stopped by the 12% rule and hold 10,767). By list, bounces of screened addresses: MP High Court directory 3.9%, Allahabad roll 8.2%, Pune district court 5.6%, Calcutta HC 9.9%.
+
 ## Companies Act Schedule III: real tables — 23 December 2026
 - **Why**: Schedule III (the formats of the balance sheet and the statement of profit and loss, Divisions I–III, 75 pages) was shown as paragraphs mixed with 64 preformatted column blocks, because `pdftotext -layout` keeps a table's columns only as spaces.
 - **Now**: its **66 tables are HTML tables**, read cell by cell from the rules the PDF draws (`frontend/scripts/companies_tables.py`, called by `companies_schedules.py`; needs `pip install pdfplumber`, this script only). No block of Schedule III is preformatted any more.

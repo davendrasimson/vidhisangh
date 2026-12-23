@@ -243,7 +243,8 @@ async def bounce_guard(session: AsyncSession, now: datetime | None = None) -> di
     limit = min(cfg.daily_limit, settings.OUTREACH_DAILY_LIMIT)
     capped, on = screen.guarded_budget(limit, int(sent or 0), int(bounced or 0))
     return {"sent": int(sent or 0), "bounced": int(bounced or 0), "daily_limit": capped, "on": on,
-            "max_bounce": screen.GUARD_MAX_BOUNCE, "guard_daily": screen.GUARD_DAILY}
+            "max_bounce": screen.GUARD_MAX_BOUNCE, "guard_daily": screen.GUARD_DAILY,
+            "high_bounce": screen.GUARD_HIGH_BOUNCE, "high_daily": screen.GUARD_HIGH_DAILY}
 
 
 async def budget_today(session: AsyncSession, now: datetime | None = None) -> int:

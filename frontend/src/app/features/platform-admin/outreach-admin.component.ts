@@ -22,7 +22,7 @@ interface OutreachOverview {
   sent_today: number; sent_last_7_days: number; suppressed_total: number; sending: boolean;
   counts: Record<ContactStatus, number>;
   /** 20 Dec 2026: while last week's bounces are high, the daily number is capped. */
-  bounce_guard?: { sent: number; bounced: number; daily_limit: number; on: boolean; max_bounce: number; guard_daily: number };
+  bounce_guard?: { sent: number; bounced: number; daily_limit: number; on: boolean; max_bounce: number; guard_daily: number; high_bounce?: number; high_daily?: number };
   funnel: Funnel;
   recent: { email: string; name: string | null; status: string; source: string; sent_at: string | null; updated_at: string }[];
 }
@@ -82,7 +82,7 @@ const STATUS_LABEL: Record<ContactStatus, string> = {
             <div class="text-sm">
               <strong>Bounces last 7 days: {{ g.sent ? (100 * g.bounced / g.sent).toFixed(1) : '0' }}%</strong> ({{ g.bounced }} of {{ g.sent }}).
               @if (g.on) {
-                Above {{ g.max_bounce * 100 }}%, so sending is capped at <strong>{{ g.daily_limit }} a day</strong> until it falls (high bounces make mail providers send all our email to spam).
+                Above {{ g.max_bounce * 100 }}%, so at most {{ g.guard_daily }} a day can go out, and {{ g.high_daily ?? 100 }} a day once it passes {{ ((g.high_bounce ?? 0.12) * 100).toFixed(0) }}% (high bounces make mail providers send all our email to spam). Going out now: <strong>{{ g.daily_limit }} a day</strong>.
               } @else { Healthy: the daily number applies as set. }
               <span class="block text-xs text-content-muted mt-1">Not sent at all ({{ d.counts.held }} held): old Yahoo and Rediff addresses, misspelt domains, domains without a mail server, and lists that bounce more than 12%. See them under the Held filter below.</span>
             </div>

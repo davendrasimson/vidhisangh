@@ -70,8 +70,10 @@ test address through the job's SMTP credential).
     that may be part of the name (`2gmail.com`), Yahoo/Rediff, and corrected addresses already listed. First run: 839 of
     1,054 corrected (827 Gmail), 98 already listed, 117 not clear.
   - *Broken lists*: a source with 50 or more tried and over 12% bounced stops sending ("held: this list bounces N%").
-  - *Daily cap*: while last week's bounces are over 5% (on 50+ sends) the daily number is capped at 100, whatever it is set
-    to. The Outreach screen shows the 7-day rate and whether the cap is on.
+  - *Daily cap*: while last week's bounces are over 5% (on 50+ sends) the daily number cannot go over **300**; over **12%**
+    (the line at which a single list is stopped) it falls back to 100, whatever it is set to. The Outreach screen shows the
+    7-day rate, both steps and the number going out. (20–23 Dec 2026 the cap was a flat 100 above 5%. It could never lift:
+    screened addresses still bounce 8.4%, 727 of 8,640. The owner asked for 300 a day on 23 Dec, when the week stood at 10.7%.)
   - What this does not do: Gmail's own 8% (closed or full mailboxes) cannot be found before sending without a paid
     verification service; expect ~8% after these rules, not under 3%.
 - **"Your orders are already here" (17 Dec 2026, migration `0098`)**: the nightly `vidhisangh-counsel-index` job builds a
@@ -96,7 +98,8 @@ test address through the job's SMTP credential).
   non-members. `GET /platform-admin/outreach/warm`, `POST /platform-admin/outreach/contacts/<id>/message`.
 - **Focus list**: the Focus may be a comma-separated list ("Allahabad, Madhya Pradesh"); the batch works the first
   court with contacts still waiting and moves to the next on its own (`service.active_focus`; the screen shows
-  the active one). Set to "Allahabad, Madhya Pradesh" on 22 Nov 2026.
+  the active one). Set to "Allahabad, Madhya Pradesh" on 22 Nov 2026; **`Random` (every bar) since 23 Dec 2026** (owner:
+  "open for all the bars"), with the daily number at **300**.
 - **At most 100 a day** (`VS_OUTREACH_DAILY_LIMIT`, a ceiling the admin can only lower; 50 until the owner raised it on 31 Oct 2026), counted by India date; sent Monday–Saturday from about 10:30 IST, spaced 20–60 s apart (about 100 minutes for a full day) (`vidhisangh-outreach.timer`).
 - **Starts paused.** Nothing goes out on the timer until the admin presses *Start scheduled sending* and the mail service is configured.
 - **Court by court (owner, 2 Nov 2026; migration `0086`, `outreach_settings.focus`)**: the admin sets a **Focus** (a city or

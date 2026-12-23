@@ -42,8 +42,10 @@ def test_breaker_and_guard_thresholds() -> None:
     assert not screen.source_breaker(49, 30)           # too few sends to judge
     assert not screen.source_breaker(100, 12)          # 12% is the limit
     assert screen.source_breaker(100, 13)
-    assert screen.guarded_budget(299, 1000, 120) == (100, True)
-    assert screen.guarded_budget(80, 1000, 120) == (80, True)   # never raises a lower number
+    assert screen.guarded_budget(500, 1000, 120) == (300, True)  # over 5%: at most 300 (owner's pace, 23 Dec 2026)
+    assert screen.guarded_budget(299, 1000, 120) == (299, True)  # … which a lower number already respects
+    assert screen.guarded_budget(300, 1000, 121) == (100, True)  # over 12%: back to 100
+    assert screen.guarded_budget(80, 1000, 121) == (80, True)    # never raises a lower number
     assert screen.guarded_budget(299, 1000, 40) == (299, False)
     assert screen.guarded_budget(299, 10, 9) == (299, False)  # too few sends to judge
 
@@ -93,13 +95,19 @@ async def test_send_batch_holds_screened_addresses_and_lists_that_bounce(session
 async def test_high_recent_bounces_cap_the_daily_number(session_factory) -> None:
     yesterday = datetime.now(UTC) - timedelta(days=1)
     async with session_factory() as s:
-        await _settings(s, daily=299)
+        await _settings(s, daily=500)
         for i in range(100):  # 10% bounced in the last week
             s.add(_contact(f"r{i}@recent.in", f"list {i % 10}", sent_at=yesterday,
                            status=OutreachStatus.BOUNCED if i < 10 else OutreachStatus.SENT, minutes=-50))
         await s.commit()
         guard = await service.bounce_guard(s)
-        assert guard["on"] and guard["daily_limit"] == screen.GUARD_DAILY and guard["sent"] == 100 and guard["bounced"] == 10
+        assert guard["on"] and guard["daily_limit"] == screen.GUARD_DAILY == 300 and guard["sent"] == 100 and guard["bounced"] == 10
+        assert await service.budget_today(s) == 300
+        for i in range(3):  # 13 of 103: over 12%, so back to the week-one pace
+            s.add(_contact(f"w{i}@recent.in", f"list {i}", sent_at=yesterday, status=OutreachStatus.BOUNCED, minutes=-50))
+        await s.commit()
+        guard = await service.bounce_guard(s)
+        assert guard["on"] and guard["daily_limit"] == screen.GUARD_HIGH_DAILY == 100 and guard["bounced"] == 13
         overview = await service.overview(s)
         assert overview["bounce_guard"]["on"] is True and overview["counts"]["held"] == 0
 
