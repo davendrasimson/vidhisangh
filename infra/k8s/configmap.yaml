@@ -42,5 +42,5 @@ data:
   VS_LLM_PROVIDER: "anthropic"
 
   # ─── Rate limiting ────────────────────────────────────────────────
-  VS_RATE_LIMIT_PER_MINUTE: "120"
+  VS_RATE_LIMIT_PER_MINUTE: "600"
   VS_AUTH_RATE_LIMIT_PER_MINUTE: "10"

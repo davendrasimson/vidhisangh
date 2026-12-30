@@ -109,8 +109,13 @@ def _read_links(p) -> str:  # noqa: ANN001 - a headnote provision
 
 def _page(*, title: str, description: str, path: str, body: str, json_ld: dict, status: int = 200,
           image: str | None = None, noindex: bool = False, footer: str | None = None) -> HTMLResponse:
+    from app.core.product import case_data
+
+    cases = case_data()  # off: no judgment pages, so no links to them and no headnote disclaimer
     footer = footer or ("Headnotes on these pages are AI-generated from the judgment text and are not legal advice. "
-                        "Read the judgment itself before relying on any point.")
+                        "Read the judgment itself before relying on any point." if cases
+                        else "VidhiSangh is the professional network of India's legal fraternity.")
+    headnotes_link = '<a href="/judgments/">Supreme Court headnotes</a> · ' if cases else ""
     html = f"""<!doctype html>
 <html lang="en-IN">
 <head>
@@ -144,7 +149,7 @@ def _page(*, title: str, description: str, path: str, body: str, json_ld: dict, 
 {body}
 </main>
 <footer>
-  <p><a href="/judgments/">Supreme Court headnotes</a> · <a href="/acts/">Bare Acts</a> · <a href="/courts/">Cause lists</a> · <a href="/">VidhiSangh</a> · <a href="/privacy">Privacy</a> · <a href="/terms">Terms</a></p>
+  <p>{headnotes_link}<a href="/acts/">Bare Acts</a> · <a href="/courts/">Cause lists</a> · <a href="/">VidhiSangh</a> · <a href="/privacy">Privacy</a> · <a href="/terms">Terms</a></p>
   <p>{escape(footer)}</p>
 </footer>
 </body>
@@ -163,14 +168,32 @@ def whatsapp_url(text: str, path: str) -> str:
 
 def not_found_page(what: str = "page") -> HTMLResponse:
     """A friendly 404 for the public pages (instead of the API's JSON error)."""
+    from app.core.product import case_data
+
+    headnotes = '<a class="ghost" href="/judgments/">Supreme Court headnotes</a>' if case_data() else ""
     body = f"""<p class="eyebrow">Not found</p>
 <h1>This {escape(what)} is not available</h1>
 <p class="lede">It may have been removed or the link may be mistyped.</p>
-<p class="actions"><a class="primary" href="/">VidhiSangh home</a><a class="ghost" href="/acts/">Bare Acts</a><a class="ghost" href="/judgments/">Supreme Court headnotes</a><a class="ghost" href="/tools/">Free tools</a></p>
+<p class="actions"><a class="primary" href="/">VidhiSangh home</a><a class="ghost" href="/acts/">Bare Acts</a>{headnotes}<a class="ghost" href="/tools/">Free tools</a></p>
 {_cta()}"""
     response = _page(title="Not found | VidhiSangh", description="This page is not available.", path="/",
                      body=body, json_ld={"@context": "https://schema.org", "@type": "WebPage", "name": "Not found"}, status=404)
     response.headers["Cache-Control"] = "no-store"
+    return response
+
+
+def withdrawn_page() -> HTMLResponse:
+    """410 Gone for every /judgments/… and /advocates/… address (owner, 30 Dec 2026: case listing and search
+    are no longer part of VidhiSangh). 410, not 404, so search engines drop the page instead of retrying."""
+    body = f"""<p class="eyebrow">Withdrawn</p>
+<h1>This page is no longer on VidhiSangh</h1>
+<p class="lede">VidhiSangh is the professional network of India's legal fraternity. Judgments, case search and the pages built from court records were withdrawn on 31 December 2026.</p>
+<p class="actions"><a class="primary" href="/">VidhiSangh home</a><a class="ghost" href="/acts/">Bare Acts</a></p>
+{network_cta("/auth/register?utm_source=withdrawn_page")}"""
+    response = _page(title="Withdrawn | VidhiSangh", description="This page is no longer available on VidhiSangh.", path="/",
+                     body=body, json_ld={"@context": "https://schema.org", "@type": "WebPage", "name": "Withdrawn"}, status=410, noindex=True)
+    response.headers["Cache-Control"] = "no-store"
+    response.headers["X-Robots-Tag"] = "noindex"
     return response
 
 

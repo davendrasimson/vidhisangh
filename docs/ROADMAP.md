@@ -12,10 +12,12 @@ Legend: ✅ done · 🚧 in progress · ⬜ planned
 
 ---
 
-> **30 December 2026: networking only.** After member feedback the owner narrowed the product to the professional
-> network (feed, My network, Groups, Messages, profile). Phases 3–5 below (practice management, research and AI,
-> business operations) are built but **switched off** (`NETWORK_ONLY`); they are a record, not a plan. Current work
-> is in PROJECT_STATUS → "Networking only" and FUTURE_DELIVERABLES → "Networking only".
+> **30–31 December 2026: the network first.** After member feedback the owner narrowed the product to the
+> professional network (feed, My network, Groups, Messages, profile), with **My desk, matters and the practice
+> tools kept as a free service**. Research and AI (Phase 4), Daily, news, the course and the marketplace are built
+> but **switched off** (`NETWORK_ONLY`), and the judgment corpus is out of the app (`CASE_DATA`); they are a
+> record, not a plan. Current work is in PROJECT_STATUS and FUTURE_DELIVERABLES → "Network first, practice tools
+> free, no case data".
 
 ## Phase 1 — Foundation ✅ (this delivery)
 

@@ -71,15 +71,16 @@ SUB_PROCESSORS: list[dict[str, str]] = [
     {"name": "Hosting (India, ap-south-1)", "purpose": "Servers, database and document storage", "data": "All platform data"},
 ]
 
-# The network only (30 Dec 2026): the same table as section 6 of docs/PRIVACY_NOTICE.md. No payments,
-# no firm integrations; the outside services are the ones a member of the network actually meets.
+# The network first, practice tools free (30 Dec 2026): the same table as section 6 of
+# docs/PRIVACY_NOTICE.md. No payments are taken, so no payment provider.
 NETWORK_SUB_PROCESSORS: list[dict[str, str]] = [
-    {"name": "SMTP e-mail provider", "purpose": "E-mail to members: verification, password reset, connection requests, the morning digest", "data": "Name, e-mail address, message"},
+    {"name": "SMTP e-mail provider", "purpose": "E-mail to members (verification, password reset, connection requests, the morning digest, reminders) and KYC links to a firm's clients", "data": "Name, e-mail address, message"},
+    {"name": "Slack (per-tenant webhook)", "purpose": "Firm-configured notifications", "data": "Notification text"},
     {"name": "Google", "purpose": "Sign-in with Google, when you choose it", "data": "E-mail, name, Google's account identifier"},
     {"name": "Google Firebase Cloud Messaging", "purpose": "Push notifications to the mobile app, if you allow them", "data": "Device token, notification text"},
-    {"name": "Meta Platforms (WhatsApp Business)", "purpose": "WhatsApp sign-in codes, and product updates if you agree to them", "data": "Mobile number, the code, or your first name"},
+    {"name": "Meta Platforms (WhatsApp Business)", "purpose": "WhatsApp sign-in codes, hearing reminders if you turn them on, and product updates if you agree to them", "data": "Mobile number, the code, the list of next-day hearings, or your first name"},
     {"name": "Brevo (Sendinblue SAS)", "purpose": "Invitation e-mails to people not yet on VidhiSangh", "data": "E-mail address, name, the listing it came from"},
-    {"name": "Hosting (India, ap-south-1)", "purpose": "Servers, database and file storage", "data": "All platform data"},
+    {"name": "Hosting (India, ap-south-1)", "purpose": "Servers, database and document storage", "data": "All platform data"},
 ]
 
 

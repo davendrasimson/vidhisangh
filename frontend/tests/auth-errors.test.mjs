@@ -50,12 +50,13 @@ test('sign-up starts with WhatsApp; email is the alternative and firm questions 
   assert.ok(html.indexOf('<app-whatsapp-login mode="join"') < html.indexOf('formControlName="email"'), 'WhatsApp comes first');
   assert.match(html, /Sign up with email instead/);
   assert.match(html, /formControlName="professional_role"/);
-  // The firm name sits inside the firm branch, not in the default form. The sample practice workspace
-  // (matters, billing…) is no longer offered: networking only since 30 Dec 2026.
+  // The firm name and the sample practice workspace sit inside the firm branch, not in the default form
+  // (the practice tools stay, free: owner, 30 Dec 2026).
   const firm = html.slice(html.indexOf('@if (form.controls.firm.value)'));
   assert.ok(firm.includes('formControlName="organisation_name"'));
-  assert.ok(!html.includes('formControlName="add_sample_data"'), 'no sample practice workspace at sign-up');
-  assert.match(ts, /add_sample_data: \[false\]/);
+  assert.ok(firm.includes('formControlName="add_sample_data"'), 'a firm is offered the sample workspace');
+  assert.ok(html.indexOf('formControlName="add_sample_data"') > html.indexOf('@if (form.controls.firm.value)'));
+  assert.match(ts, /add_sample_data: \[true\]/);
   assert.ok(!html.includes('formControlName="phone"'), 'the email form no longer asks for a phone');
   assert.match(ts, /add_sample_data: values\.firm && values\.add_sample_data/);
   const whatsapp = readFileSync(new URL('../src/app/features/auth/whatsapp-login.component.ts', import.meta.url), 'utf8');

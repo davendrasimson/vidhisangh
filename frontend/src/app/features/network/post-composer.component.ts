@@ -4,9 +4,7 @@ import {
 } from '@angular/core';
 import { MatIconModule } from '@angular/material/icon';
 import { firstValueFrom } from 'rxjs';
-import { Editor } from '@tiptap/core';
-import StarterKit from '@tiptap/starter-kit';
-import { Placeholder } from '@tiptap/extensions';
+import type { Editor } from '@tiptap/core';
 import { NetworkService } from '@core/services/network.service';
 import { problemMessage } from '@core/http/problem-message';
 
@@ -35,7 +33,7 @@ const MAX_SIDE = 2000;
       <div class="vs-pc__toolbar" role="toolbar" aria-label="Formatting">
         @if (!simple()) { @for (b of buttons; track b.label) {
           <button type="button" class="vs-pc__btn" [class.is-on]="active()[b.key]" [attr.aria-pressed]="!!active()[b.key]"
-                  [attr.aria-label]="b.label" [title]="b.label" (mousedown)="$event.preventDefault()" (click)="b.run()">
+                  [attr.aria-label]="b.label" [title]="b.label" (mousedown)="$event.preventDefault()" (click)="b.run()" [disabled]="!editorReady()">
             <mat-icon class="material-icons-outlined">{{ b.icon }}</mat-icon>
           </button>
         } }
@@ -101,6 +99,10 @@ export class PostComposerComponent implements AfterViewInit, OnDestroy {
   private readonly net = inject(NetworkService);
   private readonly host = viewChild.required<ElementRef<HTMLElement>>('host');
   private editor: Editor | null = null;
+  private destroyed = false;
+  /** Resolves when the editor exists. The editor library (about 390 kB) is fetched only when a composer
+   *  is on screen, so Home on a phone no longer downloads it before the member taps "Write" (31 Dec 2026). */
+  private ready: Promise<void> = Promise.resolve();
 
   readonly changed = output<ComposerValue>();
   /** Phone sheet (18 Dec 2026): no formatting row, Photo and Camera only, a bigger writing area. */
@@ -108,6 +110,7 @@ export class PostComposerComponent implements AfterViewInit, OnDestroy {
   protected readonly maxImages = MAX_IMAGES;
   protected readonly images = signal<PendingImage[]>([]);
   protected readonly active = signal<Record<string, boolean>>({});
+  protected readonly editorReady = signal(false);
 
   protected readonly buttons = [
     { key: 'bold', icon: 'format_bold', label: 'Bold', run: () => this.chain().toggleBold().run() },
@@ -121,6 +124,14 @@ export class PostComposerComponent implements AfterViewInit, OnDestroy {
   ];
 
   ngAfterViewInit(): void {
+    this.ready = this.boot().catch(() => undefined);
+  }
+
+  private async boot(): Promise<void> {
+    const [{ Editor }, { default: StarterKit }, { Placeholder }] = await Promise.all([
+      import('@tiptap/core'), import('@tiptap/starter-kit'), import('@tiptap/extensions'),
+    ]);
+    if (this.destroyed) return;
     this.editor = new Editor({
       element: this.host().nativeElement,
       extensions: [
@@ -137,24 +148,28 @@ export class PostComposerComponent implements AfterViewInit, OnDestroy {
       onSelectionUpdate: () => this.refreshActive(),
       onTransaction: () => this.refreshActive(),
     });
+    this.editorReady.set(true);
   }
 
   ngOnDestroy(): void {
+    this.destroyed = true;
     this.editor?.destroy();
     this.images().forEach(i => URL.revokeObjectURL(i.localUrl));
   }
 
   /** Put the cursor in the editor (the phone's collapsed prompt opens straight into typing). */
   focus(): void {
-    this.editor?.commands.focus('end');
+    void this.ready.then(() => this.editor?.commands.focus('end'));
   }
 
   /** Text handed in from outside (a share from another app, 20 Dec 2026): one paragraph per line. */
   setText(text: string): void {
     const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
     const html = text.split('\n').filter((l) => l.trim()).map((l) => `<p>${esc(l)}</p>`).join('');
-    this.editor?.commands.setContent(html, { emitUpdate: true });
-    this.editor?.commands.focus('end');
+    void this.ready.then(() => {
+      this.editor?.commands.setContent(html, { emitUpdate: true });
+      this.editor?.commands.focus('end');
+    });
   }
 
   /** Empty the composer after publishing. */

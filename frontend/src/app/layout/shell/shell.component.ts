@@ -28,7 +28,7 @@ import { joinPendingGroup } from '@core/groups/pending-invite';
 import { takeNext } from '@core/navigation/after-signup';
 import { isNativeApp } from '@core/platform/platform';
 import { runningVersion, updateNow } from '@core/platform/live-update';
-import { NETWORK_ONLY, isRetired } from '@core/product/network-only';
+import { PRACTICE_TOOLS, isRetired } from '@core/product/network-only';
 
 interface NavItem {
   label: string;
@@ -97,7 +97,7 @@ export class ShellComponent implements OnInit {
     // Live messaging socket is app-wide so delivery/presence work everywhere.
     this.realtime.connect();
     // The sample workspace (matters, clients…) belongs to the retired practice tools: no banner about it.
-    if (!NETWORK_ONLY) void this.loadSampleStatus();
+    if (PRACTICE_TOOLS) void this.loadSampleStatus();
     void this.joinInvitedGroup();
   }
 
@@ -152,8 +152,8 @@ export class ShellComponent implements OnInit {
   // top-right account menu, not here.
   protected readonly navGroups: NavGroup[] = [
     {
-      // The network is the product (owner, 30 Dec 2026): these are the whole menu. The Practice and Knowledge
-      // groups below are retired (core/product/network-only.ts) and drop out of the list.
+      // The network comes first (owner, 30 Dec 2026). The Practice group below stays, free; the Knowledge
+      // group is retired (core/product/network-only.ts) and drops out of the list.
       items: [
         { label: 'Home', icon: 'home', route: '/app/dashboard' },
         { label: 'My network', icon: 'groups', route: '/app/people' },
@@ -179,6 +179,7 @@ export class ShellComponent implements OnInit {
         { label: 'My timesheets', icon: 'schedule', route: '/app/billing', queryParams: { section: 'timesheets' }, permission: 'timeentry:read' },
         { label: 'Billing', icon: 'payments', route: '/app/billing', permission: 'invoice:read' },
         { label: 'Payments', icon: 'account_balance_wallet', route: '/app/payments', permission: 'invoice:read' },
+        { label: 'Analytics', icon: 'insights', route: '/app/analytics', permission: 'analytics:view' },
       ],
     },
     {
@@ -189,7 +190,6 @@ export class ShellComponent implements OnInit {
         { label: 'Legal News', icon: 'newspaper', route: '/app/news' },
         { label: 'Knowledge Library', icon: 'menu_book', route: '/app/knowledge', queryParams: { view: 'firm' }, permission: 'knowledge:read' },
         { label: 'Marketplace', icon: 'storefront', route: '/app/marketplace', permission: 'marketplace:read' },
-        { label: 'Analytics', icon: 'insights', route: '/app/analytics', permission: 'analytics:view' },
       ],
     },
     {

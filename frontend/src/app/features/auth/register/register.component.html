@@ -127,6 +127,9 @@
             <input matInput formControlName="organisation_name" autocomplete="organization" maxlength="200" required />
             <mat-error>{{ 'Enter your firm or chamber name (at least 2 characters).' | t }}</mat-error>
           </mat-form-field>
+          <mat-checkbox formControlName="add_sample_data" class="text-sm mb-2">
+            {{ 'Add a guided sample workspace with matters, hearings, documents, clients, CRM, billing and calendar entries.' | t }}
+          </mat-checkbox>
         }
 
         <mat-checkbox formControlName="accept_terms" class="text-sm mb-2">

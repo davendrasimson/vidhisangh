@@ -121,8 +121,8 @@ export class PersonComponent {
     const p = this.person();
     if (!p) return;
     try {
-      await firstValueFrom(this.messaging.startDirect(p.user_id));
-      await this.router.navigate(['/app/messages']);
+      const conv = await firstValueFrom(this.messaging.startDirect(p.user_id));
+      await this.router.navigate(['/app/messages'], { queryParams: { c: conv.id } });
     } catch {
       /* handled */
     }

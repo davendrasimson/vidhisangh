@@ -173,10 +173,10 @@ test('section and Act pages use their own share card for link previews', () => {
   assert.match(read('public/acts/bns/index.html'), /share-cards\/acts\/bns\.jpg/);
 });
 
-test('section pages: what changed, Supreme Court judgments and questions with FAQPage data', () => {
+test('section pages: what changed and questions with FAQPage data, no case listing', () => {
   const html = read('public/acts/bns/section-103/index.html');
-  assert.match(html, /<section class="judgments" id="judgments">/);
-  assert.match(html, /decided under IPC 302/);
+  // Case listing left the product on 30 Dec 2026: no judgments block and no link to a /judgments/ page.
+  assert.doesNotMatch(html, /class="judgments"|href="\/judgments\/|decided under IPC 302/);
   // The bundled IPC predates 2000: no word comparison against it, and its pages say so.
   assert.doesNotMatch(html, /id="changed"/);
   assert.match(read('public/acts/ipc/section-375/index.html'), /<strong>Older edition\.<\/strong>/);
@@ -192,7 +192,7 @@ test('section pages: what changed, Supreme Court judgments and questions with FA
   const p318 = read('public/acts/bns/section-318/index.html');
   assert.match(p318, /Is the offence under Section 318 BNS cognizable and bailable\?/);
   assert.match(p318, /318\(4\) \(Cheating and dishonestly inducing delivery of property\): Imprisonment for 7 years and fine; cognizable; non-bailable/);
-  assert.match(read('public/sitemap.xml'), /<loc>https:\/\/vidhisangh\.com\/acts\/ipc\/section-302\/<\/loc><lastmod>\d{4}-\d{2}-\d{2}<\/lastmod>/);
+  assert.match(read('public/sitemap.xml'), /<loc>https:\/\/vidhisangh\.com\/acts\/ipc\/section-302\/<\/loc>/);
 });
 
 test('bare-act text: margins, headings and Schedules read as in the Gazette', () => {

@@ -119,3 +119,21 @@ async def test_payments_tenant_isolation(client: AsyncClient, strong_password: s
 
     assert (await client.get(f"{API}/payments", headers=b_h)).json() == []
     assert (await client.get(f"{API}/payments/{a_order['payment_id']}", headers=b_h)).status_code == 404
+
+
+def test_the_mock_provider_cannot_be_forged_in_production(monkeypatch) -> None:
+    """Production runs the mock until a gateway is configured: the constant in the source signs nothing there."""
+    import hashlib
+    import hmac
+
+    from app.core import payments
+    from app.core.config import Environment, settings
+
+    def forged(order: str, payment: str) -> str:
+        return hmac.new(MOCK_SECRET.encode(), f"{order}|{payment}".encode(), hashlib.sha256).hexdigest()
+
+    assert payments.MockPaymentProvider().verify_payment(order_id="o", payment_id="p", signature=forged("o", "p")) is True
+    monkeypatch.setattr(settings, "ENVIRONMENT", Environment.PRODUCTION)
+    provider = payments.MockPaymentProvider()
+    assert provider.verify_payment(order_id="o", payment_id="p", signature=forged("o", "p")) is False
+    assert provider.verify_webhook(body=b"{}", signature=hmac.new(MOCK_SECRET.encode(), b"{}", hashlib.sha256).hexdigest()) is False

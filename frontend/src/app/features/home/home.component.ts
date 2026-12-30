@@ -7,7 +7,7 @@ import { NetworkTabComponent } from './network-tab.component';
 import { FirstWeekComponent } from './first-week.component';
 import { ShareInboxService, sharedText } from '@core/platform/share-inbox';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { NETWORK_ONLY } from '@core/product/network-only';
+import { PRACTICE_TOOLS } from '@core/product/network-only';
 
 export type HomeTab = 'for-you' | 'network' | 'desk';
 const ALL_TABS: ReadonlyArray<{ key: HomeTab; label: string }> = [
@@ -15,8 +15,8 @@ const ALL_TABS: ReadonlyArray<{ key: HomeTab; label: string }> = [
   { key: 'network', label: 'Network' },
   { key: 'desk', label: 'My desk' },
 ];
-// Networking only (30 Dec 2026): My desk was the practice dashboard (hearings, Daily, research), so it goes.
-const TABS = NETWORK_ONLY ? ALL_TABS.filter((t) => t.key !== 'desk') : ALL_TABS;
+// My desk (hearings today, matters, practice overview) stays with the practice tools (owner, 30 Dec 2026).
+const TABS = PRACTICE_TOOLS ? ALL_TABS : ALL_TABS.filter((t) => t.key !== 'desk');
 const STORAGE_KEY = 'vs-home-tab';
 
 /**

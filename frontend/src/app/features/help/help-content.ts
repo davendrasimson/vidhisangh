@@ -21,10 +21,11 @@ export const HELP_TOPICS: HelpTopic[] = [
     "id": "dashboard",
     "title": "Home",
     "path": "/app/dashboard",
-    "summary": "Two tabs: For you (the feed) and Network (requests, your connections and colleagues to connect with).",
+    "summary": "Three tabs: For you (the feed), Network (requests, your connections and colleagues to connect with) and My desk (your practice).",
     "steps": [
       "For you: the feed. Read what colleagues post, and react, comment, repost or share. Start your own post from the box at the top, or from an idea in the Post something row.",
       "Network: the My network card counts your Connections, the Requests you received (accept ✓ or ignore ✕) and the ones you Sent; tap a count to open its list. Below it are colleagues in your city, or the newest members, each with a Connect button, All people for the full list, and Invite colleagues.",
+      "My desk: your own work. Doors to your matters, diary, documents and messages, today's hearings and your practice overview. It is free.",
       "Your first week on VidhiSangh: a card above the feed with three steps (add your photo and courts, connect with 3 colleagues, say hello to the fraternity). Each step ticks itself off; the card goes when all three are done or you close it.",
       "On a phone, the bar at the bottom has Home, My network, Post, Groups and Messages; Post opens a new post. On a computer the same places are in the menu on the left, with My profile.",
       "Search people at the top opens My network, the list of members."
@@ -86,10 +87,10 @@ export const HELP_TOPICS: HelpTopic[] = [
     "summary": "Keep the case record and related work together.",
     "steps": [
       "Open a matter to review its details and available actions.",
-      "Use Research or Bare Acts to continue from the case’s acts and sections.",
+      "Use Documents, Drafts and Prepare invoice to continue with the matter’s details already filled in.",
       "Review the matter’s hearings, team and linked work as your access allows."
     ],
-    "tip": "Research and Bare Acts links carry case context, saving you from entering the same information again.",
+    "tip": "The links at the top of a matter carry its client and case details, saving you from entering them again.",
     "permission": "matter:read",
     "featured": false
   },
@@ -674,7 +675,7 @@ export const HELP_TOPICS: HelpTopic[] = [
       "Open this settings area with an authorised administrator account.",
       "Review the current configuration before using the available management actions."
     ],
-    "tip": "Feature availability can also depend on the subscription and user permissions.",
+    "tip": "Feature availability can also depend on user permissions.",
     "permission": null,
     "featured": false
   },
@@ -1051,6 +1052,9 @@ const LINK_PAGE_FEATURE: Readonly<Record<string, string>> = {
   sign: 'documents', kyc: 'clients', portal: 'matters', pay: 'billing', 'verify-invoice': 'billing',
 };
 
+/** The help centre and the tour open with these, in this order. */
+const NETWORK_FIRST: readonly string[] = ['dashboard', 'posting', 'network', 'people', 'groups', 'messages', 'profile'];
+
 /** The route under /app that a topic explains, without its query ("matters/:id", "billing"); undefined for a public page. */
 function appRoute(topic: HelpTopic): string | undefined {
   return topic.path.startsWith('/app/') ? topic.path.slice('/app/'.length).split('?')[0] : undefined;
@@ -1067,7 +1071,10 @@ export function screenTopics(retired: RetiredCheck): HelpTopic[] {
  * holding an old link and still explains itself there, but the library does not offer it.
  */
 export function libraryTopics(retired: RetiredCheck): HelpTopic[] {
-  return screenTopics(retired).filter(topic => !retired(LINK_PAGE_FEATURE[topic.id]));
+  const shown = screenTopics(retired).filter(topic => !retired(LINK_PAGE_FEATURE[topic.id]));
+  // The network leads (owner, 30 Dec 2026); the practice tools follow in the order of the menu.
+  const lead = (topic: HelpTopic) => { const at = NETWORK_FIRST.indexOf(topic.id); return at < 0 ? NETWORK_FIRST.length : at; };
+  return shown.map((topic, at) => ({ topic, at })).sort((a, b) => lead(a.topic) - lead(b.topic) || a.at - b.at).map(x => x.topic);
 }
 
 /** Match complete route segments; specific detail routes win over parameter routes.

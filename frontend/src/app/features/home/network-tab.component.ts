@@ -253,8 +253,8 @@ export class NetworkTabComponent implements OnInit {
     if (this.busy()) return;
     this.busy.set(userId);
     try {
-      await firstValueFrom(this.messaging.startDirect(userId));
-      await this.router.navigate(['/app/messages']);
+      const conv = await firstValueFrom(this.messaging.startDirect(userId));
+      await this.router.navigate(['/app/messages'], { queryParams: { c: conv.id } });
     } catch { /* handled */ } finally { this.busy.set(null); }
   }
 

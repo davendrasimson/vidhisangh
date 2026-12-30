@@ -11,18 +11,23 @@
 
 ## What this is
 VidhiSangh is the **professional network of India's legal fraternity**, on LinkedIn's pattern: the feed
-(Home), My network, Groups, Messages, a professional profile. **Networking only since 30 Dec 2026** (owner,
-after member feedback): no matters, documents, billing, research, bare acts, Daily, news page or course
-inside the app. The code for all of those is still here (it was a multi-tenant practice SaaS: LinkedIn +
-Clio + Harvey AI + LexisNexis; Phases 1–6 built) but it is switched off by one flag on each side:
-`frontend/src/app/core/product/network-only.ts` (`NETWORK_ONLY`: menu, routes, settings, help) and
-`backend/app/core/product.py` (`settings.NETWORK_ONLY`, env `VS_NETWORK_ONLY`: the morning network digest
-instead of Daily, official posts = legal news only, no sample workspace, retired jobs stand down). **Do not
-add features to the retired areas or link to them**; new work is about connecting people and getting them
-to post. The public legal pages (`/acts/…`, `/judgments/…`, `/advocates/…`, `/courts/…`) stay live as search
-doorways whose only call to action is joining the network. The backend tests run with the flag **off**
-(`tests/conftest.py`) so the retired modules stay covered; `tests/test_network_only.py` covers the product
-as it runs.
+(Home), My network, Groups, Messages, a professional profile. **The network comes first since 30 Dec 2026**
+(owner, after member feedback), and **My desk, matters and the practice tools (documents, calendar, clients,
+CRM, billing, payments, analytics, admin) stay as a free service** (owner, the same day). **Gone from the
+app:** legal research, case search, the Bare Acts reader, the knowledge library, Daily, the news page, the
+course, the marketplace, the Subscription screen, **and all case data**: no judgment or advocate pages, no AI
+headnotes, the 5.9-million-judgment corpus is parked outside the app. The code for the retired parts is
+still here (it was a multi-tenant practice SaaS: LinkedIn + Clio + Harvey AI + LexisNexis; Phases 1–6 built),
+switched off by flags: `frontend/src/app/core/product/network-only.ts` (`NETWORK_ONLY`, `PRACTICE_TOOLS`,
+`CASE_DATA`, `isRetired()`: menu, routes, settings, help) and `backend/app/core/product.py`
+(`settings.NETWORK_ONLY`, env `VS_NETWORK_ONLY`: the morning network digest instead of Daily, official posts
+= legal news only, retired jobs stand down; `settings.CASE_DATA`, env `VS_CASE_DATA`, default off: judgment
+and advocate pages and the research APIs answer 410, corpus jobs exit). **Do not add features to the retired
+areas or link to them**; new work is about connecting people and getting them to post. The public pages that
+stay are the Bare Acts (`/acts/…`), the tools (`/tools/…`) and the cause lists (`/courts/…`), as search
+doorways whose only call to action is joining the network. The backend tests run with `VS_NETWORK_ONLY=false`
+and `VS_CASE_DATA=true` (`tests/conftest.py`) so the retired modules stay covered;
+`tests/test_network_only.py` covers the product as it runs.
 
 ## Stack
 - **Backend**: Python 3.13, FastAPI, async SQLAlchemy 2, Alembic, PostgreSQL with **row-level security** (RLS) for tenant isolation. Modular monolith, DDD bounded contexts.

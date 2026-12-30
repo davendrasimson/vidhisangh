@@ -87,11 +87,13 @@
     <nav class="rounded-card bg-surface-raised border border-line shadow-card p-3 mb-5 flex flex-wrap gap-2" aria-label="Matter workspace">
       <a mat-stroked-button routerLink="/app/documents" [queryParams]="{ matter_id: m.id, matter_title: m.cause_title || m.title, client_id: m.client_id, client_name: m.client_name, view: 'files' }"><mat-icon class="material-icons-outlined">folder_open</mat-icon>Documents</a>
       <a mat-stroked-button routerLink="/app/documents" [queryParams]="{ matter_id: m.id, matter_title: m.cause_title || m.title, client_id: m.client_id, client_name: m.client_name, view: 'drafts' }"><mat-icon class="material-icons-outlined">edit_note</mat-icon>Drafts</a>
+      @if (contentScreens) {
       <a mat-stroked-button routerLink="/app/research" [queryParams]="{ matter_id: m.id, q: m.cause_title || m.title, act: m.acts[0] || null, section: m.sections[0] || null }"><mat-icon class="material-icons-outlined">gavel</mat-icon>Research</a>
       <a mat-stroked-button routerLink="/app/knowledge" [queryParams]="{ view: 'acts', q: (m.acts[0] || '') + ' ' + (m.sections[0] || '') }"><mat-icon class="material-icons-outlined">menu_book</mat-icon>Bare Acts</a>
+      }
       <a mat-stroked-button routerLink="/app/billing" [queryParams]="{ matter_id: m.id, client_id: m.client_id, client_name: m.client_name, prepare: 1 }"><mat-icon class="material-icons-outlined">receipt_long</mat-icon>Prepare invoice</a>
       <a mat-stroked-button [routerLink]="['/app/matters', m.id, 'portal']"><mat-icon class="material-icons-outlined">share</mat-icon>Client portal</a>
-      <a mat-stroked-button routerLink="/app/marketplace" [queryParams]="{ matter_id: m.id, matter_title: m.cause_title || m.title, practice_area: m.practice_area }"><mat-icon class="material-icons-outlined">hub</mat-icon>Find counsel / expert</a>
+      @if (contentScreens) { <a mat-stroked-button routerLink="/app/marketplace" [queryParams]="{ matter_id: m.id, matter_title: m.cause_title || m.title, practice_area: m.practice_area }"><mat-icon class="material-icons-outlined">hub</mat-icon>Find counsel / expert</a> }
     </nav>
 
     @if (auth.hasPermission('document:read')) {
@@ -755,9 +757,10 @@
         </div>
       </section>
 
-      <!-- Notes -->
+      <!-- Research binder: authorities pinned while Research was part of the app stay readable. -->
+      @if (contentScreens || m.authorities.length) {
       <section class="rounded-card bg-surface-raised border border-line shadow-card p-4 md:col-span-2">
-        <div class="flex items-center justify-between mb-3"><h2 class="font-semibold">Research binder</h2><a mat-button routerLink="/app/research" [queryParams]="{ matter_id: m.id, q: m.cause_title || m.title }">Add authority</a></div>
+        <div class="flex items-center justify-between mb-3"><h2 class="font-semibold">Research binder</h2>@if (contentScreens) { <a mat-button routerLink="/app/research" [queryParams]="{ matter_id: m.id, q: m.cause_title || m.title }">Add authority</a> }</div>
         @for (a of m.authorities; track a.id) {
           <article class="border-l-2 border-brand/40 pl-3 py-2 mb-2">
             <div class="flex flex-wrap items-center gap-2"><span class="vs-chip capitalize">{{ a.kind }}</span><strong class="text-sm">{{ a.reference }}</strong><span class="vs-chip capitalize">{{ a.stance.replace('_', ' ') }}</span></div>
@@ -767,6 +770,7 @@
           </article>
         } @empty { <p class="text-sm text-content-muted">No authorities pinned yet. Save an exact judgment paragraph or statutory provision from Research or Bare Acts.</p> }
       </section>
+      }
 
       <!-- Notes -->
       <section class="rounded-card bg-surface-raised border border-line shadow-card p-4 md:col-span-2">

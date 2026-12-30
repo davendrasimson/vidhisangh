@@ -1,28 +1,46 @@
 import type { Route } from '@angular/router';
 
 /**
- * Networking only (owner, 30 Dec 2026, after member feedback): VidhiSangh is the fraternity's network, on
- * LinkedIn's pattern. Home (the feed), My network, Groups, Messages, profile. No matters, documents,
- * calendar, billing, research, bare acts, Daily, news page, course or marketplace inside the app.
+ * The network first (owner, 30 Dec 2026, after member feedback): VidhiSangh is the fraternity's network, on
+ * LinkedIn's pattern. Home (the feed), My network, Groups, Messages, profile.
  *
- * Nothing is deleted: the screens and the API stay in the code, and members' data stays in the database
- * (on 30 Dec 2026 no member had made a matter, client, document or hearing of their own). Setting this to
- * `false` brings every screen back.
+ * Retired inside the app: legal research, the Bare Acts reader and knowledge library, Daily, the news page,
+ * the course and the marketplace.
+ *
+ * **Kept, free, as they were** (owner, the same evening: "Do not remove my desk section, matter and practice
+ * tools will remain a free service to users as it is"): My desk on Home, Matters, Documents, Calendar, CRM,
+ * Clients, timesheets, Billing, Payments, Analytics, and the organisation settings they need (users, counsel
+ * rates, billing documents, audit log).
+ *
+ * Nothing is deleted: the screens and the API stay in the code. Setting `NETWORK_ONLY` to `false` brings
+ * every retired screen back.
  */
 export const NETWORK_ONLY = true;
 
-/** First segment of the `/app/...` routes that are retired while the product is the network only. */
-const RETIRED = new Set([
-  'matters', 'documents', 'calendar', 'crm', 'clients', 'billing', 'payments',   // practice
-  'research', 'knowledge', 'news', 'daily', 'course', 'marketplace', 'analytics', // knowledge and content
-  'admin',                                                                        // organisation and integrations
-]);
-/** Whole paths retired under a segment that otherwise stays. */
-const RETIRED_PATHS = new Set(['settings/counsel-rates', 'settings/billing-branding']);
+/**
+ * The judgment corpus, case search, AI headnotes and everything built from court records (the member's
+ * "court record" card, claiming an advocate's page). Off since 30 Dec 2026 (owner: "We wouldn't be listing
+ * case or search the cases. All of our 5.6 million case data parked separately."). The backend half is
+ * `settings.CASE_DATA`; with it off those APIs answer 410, so nothing here may call them.
+ */
+export const CASE_DATA = false;
+
+/** My desk, matters and the practice tools are part of the product (see above). */
+export const PRACTICE_TOOLS = true;
+
+/** First segment of the `/app/...` routes that are retired: content and research, never the practice tools. */
+const RETIRED = new Set(['research', 'knowledge', 'news', 'daily', 'course', 'marketplace']);
+/** The practice tools: retired only if `PRACTICE_TOOLS` is ever switched off. */
+const PRACTICE = new Set(['matters', 'documents', 'calendar', 'crm', 'clients', 'billing', 'payments', 'analytics', 'admin']);
+const PRACTICE_PATHS = new Set(['settings/counsel-rates', 'settings/billing-branding']);
+/** Single screens that are gone: the practice tools are free (owner, 30 Dec 2026), so there is no plan to choose. */
+const RETIRED_PATHS = new Set(['admin/subscription']);
 
 export function isRetired(path: string | undefined): boolean {
   if (!NETWORK_ONLY || !path) return false;
-  return RETIRED.has(path.split('/')[0]) || RETIRED_PATHS.has(path);
+  const first = path.split('/')[0];
+  if (RETIRED.has(first) || RETIRED_PATHS.has(path)) return true;
+  return !PRACTICE_TOOLS && (PRACTICE.has(first) || PRACTICE_PATHS.has(path));
 }
 
 /** The app's child routes with every retired screen sent to Home (old links and bookmarks land on the feed). */

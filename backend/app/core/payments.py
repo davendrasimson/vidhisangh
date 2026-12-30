@@ -46,6 +46,15 @@ class MockPaymentProvider:
     public_key = "rzp_test_mock"
     _secret = "mock_secret"  # noqa: S105 - non-sensitive test constant
 
+    def __init__(self) -> None:
+        # Production runs this provider until a gateway is configured. There the signing secret is derived
+        # from the server's own key, so nobody holding an invoice link can forge a "paid" signature from
+        # the constant above (deep test, 31 Dec 2026). Dev and the tests keep the constant.
+        from app.core.config import settings
+
+        if settings.is_production:
+            self._secret = _hmac_sha256(settings.SECRET_KEY, b"vidhisangh-mock-payments")
+
     async def create_order(self, *, amount: int, currency: str, receipt: str) -> str:
         return f"order_mock_{uuid.uuid4().hex[:14]}"
 

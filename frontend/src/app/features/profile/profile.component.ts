@@ -10,6 +10,7 @@ import { MatSlideToggleModule } from '@angular/material/slide-toggle';
 import { MatChipsModule } from '@angular/material/chips';
 import { DomSanitizer, SafeHtml } from '@angular/platform-browser';
 import { AuthService } from '@core/auth/auth.service';
+import { CASE_DATA } from '@core/product/network-only';
 import { ProfileService } from '@core/services/profile.service';
 import { NotificationService } from '@core/services/notification.service';
 import {
@@ -67,6 +68,8 @@ export class ProfileComponent implements OnInit {
   protected readonly selectedLanguages = signal<Set<string>>(new Set());
 
   protected readonly user = this.auth.user;
+  /** The "court record" card is built from the judgment corpus, which is no longer part of the app. */
+  protected readonly caseData = CASE_DATA;
   protected readonly initials = computed(() => {
     const n = this.user()?.full_name ?? '';
     return n.split(' ').map((p) => p[0]).slice(0, 2).join('').toUpperCase() || 'U';

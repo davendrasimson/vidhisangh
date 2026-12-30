@@ -221,7 +221,11 @@ const INHERITED_SHOWN = 5;
 
 /** The Supreme Court headnotes that apply this section; on a new-law section also those decided under the
  *  provision it replaced (labelled), since the new law is too young to have many of its own. */
+// Case listing left the product on 30 Dec 2026 (owner): /judgments/ pages are withdrawn, so act pages list none.
+const CASE_PAGES = false;
+
 function judgmentRows(own, inherited = []) {
+  if (!CASE_PAGES) return [];
   const seen = new Set();
   const items = [];
   for (const r of own) if (!seen.has(r[0])) { seen.add(r[0]); items.push([r, null]); }

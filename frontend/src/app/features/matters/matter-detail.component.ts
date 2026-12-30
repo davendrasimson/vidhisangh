@@ -1,3 +1,4 @@
+import { isRetired } from '@core/product/network-only';
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { DatePipe } from '@angular/common';
@@ -70,6 +71,8 @@ interface MilestoneDraft {
   templateUrl: './matter-detail.component.html',
 })
 export class MatterDetailComponent {
+  /** Research, the Bare Acts reader and the marketplace left the app on 30 Dec 2026: no doors into them. */
+  protected readonly contentScreens = !isRetired('research');
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
   private readonly matters = inject(MattersService);

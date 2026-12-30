@@ -352,6 +352,32 @@ npm run build && rsync -az frontend/dist/ vidhisangh:/opt/vidhisangh/frontend/di
 #   ssh vidhisangh 'find /opt/vidhisangh/frontend/dist -name "*.js" -mtime +7 -delete'
 ```
 
+## Case data parked (31 December 2026)
+
+Owner, 30 Dec 2026: no case listing, no case search, no AI headnotes; "All of our 5.6 million case data
+parked separately. That should not be part of app anymore." The section "Research corpus in production"
+below is a record of how the corpus was built, not something to run.
+
+- **Switch:** `VS_CASE_DATA` is not set in `backend/.env`, so `settings.CASE_DATA` is false: `/judgments…`,
+  `/advocates…`, their sitemaps and the APIs under `/research`, `/counsel`, `/notifications/daily-orders`,
+  `/share-cards/judgments` answer **410**, and the corpus jobs exit at once. Do not set it to true on the server.
+- **Timers disabled:** `vidhisangh-sc-daily.timer`, `vidhisangh-sc-daily-send.timer`,
+  `vidhisangh-counsel-index.timer` (`sudo systemctl disable --now …`). `vidhisangh-court-desk.timer` stays:
+  the cause-list pages `/courts/…` are a different dataset (links to each court's own lists).
+- **The data** is four tables in the app database: `judgments` (about 5.9 million rows, 28 GB of a 29 GB
+  database), `judgment_aliases`, `counsel_pages`, `sc_daily_orders`. Parking them means: (1) dump them with
+  `sudo -u postgres pg_dump -Fc -d vidhisangh -t judgments -t judgment_aliases -t counsel_pages -t sc_daily_orders`
+  to a file **outside** `/opt/vidhisangh/backups` and off the nightly backup's path; (2) check the copy
+  (`pg_restore --list`, and the row counts against the live tables); (3) move the file to where the owner wants
+  it kept; (4) only then, with the owner's go-ahead, `TRUNCATE judgments, judgment_aliases, counsel_pages,
+  sc_daily_orders CASCADE` as the superuser (tables of the retired research features reference `judgments`
+  with ON DELETE CASCADE: saved judgments, notes, daily picks) and `VACUUM`. The tables themselves stay, empty,
+  so the models, the migrations and the test suite are untouched. Step 4 frees about 28 GB and brings the
+  nightly backup back to a few hundred MB. **State on 31 Dec 2026: see FUTURE_DELIVERABLES → "The parked case
+  data".**
+- **General rate limit** is now 600 requests a minute per IP address (was 120) and the realtime handshake 120
+  (was 30); neither is set in `.env`, the defaults in `core/config.py` apply.
+
 ## Research corpus in production
 
 **8,209 Supreme Court judgments, reporting years 2016–2026** (decided 2015-10-07 →

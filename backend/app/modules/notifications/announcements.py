@@ -114,8 +114,8 @@ def ios_launch(user: User) -> ChannelMessage:
 
 
 def terms_2026_12(user: User) -> ChannelMessage:
-    """30 Dec 2026: Terms and Privacy Notice 2026-12-30, rewritten for the network only. The Terms
-    promise 30 days' notice of a material change; this email is that notice (the app also asks)."""
+    """31 Dec 2026: Terms and Privacy Notice 2026-12-31: the network first, practice tools kept and free.
+    The Terms promise 30 days' notice of a material change; this email is that notice (the app also asks)."""
     from app.modules.privacy.config import privacy_setting
 
     effective = date.fromisoformat(str(privacy_setting("TERMS_EFFECTIVE_DATE")))
@@ -124,13 +124,14 @@ def terms_2026_12(user: User) -> ChannelMessage:
     text, html = _shell(
         greeting=_greeting(user),
         paragraphs=[
-            "VidhiSangh is now only a professional network for the legal fraternity: your profile, your connections, "
-            "posts, groups and messages. Practice management, billing and legal research inside the app were retired "
-            "on 30 December 2026, after members told us the network is what they come for.",
+            "VidhiSangh now puts the professional network first: your profile, your connections, posts, groups and "
+            "messages. Members told us this is what they come for.",
             "We have rewritten the Terms of Service and the Privacy Notice to match. In short:",
-            "1. The terms about firms, fees and client data are gone. VidhiSangh is free and takes no payments.",
-            "2. The terms about posting, messaging and professional conduct on the network are set out more fully.",
-            "3. The Privacy Notice now covers only what a network needs, and explains what we hold about people who are not members.",
+            "1. My desk, matters and the other practice tools stay exactly as they were, and they are free. Paid plans are no longer offered.",
+            "2. Legal research, case search, the Bare Acts reader, Daily and the news page inside the app were retired on "
+            "30 December 2026, and the public judgment pages have been withdrawn. The Bare Acts pages on vidhisangh.com stay open to everyone.",
+            "3. The terms about posting, messaging and professional conduct on the network are set out more fully, and the "
+            "Privacy Notice now explains what we hold about people who are not members.",
             f"The new versions apply to you from {when}, or earlier if you accept them when the app asks. Until then the "
             "previous Terms continue to apply. If you would rather not continue, you can delete your account at any time "
             "in Settings, under Privacy & data.",

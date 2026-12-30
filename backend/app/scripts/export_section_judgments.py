@@ -82,4 +82,7 @@ async def main(out: str) -> None:
 
 
 if __name__ == "__main__":
-    asyncio.run(main(sys.argv[1] if len(sys.argv) > 1 else "section-judgments.json"))
+    from app.core.product import case_data_retired
+
+    if not case_data_retired("section judgments export"):
+        asyncio.run(main(sys.argv[1] if len(sys.argv) > 1 else "section-judgments.json"))

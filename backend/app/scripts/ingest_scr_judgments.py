@@ -276,4 +276,7 @@ def main() -> None:
 
 
 if __name__ == "__main__":  # pragma: no cover
-    main()
+    from app.core.product import case_data_retired
+
+    if not case_data_retired("Supreme Court judgment ingestion"):
+        main()

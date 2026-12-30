@@ -8,7 +8,17 @@ Legend: 🟢 built, needs only config/credentials to go live · 🟡 needs an ex
 
 ---
 
-## 🤝 Networking only (owner, 30 Dec 2026) — what is left
+## 🤝 Network first, practice tools free, no case data (owner, 30–31 Dec 2026) — what is left
+See PROJECT_STATUS → "Network first, practice tools free, no case data". **My desk, matters and the practice tools are part of the product again (free); research, case search, judgment and advocates' pages and AI headnotes are out.** Open:
+- **The parked case data.** The tables `judgments` (about 5.9 million rows, 28 GB), `judgment_aliases`, `counsel_pages` and `sc_daily_orders` are still inside the production database until the owner says where the parked copy is to live and confirms their removal (DEPLOYMENT → "Case data parked" has the exact steps and what was done). Removing them frees about 28 GB of a 97 GB disk and makes the nightly backup small again.
+- **The other session's headnote work** (`docs/AI_HEADNOTES.md`, `docs/HEADNOTE_PRIMARY_*.md`, the laptop batches) is the owner's to stop; the server job `ai_headnotes` already stands down.
+- **Counsel's read of the Terms** now also covers Schedule A (Data Processing Terms) and the statement that paid plans are no longer offered.
+- **Plans and limits.** The Subscription screen is hidden and every tenant is on `free`; the plan tiers, their limits (shown, never enforced) and `PUT /admin/subscription` are still in the backend. Remove or repurpose when the owner decides whether a paid tier will ever return.
+- **A payment gateway** for the kept billing screens: none is configured; a client's "Pay" on an invoice link creates an order and stops ("Live checkout opens when Razorpay is configured").
+- **Search engines**: `/judgments/…` and `/advocates/…` (about 5.9 million and 258 thousand addresses) now answer 410. Expect Search Console to report them as removed over the coming weeks; the Bare Acts, tools and cause-list pages are the remaining doorways.
+- **Knowledge Library and marketplace** stay retired (not named by the owner as practice tools). Say so if they should return.
+
+## 🤝 Networking only (owner, 30 Dec 2026) — what is left (read with the section above)
 The product is the network and nothing else (see PROJECT_STATUS → "Networking only"). **The sections below on Daily, the course, research tools and practice features are parked, not planned**: do not build them unless the owner reopens them.
 - **Terms and Privacy notice — rewritten 30 Dec 2026 (version 2026-12-30); what is left:** (1) **a read by Indian counsel** of `docs/TERMS.md` and `docs/PRIVACY_NOTICE.md`, in particular: the liability cap for a free service (kept as "what you paid us in twelve months"), the new section 9 of the notice on non-members (invitation contacts from public listings, advocates' pages), and whether the IT (Intermediary Guidelines) Rules, 2021 need their own complaint timelines in Terms section 7 (none are promised now); (2) **the e-mail to members announcing the change** (`announcements.terms_2026_12`, to every member whatever their email setting) is scheduled for 31 Dec 2026 from 15:00 IST in hourly batches of 45 (owner: not at night); check `member_announcement_sends` afterwards and start the unit again if any row is still `failed`; (3) on **29 Jan 2027** the prompt stops offering "Remind me later" by itself (`TERMS_EFFECTIVE_DATE`); nothing to do unless the date should move; (4) a Hindi translation is still "on request"; (5) the Grievance Officer's postal address is still the generic one (see the privacy follow-ups below).
 - **Store listings** (Play, App Store): text and screenshots still show research, bare acts and Daily. New screenshots after this release; the listing text needs a store submission.

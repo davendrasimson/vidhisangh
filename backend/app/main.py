@@ -149,6 +149,24 @@ def create_app() -> FastAPI:
     # ── Errors ──────────────────────────────────────────────────────
     register_exception_handlers(app)
 
+    # ── The withdrawn case data (judgments, advocates' pages, research): 410 Gone ──────────
+    @app.middleware("http")
+    async def _case_data_gone(request, call_next):  # type: ignore[no-untyped-def]
+        from app.core.product import case_data_gone
+
+        kind = case_data_gone(request.url.path)
+        if kind == "page":
+            from app.modules.research.public_pages import withdrawn_page
+
+            return withdrawn_page()
+        if kind == "api":
+            from fastapi.responses import JSONResponse
+
+            return JSONResponse(status_code=410, media_type="application/problem+json", content={
+                "type": "https://vidhisangh.com/errors/gone", "title": "gone", "status": 410,
+                "detail": "Case search and court records are no longer part of VidhiSangh."})
+        return await call_next(request)
+
     # ── Routes ──────────────────────────────────────────────────────
     app.include_router(health_router)
     # Imported here to avoid import cycles at module load.

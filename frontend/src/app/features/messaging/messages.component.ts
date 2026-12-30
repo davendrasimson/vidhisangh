@@ -2,6 +2,7 @@ import { ChangeDetectionStrategy, Component, OnDestroy, OnInit, computed, inject
 import { FormsModule } from '@angular/forms';
 import { DatePipe } from '@angular/common';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { ActivatedRoute, Router } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
 import { MatIconModule } from '@angular/material/icon';
 import { MatButtonModule } from '@angular/material/button';
@@ -22,6 +23,8 @@ import { DirectoryPerson } from '@core/models/network.models';
 })
 export class MessagesComponent implements OnInit, OnDestroy {
   private readonly svc = inject(MessagingService);
+  private readonly route = inject(ActivatedRoute);
+  private readonly router = inject(Router);
   private readonly net = inject(NetworkService);
   private readonly notify = inject(NotificationService);
   private readonly auth = inject(AuthService);
@@ -51,6 +54,13 @@ export class MessagesComponent implements OnInit, OnDestroy {
   async ngOnInit(): Promise<void> {
     this.realtime.connect();
     await this.loadConversations();
+    // "Message" on a person's page or in My network opens that conversation, not the list (31 Dec 2026).
+    const asked = this.route.snapshot.queryParamMap.get('c');
+    if (asked) {
+      const conversation = this.conversations().find((c) => c.id === asked);
+      if (conversation) await this.select(conversation);
+      void this.router.navigate([], { relativeTo: this.route, queryParams: { c: null }, queryParamsHandling: 'merge', replaceUrl: true });
+    }
   }
 
   ngOnDestroy(): void {

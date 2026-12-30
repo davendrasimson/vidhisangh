@@ -31,6 +31,7 @@ WEDNESDAY, MONDAY = date(2026, 12, 30), date(2027, 1, 4)
 @pytest.fixture(autouse=True)
 def network_only(monkeypatch):
     monkeypatch.setattr(settings, "NETWORK_ONLY", True)
+    monkeypatch.setattr(settings, "CASE_DATA", False)  # the product as it runs: no judgment corpus
 
 
 async def _post(client: AsyncClient, headers: dict, content: str) -> str:
@@ -155,45 +156,67 @@ async def test_invitations_lead_with_the_network_whatever_the_court_record_says(
     assert "it is a professional network" in text or "professional network" in text
 
 
-async def test_sign_up_makes_no_sample_workspace(client: AsyncClient, strong_password, session_factory) -> None:
+async def test_a_firm_that_asks_still_gets_the_sample_workspace(client: AsyncClient, strong_password, session_factory) -> None:
+    """Practice tools stay (owner, 30 Dec 2026): the sample workspace is made when asked for, and only then."""
     r = await client.post(f"{API}/auth/register", json={"organisation_name": "Rao Chambers", "full_name": "Adv. Rao", "email": "rao@example.com",
                                                          "password": strong_password, "accept_terms": True, "add_sample_data": True})
     assert r.status_code == 201, r.text
     async with session_factory() as s:
-        assert await s.scalar(select(func.count()).select_from(Matter)) == 0
+        with_sample = await s.scalar(select(func.count()).select_from(Matter))
+        assert with_sample > 0
+    r = await client.post(f"{API}/auth/register", json={"organisation_name": "Sen Chambers", "full_name": "Adv. Sen", "email": "sen.plain@example.com",
+                                                         "password": strong_password, "accept_terms": True})
+    assert r.status_code == 201, r.text
+    async with session_factory() as s:
+        assert await s.scalar(select(func.count()).select_from(Matter)) == with_sample
 
 
-def test_jobs_of_retired_features_stand_down(monkeypatch, capsys) -> None:
-    assert product.retired("hearing reminders") is True
+def test_only_jobs_of_retired_content_stand_down(monkeypatch, capsys) -> None:
+    """Course reminders and the Supreme Court digest stand down; hearing reminders and the board digest do not ask."""
+    import inspect
+
+    from app.scripts import course_reminders, daily_sc_orders, hearing_reminders, matter_board_digest
+
+    assert product.retired("course reminders") is True
     assert "nothing to do" in capsys.readouterr().out
+    for job in (course_reminders, daily_sc_orders):
+        assert "retired(" in inspect.getsource(job)
+    for job in (hearing_reminders, matter_board_digest):
+        assert "retired(" not in inspect.getsource(job), job.__name__
     monkeypatch.setattr(settings, "NETWORK_ONLY", False)
-    assert product.retired("hearing reminders") is False
+    assert product.retired("course reminders") is False
 
 
-async def test_the_terms_and_notice_are_the_networks(client: AsyncClient, strong_password, session_factory) -> None:
-    """Terms and Privacy Notice 2026-12-30: the documents, the versions members accept, the 30 days'
-    notice the old Terms promised, and the outside services named, all describe the network."""
+async def test_the_terms_and_notice_put_the_network_first_and_keep_the_practice_tools(client: AsyncClient, strong_password, session_factory) -> None:
+    """Terms and Privacy Notice 2026-12-31: the documents, the versions members accept, the 30 days'
+    notice the old Terms promised, and the outside services named. Practice tools stay and are free,
+    so the firm's client-data terms (Schedule A) stay too; no payment provider is named."""
     from pathlib import Path
 
     from app.modules.privacy.config import privacy_setting
 
     notice = (await client.get(f"{API}/privacy/notice")).json()
-    assert notice["terms_version"] == notice["notice_version"] == "2026-12-30"
-    assert notice["terms_effective_date"] == "2027-01-29"
+    assert notice["terms_version"] == notice["notice_version"] == "2026-12-31"
+    assert notice["terms_effective_date"] == "2027-01-30"
     names = [p["name"] for p in notice["sub_processors"]]
-    assert not any(n.startswith(("Razorpay", "Slack")) for n in names)
-    assert any(n.startswith("Brevo") for n in names) and any("Firebase" in n for n in names)
+    assert not any(n.startswith("Razorpay") for n in names)
+    assert any(n.startswith("Brevo") for n in names) and any("Firebase" in n for n in names) and any(n.startswith("Slack") for n in names)
 
     # The documents carry the same version and name every outside service the API lists.
     docs = Path(__file__).resolve().parents[2] / "docs"
     terms, privacy = (docs / "TERMS.md").read_text(encoding="utf-8"), (docs / "PRIVACY_NOTICE.md").read_text(encoding="utf-8")
     assert f"**Version {privacy_setting('CURRENT_TERMS_VERSION')} " in terms
     assert f"**Version {privacy_setting('CURRENT_PRIVACY_NOTICE_VERSION')} " in privacy
-    assert "29 January 2027" in terms
-    for name in ("Brevo", "Firebase", "Meta Platforms", "Google"):
+    assert "30 January 2027" in terms and "practice tools" in terms and "## Schedule A" in terms
+    assert "The Service, including the practice tools, is free" in terms
+    for name in ("Brevo", "Firebase", "Meta Platforms", "Google", "Slack"):
         assert name in privacy, name
-    for gone in ("Razorpay", "KYC", "Schedule A"):
-        assert gone not in privacy, gone
+    for gone in ("Razorpay", "Paid plans are billed"):
+        assert gone not in privacy and gone not in terms, gone
+    assert "Data Processor for law firms" in privacy and "If you are not a member" in privacy
+    # The version each one replaces is kept for members who accepted it.
+    for old in ("TERMS_2026-09-27.md", "TERMS_2026-12-30.md", "PRIVACY_NOTICE_2026-10-25.md", "PRIVACY_NOTICE_2026-12-30.md"):
+        assert (docs / "legal-archive" / old).is_file(), old
 
     # A new member accepts the current version at sign-up, so is never asked again.
     r = await client.post(f"{API}/auth/register", json={"organisation_name": "Sen Chambers", "full_name": "Adv. Sen", "email": "sen@example.com",
@@ -202,4 +225,38 @@ async def test_the_terms_and_notice_are_the_networks(client: AsyncClient, strong
     async with session_factory() as s:
         from app.modules.identity.models import User
 
-        assert await s.scalar(select(User.terms_version).where(User.email == "sen@example.com")) == "2026-12-30"
+        assert await s.scalar(select(User.terms_version).where(User.email == "sen@example.com")) == "2026-12-31"
+
+
+async def test_case_data_is_not_part_of_the_app(client: AsyncClient, strong_password, monkeypatch, capsys) -> None:
+    """Owner, 30 Dec 2026: no case listing, no case search, no AI headnotes; the corpus is parked elsewhere.
+    Old addresses answer 410 Gone (search engines drop them), the APIs are closed, the jobs stand down,
+    and nothing that stays (cause lists, public profiles) links to a judgment page."""
+    for path in ("/judgments/", "/judgments/123/some-case/", "/advocates/", "/advocates/allahabad-high-court/a-rao/",
+                 "/sitemap-judgments.xml", "/sitemap-advocates.xml", "/sitemap-advocates-allahabad-high-court.xml"):
+        r = await client.get(path)
+        assert r.status_code == 410, path
+        assert "no longer on VidhiSangh" in r.text and "noindex" in r.text and 'href="/judgments' not in r.text, path
+    rao, _ = await _member(client, strong_password, "rao.case@example.com", "Adv. Rao")
+    for path in ("/research/search?q=bail", "/research/judgments", "/counsel/me", "/notifications/daily-orders",
+                 "/share-cards/judgments/123.jpg"):
+        r = await client.get(f"{API}{path}", headers=rao)
+        assert r.status_code == 410 and r.json()["title"] == "gone", path
+    # What stays: the cause-list pages, without a link to the withdrawn pages.
+    courts = await client.get("/courts/")
+    assert courts.status_code == 200 and 'href="/judgments' not in courts.text and "Supreme Court headnotes" not in courts.text
+    missing = await client.get("/courts/no-such-court/cause-list/")
+    assert missing.status_code == 404 and 'href="/judgments' not in missing.text
+
+    assert product.case_data_retired("AI headnotes") is True and "parked outside the app" in capsys.readouterr().out
+    import inspect
+
+    from app.scripts import ai_headnotes, counsel_index, daily_sc_orders, enrich_judgments, ingest_hc_judgments, ingest_scr_judgments
+
+    for job in (ai_headnotes, counsel_index, daily_sc_orders, enrich_judgments, ingest_hc_judgments, ingest_scr_judgments):
+        assert "case_data_retired(" in inspect.getsource(job), job.__name__
+
+    # Switched on again (as the test-suite runs the research modules), the pages answer.
+    monkeypatch.setattr(settings, "CASE_DATA", True)
+    assert (await client.get("/judgments/")).status_code == 200
+    assert product.case_data_retired("AI headnotes") is False

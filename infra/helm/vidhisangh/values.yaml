@@ -109,7 +109,7 @@ config:
   VS_S3_USE_SSL: "false"
   VS_OPENSEARCH_URL: "http://vidhisangh-opensearch:9200"
   VS_LLM_PROVIDER: "anthropic"
-  VS_RATE_LIMIT_PER_MINUTE: "120"
+  VS_RATE_LIMIT_PER_MINUTE: "600"
   VS_AUTH_RATE_LIMIT_PER_MINUTE: "10"
 
 # ─── Ingress ──────────────────────────────────────────────────────

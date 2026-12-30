@@ -38,23 +38,27 @@ test('existing members get 30 days: the date in the Terms is the date the backen
   assert.ok(TERMS_MD.includes(written), `the Terms name ${written}`);
 });
 
-test('networking only: nothing about firms, fees, client data or research inside the app', () => {
+test('network first, practice tools free, no case data: what the documents say', () => {
   for (const [name, md] of [['Terms', TERMS_MD], ['Privacy Notice', PRIVACY_NOTICE_MD]]) {
-    for (const gone of [/Razorpay/, /\bKYC\b/, /invoice/i, /Slack/, /hearing reminders? if/i, /Data Processor for that firm/,
-      /practice-management and professional-network platform/, /\bthe Firm\b/, /subscription/i]) {
+    for (const gone of [/Razorpay/, /Paid plans are billed/, /practice-management and professional-network platform/, /subscription/i,
+      /practice tools had been retired[^;]*;(?! that was a mistake)/]) {
       assert.doesNotMatch(md, gone, `${name}: ${gone}`);
     }
     assert.match(md, /What changed in this version/);
+    assert.match(md, /practice tools stay/);
+    assert.match(md, /judgment pages and advocates' pages built from court records have been withdrawn/);
   }
   assert.match(TERMS_MD, /professional network of India's legal fraternity/);
-  assert.match(TERMS_MD, /The Service is free/);
-  assert.equal((TERMS_MD.match(/Schedule A/g) ?? []).length, 1, 'only the note that Schedule A was removed');
-  assert.match(PRIVACY_NOTICE_MD, /## 9\. If you are not a member/);
+  assert.match(TERMS_MD, /The Service, including the practice tools, is free/);
+  assert.match(TERMS_MD, /## Schedule A: Data Processing Terms/);
+  assert.match(TERMS_MD, /We no longer publish judgments, case search or pages for advocates/);
+  assert.match(PRIVACY_NOTICE_MD, /## 9\. What we do as a Data Processor for law firms/);
+  assert.match(PRIVACY_NOTICE_MD, /## 10\. If you are not a member/);
 });
 
 test('both documents render: numbered sections in order, every link resolves', () => {
-  for (const [md, sections] of [[TERMS_MD, 17], [PRIVACY_NOTICE_MD, 13]]) {
-    const toc = legalToc(md);
+  for (const [md, sections] of [[TERMS_MD, 17], [PRIVACY_NOTICE_MD, 14]]) {
+    const toc = legalToc(md).filter((t) => /^\d/.test(t.text));
     assert.equal(toc.length, sections);
     toc.forEach((t, i) => assert.ok(t.text.startsWith(`${i + 1}. `), t.text));
     const html = renderMarkdown(md);
@@ -65,6 +69,8 @@ test('both documents render: numbered sections in order, every link resolves', (
   const refs = [...terms.matchAll(/Sections? (\d+)(?:, (\d+))?(?: or (\d+))?/g)].flatMap((m) => m.slice(1).filter(Boolean));
   assert.ok(refs.length >= 4, 'the Terms cross-refer to their own sections');
   for (const ref of refs) assert.ok(Number(ref) >= 1 && Number(ref) <= 17, `Section ${ref} exists`);
+  const refsInNotice = [...PRIVACY_NOTICE_MD.matchAll(/section (\d+)/g)].map((m) => Number(m[1]));
+  for (const ref of refsInNotice) assert.ok(ref >= 1 && ref <= 14, `notice section ${ref} exists`);
 });
 
 test('the acceptance prompt can be put off only before the effective date, and only for the day', () => {

@@ -153,7 +153,9 @@ class Settings(BaseSettings):
     RATE_LIMITING_ENABLED: bool = True
     # Reverse proxies whose X-Forwarded-For we trust (IPs or CIDRs, comma-separated).
     TRUSTED_PROXY_IPS: str = "127.0.0.1,::1"
-    RATE_LIMIT_PER_MINUTE: int = 120
+    # General API calls per IP. One app start makes about 14, and a court, a bar room or a firm shares one
+    # address, so 120 was low enough for a busy room to be refused (deep test, 31 Dec 2026).
+    RATE_LIMIT_PER_MINUTE: int = 600
     # Credential attempts (login, register, OAuth/passkey exchanges) per IP.
     AUTH_RATE_LIMIT_PER_MINUTE: int = 10
     # Credential attempts per account (lower-cased email), regardless of IP.
@@ -170,7 +172,8 @@ class Settings(BaseSettings):
     PUBLIC_TOKEN_RATE_LIMIT_PER_MINUTE: int = 30
     LINK_PREVIEW_RATE_LIMIT_PER_MINUTE: int = 20
     UPLOAD_RATE_LIMIT_PER_MINUTE: int = 30
-    WS_HANDSHAKE_RATE_LIMIT_PER_MINUTE: int = 30
+    # One per app start, like a refresh: kept equal to REFRESH_RATE_LIMIT_PER_MINUTE.
+    WS_HANDSHAKE_RATE_LIMIT_PER_MINUTE: int = 120
 
     # Legal news ingestion. JSON array of {name, url, category}; intentionally
     # empty by default so production never fetches an unreviewed source.
@@ -259,6 +262,9 @@ class Settings(BaseSettings):
     OUTREACH_DAILY_LIMIT: int = 500  # ceiling; 50 → 100 (31 Oct 2026) → 500 (2 Nov 2026, owner: pace rises as the domain warms)
     # The product is the fraternity's network only (owner, 30 Dec 2026): see app/core/product.py.
     NETWORK_ONLY: bool = True
+    # The judgment corpus (5.9 million court records), case search, AI headnotes and the public /judgments/
+    # and /advocates/ pages built from it. Off since 30 Dec 2026 (owner): the data is parked outside the app.
+    CASE_DATA: bool = False
     # Who the email says it is from (footer); the owner chose not to name the company.
     OUTREACH_SENDER_LINE: str = "Sent by VidhiSangh, India"
     # The relay (Brevo) posts delivery/bounce/complaint events to
@@ -310,11 +316,11 @@ class Settings(BaseSettings):
     DB_IDLE_IN_TRANSACTION_TIMEOUT_MS: int = 60_000
 
     # ─── Privacy / DPDP (audit P-1, P-4, P-13, P-14) ────────────────
-    CURRENT_TERMS_VERSION: str = "2026-12-30"
-    CURRENT_PRIVACY_NOTICE_VERSION: str = "2026-12-30"
+    CURRENT_TERMS_VERSION: str = "2026-12-31"
+    CURRENT_PRIVACY_NOTICE_VERSION: str = "2026-12-31"
     # The old Terms promised 30 days' notice of a material change: until this date (ISO) a member
     # on an older version may postpone accepting; from it, the app asks before anything else.
-    TERMS_EFFECTIVE_DATE: str = "2027-01-29"
+    TERMS_EFFECTIVE_DATE: str = "2027-01-30"
     GRIEVANCE_OFFICER_NAME: str = "Salil Shaida"
     GRIEVANCE_OFFICER_EMAIL: str = "grievance@vidhisangh.com"
     GRIEVANCE_OFFICER_ADDRESS: str = "VidhiSangh, India"

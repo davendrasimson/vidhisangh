@@ -1,6 +1,6 @@
 import { HttpClient } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
-import { Observable } from 'rxjs';
+import { Observable, finalize, shareReplay } from 'rxjs';
 import { environment } from '@env/environment';
 import {
   BarVerificationRequest,
@@ -14,8 +14,16 @@ export class ProfileService {
   private readonly http = inject(HttpClient);
   private readonly api = `${environment.apiBaseUrl}/profiles`;
 
+  private mine$: Observable<ProfileDetail> | null = null;
+
+  /** Home asks for this twice at once (profile setup in the shell, the first-week card): one request
+   *  serves every caller while it is in flight; the next call after it lands fetches afresh. */
   myProfile(): Observable<ProfileDetail> {
-    return this.http.get<ProfileDetail>(`${this.api}/me`);
+    this.mine$ ??= this.http.get<ProfileDetail>(`${this.api}/me`).pipe(
+      finalize(() => (this.mine$ = null)),
+      shareReplay({ bufferSize: 1, refCount: false }),
+    );
+    return this.mine$;
   }
 
   masters(): Observable<ProfileMasters> {

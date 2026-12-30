@@ -92,8 +92,9 @@ async def test_the_terms_notice_reaches_every_member_in_batches(client: AsyncCli
     first = mail.messages[0]
     assert first.subject == "VidhiSangh's Terms and Privacy Notice have changed" and first.body.startswith("Dear Rao,")
     for part in (first.body, first.html):
-        assert "/terms" in part and "/privacy" in part and "29 January 2027" in part and "30 December 2026" in part
+        assert "/terms" in part and "/privacy" in part and "30 January 2027" in part and "30 December 2026" in part
+        assert "practice tools stay exactly as they were" in part and "free" in part
         assert "whatever their email preferences" in part and "grievance@vidhisangh.com" in part
-        for gone in ("Daily", "cause list", "App Store"):
+        for gone in ("cause list", "App Store", "retired the practice", "Practice management, billing"):
             assert gone not in part, gone
     assert "delete your account" in first.body

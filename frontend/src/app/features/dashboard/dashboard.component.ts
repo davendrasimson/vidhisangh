@@ -3,6 +3,7 @@ import { DatePipe } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
+import { isRetired } from '@core/product/network-only';
 import { MatIconModule } from '@angular/material/icon';
 import { MatButtonModule } from '@angular/material/button';
 import { AuthService } from '@core/auth/auth.service';
@@ -105,6 +106,9 @@ export class DashboardComponent implements OnInit {
     const parts = (this.user()?.full_name ?? '').replace(/^(adv\.?|advocate|hon'?ble|justice|dr\.?|mr\.?|ms\.?|mrs\.?)\s+/i, '').split(/\s+/);
     return parts[0] || '';
   });
+  /** Research, Bare Acts, Daily and the news page are retired (core/product/network-only): their cards and
+   *  the search box go, and nothing is fetched for them. Hearings, matters and the practice overview stay. */
+  protected readonly contentScreens = !isRetired('daily');
   protected readonly overview = signal<AnalyticsOverview | null>(null);
   protected readonly daily = signal<DailyRead | null>(null);
   /** VidhiSangh Daily: the lead item, one tap to the page. */
@@ -142,7 +146,8 @@ export class DashboardComponent implements OnInit {
       return [
         { label: 'Cases', icon: 'gavel', route: '/app/matters' },
         { label: 'Cause list', icon: 'event_note', route: '/app/calendar' },
-        { label: 'Research', icon: 'manage_search', route: '/app/research' },
+        this.contentScreens ? { label: 'Research', icon: 'manage_search', route: '/app/research' }
+          : { label: 'Documents', icon: 'description', route: '/app/documents' },
         { label: 'Messages', icon: 'mail', route: '/app/messages', badge },
       ];
     }
@@ -150,7 +155,8 @@ export class DashboardComponent implements OnInit {
       { label: this.noMatters() ? 'New matter' : 'Matters', icon: 'folder_shared', route: '/app/matters',
         params: this.noMatters() ? { open: 'new' } : undefined },
       { label: 'Diary', icon: 'event_note', route: '/app/calendar' },
-      { label: 'Research', icon: 'manage_search', route: '/app/research' },
+      this.contentScreens ? { label: 'Research', icon: 'manage_search', route: '/app/research' }
+        : { label: 'Documents', icon: 'description', route: '/app/documents' },
       { label: 'Messages', icon: 'mail', route: '/app/messages', badge },
     ];
   });
@@ -229,8 +235,10 @@ export class DashboardComponent implements OnInit {
     // Independent: one failing (e.g. no calendar permission) never blanks the rest.
     void firstValueFrom(this.tenant.load()).catch(() => undefined);
     void this.loadAgenda();
-    void firstValueFrom(this.network.daily()).then((d) => this.daily.set(d)).catch(() => undefined);
-    void firstValueFrom(this.briefs.get()).then((b) => this.brief.set(b)).catch(() => undefined);
+    if (this.contentScreens) {
+      void firstValueFrom(this.network.daily()).then((d) => this.daily.set(d)).catch(() => undefined);
+      void firstValueFrom(this.briefs.get()).then((b) => this.brief.set(b)).catch(() => undefined);
+    }
     if (this.auth.hasPermission('analytics:view')) {
       void firstValueFrom(this.analytics.overview()).then((o) => this.overview.set(o)).catch(() => undefined);
     }

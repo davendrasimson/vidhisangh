@@ -7,7 +7,7 @@ import { DailyEmailPreference, NotificationFeedService } from '@core/services/no
 import { WhatsappRemindersComponent } from '@shared/whatsapp-reminders/whatsapp-reminders.component';
 import { WhatsappUpdatesComponent } from '@shared/whatsapp-updates/whatsapp-updates.component';
 import { WhatsappDailyComponent } from '@shared/whatsapp-daily/whatsapp-daily.component';
-import { NETWORK_ONLY } from '@core/product/network-only';
+import { NETWORK_ONLY, PRACTICE_TOOLS } from '@core/product/network-only';
 import { NotificationService } from '@core/services/notification.service';
 import {
   ChannelPreference,
@@ -44,6 +44,7 @@ export class NotificationSettingsComponent implements OnInit {
   protected readonly savingDailyOrders = signal(false);
   protected readonly dailyOrdersAvailable = signal(false);
   protected readonly networkOnly = NETWORK_ONLY;
+  protected readonly practiceTools = PRACTICE_TOOLS;
   /** The morning email (the network digest; VidhiSangh Daily before 30 Dec 2026): on by default for members without the app. */
   protected readonly dailyEmail = signal<DailyEmailPreference | null>(null);
   protected readonly savingDailyEmail = signal(false);
@@ -83,6 +84,7 @@ export class NotificationSettingsComponent implements OnInit {
   }
 
   private async loadDailyOrders(): Promise<void> {
+    if (NETWORK_ONLY) return;  // Supreme Court order emails are retired: the card is hidden and the API is closed
     try {
       this.dailyOrders.set(await firstValueFrom(this.feed.dailyOrders()));
       this.dailyOrdersAvailable.set(true);

@@ -13,7 +13,6 @@ from __future__ import annotations
 import argparse
 import asyncio
 
-from app.core.product import retired
 from app.core.config import settings
 from app.core.database import session_scope
 from app.core.push import get_push_sender
@@ -40,5 +39,4 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("--dry-run", action="store_true")
     dry_run = parser.parse_args().dry_run
-    if not retired("hearing reminders"):
-        print(asyncio.run(run(dry_run)))
+    print(asyncio.run(run(dry_run)))

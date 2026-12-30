@@ -102,7 +102,9 @@ if __name__ == "__main__":
     parser.add_argument("--send-only", action="store_true")
     parser.add_argument("--export-pending", type=Path)
     args = parser.parse_args()
-    if (args.send or args.send_only) and retired("Supreme Court digest delivery"):
+    from app.core.product import case_data_retired
+
+    if case_data_retired("Supreme Court orders") or ((args.send or args.send_only) and retired("Supreme Court digest delivery")):
         raise SystemExit(0)
     result = asyncio.run(
         run(

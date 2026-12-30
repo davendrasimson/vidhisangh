@@ -11,6 +11,7 @@ import { MatIconModule } from '@angular/material/icon';
 import { MatProgressBarModule } from '@angular/material/progress-bar';
 import { MatSelectModule } from '@angular/material/select';
 import { AuthService, InviteDetails } from '@core/auth/auth.service';
+import { CASE_DATA } from '@core/product/network-only';
 import { CounselPage, CounselService } from '@core/services/counsel.service';
 import { isNativeApp } from '@core/platform/platform';
 import { problemMessage } from '@core/interceptors/error.interceptor';
@@ -78,7 +79,7 @@ export class RegisterComponent implements OnInit {
     city: [''],
     court: [''],
     password: ['', [Validators.required, Validators.pattern(STRONG_PASSWORD)]],
-    add_sample_data: [false],  // networking only (30 Dec 2026): the sample practice workspace is no longer offered
+    add_sample_data: [true],
     accept_terms: [false, [Validators.requiredTrue]],
   });
 
@@ -95,7 +96,7 @@ export class RegisterComponent implements OnInit {
     if (this.inviteToken) void this.prefillFromInvite(this.inviteToken);
     // From a public counsel page: show what is being claimed and send the page id with the registration.
     const claim = this.route.snapshot.queryParamMap.get('claim') || '';
-    if (/^[0-9a-f-]{36}$/i.test(claim)) {
+    if (CASE_DATA && /^[0-9a-f-]{36}$/i.test(claim)) {
       this.claimPageId = claim;
       firstValueFrom(this.counsel.page(claim)).then(p => {
         this.claiming.set(p);
@@ -200,7 +201,7 @@ export class RegisterComponent implements OnInit {
         invite_token: this.inviteToken ?? undefined,
         claim_page_id: this.claimPageId ?? undefined,
         password: values.password,
-        // Off since networking only (30 Dec 2026): the checkbox is gone, so this is always false.
+        // The guided sample workspace is for practice tools; a firm sets that up.
         add_sample_data: values.firm && values.add_sample_data,
         accept_terms: values.accept_terms,
       }));

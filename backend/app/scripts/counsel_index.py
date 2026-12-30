@@ -29,4 +29,8 @@ async def run(contacts_only: bool) -> dict:
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("--contacts-only", action="store_true", help="skip the page rebuild")
-    print(asyncio.run(run(parser.parse_args().contacts_only)))
+    contacts_only = parser.parse_args().contacts_only
+    from app.core.product import case_data_retired
+
+    if not case_data_retired("counsel index"):
+        print(asyncio.run(run(contacts_only)))

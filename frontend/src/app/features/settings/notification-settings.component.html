@@ -5,8 +5,8 @@
   @if (loading()) {
     <p class="text-content-muted">Loading…</p>
   } @else {
-    <!-- The network only (30 Dec 2026): no hearing reminders, no Daily on WhatsApp, no Supreme Court order emails. -->
-    @if (!networkOnly) { <vs-whatsapp-reminders class="block mb-6" /> }
+    <!-- The network first (30 Dec 2026): no Daily on WhatsApp, no Supreme Court order emails. Hearing reminders stay with the practice tools. -->
+    @if (practiceTools) { <vs-whatsapp-reminders class="block mb-6" /> }
     <vs-whatsapp-updates class="block mb-6" />
     @if (!networkOnly) { <vs-whatsapp-daily class="block mb-6" /> }
     @if (dailyEmail(); as de) {

@@ -7,9 +7,12 @@ AI coding tool. Everything you need is in this repository; nothing lives only in
 a chat history or a machine-local memory. Read this file first, then the three
 files it points to.
 
-> **Read first (30 Dec 2026):** VidhiSangh is now the professional network only. Research, bare acts, matters,
-> billing, Daily and the course are switched off (not deleted) by `NETWORK_ONLY`; see CLAUDE.md → "What this is"
-> and PROJECT_STATUS → "Networking only". Much of this note describes the earlier, wider product.
+> **Read first (31 Dec 2026):** VidhiSangh is the professional network first, with My desk, matters and the
+> practice tools kept as a free service. Research, case search, the Bare Acts reader, Daily, news, the course and
+> the marketplace are switched off (not deleted) by `NETWORK_ONLY`; the judgment corpus, its public pages and AI
+> headnotes are out of the app (`CASE_DATA` off, data to be parked outside the database). See CLAUDE.md → "What
+> this is" and PROJECT_STATUS → "Network first, practice tools free, no case data". Much of this note describes
+> the earlier, wider product.
 
 ## 1. Where things stand
 

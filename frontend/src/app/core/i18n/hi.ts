@@ -56,6 +56,8 @@ export const HI: Record<string, string> = {
   'Toggle password visibility': 'पासवर्ड दिखाएँ / छिपाएँ',
   'At least 8 chars with upper & lower case, a number, and a symbol.': 'कम से कम 8 अक्षर: बड़े और छोटे अक्षर, एक अंक और एक चिह्न।',
   'I am registering a law firm or chamber': 'मैं एक विधि फर्म या चैंबर पंजीकृत कर रहा/रही हूँ',
+  'Add a guided sample workspace with matters, hearings, documents, clients, CRM, billing and calendar entries.':
+    'मुकदमों, सुनवाइयों, दस्तावेज़ों, मुवक्किलों, CRM, बिलिंग और कैलेंडर प्रविष्टियों वाला एक नमूना कार्यक्षेत्र जोड़ें।',
   'Firm / chamber name': 'फर्म / चैंबर का नाम',
   'Enter your firm or chamber name (at least 2 characters).': 'अपनी फर्म या चैंबर का नाम लिखें (कम से कम 2 अक्षर)।',
   'Creating account…': 'खाता बनाया जा रहा है…',

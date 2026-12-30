@@ -30,6 +30,7 @@ os.environ.setdefault("VS_REGISTRATION_REQUIRE_VERIFICATION", "false")
 # The retired modules (Daily, official section and judgment posts, the sample workspace) keep their
 # tests: the suite runs the full product. tests/test_network_only.py switches the production default on.
 os.environ.setdefault("VS_NETWORK_ONLY", "false")
+os.environ.setdefault("VS_CASE_DATA", "true")  # the research modules stay covered; test_network_only turns it off
 
 import pytest  # noqa: E402
 import pytest_asyncio  # noqa: E402

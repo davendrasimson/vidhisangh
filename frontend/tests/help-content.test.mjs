@@ -45,7 +45,7 @@ test('every routable workspace and public page has a specific help article; a re
     }
   }
   assert.ok(live >= 20, 'the routes were not read');
-  if (NETWORK_ONLY) assert.ok(retired >= 30, 'the retired routes were not read');
+  if (NETWORK_ONLY) assert.ok(retired >= 12, 'the retired routes were not read');
   const auth = read('src/app/features/auth/auth.routes.ts');
   for (const match of auth.matchAll(/path: '([^']+)'/g)) {
     assert.notEqual(topicForUrl('/auth/' + match[1].replace(/:[^/]+/g, 'example'), pages).id, 'help');
@@ -86,7 +86,7 @@ test('articles are complete and unique, with prominent features and actionable h
   assert.match(topicForUrl('/app/documents').steps.join(' '), /Prepare for e-signature/);
 });
 
-test('networking only: no retired screen in page help, the help centre, its search or the tour', () => {
+test('network first: no retired screen in page help, the help centre, its search or the tour; the practice tools stay', () => {
   // Everything shown comes through HelpService's two lists; nothing reads the full list directly.
   const service = read('src/app/features/help/help.service.ts');
   assert.match(service, /pageTopics: readonly HelpTopic\[\] = screenTopics\(isRetired\)/);
@@ -98,32 +98,38 @@ test('networking only: no retired screen in page help, the help centre, its sear
   assert.ok(library.every(t => pages.includes(t)));
   if (!NETWORK_ONLY) { assert.equal(library.length, HELP_TOPICS.length); return; }
 
-  for (const id of ['matters', 'matter-board', 'matter-detail', 'matter-portal', 'documents', 'draft-editor', 'calendar', 'crm',
-    'lead-detail', 'clients', 'client-detail', 'billing', 'timesheets', 'invoice-detail', 'payments', 'research', 'cite-check',
-    'judgment', 'case', 'knowledge', 'bare-acts', 'act-reader', 'news', 'daily', 'daily-read', 'course', 'course-day',
-    'marketplace', 'analytics', 'settings-counsel-rates', 'settings-billing-branding', 'admin-feature-flags',
-    'admin-subscription', 'admin-users', 'admin-audit', 'admin-system', 'admin-webhooks', 'admin-api-keys']) {
+  // Gone: research, case pages, the Bare Acts reader, the knowledge library, news, Daily, the course, the
+  // marketplace and the Subscription screen (everything is free).
+  for (const id of ['research', 'cite-check', 'judgment', 'case', 'knowledge', 'bare-acts', 'act-reader', 'news', 'daily',
+    'daily-read', 'course', 'course-day', 'marketplace', 'admin-subscription']) {
     assert.ok(HELP_TOPICS.some(t => t.id === id), `${id} was deleted; it is only hidden`);
     assert.ok(!pages.some(t => t.id === id), id);
   }
-  for (const url of ['/app/matters', '/app/matters/42', '/app/billing?section=timesheets', '/app/knowledge?view=acts',
-    '/app/daily/read', '/app/course/day/3', '/app/admin/users', '/app/settings/counsel-rates']) {
+  for (const url of ['/app/research', '/app/research/123', '/app/knowledge?view=acts', '/app/daily/read', '/app/course/day/3',
+    '/app/marketplace', '/app/admin/subscription']) {
     assert.equal(topicForUrl(url, pages).id, 'help', url);
   }
-  // A signing, KYC, portal or invoice link someone still holds explains its own page, but the library does not list it.
-  for (const [url, id] of [['/esign/t', 'sign'], ['/kyc/t', 'kyc'], ['/portal/t', 'portal'], ['/pay/t', 'pay'], ['/verify/invoice/c', 'verify-invoice']]) {
-    assert.equal(topicForUrl(url, pages).id, id, url);
-    assert.ok(!library.some(t => t.id === id), id);
+  // My desk, matters and the practice tools stay (owner, 30 Dec 2026), with the pages their links open.
+  for (const id of ['matters', 'matter-board', 'matter-detail', 'matter-portal', 'documents', 'draft-editor', 'calendar', 'crm',
+    'lead-detail', 'clients', 'client-detail', 'billing', 'timesheets', 'invoice-detail', 'payments', 'analytics',
+    'settings-counsel-rates', 'settings-billing-branding', 'admin-feature-flags', 'admin-users', 'admin-audit', 'admin-system',
+    'admin-webhooks', 'admin-api-keys', 'sign', 'kyc', 'portal', 'pay', 'verify-invoice']) {
+    assert.ok(library.some(t => t.id === id), id);
   }
-  // The help centre leads with the network, in the order of the tour.
+  for (const [url, id] of [['/app/matters', 'matters'], ['/app/matters/42', 'matter-detail'], ['/app/billing?section=timesheets', 'timesheets'],
+    ['/app/admin/users', 'admin-users'], ['/esign/t', 'sign'], ['/kyc/t', 'kyc'], ['/pay/t', 'pay']]) {
+    assert.equal(topicForUrl(url, pages).id, id, url);
+  }
+  // The help centre and the tour lead with the network; the practice tools follow.
   assert.deepEqual(library.filter(t => t.featured).map(t => t.id),
-    ['dashboard', 'posting', 'network', 'people', 'groups', 'messages', 'profile', 'settings']);
+    ['dashboard', 'posting', 'network', 'people', 'groups', 'messages', 'profile', 'matters', 'documents', 'calendar', 'crm',
+      'clients', 'billing', 'timesheets', 'payments', 'analytics', 'settings']);
   for (const id of ['person', 'group', 'settings-appearance', 'settings-notifications', 'settings-security', 'settings-privacy',
     'connect-accept', 'join-group', 'unsubscribe', 'privacy-notice', 'terms', 'trust', 'about', 'auth-login', 'help']) {
     assert.ok(library.some(t => t.id === id), id);
   }
   // No topic that is shown sends the member to something that is gone.
-  const gone = /\b(matters?|research|bare acts?|billing|invoices?|timesheets?|hearings?|VidhiSangh Daily|Daily brief|my desk|knowledge library|legal news|marketplace|analytics|subscription|KYC|e-signatures?|CRM)\b/i;
+  const gone = /\b(research|bare acts?|VidhiSangh Daily|Daily brief|knowledge library|legal news|marketplace|subscription|judgments?|headnotes?|cite[- ]check)\b/i;
   for (const t of library) assert.doesNotMatch([t.title, t.summary, t.tip, ...t.steps].join(' '), gone, t.id);
   const centre = read('src/app/features/help/help-center.component.ts');
   assert.doesNotMatch(centre.slice(centre.indexOf('template: `'), centre.indexOf('styles: [')), gone);
@@ -132,10 +138,10 @@ test('networking only: no retired screen in page help, the help centre, its sear
 test('Home and Posting describe the screens as they are', () => {
   const home = HELP_TOPICS.find(t => t.id === 'dashboard');
   const text = [home.summary, ...home.steps].join(' ');
-  // The tabs of Home (features/home/home.component.ts), less My desk while the product is the network only.
+  // The tabs of Home (features/home/home.component.ts).
   const tabs = [...read('src/app/features/home/home.component.ts').matchAll(/key: '[a-z-]+', label: '([^']+)'/g)].map(m => m[1]);
   assert.deepEqual(tabs, ['For you', 'Network', 'My desk']);
-  for (const label of tabs.filter(l => !NETWORK_ONLY || l !== 'My desk')) assert.ok(text.includes(label), label);
+  for (const label of tabs) assert.ok(text.includes(label), label);
   // The phone's tab bar (layout/shell/shell.component.ts).
   assert.match(text, /Home, My network, Post, Groups and Messages/);
   assert.match(read('src/app/layout/shell/shell.component.ts'), /label: 'Post', icon: 'add_box', route: '\/app\/dashboard', queryParams: \{ compose: 'new' \}/);
