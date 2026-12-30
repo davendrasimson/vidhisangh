@@ -14,7 +14,7 @@ export function firstWeekSteps(s: { photo: boolean; courts: boolean; connections
     { key: 'profile', label: 'Add your photo and courts', hint: 'Colleagues recognise a face and look for people from their court.',
       done: s.photo && s.courts, route: '/app/profile', action: 'Edit profile' },
     { key: 'connect', label: `Connect with ${FIRST_WEEK_CONNECTIONS} colleagues`,
-      hint: s.connections ? `${s.connections} of ${FIRST_WEEK_CONNECTIONS} so far; ${left} more.` : 'Their posts and judgments then fill your feed.',
+      hint: s.connections ? `${s.connections} of ${FIRST_WEEK_CONNECTIONS} so far; ${left} more.` : 'Their posts then fill your feed.',
       done: left === 0, route: '/app/people', action: 'Find colleagues' },
     { key: 'post', label: 'Say hello to the fraternity', hint: 'A short introduction is written for you; change it or post it as it is.',
       done: s.posts > 0, route: '/app/network', params: { compose: 'hello' }, action: 'Write it' },

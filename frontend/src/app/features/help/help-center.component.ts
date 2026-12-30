@@ -3,7 +3,6 @@ import { toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
-import { HELP_TOPICS } from './help-content';
 import { HelpService } from './help.service';
 
 import { CONTACT_EMAIL, WHATSAPP_LINK, WHATSAPP_NUMBER } from '@core/contact';
@@ -18,7 +17,7 @@ import { PublicFooterComponent, PublicHeaderComponent } from '@shared/public-chr
     @if (publicPage) { <vs-public-header /> }
     <div class="help-center">
       <header>
-        <div><h1 #pageTitle tabindex="-1">Help & feature tour</h1><p>Discover what you can do with VidhiSangh, or find help for a specific page.</p></div>
+        <div><h1 #pageTitle tabindex="-1">Help & feature tour</h1><p>VidhiSangh is the professional network of India's legal fraternity. See how to connect with colleagues, post and take part in groups, or find help for a specific page.</p></div>
         <button mat-flat-button (click)="help.open('tour')"><mat-icon>explore</mat-icon>Take a feature tour</button>
       </header>
       @if (selected(); as topic) {
@@ -29,24 +28,26 @@ import { PublicFooterComponent, PublicHeaderComponent } from '@shared/public-chr
           <aside><mat-icon aria-hidden="true">lightbulb</mat-icon><p>{{ topic.tip }}</p></aside>
         </article>
       }
+      @if (featured.length) {
       <section aria-labelledby="features-title">
-        <h2 id="features-title">Explore the product</h2>
-        <p>Start with these prominent features. Availability depends on your role, plan and configured services.</p>
+        <h2 id="features-title">Start here</h2>
+        <p>The places you will use most: your feed, your network, groups, messages and your profile.</p>
         <div class="feature-grid">
           @for (topic of featured; track topic.id) {
             <a [routerLink]="help.libraryPath()" [queryParams]="{ topic: topic.id }"><strong>{{ topic.title }}</strong><span>{{ topic.summary }}</span></a>
           }
         </div>
       </section>
+      }
       <section aria-labelledby="topics-title">
         <h2 id="topics-title">All help topics</h2>
         <label for="help-search">Search help</label>
-        <input id="help-search" type="search" placeholder="Try custom fields, e-signatures or KYC" [value]="search()" (input)="search.set($any($event.target).value)" />
+        <input id="help-search" type="search" placeholder="Try connect, post, group or privacy" [value]="search()" (input)="search.set($any($event.target).value)" />
         <p aria-live="polite">{{ filtered().length }} {{ filtered().length === 1 ? 'topic' : 'topics' }}</p>
         <div class="feature-grid">
           @for (topic of filtered(); track topic.id) {
             <a [routerLink]="help.libraryPath()" [queryParams]="{ topic: topic.id }"><strong>{{ topic.title }}</strong><span>{{ topic.summary }}</span></a>
-          } @empty { <p>No help topics match. Try a feature name or clear your search.</p> }
+          } @empty { <p>No help topics match. Try another word, such as post or connect, or clear your search.</p> }
         </div>
       </section>
       @if (!publicPage) {
@@ -84,7 +85,8 @@ export class HelpCenterComponent {
   protected readonly publicPage = inject(ActivatedRoute).snapshot.data['publicChrome'] === true;
   readonly help = inject(HelpService);
   private readonly params = toSignal(inject(ActivatedRoute).queryParamMap);
-  readonly selected = computed(() => HELP_TOPICS.find(topic => topic.id === this.params()?.get('topic')));
+  /** `?topic=`: any screen that still exists (a page's "Read full guide" lands here); a retired topic opens nothing. */
+  readonly selected = computed(() => this.help.pageTopics.find(topic => topic.id === this.params()?.get('topic')));
   private readonly guide = viewChild<ElementRef<HTMLElement>>('guide');
   private readonly pageTitle = viewChild<ElementRef<HTMLElement>>('pageTitle');
   constructor() {
@@ -95,10 +97,10 @@ export class HelpCenterComponent {
       target?.nativeElement.focus();
     });
   }
-  readonly featured = HELP_TOPICS.filter(topic => topic.featured);
+  readonly featured = this.help.topics.filter(topic => topic.featured);
   readonly search = signal('');
   readonly filtered = computed(() => {
     const query = this.search().trim().toLocaleLowerCase();
-    return HELP_TOPICS.filter(topic => [topic.title, topic.summary, topic.tip, ...topic.steps].join(' ').toLocaleLowerCase().includes(query));
+    return this.help.topics.filter(topic => [topic.title, topic.summary, topic.tip, ...topic.steps].join(' ').toLocaleLowerCase().includes(query));
   });
 }

@@ -21,12 +21,15 @@ from app.core.config import settings
 from app.core.database import session_scope
 from app.core.push import get_push_sender
 from app.core.whatsapp import get_whatsapp_sender
-from app.modules.brief import service
+from app.modules.brief import digest, service
+from app.modules.network import official
 
 
 async def run(dry_run: bool) -> dict:
     day = service.today_ist()
     report: dict = {"day": day.isoformat(), "lead": service.lead_for(day), "pushes": service.pushes_on(day)}
+    if settings.NETWORK_ONLY:
+        return await run_network(day, report, dry_run)
     async with session_scope(bypass_rls=True) as session:
         if dry_run:
             brief = await service.compose(session, day, None)
@@ -51,6 +54,31 @@ async def run(dry_run: bool) -> dict:
             report["email"] = "skipped: the notifications SMTP is not configured (VS_SMTP_HOST)"
         else:
             report["email"] = await service.send_email_briefs(session, email, day)
+    return report
+
+
+async def run_network(day, report: dict, dry_run: bool) -> dict:
+    """The network only (30 Dec 2026): legal news from the official account, then the network digest by
+    notification (members with the app) and by email (the rest). No WhatsApp: the approved template is Daily's."""
+    report["product"] = "network digest"
+    del report["lead"]
+    async with session_scope(bypass_rls=True) as session:
+        if dry_run:
+            members = {u.id: u for u in [*await service.recipients(session), *await service.email_recipients(session)]}
+            due = 0
+            for user_id in members:
+                due += digest.due(await digest.compose(session, user_id, day), day)
+            report.update(members_with_app=len(await service.recipients(session)),
+                          email_recipients=len(await service.email_recipients(session)), would_hear_today=due)
+            return report
+        report["official"] = await official.post_daily(session)
+        await service._commit(session)
+        push = get_push_sender()
+        report["push"] = ("skipped: push is not configured (VS_FCM_CREDENTIALS_FILE)" if push is None
+                          else await digest.send_pushes(session, push, day))
+        email = EmailSmtpProvider()
+        report["email"] = ("skipped: the notifications SMTP is not configured (VS_SMTP_HOST)" if not email.configured
+                           else await digest.send_emails(session, email, day))
     return report
 
 

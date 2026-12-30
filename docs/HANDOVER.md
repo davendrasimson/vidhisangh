@@ -7,6 +7,10 @@ AI coding tool. Everything you need is in this repository; nothing lives only in
 a chat history or a machine-local memory. Read this file first, then the three
 files it points to.
 
+> **Read first (30 Dec 2026):** VidhiSangh is now the professional network only. Research, bare acts, matters,
+> billing, Daily and the course are switched off (not deleted) by `NETWORK_ONLY`; see CLAUDE.md → "What this is"
+> and PROJECT_STATUS → "Networking only". Much of this note describes the earlier, wider product.
+
 ## 1. Where things stand
 
 - **Product**: multi-tenant legal-practice SaaS for Indian advocates (matters,

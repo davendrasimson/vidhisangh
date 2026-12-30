@@ -50,18 +50,18 @@ import { LanguageToggleComponent } from '@core/i18n/language-toggle.component';
           </div>
 
           <h1 class="vs-display">
-            {{ 'Built for the practice of law' | t }}
-            <span>{{ 'in India.' | t }}</span>
+            {{ 'The professional network of' | t }}
+            <span>{{ "India's legal fraternity." | t }}</span>
           </h1>
 
           <p class="auth__lede">
-            {{ 'From the district courts to the Supreme Court — research, matters, filings and billing in one secure, multi-tenant platform for advocates, chambers and in-house teams.' | t }}
+            {{ 'From the district courts to the Supreme Court: find colleagues from your court, your bar and your city, join the group for your High Court and share what is happening where you practise. Free.' | t }}
           </p>
 
           <ul class="auth__features">
-            <li>{{ 'Bar Council–verified advocate network' | t }}</li>
-            <li>{{ 'Judgments & citations, searched in plain language' | t }}</li>
-            <li>{{ 'Cause lists, hearings, matters & billing' | t }}</li>
+            <li>{{ 'Colleagues from your court, bar and city' | t }}</li>
+            <li>{{ 'A group for the Supreme Court and every High Court' | t }}</li>
+            <li>{{ 'Posts, private messages and a profile made for law' | t }}</li>
             <li>{{ 'Data held in India · encrypted and audited' | t }}</li>
           </ul>
 

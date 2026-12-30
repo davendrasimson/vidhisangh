@@ -15,13 +15,13 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.deps import get_auth_session
 from app.modules.course import service
-from app.modules.research.public_pages import SITE, _page, not_found_page, whatsapp_url
+from app.modules.research.public_pages import SITE, _page, network_cta, not_found_page, whatsapp_url
 
 router = APIRouter(tags=["Public certificates"], include_in_schema=False)
 
 JOIN = "/auth/register?utm_source=certificate"
-FOOTER = ("Certificates are issued by VidhiSangh to members who finish all 30 lessons of the course and answer at "
-          "least 60 per cent of its questions right. The course is a study aid, not legal advice.")
+FOOTER = ("Certificates were issued by VidhiSangh to members who finished all 30 lessons of the course and answered at "
+          "least 60 per cent of its questions right. The course was a study aid, not legal advice.")
 
 
 def certificate_text(name: str, issued: str, pct: int) -> str:
@@ -53,8 +53,8 @@ vidhisangh.com, the certificate is genuine.</p>
 1 July 2024: what each section says, what changed from the old law, the Supreme Court judgments on it, and three
 questions a day.</p>
 <ul>{lines}</ul></section>
-<p class="actions"><a class="primary" href="{JOIN}" rel="nofollow">Take the course free</a>
-<a class="ghost" href="{whatsapp_url(share, path)}" rel="nofollow">Share on WhatsApp</a></p>
+<p class="actions"><a class="ghost" href="{whatsapp_url(share, path)}" rel="nofollow">Share on WhatsApp</a></p>
+{network_cta(JOIN)}
 """
     response = _page(
         title=f"{e.certificate_name} — {service.TITLE} | VidhiSangh certificate",

@@ -9,6 +9,7 @@ from datetime import UTC, datetime, timedelta
 from sqlalchemy import and_, case, func, or_, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.core.config import settings
 from app.modules.network.models import (
     Comment,
     Connection,
@@ -207,6 +208,12 @@ class PostRepository:
             else visibility_filter
         )
         hidden = [Post.author_id.not_in(exclude_authors)] if exclude_authors else []
+        if settings.NETWORK_ONLY:
+            # The network only (30 Dec 2026): the official account's old "section of the day" and "judgment
+            # of the day" posts stay in the table but leave the feed; its legal news stays.
+            from app.modules.network.models import OfficialPost
+
+            hidden.append(Post.id.not_in(select(OfficialPost.post_id).where(OfficialPost.kind.in_(("section", "judgment")))))
         # Members first (owner, 20 Dec 2026): what members posted in the last few days comes before
         # VidhiSangh's official posts; after that, everything by date. A hard "members always first"
         # would keep months-old posts above today's judgment for good.

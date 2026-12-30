@@ -164,6 +164,9 @@ async def test_finishing_above_the_pass_mark_issues_a_certificate_anyone_can_che
     assert "sections 4, 63, 69, 85, 103" in page.text  # in course order
     assert 'content="noindex"' in page.text and page.headers["x-robots-tag"] == "noindex"
     assert f"/api/v1/share-cards/certificates/{cert['code']}.jpg" in page.text
+    # Networking only (30 Dec 2026): the certificate stays checkable; the page invites to the network, not the course.
+    assert '<a class="primary" href="/auth/register?utm_source=certificate" rel="nofollow">Join free</a>' in page.text
+    assert "Take the course" not in page.text and 'href="/app/' not in page.text
     assert (await client.get(f"/certificates/{cert['code'].lower()}/")).status_code == 200
     img = await client.get(f"{API}/share-cards/certificates/{cert['code']}.jpg")
     assert img.status_code == 200 and img.headers["content-type"] == "image/jpeg" and img.content[:2] == b"\xff\xd8"

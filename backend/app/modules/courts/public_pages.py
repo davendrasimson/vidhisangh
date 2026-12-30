@@ -5,7 +5,7 @@ cause list today" and "allahabad high court cause list" are searched every
 working day by exactly the advocates VidhiSangh is for. The page shows the
 lists the court published for today and the next listing day (links to the
 court's own PDFs or pages, as read by ``courts/fetch.py``), the court's public
-details, and a one-line invitation to join. Rendered on request (the lists
+details, and an invitation to join the network. Rendered on request (the lists
 change twice a day) and cached for fifteen minutes, like the judgment pages.
 
 Nothing on these pages concerns a member or a party: only the court's index.
@@ -25,7 +25,7 @@ from app.core.deps import get_auth_session
 from app.modules.courts.models import CourtCauseList
 from app.modules.courts.registry import BY_SLUG, COURTS, ECOURTS_HC, Court
 from app.modules.courts.service import IST, SUPREME_COURT, today_ist
-from app.modules.research.public_pages import SITE, _page, not_found_page, whatsapp_url
+from app.modules.research.public_pages import SITE, _page, network_cta, not_found_page, whatsapp_url
 
 router = APIRouter(tags=["Public cause lists"], include_in_schema=False)
 JOIN = "/auth/register?utm_source=cause_lists"
@@ -84,11 +84,9 @@ def _details(court: Court) -> str:
             f'{ecourts}</ul>')
 
 
-def _cta(court: Court) -> str:
-    return (f'<aside class="cta"><div><strong>Members of the {escape(court.name)} get this every morning</strong>'
-            f'<span>The day\'s cause lists in the VidhiSangh Daily brief and in the {escape(court.name)} group, '
-            f'with colleagues from your own bar. Free for India\'s legal fraternity.</span></div>'
-            f'<div class="cta-buttons"><a class="primary" href="{JOIN}" rel="nofollow">Join VidhiSangh free</a></div></aside>')
+def _cta(court: Court | None = None) -> str:
+    """Join the network; on a court's own page, the colleagues are that court's."""
+    return network_cta(JOIN, court.name if court else None)
 
 
 @router.get("/courts/", response_class=HTMLResponse)
@@ -104,7 +102,7 @@ async def courts_index(session: AsyncSession = Depends(get_auth_session)) -> Res
     body = (f"<h1>Cause lists: Supreme Court and every High Court</h1>"
             f"<p class=\"lede\">Where each court publishes its daily cause list, and the lists published for "
             f"{today.strftime('%A %d/%m/%Y')} where VidhiSangh reads the court's index.</p>"
-            f'<ul class="list">{items}</ul>{_cta(BY_SLUG[SUPREME_COURT])}')
+            f'<ul class="list">{items}</ul>{_cta()}')
     return _page(title="Cause lists of the Supreme Court and High Courts of India | VidhiSangh",
                  description="Daily cause lists of the Supreme Court of India and every High Court: where each court "
                              "publishes them, and the lists out for today.",

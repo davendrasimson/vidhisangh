@@ -142,6 +142,12 @@ async def test_public_pages_show_only_headnoted_judgments_with_the_ai_flag(sessi
     assert 'class="wa" href="https://wa.me/?text=new%20v.%20State' in html
     assert "EDITORIAL HEADNOTE" not in html and "The appeal is allowed" not in html  # no full text, no reporter text
     assert "style-src 'self'" in page.headers["content-security-policy"]
+    # Networking only (30 Dec 2026): one call to action, joining the network; nothing leads into the app.
+    assert "<strong>Join VidhiSangh, the free professional network of India's legal fraternity</strong>" in html
+    assert "Connect with colleagues from your court." in html and html.count('<aside class="cta">') == 1
+    assert '<a class="primary" href="/auth/register?utm_source=judgments" rel="nofollow">Join free</a>' in html
+    assert '<a class="ghost" href="/auth/login" rel="nofollow">Sign in</a>' in html
+    assert 'href="/app/' not in html and "in the app" not in html and "5.9 million" not in html
 
     mid = (await client.get(f"/judgments/{ids['mid']}/mid-v-state/")).text
     assert "&lt;b&gt;2024&lt;/b&gt;" in mid and "<b>2024</b>" not in mid  # escaped
@@ -154,6 +160,8 @@ async def test_public_pages_show_only_headnoted_judgments_with_the_ai_flag(sessi
     assert index.index("new v. State") < index.index("mid v. State") and 'href="/judgments/2026/"' in index
     year = (await client.get("/judgments/2024/")).text
     assert "mid v. State" in year and "new v. State" not in year
+    for listing in (index, year):
+        assert listing.count('<aside class="cta">') == 1 and ">Join free</a>" in listing and 'href="/app/' not in listing
 
     sitemap = await client.get("/sitemap-judgments.xml")
     assert sitemap.headers["content-type"].startswith("application/xml")

@@ -8,6 +8,20 @@ Legend: 🟢 built, needs only config/credentials to go live · 🟡 needs an ex
 
 ---
 
+## 🤝 Networking only (owner, 30 Dec 2026) — what is left
+The product is the network and nothing else (see PROJECT_STATUS → "Networking only"). **The sections below on Daily, the course, research tools and practice features are parked, not planned**: do not build them unless the owner reopens them.
+- **Terms and Privacy notice** still describe practice management, paid plans, research and KYC (`features/legal/legal-text.ts`). Rewriting them for a free network is right, but a new terms version makes every member accept again: needs the owner's go and a read by counsel.
+- **Store listings** (Play, App Store): text and screenshots still show research, bare acts and Daily. New screenshots after this release; the listing text needs a store submission.
+- **Landing-page screenshots** (`public/images/landing/02-…`, etc.) show the old menu; retake. Unused images of retired screens are still on disk.
+- **WhatsApp**: the approved template is "VidhiSangh Daily"; nothing goes out on WhatsApp now. A network template ("N colleagues want to connect") needs Meta's approval.
+- **Digest**: watch opens and clicks against Daily's (Platform admin → engagement report). Ideas not built: "people you may know" beyond the city (same court, same bar council), a weekly "your post was seen by N", birthdays/enrolment anniversaries, a notification when a connection posts.
+- **Posting**: only 3 members posted in the 30 days before the change. Next levers: comment prompts on official news, a first-post reminder a few days after joining, court-group prompts ("what was listed today?"), polls.
+- **Search people**: the top-bar search opens the People list; the list has filters but no single search box across name, court and city.
+- **Old content**: 142 official section/judgment posts are hidden from the feed, not deleted. The SC order retrieval and AI headnotes still run because the public `/judgments/` pages use them; the owner may want to stop that work too.
+- **Dead code**: nothing was removed. If the direction holds for some months, the retired modules can be deleted in one sweep (routes, features, backend modules, jobs, tables).
+- **Jobs on the server**: timers for course reminders, hearing reminders, board digest and SC digest delivery still fire and exit at once; they can be disabled (`systemctl disable --now`).
+- **Tests**: `tests/browser/help.spec.ts` (Playwright, not in `npm test`) still expects the old help topics.
+
 ## 📰 VidhiSangh Daily — next deliverables (plan agreed 4 Nov 2026)
 The push version is live ([DAILY_BRIEF.md](DAILY_BRIEF.md)). Still to build, in this order:
 - ~~**Email version** for members without the app~~ built 17 Nov 2026 (default on without the app, one-tap unsubscribe, lead-first layout, court card; see DAILY_BRIEF.md). Still to watch: it goes through the notifications SMTP account, not the invitations one; check Brevo's daily cap there as the fraternity grows.

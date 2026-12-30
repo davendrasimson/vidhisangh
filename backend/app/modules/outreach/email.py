@@ -82,7 +82,7 @@ def subject_for(court: str | None, colleagues: int = 0, page: dict | None = None
 # What members do on VidhiSangh, network first; practice tools and research are the free extras.
 POINTS: tuple[tuple[str, str], ...] = (
     ("Find your colleagues", "from your court, your city and your bar, and connect with seniors, peers and juniors across India"),
-    ("Join your court's group", "and communities by practice area: ask a senior, help a junior, share a notice or a judgment"),
+    ("Join your court's group", "and communities by practice area: ask a senior, help a junior, share a notice or news from the bar"),
     ("Follow the fraternity's feed", "of what advocates are discussing today, and message colleagues directly"),
     ("Find local counsel", "in another city or before another bench, with no referral fee"),
 )
@@ -122,8 +122,13 @@ def build(*, name: str | None, source: str, token: str, court: str | None = None
     """(subject, text, html) for one contact. `court` and `colleagues` add the "already here" line; `group_*`
     name the court's community group to join; `page` (the counsel page the roll name matched) makes the mail
     about the reader's own court record, with the page as the first button."""
+    if settings.NETWORK_ONLY:
+        page = None  # the network only (30 Dec 2026): every invitation leads with colleagues, never the orders page
     greeting = f"Dear {name.strip()}," if name and name.strip() else "Dear Colleague,"
     join, unsub = join_url(token), unsubscribe_url(token)
+    also_free = "" if settings.NETWORK_ONLY else ALSO_FREE
+    disclaimer = ("VidhiSangh does not advertise or solicit work for advocates; it is a professional network." if settings.NETWORK_ONLY
+                  else "VidhiSangh does not advertise or solicit work for advocates; it is a network and knowledge platform.")
     sender = settings.OUTREACH_SENDER_LINE
     subject = subject_for(court, colleagues, page)
     here = court_line(court, colleagues)
@@ -153,11 +158,9 @@ What members use it for:
 
 {points_text}
 
-{ALSO_FREE}
+{also_free + chr(10) + chr(10) if also_free else ""}{apps_text()}
 
-{apps_text()}
-
-{group_text}VidhiSangh does not advertise or solicit work for advocates; it is a network and knowledge platform.
+{group_text}{disclaimer}
 
 With regards,
 Davendra Singh
@@ -195,10 +198,10 @@ Unsubscribe: {unsub}
     <p style="margin:0 0 18px;font-size:14px;line-height:22px;color:#4b5563;">{'Or <a href="' + e(join) + '" style="color:#215dcc;">join without the page</a>, in one minute: your name and email are already filled in.' if page else 'One minute: your name and email are already filled in; choose a password.'}</p>
     <p style="margin:0 0 6px;font-size:15px;line-height:24px;color:#1f2937;">What members use it for:</p>
     <table role="presentation" cellpadding="0" cellspacing="0" style="margin:0 0 14px;">{bullets}</table>
-    <p style="margin:0 0 18px;font-size:14px;line-height:22px;color:#4b5563;">{e(ALSO_FREE)}</p>
+    {f'<p style="margin:0 0 18px;font-size:14px;line-height:22px;color:#4b5563;">{e(also_free)}</p>' if also_free else ''}
     {apps_html()}
     {f'<p style="margin:0 0 16px;font-size:14px;line-height:22px;color:#4b5563;">Your colleagues gather in the <a href="{e(group_url)}" style="color:#215dcc;">{e(group_name)} group</a>.</p>' if group_name and group_url else ''}
-    <p style="margin:0 0 20px;font-size:13px;line-height:20px;color:#6b7280;">VidhiSangh does not advertise or solicit work for advocates; it is a network and knowledge platform.</p>
+    <p style="margin:0 0 20px;font-size:13px;line-height:20px;color:#6b7280;">{e(disclaimer)}</p>
     <p style="margin:0 0 24px;font-size:15px;line-height:24px;color:#1f2937;">With regards,<br><strong>Davendra Singh</strong><br>VidhiSangh</p>
   </td></tr>
   <tr><td style="padding:18px 28px;background:#f9fafb;border-top:1px solid #e5e7eb;font-size:12px;line-height:19px;color:#6b7280;">
@@ -263,6 +266,8 @@ def _greeting(name: str | None) -> str:
 def build_reminder(*, name: str | None, source: str, token: str, court: str | None = None, colleagues: int = 0,
                    page: dict | None = None, **_: object) -> tuple[str, str, str]:
     """The one reminder, a week after an invitation that was opened but not followed."""
+    if settings.NETWORK_ONLY:
+        page = None
     c = _short_court(court) if court and court.strip() else None
     subject = (f"A reminder: your colleagues at the {c} are on VidhiSangh" if c and colleagues >= 3
                else f"A reminder about VidhiSangh, free for advocates{(' of the ' + c) if c else ''}")[:78]

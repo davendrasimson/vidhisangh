@@ -130,7 +130,7 @@ export class PostComposerComponent implements AfterViewInit, OnDestroy {
           link: { openOnClick: false, autolink: true, protocols: ['http', 'https', 'mailto'],
             HTMLAttributes: { rel: 'noopener noreferrer nofollow', target: '_blank' } },
         }),
-        Placeholder.configure({ placeholder: 'Share an update, a judgment, or a question… Paste an article, add photos.' }),
+        Placeholder.configure({ placeholder: 'Share an update, a milestone or a question… Paste a link, add photos.' }),
       ],
       editorProps: { attributes: { 'aria-label': 'Write a post', role: 'textbox', 'aria-multiline': 'true' } },
       onUpdate: () => this.emit(),

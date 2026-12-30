@@ -253,6 +253,9 @@
   &:focus-visible { outline: 2px solid rgb(var(--vs-brand)); outline-offset: -2px; }
 }
 .vs-tab--on { color: rgb(var(--vs-brand)); font-weight: 600; }
+// The Post tab (30 Dec 2026): the one action in the bar, so it is always in the brand colour.
+.vs-tab--post { color: rgb(var(--vs-brand)); font-weight: 600; }
+.vs-tab--post mat-icon { transform: scale(1.2); }
 
 .vs-compact-only { display: none; }
 @media (max-width: 767px) {

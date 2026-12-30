@@ -10,9 +10,19 @@
 > 3. [docs/ROADMAP.md](docs/ROADMAP.md) — phase-by-phase plan with ✅/🚧/⬜ status.
 
 ## What this is
-VidhiSangh is a **multi-tenant legal-profession SaaS** for advocates & law firms in India
-(think LinkedIn + Clio + Harvey AI + LexisNexis). Phases 1–5 are complete; Phase 6
-(platform/integrations/hardening) has all of its **buildable-without-external-infra** parts done.
+VidhiSangh is the **professional network of India's legal fraternity**, on LinkedIn's pattern: the feed
+(Home), My network, Groups, Messages, a professional profile. **Networking only since 30 Dec 2026** (owner,
+after member feedback): no matters, documents, billing, research, bare acts, Daily, news page or course
+inside the app. The code for all of those is still here (it was a multi-tenant practice SaaS: LinkedIn +
+Clio + Harvey AI + LexisNexis; Phases 1–6 built) but it is switched off by one flag on each side:
+`frontend/src/app/core/product/network-only.ts` (`NETWORK_ONLY`: menu, routes, settings, help) and
+`backend/app/core/product.py` (`settings.NETWORK_ONLY`, env `VS_NETWORK_ONLY`: the morning network digest
+instead of Daily, official posts = legal news only, no sample workspace, retired jobs stand down). **Do not
+add features to the retired areas or link to them**; new work is about connecting people and getting them
+to post. The public legal pages (`/acts/…`, `/judgments/…`, `/advocates/…`, `/courts/…`) stay live as search
+doorways whose only call to action is joining the network. The backend tests run with the flag **off**
+(`tests/conftest.py`) so the retired modules stay covered; `tests/test_network_only.py` covers the product
+as it runs.
 
 ## Stack
 - **Backend**: Python 3.13, FastAPI, async SQLAlchemy 2, Alembic, PostgreSQL with **row-level security** (RLS) for tenant isolation. Modular monolith, DDD bounded contexts.

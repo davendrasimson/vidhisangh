@@ -78,7 +78,7 @@ export class RegisterComponent implements OnInit {
     city: [''],
     court: [''],
     password: ['', [Validators.required, Validators.pattern(STRONG_PASSWORD)]],
-    add_sample_data: [true],
+    add_sample_data: [false],  // networking only (30 Dec 2026): the sample practice workspace is no longer offered
     accept_terms: [false, [Validators.requiredTrue]],
   });
 
@@ -200,7 +200,7 @@ export class RegisterComponent implements OnInit {
         invite_token: this.inviteToken ?? undefined,
         claim_page_id: this.claimPageId ?? undefined,
         password: values.password,
-        // The guided sample workspace is for practice tools; a firm sets that up.
+        // Off since networking only (30 Dec 2026): the checkbox is gone, so this is always false.
         add_sample_data: values.firm && values.add_sample_data,
         accept_terms: values.accept_terms,
       }));

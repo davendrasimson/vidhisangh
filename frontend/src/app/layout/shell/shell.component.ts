@@ -28,6 +28,7 @@ import { joinPendingGroup } from '@core/groups/pending-invite';
 import { takeNext } from '@core/navigation/after-signup';
 import { isNativeApp } from '@core/platform/platform';
 import { runningVersion, updateNow } from '@core/platform/live-update';
+import { NETWORK_ONLY, isRetired } from '@core/product/network-only';
 
 interface NavItem {
   label: string;
@@ -95,7 +96,8 @@ export class ShellComponent implements OnInit {
   ngOnInit(): void {
     // Live messaging socket is app-wide so delivery/presence work everywhere.
     this.realtime.connect();
-    void this.loadSampleStatus();
+    // The sample workspace (matters, clients…) belongs to the retired practice tools: no banner about it.
+    if (!NETWORK_ONLY) void this.loadSampleStatus();
     void this.joinInvitedGroup();
   }
 
@@ -150,18 +152,15 @@ export class ShellComponent implements OnInit {
   // top-right account menu, not here.
   protected readonly navGroups: NavGroup[] = [
     {
+      // The network is the product (owner, 30 Dec 2026): these are the whole menu. The Practice and Knowledge
+      // groups below are retired (core/product/network-only.ts) and drop out of the list.
       items: [
         { label: 'Home', icon: 'home', route: '/app/dashboard' },
-        { label: 'VidhiSangh Daily', icon: 'today', route: '/app/daily' },
-      ],
-    },
-    {
-      title: 'Network',
-      items: [
-        { label: 'Daily', icon: 'today', route: '/app/daily' },
-        { label: 'People', icon: 'groups', route: '/app/people' },
+        { label: 'My network', icon: 'groups', route: '/app/people' },
         { label: 'Groups', icon: 'forum', route: '/app/groups' },
         { label: 'Messages', icon: 'chat', route: '/app/messages' },
+        { label: 'My profile', icon: 'account_circle', route: '/app/profile' },
+        { label: 'Daily', icon: 'today', route: '/app/daily' },
       ],
     },
     {
@@ -211,7 +210,8 @@ export class ShellComponent implements OnInit {
         ...g,
         title: (judge && g.judicialTitle) || g.title,
         collapsible: g.collapsible && !judge,
-        items: g.items.filter((n) => (!n.permission || this.auth.hasPermission(n.permission))
+        items: g.items.filter((n) => !isRetired(n.route.replace('/app/', ''))
+          && (!n.permission || this.auth.hasPermission(n.permission))
           && (!n.platformAdmin || this.user()?.is_superuser === true))
           .map((n) => (judge && n.judicialLabel ? { ...n, label: n.judicialLabel } : n)),
       }))
@@ -242,11 +242,11 @@ export class ShellComponent implements OnInit {
     this.opened.update((v) => !v);
   }
 
-  /** The phone tab bar: the five network places, for everyone; practice tools stay in the drawer. */
-  protected readonly tabs = computed(() => [
+  /** The phone tab bar, on LinkedIn's pattern (30 Dec 2026): Post sits in the middle and opens a new post on Home. */
+  protected readonly tabs = computed<Array<{ label: string; icon: string; route: string; queryParams?: Record<string, string>; post?: boolean }>>(() => [
     { label: 'Home', icon: 'home', route: '/app/dashboard' },
-    { label: 'Daily', icon: 'today', route: '/app/daily' },
-    { label: 'People', icon: 'groups', route: '/app/people' },
+    { label: 'My network', icon: 'groups', route: '/app/people' },
+    { label: 'Post', icon: 'add_box', route: '/app/dashboard', queryParams: { compose: 'new' }, post: true },
     { label: 'Groups', icon: 'forum', route: '/app/groups' },
     { label: 'Messages', icon: 'chat_bubble_outline', route: '/app/messages' },
   ]);

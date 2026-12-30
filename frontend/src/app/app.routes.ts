@@ -1,3 +1,4 @@
+import { networkOnly } from '@core/product/network-only';
 import { Routes } from '@angular/router';
 import { authGuard } from '@core/guards/auth.guard';
 import { landingGuard } from '@core/guards/landing.guard';
@@ -13,13 +14,13 @@ export const routes: Routes = [
     path: '',
     pathMatch: 'full',
     canActivate: [landingGuard],
-    data: { seo: { title: "VidhiSangh — Free professional network for India's legal fraternity", description: 'The free professional network for advocates, judges, legal researchers, law students, munshis, law firms and corporate legal teams in India. Search 5.9 million judgments and read BNS, BNSS and BSA.' } },
+    data: { seo: { title: "VidhiSangh — Free professional network for India's legal fraternity", description: 'The free professional network for advocates, judges, legal researchers, law students, munshis, law firms and corporate legal teams in India. Connect with colleagues from your court, bar and city, join the group for your High Court, post and message.' } },
     loadComponent: () => import('@features/landing/landing.component').then((m) => m.LandingComponent),
   },
   {
     path: 'help',
     // publicChrome: the site header and footer (the in-app /app/help has the app's own).
-    data: { publicChrome: true, seo: { title: 'Help centre — VidhiSangh', description: 'How to use VidhiSangh: your professional profile, network, communities, legal research, bare acts, matters, documents and billing.' } },
+    data: { publicChrome: true, seo: { title: 'Help centre — VidhiSangh', description: 'How to use VidhiSangh: your professional profile, connecting with colleagues, groups, posting and private messages.' } },
     loadComponent: () => import('@features/help/help-center.component').then(m => m.HelpCenterComponent),
   },
 
@@ -37,7 +38,7 @@ export const routes: Routes = [
   },
   {
     path: 'terms',
-    data: { seo: { title: 'Terms of service — VidhiSangh', description: 'The terms for using VidhiSangh, the professional network and practice platform for the Indian legal fraternity.' } },
+    data: { seo: { title: 'Terms of service — VidhiSangh', description: 'The terms for using VidhiSangh, the professional network for the Indian legal fraternity.' } },
     loadComponent: () => import('@features/legal/terms.component').then((m) => m.TermsComponent),
   },
   {
@@ -56,7 +57,7 @@ export const routes: Routes = [
   },
   {
     path: 'about',
-    data: { seo: { title: 'About us — VidhiSangh', description: 'VidhiSangh is a free professional network for India\'s legal fraternity, developed and managed by Simson Softwares Private Limited.' } },
+    data: { seo: { title: 'About us — VidhiSangh', description: 'VidhiSangh is the free professional network for India\'s legal fraternity: advocates, judges, legal researchers, law students, munshis and law firms. Developed and managed by Simson Softwares Private Limited.' } },
     loadComponent: () => import('@features/legal/about.component').then((m) => m.AboutComponent),
   },
   {
@@ -106,7 +107,7 @@ export const routes: Routes = [
     canActivate: [authGuard],
     loadComponent: () =>
       import('./layout/shell/shell.component').then((m) => m.ShellComponent),
-    children: [
+    children: networkOnly([
       { path: 'help', loadComponent: () => import('@features/help/help-center.component').then(m => m.HelpCenterComponent) },
       {
         // Home: For you (feed) · Network · My desk (the former dashboard). 17 Dec 2026.
@@ -384,8 +385,7 @@ export const routes: Routes = [
       // { path: 'documents', loadChildren: … },
       // { path: 'billing',   canActivate: [permissionGuard('billing:manage')], … },
       { path: '', pathMatch: 'full', redirectTo: 'dashboard' },
-    ],
+    ]),
   },
-
   { path: '**', redirectTo: 'app/dashboard' },
 ];

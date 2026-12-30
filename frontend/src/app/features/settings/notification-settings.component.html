@@ -5,24 +5,28 @@
   @if (loading()) {
     <p class="text-content-muted">Loading…</p>
   } @else {
-    <vs-whatsapp-reminders class="block mb-6" />
+    <!-- The network only (30 Dec 2026): no hearing reminders, no Daily on WhatsApp, no Supreme Court order emails. -->
+    @if (!networkOnly) { <vs-whatsapp-reminders class="block mb-6" /> }
     <vs-whatsapp-updates class="block mb-6" />
-    <vs-whatsapp-daily class="block mb-6" />
+    @if (!networkOnly) { <vs-whatsapp-daily class="block mb-6" /> }
     @if (dailyEmail(); as de) {
       <section class="rounded-card bg-surface-raised border border-line shadow-card p-4 mb-6 flex items-center gap-3">
         <mat-icon class="material-icons-outlined text-content-muted">wb_sunny</mat-icon>
         <div class="flex-1">
-          <h2 class="font-medium text-content">VidhiSangh Daily by email</h2>
-          <p class="text-sm text-content-muted">The morning brief in your inbox: the section, judgment, question, landmark and news of the day, with your court's cause lists.
+          <h2 class="font-medium text-content">{{ networkOnly ? 'Your network by email' : 'VidhiSangh Daily by email' }}</h2>
+          <p class="text-sm text-content-muted">
+            @if (networkOnly) { A short morning email when there is something new for you: connection requests waiting, new posts from colleagues, people who joined from your city. Otherwise only on Mondays. }
+            @else { The morning brief in your inbox: the section, judgment, question, landmark and news of the day, with your court's cause lists. }
             @if (!de.chosen) { {{ de.has_app ? 'Off by default because you get the morning notification in the app.' : 'On by default because you do not have the app yet.' }} }</p>
           @if (prefs()['email']?.enabled === false) {
             <p class="text-sm text-content-muted">If Email is switched off below, this is paused too.</p>
           }
         </div>
         <mat-slide-toggle [checked]="de.enabled" [disabled]="savingDailyEmail()"
-          (change)="toggleDailyEmail($event.checked)" aria-label="VidhiSangh Daily by email" />
+          (change)="toggleDailyEmail($event.checked)" [attr.aria-label]="networkOnly ? 'Your network by email' : 'VidhiSangh Daily by email'" />
       </section>
     }
+    @if (!networkOnly) {
     <section class="rounded-card bg-surface-raised border border-line shadow-card p-4 mb-6 flex items-center gap-3">
       <mat-icon class="material-icons-outlined text-content-muted">gavel</mat-icon>
       <div class="flex-1">
@@ -40,6 +44,7 @@
         [disabled]="!dailyOrdersAvailable() || savingDailyOrders() || (!dailyOrders().email_verified && !dailyOrders().enabled)"
         (change)="toggleDailyOrders($event.checked)" aria-label="Supreme Court order emails" />
     </section>
+    }
     <section class="rounded-card bg-surface-raised border border-line shadow-card divide-y divide-line mb-8">
       @for (c of channels; track c.channel) {
         <div class="flex items-center gap-3 p-4">

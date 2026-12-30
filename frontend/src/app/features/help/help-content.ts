@@ -1,4 +1,11 @@
-/** User-facing help. Keep steps aligned with the feature controls when changing workflows. */
+/**
+ * User-facing help. Keep steps aligned with the feature controls when changing workflows.
+ *
+ * Networking only (30 Dec 2026): the entries of retired screens (matters, documents, billing, research, bare
+ * acts, Daily, the course, admin pages…) stay in this list but are not shown; `screenTopics` and `libraryTopics`
+ * below leave them out, and they return when `NETWORK_ONLY` (core/product/network-only.ts) is turned off.
+ * Show topics through HelpService (`pageTopics`, `topics`), never from `HELP_TOPICS` directly.
+ */
 export interface HelpTopic {
   id: string;
   title: string;
@@ -14,14 +21,33 @@ export const HELP_TOPICS: HelpTopic[] = [
     "id": "dashboard",
     "title": "Home",
     "path": "/app/dashboard",
-    "summary": "Three tabs: For you (the feed), Network (requests and colleagues) and My desk (your practice).",
+    "summary": "Two tabs: For you (the feed) and Network (requests, your connections and colleagues to connect with).",
     "steps": [
-      "For you: posts from the fraternity and VidhiSangh's notes. Start a post from the Photo, Camera or Write buttons (up to four pictures), or the round button at the bottom right on a phone. Share under a post sends it to WhatsApp or any other app.",
-      "From another app: share a photo, a link or some text and choose VidhiSangh (Android app 1.0.7 or later); it opens as a new post ready to send.",
-      "Network: My network shows your connections, the requests you received (accept ✓ or ignore ✕) and the ones you sent; below it, colleagues in your city to connect with, and the way to invite your own.",
-      "My desk: your own work — the Daily brief, four doors (matters, diary, research, messages), today's hearings, search, news and your practice overview. Colleagues and requests are on the Network tab."
+      "For you: the feed. Read what colleagues post, and react, comment, repost or share. Start your own post from the box at the top, or from an idea in the Post something row.",
+      "Network: the My network card counts your Connections, the Requests you received (accept ✓ or ignore ✕) and the ones you Sent; tap a count to open its list. Below it are colleagues in your city, or the newest members, each with a Connect button, All people for the full list, and Invite colleagues.",
+      "Your first week on VidhiSangh: a card above the feed with three steps (add your photo and courts, connect with 3 colleagues, say hello to the fraternity). Each step ticks itself off; the card goes when all three are done or you close it.",
+      "On a phone, the bar at the bottom has Home, My network, Post, Groups and Messages; Post opens a new post. On a computer the same places are in the menu on the left, with My profile.",
+      "Search people at the top opens My network, the list of members."
     ],
-    "tip": "Home remembers the tab you used last. The navigation also includes My timesheets, Bare Acts and your firm’s Knowledge Library.",
+    "tip": "Home remembers the tab you used last. If you are not listed in the directory yet, the Network tab offers Let colleagues find me.",
+    "permission": null,
+    "featured": true
+  },
+  {
+    "id": "posting",
+    "title": "Posting",
+    "path": "/app/dashboard?compose=new",
+    "summary": "Share with the fraternity: an introduction, a question to colleagues, a milestone, news from your bar, or a request for a colleague in another city.",
+    "steps": [
+      "Start a post: on a phone tap Post in the bar at the bottom, or Photo, Camera or Write under the box on Home. On a computer write in the box at the top of the feed; it has bold, lists, quotes and links.",
+      "Not sure what to write? Tap an idea in the Post something row: Introduce yourself (a short introduction is written for you), Ask colleagues, Share a milestone, News from your bar, or Find a colleague elsewhere. The first line is filled in; change it as you like.",
+      "Add up to four photos with Photo, or Camera on a phone. Photos are made smaller before they are sent, and the location stored in them by the camera is removed.",
+      "Paste a link and its preview is added below the text; the ✕ on the preview removes it. Tag people names colleagues in the post, and it then shows under their Mentions.",
+      "Press Post. A post from Home goes to everyone: every member who is signed in can see it, and nobody outside VidhiSangh. A post written inside a group is seen by that group's members only.",
+      "From another app: share a photo, a link or some text and choose VidhiSangh (Android app 1.0.7 or later); it opens as a new post ready to send.",
+      "To remove a post of yours, use the bin icon at its top right."
+    ],
+    "tip": "A short introduction is the easiest first post. Posting needs a confirmed account: open the link in the email we sent you, or choose Use WhatsApp instead in the banner at the top.",
     "permission": null,
     "featured": true
   },
@@ -403,40 +429,48 @@ export const HELP_TOPICS: HelpTopic[] = [
   },
   {
     "id": "network",
-    "title": "Professional feed",
+    "title": "The feed",
     "path": "/app/network",
-    "summary": "Share updates with your professional network.",
+    "summary": "Read what colleagues post, and react, comment, repost, share or save.",
     "steps": [
-      "Browse the feed and open relevant discussions.",
-      "Use the posting and interaction controls available to your account."
+      "The feed is the For you tab of Home. Three views at the top: Feed (every post), Saved (posts you kept) and Mentions (posts that name you).",
+      "Under each post: React (Like, Insightful, Celebrate, Support or Curious; pick yours again to remove it), Comment, Repost (the post goes on the feed again under your name), Share (a short extract to WhatsApp or any other app; reading the full post needs sign-in) and Save.",
+      "Tap a photo to see it full size; See more opens the rest of a long post. A name tagged under a post opens that member's page.",
+      "The flag at the top right of a post reports it to the VidhiSangh Grievance Cell: choose a category and say what is wrong. From the same panel you can block the author; their posts and messages then disappear for you.",
+      "To write your own, see Posting."
     ],
-    "tip": "People, Groups and Messages provide other ways to continue a professional conversation.",
+    "tip": "A quiet feed? Connect with colleagues under My network, and post the first update yourself.",
     "permission": null,
     "featured": true
   },
   {
     "id": "people",
-    "title": "People",
+    "title": "My network",
     "path": "/app/people",
-    "summary": "Find professionals and view their profiles.",
+    "summary": "Find colleagues, send connection requests and answer the ones you receive.",
     "steps": [
-      "Search or browse people.",
-      "Open a profile to review professional details and available connection actions."
+      "Open My network from the menu, from the bar at the bottom on a phone, or from Search people at the top.",
+      "Connection requests, when any are waiting, are at the top: Accept or Ignore.",
+      "People you may know lists members with their headline and city. Press Connect to send a request; the row shows Sent until they answer, and a tick once you are connected.",
+      "Tap a name to open the member's page, with Follow, Message and their posts. On a computer, Follow is also on each row.",
+      "Your connections and the requests you sent are listed on Home under the Network tab."
     ],
-    "tip": "Complete your own profile and digital visiting card so others can recognise your practice.",
+    "tip": "Add your photo and courts to your profile first: colleagues recognise a face and look for people from their court.",
     "permission": null,
     "featured": true
   },
   {
     "id": "person",
-    "title": "Professional profile",
+    "title": "A member's page",
     "path": "/app/people/:id",
-    "summary": "Review a professional’s shared profile.",
+    "summary": "A colleague's profile and posts, with Connect, Follow, Message and Block.",
     "steps": [
-      "Review their professional information.",
-      "Use the connection or messaging actions available on the profile."
+      "The card at the top has the member's name, headline and city, and the buttons: Connect (it reads Request sent until they answer, then Connected), Follow, Message and Block.",
+      "Message opens a conversation with the member in Messages.",
+      "Below are their Professional profile (role, about, areas of practice, Bar Council), Education & career, Location & contact, and their posts. Each member chooses who sees each part, so some of it may be hidden from you.",
+      "Block hides their posts and messages from you and stops them contacting you. Unblock is on the same page, and under Settings → Privacy & data → Blocked members."
     ],
-    "tip": "Your own profile can generate a QR visiting card and downloadable vCard.",
+    "tip": "Colleagues see your own page the same way: fill it in under My profile.",
     "permission": null,
     "featured": false
   },
@@ -444,26 +478,31 @@ export const HELP_TOPICS: HelpTopic[] = [
     "id": "groups",
     "title": "Groups",
     "path": "/app/groups",
-    "summary": "Find professional communities and discussions.",
+    "summary": "Communities of the fraternity: the bar of your court, your college, your chamber or your firm.",
     "steps": [
-      "Browse the groups available to you.",
-      "Open a group to review membership and discussions.",
-      "Group admins: use Get invite link and share it on WhatsApp — anyone who opens it joins at once."
+      "Discover lists every group; My groups lists the ones you joined. Each row shows the number of members, whether it is a Community or a Firm page, and Private when joining needs approval.",
+      "Press Join on a public group, or Request on a private one (an admin of the group approves it). Groups you are in show Joined.",
+      "Invitations to groups appear at the top: Accept or Decline.",
+      "Create starts your own group or firm page: a name, a description, the type, and Public (anyone can join) or Private (approval required).",
+      "Group admins: open the group, go to Members, press Get invite link and share it on WhatsApp. Anyone who opens it joins at once; new people sign up first."
     ],
-    "tip": "Groups keep topic-specific discussions separate from your main feed. Reset the invite link if it was shared too widely; the old one stops working.",
+    "tip": "A post in a group is seen by its members only. Reset the invite link if it was shared too widely; the old one stops working.",
     "permission": null,
     "featured": true
   },
   {
     "id": "group",
-    "title": "Group workspace",
+    "title": "A group's page",
     "path": "/app/groups/:id",
-    "summary": "Participate in a professional group.",
+    "summary": "Read and post in a group, see its members and invite colleagues.",
     "steps": [
-      "Review the group description and membership.",
-      "Read or contribute to discussions using the actions available to your role."
+      "Join, or Request to join a private group, to see its feed and members. Once you are in, Share sends the group to colleagues and Leave is on the same row.",
+      "Feed: post in the group from the box at the top (Photo, Camera and Write on a phone), with up to four photos. Like, Comment or Share a post; the flag reports it to the Grievance Cell.",
+      "Members: everyone in the group, with the owner and admins marked. Tap a name to open the member's page.",
+      "Admins and the owner, under Members: Get invite link gives one link for a whole bar association, college or chamber (Share link, Copy, Reset); Invite from my network invites people one by one; Join requests are approved or ignored.",
+      "The owner can make a member an admin or remove a member (the ⋮ next to the name), and delete the group (the ⋮ at the top)."
     ],
-    "tip": "Group actions depend on membership and your role in the group.",
+    "tip": "What is posted in a group stays in the group: only its members see it.",
     "permission": null,
     "featured": false
   },
@@ -471,12 +510,14 @@ export const HELP_TOPICS: HelpTopic[] = [
     "id": "messages",
     "title": "Messages",
     "path": "/app/messages",
-    "summary": "Continue direct professional conversations.",
+    "summary": "Direct conversations with colleagues.",
     "steps": [
-      "Select a conversation or start one using the available controls.",
-      "Review your recipient and message before sending."
+      "Open Messages from the menu, or on a phone from the bar at the bottom or the chat icon at the top.",
+      "The pencil icon starts a new conversation: pick a member from the list. Message on a member's page does the same.",
+      "Tap a conversation to open it, write in the box and press Enter or the send arrow. On a phone, the back arrow returns to the list.",
+      "A number next to a conversation counts its unread messages. A dot on the picture means the member is online, and typing… shows while they write."
     ],
-    "tip": "Messages are available throughout the workspace through the application’s live messaging connection.",
+    "tip": "If a member troubles you, block them from their page: their messages disappear for you and they cannot message you again.",
     "permission": null,
     "featured": true
   },
@@ -510,13 +551,18 @@ export const HELP_TOPICS: HelpTopic[] = [
     "id": "profile",
     "title": "My profile and visiting card",
     "path": "/app/profile",
-    "summary": "Manage your professional identity.",
+    "summary": "How colleagues see you: your photo, headline, practice, courts, education and contact.",
     "steps": [
-      "Open My Profile from the account menu and review your details.",
+      "Open My profile from the menu or the account menu (your picture, top right). Tap the picture on the page to add or change your photo.",
+      "Edit profile opens the form: Professional identity, Practice and enrolment (areas of expertise, courts and forums, working languages), Education and career, Location, Professional contact and Publications. Press Save profile when you are done.",
+      "Each part has its own audience: choose who sees it from the list at its top right. Professional contact is hidden unless you choose otherwise.",
+      "Under Digital visiting card, choose Show QR for a colleague to scan, or vCard to download your contact card.",
+      "Under Invite colleagues, send your own link on WhatsApp or any app; the card counts who joined through it, towards the Founding Member badge.",
       "Under Your court record, find your name as the court spells it and press This is me: the public page of your recorded appearances (vidhisangh.com/advocates/…) then links to your profile. A claim whose name differs from the court's spelling waits for review.",
-      "Under Digital visiting card, choose Show QR or vCard."
+      "Public profile page: switch it on for a page at vidhisangh.com/in/your-name that anyone can open and search engines can list. It shows only the parts you set to Everyone, never your phone, email or address.",
+      "Bar enrolment verification: enter your enrolment number and Bar Council and press Request verification. Your profile shows Verification pending, then Verified."
     ],
-    "tip": "Your digital visiting card is generated from your professional details; update them before sharing it.",
+    "tip": "Your photo and your courts come first: colleagues recognise a face and look for people from their court.",
     "permission": null,
     "featured": true
   },
@@ -524,12 +570,12 @@ export const HELP_TOPICS: HelpTopic[] = [
     "id": "settings",
     "title": "Settings",
     "path": "/app/settings",
-    "summary": "Configure your account and organisation.",
+    "summary": "Your account: appearance and language, security, notifications and privacy.",
     "steps": [
-      "Open a settings tile for the area you want to change.",
-      "Review and save changes where the page provides a save action."
+      "Open Settings from the menu on the left or from the account menu (your picture, top right).",
+      "Open a tile: Appearance, Account Security, Notifications, Privacy & data, or Trust & compliance."
     ],
-    "tip": "Some organisation settings require an administrator. Available features also depend on your plan and configuration.",
+    "tip": "Privacy & data is where you choose who can find you in the directory.",
     "permission": null,
     "featured": true
   },
@@ -537,11 +583,13 @@ export const HELP_TOPICS: HelpTopic[] = [
     "id": "settings-appearance",
     "title": "Appearance",
     "path": "/app/settings/appearance",
-    "summary": "Choose a comfortable workspace appearance.",
+    "summary": "Language, light or dark theme and accent colour, saved on this device.",
     "steps": [
-      "Select a theme and accent colour."
+      "Interface language: English or हिन्दी. Most of the app is in English for now.",
+      "Theme: Light, Dark, or System to follow your phone or computer.",
+      "Accent colour: the colour of buttons, links and highlights across the app."
     ],
-    "tip": "The top bar also provides theme and accent controls.",
+    "tip": "The account menu (your picture, top right) switches between the light and dark theme in one tap.",
     "permission": null,
     "featured": false
   },
@@ -549,12 +597,14 @@ export const HELP_TOPICS: HelpTopic[] = [
     "id": "settings-notifications",
     "title": "Notification preferences",
     "path": "/app/settings/notifications",
-    "summary": "Choose how you receive updates.",
+    "summary": "Choose where notifications reach you: in the app, by email or on your phone.",
     "steps": [
-      "Review the notification channels and preferences shown on this page.",
-      "Save any changes using the available control."
+      "Your network by email: a short morning email when there is something new for you (connection requests waiting, new posts from colleagues, people who joined from your city), otherwise only on Mondays. Switch it off here if you do not want it.",
+      "Below it, each row is a channel with a switch. In-app (the bell at the top) is always on; Email goes to your account email; Push (mobile app) reaches your phone when the VidhiSangh app is allowed to send notifications.",
+      "Switch a channel off and nothing more is sent that way; with Email off, the morning email is paused too.",
+      "Recent deliveries lists what was sent, by which channel, and whether it went through."
     ],
-    "tip": "Check both the in-app notification bell and your delivery preferences.",
+    "tip": "The bell at the top lists your notifications, such as a connection request or its acceptance; Mark all read clears the count.",
     "permission": null,
     "featured": false
   },
@@ -562,12 +612,13 @@ export const HELP_TOPICS: HelpTopic[] = [
     "id": "settings-security",
     "title": "Account security",
     "path": "/app/settings/security",
-    "summary": "Manage sign-in protection.",
+    "summary": "Your password, passkeys and the browsers and devices that are signed in.",
     "steps": [
-      "Review the security options available to your account.",
-      "Follow the on-screen instructions to enrol or manage a sign-in method."
+      "Change password: changing it signs out every browser and device, including this one.",
+      "Passkeys: add one to sign in with your fingerprint, face or screen lock instead of a password; remove one you no longer use.",
+      "Signed-in browsers and devices: each row is a sign-in. Sign out one, or Sign out all other sessions."
     ],
-    "tip": "Review your security settings before using a new device.",
+    "tip": "Lost a phone or used a shared computer? Sign out all other sessions, then change your password.",
     "permission": null,
     "featured": false
   },
@@ -575,12 +626,16 @@ export const HELP_TOPICS: HelpTopic[] = [
     "id": "settings-privacy",
     "title": "Privacy and data",
     "path": "/app/settings/privacy",
-    "summary": "Manage your personal data choices.",
+    "summary": "Who can find you, your public page, the members you blocked, and your data.",
     "steps": [
-      "Review directory visibility and available data export controls.",
-      "Read the confirmation carefully before requesting account deletion or organisation offboarding."
+      "Directory listing: Listed means colleagues can find you under My network; switch to Hidden to withdraw. While listed, choose who can see you: My connections, Members of my groups, My bar or Everyone.",
+      "Judicial officers are not visible to other members unless they choose an audience here (Who may see me).",
+      "Public profile page: a separate choice, off unless you turn it on, for a page outside the app that search engines can list.",
+      "Blocked members: everyone you blocked, each with Unblock.",
+      "Download my data gives a file with everything VidhiSangh holds about you.",
+      "Delete my account asks for your password. Your account is anonymised at once and your directory profile is removed; posts and messages you wrote stay, attributed to “Deleted user”."
     ],
-    "tip": "Directory opt-out and data export are available here; deletion actions are separate.",
+    "tip": "The Grievance Officer's name and email are at the bottom of this page, with the privacy notice and the terms.",
     "permission": null,
     "featured": false
   },
@@ -735,7 +790,7 @@ export const HELP_TOPICS: HelpTopic[] = [
     "steps": [
       "The page shows who is asking, their headline and city, and any note they wrote.",
       "Tap Accept: you are connected at once, and they are told. No sign-in is needed, the link is yours alone.",
-      "Not interested? Leave it. The request stays under People in the app, where you can ignore it."
+      "Not interested? Leave it. The request stays in the app under My network, where you can ignore it."
     ],
     "tip": "Each Accept link works once and for 90 days. Turn these emails off under Settings → Notifications → Email.",
     "permission": null,
@@ -845,9 +900,9 @@ export const HELP_TOPICS: HelpTopic[] = [
     "id": "about",
     "title": "About VidhiSangh",
     "path": "/about",
-    "summary": "What VidhiSangh offers and who builds it: developed and managed by Simson Softwares Private Limited.",
+    "summary": "What VidhiSangh is and who builds it: developed and managed by Simson Softwares Private Limited.",
     "steps": [
-      "Read what the network, research and practice tools cover.",
+      "Read what VidhiSangh offers and who it is for.",
       "Use the contact address on the page for questions, complaints or data requests."
     ],
     "tip": "VidhiSangh does not advertise or solicit work for advocates.",
@@ -976,26 +1031,56 @@ export const HELP_TOPICS: HelpTopic[] = [
     "id": "help",
     "title": "Help and feature tour",
     "path": "/app/help",
-    "summary": "Learn what you can do in VidhiSangh.",
+    "summary": "How to use VidhiSangh, the professional network of India's legal fraternity.",
     "steps": [
-      "Search the help library or choose a feature below.",
-      "Start the feature tour for a guided overview."
+      "Search the help library or choose a topic below.",
+      "Start the feature tour for a short walk through Home, posting, your network, groups, messages and your profile."
     ],
-    "tip": "The Help and light-bulb buttons always explain the page you are currently using.",
+    "tip": "On a computer the Help and light-bulb buttons at the top explain the page you are on; on a phone, open Help from the account menu.",
     "permission": null,
     "featured": false
   }
 ];
 
+/** `isRetired` of core/product/network-only.ts. Passed in, not imported: this file stays free of Angular so
+ *  tests/help-content.test.mjs can load it in plain Node. */
+export type RetiredCheck = (path: string | undefined) => boolean;
+
+/** Public pages opened from a link that a feature inside the app sends out, and the feature each belongs to. */
+const LINK_PAGE_FEATURE: Readonly<Record<string, string>> = {
+  sign: 'documents', kyc: 'clients', portal: 'matters', pay: 'billing', 'verify-invoice': 'billing',
+};
+
+/** The route under /app that a topic explains, without its query ("matters/:id", "billing"); undefined for a public page. */
+function appRoute(topic: HelpTopic): string | undefined {
+  return topic.path.startsWith('/app/') ? topic.path.slice('/app/'.length).split('?')[0] : undefined;
+}
+
+/** Topics whose screen still exists: what the Help and light-bulb buttons of a page may show. */
+export function screenTopics(retired: RetiredCheck): HelpTopic[] {
+  return HELP_TOPICS.filter(topic => !retired(appRoute(topic)));
+}
+
+/**
+ * Topics listed in the help centre, its search and the feature tour: the screens that exist, less the public
+ * link pages of a retired feature (signing, KYC, client portal, invoice). Such a page still opens for someone
+ * holding an old link and still explains itself there, but the library does not offer it.
+ */
+export function libraryTopics(retired: RetiredCheck): HelpTopic[] {
+  return screenTopics(retired).filter(topic => !retired(LINK_PAGE_FEATURE[topic.id]));
+}
+
 /** Match complete route segments; specific detail routes win over parameter routes.
  * Only known view selectors are read. IDs, signing tokens and unrelated queries
- * never enter a help URL, storage or analytics.
+ * never enter a help URL, storage or analytics. Pass `screenTopics(isRetired)` as
+ * `topics` so that a retired screen resolves to the general help topic.
  */
-export function topicForUrl(url: string): HelpTopic {
+export function topicForUrl(url: string, topics: readonly HelpTopic[] = HELP_TOPICS): HelpTopic {
+  const general = HELP_TOPICS.find(t => t.id === 'help')!;
   const parsed = new URL(url, 'https://help.local');
   const path = parsed.pathname.replace(/\/$/, '');
-  if (path === '/help') return HELP_TOPICS.find(t => t.id === 'help')!;
-  const matches = HELP_TOPICS.filter(topic => {
+  if (path === '/help') return general;
+  const matches = topics.filter(topic => {
     const candidate = new URL(topic.path, 'https://help.local');
     const expected = candidate.pathname.split('/');
     const actual = path.split('/');
@@ -1007,7 +1092,7 @@ export function topicForUrl(url: string): HelpTopic {
       queryMatches;
   });
   matches.sort((a, b) => specificity(b.path) - specificity(a.path));
-  return matches[0] ?? HELP_TOPICS.find(t => t.id === 'help')!;
+  return matches[0] ?? general;
 }
 function specificity(path: string): number {
   const url = new URL(path, 'https://help.local');

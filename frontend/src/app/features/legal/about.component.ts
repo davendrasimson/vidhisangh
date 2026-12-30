@@ -17,22 +17,26 @@ import { PublicFooterComponent, PublicHeaderComponent } from '@shared/public-chr
       <main>
         <p class="eyebrow">About us</p>
         <h1>VidhiSangh — विधि संघ, the association of law</h1>
-        <p class="lede">VidhiSangh is a free professional network for India's legal fraternity, with legal research and
-          practice tools built in. One place for advocates, judges, legal researchers, law teachers, law students,
-          munshis, law firms and in-house legal teams to connect, learn and work.</p>
+        <p class="lede">VidhiSangh is the free professional network for India's legal fraternity. One place for
+          advocates, judges, legal researchers, law teachers, law students, munshis, law firms and in-house legal
+          teams to find each other, stay in touch and share what is happening at their courts.</p>
 
         <section>
           <h2>What VidhiSangh offers</h2>
           <ul>
-            <li><strong>A professional network.</strong> Profiles made for law, connections, a feed, communities,
-              private messaging, and requests for referrals and local counsel.</li>
-            <li><strong>Legal knowledge.</strong> Search of Supreme Court and High Court judgments and orders,
-              AI-generated headnotes of Supreme Court judgments (always marked as AI-generated), and the BNS, BNSS, BSA
-              and other central Acts as searchable text.</li>
-            <li><strong>Practice tools, when you need them.</strong> Matters and hearings, clients and KYC, drafting
-              in English, Hindi and Punjabi, e-signatures, time entries and GST invoices.</li>
+            <li><strong>Your network.</strong> Find colleagues from your court, your bar and your city. Connect
+              with them, or follow members whose posts you want to read.</li>
+            <li><strong>Groups.</strong> A group for the Supreme Court and for every High Court, groups such as Ask a
+              Senior, Law Students and Women in Law, and groups you start yourself for a bar association, a chamber or
+              a law college batch.</li>
+            <li><strong>Posts.</strong> A feed where members introduce themselves, ask colleagues a question, share a
+              milestone, pass on news from their bar or look for a colleague in another city.</li>
+            <li><strong>Messages.</strong> Private messages between members.</li>
+            <li><strong>A professional profile.</strong> Made for law: Bar Council and enrolment, courts, areas of
+              practice, education and publications. You choose who sees each part.</li>
           </ul>
-          <p>VidhiSangh does not advertise or solicit work for advocates.</p>
+          <p>VidhiSangh is a network and nothing else: it is free, and it does not advertise or solicit work for
+            advocates.</p>
         </section>
 
         <section class="company">

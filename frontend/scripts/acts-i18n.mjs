@@ -7,6 +7,9 @@
 export const ACT_I18N = {
   'Join now': 'अभी जुड़ें',
   'Sign in': 'साइन इन',
+  "Join VidhiSangh, the free professional network of India's legal fraternity": 'VidhiSangh से जुड़ें, भारत के विधि समुदाय का निःशुल्क पेशेवर नेटवर्क',
+  'Connect with colleagues from your court.': 'अपने न्यायालय के सहयोगियों से जुड़ें।',
+  'Join free': 'निःशुल्क जुड़ें',
   'Bare Acts': 'बेयर एक्ट',
   'Free tools': 'निःशुल्क टूल',
   'Privacy': 'गोपनीयता',

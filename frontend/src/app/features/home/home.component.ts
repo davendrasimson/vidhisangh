@@ -6,13 +6,17 @@ import { DashboardComponent } from '@features/dashboard/dashboard.component';
 import { NetworkTabComponent } from './network-tab.component';
 import { FirstWeekComponent } from './first-week.component';
 import { ShareInboxService, sharedText } from '@core/platform/share-inbox';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { NETWORK_ONLY } from '@core/product/network-only';
 
 export type HomeTab = 'for-you' | 'network' | 'desk';
-const TABS: ReadonlyArray<{ key: HomeTab; label: string }> = [
+const ALL_TABS: ReadonlyArray<{ key: HomeTab; label: string }> = [
   { key: 'for-you', label: 'For you' },
   { key: 'network', label: 'Network' },
   { key: 'desk', label: 'My desk' },
 ];
+// Networking only (30 Dec 2026): My desk was the practice dashboard (hearings, Daily, research), so it goes.
+const TABS = NETWORK_ONLY ? ALL_TABS.filter((t) => t.key !== 'desk') : ALL_TABS;
 const STORAGE_KEY = 'vs-home-tab';
 
 /**
@@ -38,7 +42,7 @@ const STORAGE_KEY = 'vs-home-tab';
     </nav>
     @switch (tab()) {
       @case ('network') { <vs-network-tab (pending)="pending.set($event)" /> }
-      @case ('desk') { <app-dashboard /> }
+      @case ('desk') { @defer { <app-dashboard /> } }
       @default { <vs-first-week /><app-feed /> }
     }
   `,
@@ -56,6 +60,11 @@ export class HomeComponent implements OnInit {
   protected readonly tabs = TABS;
   protected readonly tab = signal<HomeTab>('for-you');
   protected readonly pending = signal(0);
+
+  constructor() {
+    // "Post" in the phone tab bar (`?compose=new`) and the post ideas: the composer lives on For you.
+    this.route.queryParamMap.pipe(takeUntilDestroyed()).subscribe((q) => { if (q.has('compose')) this.tab.set('for-you'); });
+  }
 
   ngOnInit(): void {
     // The installed web app's share target (manifest.webmanifest): text and links shared from another app.

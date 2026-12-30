@@ -26,7 +26,7 @@ from app.modules.counsel.names import COURTS, court_short
 from app.modules.counsel.service import CounselService
 from app.modules.network.models import NetworkIdentity
 from app.modules.research.models import Judgment
-from app.modules.research.public_pages import CSP, CSS_URL, SITE, not_found_page
+from app.modules.research.public_pages import CSP, CSS_URL, SITE, network_cta, not_found_page
 
 router = APIRouter(tags=["Public counsel pages"], include_in_schema=False)
 
@@ -123,11 +123,7 @@ def _shell(*, title: str, description: str, path: str, body: str, json_ld: dict,
 
 
 def _cta() -> str:
-    return f"""<aside class="cta">
-  <div><strong>VidhiSangh is the free network of India's legal fraternity</strong>
-  <span>Colleagues from your court, your bar's group, 5.9 million judgments and the Bare Acts, free. Advocates, judges and law students.</span></div>
-  <div class="cta-buttons"><a class="primary" href="{JOIN}" rel="nofollow">Join VidhiSangh free</a></div>
-</aside>"""
+    return network_cta(JOIN)
 
 
 def _title(j: Judgment) -> str:
@@ -144,11 +140,9 @@ def _matter_item(j: Judgment, spellings: set[str]) -> str:
     number = " ".join(str(x) for x in (j.case_type, f"{j.case_number}/{j.case_year}" if j.case_number and j.case_year else j.case_number) if x)
     facts = " · ".join(x for x in (_day(j.judgment_date), number, j.neutral_citation or j.citation or "") if x)
     judges = f'<p>Coram: {escape(j.judge_text.replace(" | ", ", "))}</p>' if j.judge_text else ""
-    links = [f'<a href="/app/research/{j.id}" rel="nofollow">Read in the app</a>']
-    if j.url:
-        links.append(f'<a href="{escape(j.url)}" rel="nofollow noopener" target="_blank">Court\'s PDF</a>')
-    return (f'<li><strong>{escape(_title(j))}</strong>{side}<p>{escape(facts)}</p>{judges}'
-            f'<p>{" · ".join(links)}</p></li>')
+    # No link into the app (networking only, 30 Dec 2026): the order itself is on the court's website.
+    pdf = f'<p><a href="{escape(j.url)}" rel="nofollow noopener" target="_blank">Court\'s PDF</a></p>' if j.url else ""
+    return f'<li><strong>{escape(_title(j))}</strong>{side}<p>{escape(facts)}</p>{judges}{pdf}</li>'
 
 
 async def _claimant(session: AsyncSession, page: CounselPage) -> NetworkIdentity | None:
@@ -392,8 +386,7 @@ async def counsel_page(court_slug: str, slug: str, invite: str | None = Query(No
         sides.append(f"{_n(page.respondent_appearances)} for the respondent")
     shown = len(matters)
     more = page.appearances - shown
-    see_all = (f'<p class="small">Showing the latest {shown}. <a href="/app/research?advocate={quote(page.name)}" rel="nofollow">'
-               f'See all {_n(page.appearances)} in the app</a> (free account).</p>') if more > 0 else ""
+    see_all = f'<p class="small">Showing the latest {shown} of {_n(page.appearances)}.</p>' if more > 0 else ""
     recorded_as = f'<p class="small">Also recorded as: {escape(", ".join(others[:6]))}.</p>' if others else ""
     share = escape(f"https://wa.me/?text={quote(f'{page.name}: {page.appearances} {short} orders on VidhiSangh {SITE}{page.path}', safe='')}")
     body = f"""<nav class="crumbs" aria-label="Breadcrumb"><a href="/advocates/">Advocates</a> › <a href="/advocates/{court_slug}/">{escape(short)}</a> › <span>{escape(page.name)}</span></nav>

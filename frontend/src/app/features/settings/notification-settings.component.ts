@@ -7,6 +7,7 @@ import { DailyEmailPreference, NotificationFeedService } from '@core/services/no
 import { WhatsappRemindersComponent } from '@shared/whatsapp-reminders/whatsapp-reminders.component';
 import { WhatsappUpdatesComponent } from '@shared/whatsapp-updates/whatsapp-updates.component';
 import { WhatsappDailyComponent } from '@shared/whatsapp-daily/whatsapp-daily.component';
+import { NETWORK_ONLY } from '@core/product/network-only';
 import { NotificationService } from '@core/services/notification.service';
 import {
   ChannelPreference,
@@ -42,7 +43,8 @@ export class NotificationSettingsComponent implements OnInit {
   protected readonly dailyOrders = signal({ enabled: false, email_verified: false });
   protected readonly savingDailyOrders = signal(false);
   protected readonly dailyOrdersAvailable = signal(false);
-  /** VidhiSangh Daily by email: on by default for members without the app. */
+  protected readonly networkOnly = NETWORK_ONLY;
+  /** The morning email (the network digest; VidhiSangh Daily before 30 Dec 2026): on by default for members without the app. */
   protected readonly dailyEmail = signal<DailyEmailPreference | null>(null);
   protected readonly savingDailyEmail = signal(false);
 
@@ -72,7 +74,7 @@ export class NotificationSettingsComponent implements OnInit {
     this.savingDailyEmail.set(true);
     try {
       this.dailyEmail.set(await firstValueFrom(this.feed.setDailyEmail(enabled)));
-      this.notify.success(enabled ? 'VidhiSangh Daily will arrive by email every morning.' : 'The morning email is off.');
+      this.notify.success(!enabled ? 'The morning email is off.' : NETWORK_ONLY ? 'You will get an email when there is something new in your network.' : 'VidhiSangh Daily will arrive by email every morning.');
     } catch {
       await this.loadDailyEmail();
     } finally {

@@ -54,6 +54,10 @@ Measure in the Outreach screen's funnel (sent → opened → clicked → joined)
 went out; the mail-tester check is repeatable from the server (send one `message_for` to a
 test address through the job's SMTP credential).
 
+> **30 Dec 2026, networking only**: every invitation and reminder leads with the network (court, colleagues already
+> here, the court's group). The counsel-page variant ("N orders name you as counsel", `page`) and the "Also free:
+> judgments, Bare Acts…" line are switched off by `settings.NETWORK_ONLY` (`email.build`, `build_reminder`).
+
 ## Rules the system enforces
 - **Bounce safeguards (20 Dec 2026, `outreach/screen.py`)**: 8,619 invitations had brought 1,295 bounces (15%; 11.9% in
   the last 7 days). Old Yahoo addresses bounced 54%, Rediffmail 40%, misspelt domains ~79%, Gmail 8%. High bounces push all

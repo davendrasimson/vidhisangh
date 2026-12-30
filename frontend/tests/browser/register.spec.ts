@@ -51,7 +51,7 @@ for (const firm of [false, true]) {
     expect(submitted?.['practice_type']).toBe(firm ? 'firm' : 'individual');
     expect(submitted?.['organisation_name']).toBe(firm ? 'Example Chambers' : undefined);
     expect(submitted?.['professional_role']).toBe('advocate');
-    expect(submitted?.['add_sample_data']).toBe(firm);
+    expect(submitted?.['add_sample_data']).toBe(false);  // the sample practice workspace is no longer offered
   });
 }
 

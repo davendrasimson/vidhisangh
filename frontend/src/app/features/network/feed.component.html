@@ -14,7 +14,7 @@
       <div class="flex items-center gap-3">
         @if (auth.user()?.avatar_url; as photo) { <img [src]="photo" alt="" class="vs-avatar-sm object-cover" /> }
         @else { <span class="vs-avatar-sm">{{ myInitials() }}</span> }
-        <button type="button" class="vs-composer-prompt" (click)="openComposer()">Share an update, a judgment or a question…</button>
+        <button type="button" class="vs-composer-prompt" (click)="openComposer()">Share an update, a milestone or a question…</button>
       </div>
       <!-- Three doors like LinkedIn's (18 Dec 2026): a picture from the gallery or the camera goes straight into a new post. -->
       <div class="vs-composer-doors" role="group" aria-label="Start a post">
@@ -124,11 +124,15 @@
     </section>
   }
 
-  <!-- Phones: a floating "new post" button stays within thumb's reach while the feed scrolls. -->
-  @if (view() === 'all' && compact() && !composerOpen()) {
-    <button type="button" class="vs-fab" (click)="openComposer(true)" aria-label="New post" title="New post">
-      <mat-icon class="material-icons-outlined">edit</mat-icon>
-    </button>
+  <!-- Post ideas (30 Dec 2026): one tap opens a new post with a first line written. The phone's Post tab
+       replaced the floating button. -->
+  @if (view() === 'all' && !(compact() && composerOpen())) {
+    <div class="flex items-center gap-2 overflow-x-auto pb-1 mb-4 text-sm" role="group" aria-label="Ideas for a post">
+      <span class="text-content-muted whitespace-nowrap">Post something:</span>
+      @for (i of ideas; track i.key) {
+        <button type="button" class="vs-chip whitespace-nowrap hover:border-brand" (click)="startPost(i.key)">{{ i.label }}</button>
+      }
+    </div>
   }
 
   <!-- Trending: one scrollable line below the composer, so the first post is never far down. -->

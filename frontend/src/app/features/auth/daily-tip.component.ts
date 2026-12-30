@@ -1,28 +1,28 @@
 import { ChangeDetectionStrategy, Component, computed, signal } from '@angular/core';
 import { MatIconModule } from '@angular/material/icon';
 
-/** One short product tip per day, under the sign-in and sign-up forms. */
+/** One short tip per day, under the sign-in and sign-up forms: how to use the network well. */
 export const PRODUCT_TIPS: readonly string[] = [
-  'Read BNS, BNSS and BSA section by section, free, with the matching old IPC, CrPC or Evidence Act section on each page.',
+  'Add your photo and the courts where you appear. Colleagues recognise a face and look for people from their court.',
   'Sign in with a WhatsApp code: no password to remember. Your number is enough.',
-  'Search Supreme Court and High Court judgments by party, advocate, judge, Act or section, with Google-style quotes and minus signs.',
+  'Connect with three colleagues in your first week. Their posts then fill your feed.',
   'Invite colleagues with your personal link (Tell a friend). You can see how many joined through you.',
-  'Add a hearing to a matter and it shows on your calendar, with the next date on the matter list.',
-  'Share a KYC link with a client: they fill in and confirm their own details, and you review them.',
-  'Draft notices and petitions in English, Hindi or Punjabi, then export them to Word.',
-  'Send a document for e-signature and download the signed copy with its certificate.',
-  'Record time against a matter, get it approved, and turn it into a GST invoice in a few clicks.',
+  'Not sure what to post? Tap "Introduce yourself" above the feed: a short introduction is written for you to change.',
+  'Join the group for your High Court. Every High Court and the Supreme Court has one.',
+  'Ask colleagues a question in a post. A point of procedure in another court is often answered by someone who appears there.',
+  'Share a milestone: an enrolment, a designation, a publication. Let colleagues congratulate you.',
+  'Looking for a colleague in another city? Say so in a post, and members there can message you or tag someone.',
   'Join or start a group for your bar association, court or law college to share updates in one place.',
   'Message other members directly. Connection requests and replies arrive as notifications.',
   'Choose who sees your role on your profile: everyone, only your connections, or nobody.',
-  'Read legal news from official sources in the News section, updated through the day.',
-  'Give your client a portal link to follow their matter without calling you for every update.',
+  'Follow a senior whose posts you want to read. You do not have to be connected.',
+  'A connection request by email has an Accept button: one tap connects you, signed in or not.',
   'Lost the signal? The app keeps you signed in and reconnects by itself.',
-  'Tap the bulb (top right) for a short guide to the page you are on.',
-  '21 central Acts are free to read on vidhisangh.com/acts, including the CPC, Contract Act and IT Act.',
-  'Open a case in Research to see all its orders in date order, with the parties and counsel.',
-  'Use the timesheet import to bring a month of entries in from Excel at once.',
-  'Record the limitation date on each matter so the deadline is always in front of you.',
+  'You can block a member from their profile: their posts and messages disappear for you, and they cannot contact you.',
+  'React to a colleague\'s post or leave a comment. It takes a moment and they will see it.',
+  'Save a post to read later. Saved posts are under the Saved tab above the feed.',
+  'Your digital visiting card is on your profile: a QR code and a contact card to show when you meet someone in court.',
+  'Use "Tag people" when you write a post, and the colleagues you name are notified.',
   'VidhiSangh is free for the legal fraternity: advocates, judges, researchers, law students, munshi and law firms.',
 ];
 

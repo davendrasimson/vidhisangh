@@ -136,6 +136,10 @@ async def test_index_builds_one_page_per_name_and_court_and_the_pages_render(cli
     assert 'content="noindex, follow"' in html  # three appearances: below the indexing threshold
     assert page.headers["content-security-policy"].startswith("default-src 'none'")
     assert "for the petitioner" in html and "Court's PDF" in html
+    # Networking only (30 Dec 2026): the record stays; the page asks only to claim it or join the network.
+    assert "Join VidhiSangh, the free professional network of India's legal fraternity" in html
+    assert '<a class="primary" href="/auth/register?utm_source=advocates" rel="nofollow">Join free</a>' in html
+    assert "/app/research" not in html and "in the app" not in html and "5.9 million" not in html
 
     # Search, by any word of the name.
     found = await client.get("/advocates/search/", params={"q": "shukla"})

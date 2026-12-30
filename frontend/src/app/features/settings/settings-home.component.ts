@@ -1,4 +1,5 @@
 import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
+import { isRetired } from '@core/product/network-only';
 import { RouterLink } from '@angular/router';
 import { MatIconModule } from '@angular/material/icon';
 import { AuthService } from '@core/auth/auth.service';
@@ -141,7 +142,8 @@ export class SettingsHomeComponent {
     this.sections
       .map((s) => ({
         ...s,
-        tiles: s.tiles.filter((t) => (!t.permission || this.auth.hasPermission(t.permission)) && !(t.webOnly && isNativeApp())),
+        tiles: s.tiles.filter((t) => !isRetired(t.route.replace('/app/', ''))
+          && (!t.permission || this.auth.hasPermission(t.permission)) && !(t.webOnly && isNativeApp())),
       }))
       .filter((s) => s.tiles.length > 0),
   );

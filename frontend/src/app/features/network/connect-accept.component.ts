@@ -55,8 +55,8 @@ interface AcceptLink {
           }
         } @else if (gone()) {
           <h1 class="text-2xl font-bold text-content">{{ gone() }}</h1>
-          <p class="mt-2 text-content-muted">Your connection requests are under People in the app.</p>
-          <a mat-flat-button color="primary" class="mt-5" routerLink="/app/people">Open People</a>
+          <p class="mt-2 text-content-muted">Your connection requests are under My network in the app.</p>
+          <a mat-flat-button color="primary" class="mt-5" routerLink="/app/people">Open My network</a>
         } @else {
           <p class="text-content-muted">Loading…</p>
         }

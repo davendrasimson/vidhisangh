@@ -140,7 +140,7 @@ async def public_profile(handle: str, session: AsyncSession = Depends(get_auth_s
 {''.join(b for b in blocks if b)}
 <p class="actions"><a class="primary" href="{connect}">Connect on VidhiSangh</a><a class="wa" href="{share}" rel="noopener" target="_blank">Share on WhatsApp</a></p>
 <aside class="cta"><div><strong>Join {escape(name)} on VidhiSangh</strong>
-<span>The free professional network for India's legal fraternity: BNS, BNSS, BSA, 5.9 million judgments and practice tools.</span></div>
+<span>The free professional network for India's legal fraternity: colleagues from your court, groups and messages.</span></div>
 <div class="cta-buttons"><a class="primary" href="{JOIN}">Join VidhiSangh free</a></div></aside>"""
     title = f"{name}{f' — {headline}' if headline else ''} | VidhiSangh"
     description = f"{name}{f', {headline}' if headline else ''}{f', {place}' if place else ''}. Connect on VidhiSangh, the professional network for India's legal fraternity."

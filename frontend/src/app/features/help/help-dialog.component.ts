@@ -3,6 +3,7 @@ import { MAT_DIALOG_DATA, MatDialogModule } from '@angular/material/dialog';
 import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
 import { RouterLink } from '@angular/router';
+import { NETWORK_ONLY } from '@core/product/network-only';
 import { HelpTopic } from './help-content';
 
 export interface HelpDialogData {
@@ -28,7 +29,7 @@ export interface HelpDialogData {
         }
         <aside><strong>Try this:</strong> {{ topic().tip }}</aside>
       </div>
-      <p class="availability">Actions depend on your role, subscription and configured services.</p>
+      @if (practiceTools) { <p class="availability">Actions depend on your role, subscription and configured services.</p> }
     </mat-dialog-content>
     <mat-dialog-actions align="end">
       @if (data.mode === 'tour') {
@@ -53,6 +54,8 @@ export interface HelpDialogData {
 })
 export class HelpDialogComponent {
   readonly data = inject<HelpDialogData>(MAT_DIALOG_DATA);
+  /** Roles, plans and configured services only decided what the practice tools offered; the network is the same for every member. */
+  protected readonly practiceTools = !NETWORK_ONLY;
   readonly index = signal(0);
   readonly topic = () => this.data.topics[this.index()];
 }

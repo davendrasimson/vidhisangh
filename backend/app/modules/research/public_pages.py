@@ -4,7 +4,10 @@ Served as plain HTML at the site root (nginx proxies `/judgments/` and
 `/sitemap-judgments.xml` here), so search engines and people without an account
 can read them. Rendered on request rather than as static files because new
 headnotes are imported every day. Only the headnote and the case details are
-public; the full text stays in the app, behind "Read the full judgment".
+public, with a link to the court's own PDF.
+
+Networking only (30 Dec 2026): the pages stay as search doorways, and their one
+call to action is joining the network (`network_cta`). Nothing links into the app.
 
 Every page shows the AI-generated label. Pages exist only for judgments with an
 AI headnote; anything else is a 404.
@@ -171,14 +174,20 @@ def not_found_page(what: str = "page") -> HTMLResponse:
     return response
 
 
-def _cta(j: Judgment | None = None) -> str:
-    # rel="nofollow" on links into the app: a crawler loaded 10,000 of these deep links on 14-15 Nov 2026.
-    app_link = f'<a class="ghost" href="/app/research/{j.id}" rel="nofollow">Open in the app</a>' if j else ""
+def network_cta(join: str, court: str | None = None) -> str:
+    """The one call to action of every public page (judgments, advocates, cause lists, certificates): join the
+    network. Sign-up lands on the app's home; no page links into the app or promises anything inside it.
+    `join`: the page's sign-up link (its utm_source); `court`: the court the page is about, where it has one."""
+    colleagues = f"the {escape(court)}" if court else "your court"
     return f"""<aside class="cta">
-  <div><strong>Read the full judgment free on VidhiSangh</strong>
-  <span>5.9 million Supreme Court and High Court judgments, BNS, BNSS and BSA, and a professional network for India's legal fraternity.</span></div>
-  <div class="cta-buttons"><a class="primary" href="{JOIN}" rel="nofollow">Join VidhiSangh free</a>{app_link}</div>
+  <div><strong>Join VidhiSangh, the free professional network of India's legal fraternity</strong>
+  <span>Connect with colleagues from {colleagues}.</span></div>
+  <div class="cta-buttons"><a class="primary" href="{join}" rel="nofollow">Join free</a><a class="ghost" href="/auth/login" rel="nofollow">Sign in</a></div>
 </aside>"""
+
+
+def _cta() -> str:
+    return network_cta(JOIN)
 
 
 def _list_item(j: Judgment) -> str:
@@ -238,7 +247,7 @@ Paragraph numbers refer to the judgment.</p>
 <h2>Result</h2><p>{escape(hn.result)}</p>
 </article>
 <p class="actions"><a class="wa" href="{escape(whatsapp_url(f"{title}: AI-generated headnote, free on VidhiSangh", path))}" rel="noopener" target="_blank">Share on WhatsApp</a></p>
-{_cta(j)}
+{_cta()}
 {source}"""
     breadcrumbs = [{"@type": "ListItem", "position": 1, "name": "Supreme Court headnotes", "item": f"{SITE}/judgments/"}]
     if year:

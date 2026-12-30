@@ -14,13 +14,14 @@ export const HI: Record<string, string> = {
 
   // ── Sign-up brand panel ──
   'Truth alone triumphs': 'सत्य की ही विजय होती है',
-  'Built for the practice of law': 'विधि व्यवसाय के लिए बनाया गया',
-  'in India.': 'भारत में।',
-  'From the district courts to the Supreme Court — research, matters, filings and billing in one secure, multi-tenant platform for advocates, chambers and in-house teams.':
-    'ज़िला न्यायालयों से सर्वोच्च न्यायालय तक — शोध, मुकदमे, फाइलिंग और बिलिंग, अधिवक्ताओं, चैंबरों और इन-हाउस टीमों के लिए एक सुरक्षित मंच पर।',
-  'Bar Council–verified advocate network': 'बार काउंसिल द्वारा सत्यापित अधिवक्ता नेटवर्क',
-  'Judgments & citations, searched in plain language': 'निर्णय और उद्धरण, सरल भाषा में खोजे जा सकते हैं',
-  'Cause lists, hearings, matters & billing': 'कॉज़ लिस्ट, सुनवाई, मुकदमे और बिलिंग',
+  // Networking only (30 Dec 2026): the panel sells the network, nothing else.
+  'The professional network of': 'पेशेवर नेटवर्क',
+  "India's legal fraternity.": 'भारत के विधि समुदाय का।',
+  'From the district courts to the Supreme Court: find colleagues from your court, your bar and your city, join the group for your High Court and share what is happening where you practise. Free.':
+    'ज़िला न्यायालयों से सर्वोच्च न्यायालय तक: अपने न्यायालय, अपनी बार और अपने शहर के सहयोगियों से जुड़ें, अपने उच्च न्यायालय के समूह में शामिल हों और अपने कार्यक्षेत्र की बातें साझा करें। निःशुल्क।',
+  'Colleagues from your court, bar and city': 'आपके न्यायालय, बार और शहर के सहयोगी',
+  'A group for the Supreme Court and every High Court': 'सर्वोच्च न्यायालय और हर उच्च न्यायालय के लिए एक समूह',
+  'Posts, private messages and a profile made for law': 'पोस्ट, निजी संदेश और विधि क्षेत्र के लिए बनी प्रोफ़ाइल',
   'Data held in India · encrypted and audited': 'डेटा भारत में · एन्क्रिप्टेड और ऑडिटेड',
   'Supreme Court · High Courts · District Judiciary · Tribunals': 'सर्वोच्च न्यायालय · उच्च न्यायालय · ज़िला न्यायपालिका · अधिकरण',
   'Verified security & privacy status →': 'सत्यापित सुरक्षा और गोपनीयता स्थिति →',
@@ -57,8 +58,6 @@ export const HI: Record<string, string> = {
   'I am registering a law firm or chamber': 'मैं एक विधि फर्म या चैंबर पंजीकृत कर रहा/रही हूँ',
   'Firm / chamber name': 'फर्म / चैंबर का नाम',
   'Enter your firm or chamber name (at least 2 characters).': 'अपनी फर्म या चैंबर का नाम लिखें (कम से कम 2 अक्षर)।',
-  'Add a guided sample workspace with matters, hearings, documents, clients, CRM, billing and calendar entries.':
-    'मुकदमों, सुनवाइयों, दस्तावेज़ों, मुवक्किलों, CRM, बिलिंग और कैलेंडर प्रविष्टियों वाला एक नमूना कार्यक्षेत्र जोड़ें।',
   'Creating account…': 'खाता बनाया जा रहा है…',
   'Create account': 'खाता बनाएँ',
   'Use WhatsApp instead (no password)': 'इसके बजाय WhatsApp से (बिना पासवर्ड)',

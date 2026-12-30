@@ -149,13 +149,20 @@ test('the in-app reader uses the full old/new tables, keeping curated notes', as
   assert.ok(PUBLISHED_ACTS.includes('bns') && !PUBLISHED_ACTS.includes('crpc'));
 });
 
-test('section pages offer save / judgments / discuss, each a sign-up that lands on it', async () => {
-  const html = read('public/acts/bns/section-103/index.html');
-  assert.match(html, /<aside class="section-actions">/);
-  assert.match(html, /returnUrl=%2Fapp%2Fknowledge%2Freader%3Fact%3Dbns%26section%3D103/);
-  assert.match(html, /returnUrl=%2Fapp%2Fresearch%3Fact%3DBharatiya%2520Nyaya%2520Sanhita%26section%3D103/);
+test('public legal pages carry one call to action, joining the network, and no link into the app', async () => {
+  // Networking only (30 Dec 2026): the pages stay as doorways; nothing on them promises research, saving or reading in the app.
+  const cta = /<aside class="cta">\s*<div><strong data-i18n>Join VidhiSangh, the free professional network of India's legal fraternity<\/strong>\s*<span data-i18n>Connect with colleagues from your court\.<\/span><\/div>\s*<div class="cta-buttons"><a class="primary" href="\/auth\/register\?utm_source=bare_acts(_section)?" rel="nofollow" data-i18n>Join free<\/a><a class="ghost" href="\/auth\/login" rel="nofollow" data-i18n>Sign in<\/a><\/div>\s*<\/aside>/;
+  for (const f of ['acts/bns/section-103/index.html', 'acts/bns/index.html', 'acts/index.html', 'acts/ipc/section-420/index.html',
+    'acts/crpc-to-bnss/index.html', 'acts/crpc-to-bnss/section-125/index.html', 'tools/index.html', 'tools/limitation-calculator/index.html',
+    'tools/default-bail-calculator/index.html', 'tools/offence-screener/index.html']) {
+    const html = read(`public/${f}`);
+    assert.match(html, cta, f);
+    assert.equal(html.match(/<aside/g).length, 1, `${f}: one call to action`);
+    assert.doesNotMatch(html, /href="\/app\/|returnUrl=|section-actions|in the app|your library|5\.9 million/, f);
+  }
+  assert.doesNotMatch(read('scripts/build-act-pages.mjs'), /['"`=]\/app\/|returnUrl/);
   const { safeNext } = await import('../src/app/core/navigation/after-signup.ts');
-  assert.equal(safeNext('/app/research?act=Penal%20Code&section=420'), '/app/research?act=Penal%20Code&section=420');
+  assert.equal(safeNext('/app/people?court=Allahabad%20High%20Court'), '/app/people?court=Allahabad%20High%20Court');
   for (const bad of ['https://evil.example/app/x', '//evil.example', '/auth/login', '/app\\x', 'javascript:alert(1)']) assert.equal(safeNext(bad), null, bad);
 });
 

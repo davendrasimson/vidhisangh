@@ -1,7 +1,11 @@
 /**
- * Where to go after signing up from a public page ("Save this section",
- * "Judgments on this section"). Kept on the device because the account may be
- * finished later (email verification) or on another screen; used once.
+ * Where to go after signing up from a link that names an in-app page. Kept on
+ * the device because the account may be finished later (email verification) or
+ * on another screen; used once.
+ *
+ * Networking only (30 Dec 2026): the public legal pages no longer set one, so
+ * sign-up from them lands on Home. An old link to a retired screen (research,
+ * the Act reader) is sent to Home by the routes (core/product/network-only).
  */
 const KEY = 'vs_after_signup';
 

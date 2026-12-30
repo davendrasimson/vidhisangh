@@ -19,8 +19,6 @@ import { CONTACT_EMAIL, WHATSAPP_LINK, WHATSAPP_NUMBER } from '@core/contact';
         <img src="/brand-mark.svg?v=4" alt="" width="34" height="34" /><span class="vs-wordmark">Vidhi<b>Sangh</b></span>
       </a>
       <nav class="vs-ph__nav" aria-label="Site">
-        <a href="/acts/">Bare Acts</a>
-        <a href="/judgments/">Judgments</a>
         <a routerLink="/help">Help</a>
         <a routerLink="/about">About</a>
       </nav>
@@ -70,16 +68,16 @@ export class PublicHeaderComponent {
     <footer class="vs-pf">
       <div class="vs-pf__brand"><img src="/brand-mark.svg?v=4" alt="" width="26" height="26" /><span class="vs-wordmark">Vidhi<b>Sangh</b></span></div>
       <nav aria-label="Legal and help">
-        <a href="/acts/">Bare Acts</a>
-        <a href="/judgments/">SC headnotes</a>
         <a routerLink="/about">About us</a>
         <a routerLink="/help">Help</a>
         <a routerLink="/privacy">Privacy</a>
         <a routerLink="/terms">Terms</a>
         <a routerLink="/trust">Trust &amp; security</a>
         <a [href]="'mailto:' + email">Grievance officer</a>
+        <!-- The public bare-act pages stay live as search doorways; one plain link, last in the row. -->
+        <a href="/acts/">Bare Acts</a>
       </nav>
-      <p>© 2026 VidhiSangh. A professional network and knowledge platform; it does not advertise or solicit work for advocates.</p>
+      <p>© 2026 VidhiSangh. The professional network of India's legal fraternity; it does not advertise or solicit work for advocates.</p>
       <p>VidhiSangh is developed and managed by <a routerLink="/about">Simson Softwares Private Limited</a>.
         WhatsApp: <a [href]="whatsappLink" target="_blank" rel="noopener">{{ whatsappNumber }}</a></p>
     </footer>

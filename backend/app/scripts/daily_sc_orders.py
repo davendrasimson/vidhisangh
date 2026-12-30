@@ -20,6 +20,7 @@ import httpx
 from sqlalchemy import text
 
 import app.db.base  # noqa: F401
+from app.core.product import retired
 from app.core.channels import EmailSmtpProvider
 from app.core.config import settings
 from app.core.database import get_engine, session_scope
@@ -101,6 +102,8 @@ if __name__ == "__main__":
     parser.add_argument("--send-only", action="store_true")
     parser.add_argument("--export-pending", type=Path)
     args = parser.parse_args()
+    if (args.send or args.send_only) and retired("Supreme Court digest delivery"):
+        raise SystemExit(0)
     result = asyncio.run(
         run(
             execute=args.execute,

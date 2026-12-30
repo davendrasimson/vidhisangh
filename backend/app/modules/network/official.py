@@ -33,6 +33,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.core.html_clean import clean_html, html_to_text
 from app.modules.network.models import OfficialPost, Post, PostType, PostVisibility
 from app.modules.news.models import NewsItem
+from app.core.config import settings
 from app.modules.news.repository import permitted_source
 from app.modules.research.models import CourtLevel, Judgment
 from app.modules.research.public_pages import SITE, judgment_path
@@ -196,6 +197,9 @@ async def post_daily(session: AsyncSession, now: datetime | None = None) -> dict
     """One day's official posts. Safe to rerun: each item is posted once."""
     now = now or datetime.now(UTC)
     report = {"news": await post_news(session, now)}
+    if settings.NETWORK_ONLY:  # the network only: legal news, no section or judgment of the day
+        log.info("official_posts", **report)
+        return report
     # Spaced a minute apart so the feed shows the section first.
     report["judgment"] = int(await post_judgment(session, now + timedelta(minutes=1)))
     report["section"] = int(await post_section(session, now + timedelta(minutes=2)))

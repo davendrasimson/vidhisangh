@@ -247,7 +247,7 @@ class AuthService:
 
             await ReferralService(self.session).record_signup(data.referral_code, user.id)
 
-        if data.add_sample_data:
+        if data.add_sample_data and not settings.NETWORK_ONLY:  # no practice tools, so no sample workspace
             from app.modules.sampledata.service import SampleDataService
 
             if sample_storage is None:

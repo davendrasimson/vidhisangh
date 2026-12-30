@@ -1,5 +1,5 @@
 [Unit]
-Description=VidhiSangh Daily: post today's official items, push the morning brief to members with the app, WhatsApp it to members who asked
+Description=VidhiSangh morning job: official legal news, then the network digest by notification and email (VidhiSangh Daily before 30 Dec 2026)
 After=network-online.target postgresql.service
 OnFailure=vidhisangh-job-failed@%n.service
 

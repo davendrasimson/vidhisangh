@@ -30,7 +30,7 @@ import { WHATSAPP_NUMBER } from '@core/contact';
           <mat-icon class="material-icons-outlined text-success shrink-0">campaign</mat-icon>
           <div class="flex-1 min-w-0">
             <h2 id="wa-updates-title" class="font-semibold text-content">{{ prompt() ? 'Get product updates on WhatsApp?' : 'Product updates on WhatsApp' }}</h2>
-            <p class="text-sm text-content-muted">About once or twice a month, VidhiSangh ({{ number }}) tells you about new features. Separate from hearing reminders; switch off any time in Settings → Notifications. See the <a routerLink="/privacy" class="text-brand">privacy notice</a>.</p>
+            <p class="text-sm text-content-muted">About once or twice a month, VidhiSangh ({{ number }}) tells you about new features. Switch off any time in Settings → Notifications. See the <a routerLink="/privacy" class="text-brand">privacy notice</a>.</p>
           </div>
           @if (!prompt() && state()?.phone_verified) {
             <mat-slide-toggle [checked]="state()?.status === 'granted'" [disabled]="busy()" (change)="answer($event.checked)" aria-label="Product updates on WhatsApp" />
@@ -42,7 +42,7 @@ import { WHATSAPP_NUMBER } from '@core/contact';
             <button mat-button [disabled]="busy()" (click)="answer(false)">No thanks</button>
           </div>
         } @else if (!state()?.phone_verified) {
-          <p class="text-xs text-content-muted">Add and verify your mobile number in the hearing-reminders card above to receive these.</p>
+          <p class="text-xs text-content-muted">Available once your mobile number is confirmed: sign in once with your number and the code we send on WhatsApp.</p>
         } @else {
           <p class="text-xs text-content-muted">{{ state()?.status === 'granted' ? 'On' : 'Off' }}</p>
         }

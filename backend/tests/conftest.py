@@ -27,6 +27,9 @@ os.environ.setdefault("VS_ENVIRONMENT", "local")
 # Existing module tests provision authenticated fixtures; dedicated registration
 # verification tests explicitly enable the production-default verification gate.
 os.environ.setdefault("VS_REGISTRATION_REQUIRE_VERIFICATION", "false")
+# The retired modules (Daily, official section and judgment posts, the sample workspace) keep their
+# tests: the suite runs the full product. tests/test_network_only.py switches the production default on.
+os.environ.setdefault("VS_NETWORK_ONLY", "false")
 
 import pytest  # noqa: E402
 import pytest_asyncio  # noqa: E402

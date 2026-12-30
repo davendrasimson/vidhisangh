@@ -171,26 +171,14 @@ function breadcrumbs(items) {
   };
 }
 
-/** On a section page: what a member can do with this section, each a sign-up that lands on it. */
-function sectionActions(act, number) {
-  const n = encodeURIComponent(number);
-  const actName = act.title.replace(/^(The )?(Indian )?/, '').replace(/,\s*\d{4}$/, '');
-  const join = (next) => `/auth/register?utm_source=bare_acts_section&returnUrl=${encodeURIComponent(next)}`;
-  const items = [
-    ['Save it to your library', `Keep Section ${esc(number)} with your notes and find it again in one tap.`, join(`/app/knowledge/reader?act=${act.id}&section=${n}`)],
-    ['See the judgments that apply it', `Supreme Court and High Court decisions citing Section ${esc(number)} ${esc(act.short)}.`, join(`/app/research?act=${encodeURIComponent(actName)}&section=${n}`)],
-    ['Ask advocates about it', 'Discuss it in VidhiSangh groups, from Ask a Senior to your own High Court.', join('/app/groups')],
-  ];
-  // rel="nofollow" on every link into the app: crawlers have nothing to read there (17 Nov 2026).
-  return `<aside class="section-actions"><h2>Use Section ${esc(number)} ${esc(act.short)} on VidhiSangh — free</h2><ul>${items.map(([t, d, href]) => `<li><a href="${href}" rel="nofollow"><b>${esc(t)}</b><span>${d}</span></a></li>`).join('')}</ul><p class="small">Already a member? <a href="/app/knowledge/reader?act=${act.id}&amp;section=${n}" rel="nofollow">Open it in the app</a>.</p></aside>`;
-}
-
-function cta(act, number) {
-  const reader = `/app/knowledge/reader?act=${act.id}${number ? `&section=${encodeURIComponent(number)}` : ''}`;
+/** The one call to action of every public page (networking only, 30 Dec 2026): join the network. Sign-up lands
+ *  on the app's home; no page links into the app or promises anything inside it. `source`: the utm_source. */
+function cta(source = 'bare_acts') {
+  // rel="nofollow": crawlers have nothing to read behind sign-up or sign-in (17 Nov 2026).
   return `<aside class="cta">
-  <div><strong>Read, search and save the full ${esc(act.short)} free</strong>
-  <span>Plus 5.9 million Supreme Court and High Court judgments, and a professional network for India's legal fraternity.</span></div>
-  <div class="cta-buttons"><a class="primary" href="${JOIN}" rel="nofollow">Join VidhiSangh free</a><a class="ghost" href="${reader}" rel="nofollow">Open in the app</a></div>
+  <div><strong data-i18n>Join VidhiSangh, the free professional network of India's legal fraternity</strong>
+  <span data-i18n>Connect with colleagues from your court.</span></div>
+  <div class="cta-buttons"><a class="primary" href="/auth/register?utm_source=${source}" rel="nofollow" data-i18n>Join free</a><a class="ghost" href="/auth/login" rel="nofollow" data-i18n>Sign in</a></div>
 </aside>`;
 }
 
@@ -515,7 +503,7 @@ ${targets.length ? `<table class="convert"><thead><tr><th>${esc(newShort)}</th><
 ${quotes ? `<section class="now-text"><h2>The ${esc(newShort)} text</h2>${quotes}</section>` : ''}
 ${judgmentsSection(`Section ${o} ${oldShort}`, items)}
 ${faq.html}
-${cta({ id: newId, short: newShort }, targets[0] ? base(targets[0]) : '')}
+${cta()}
 <nav class="pager">${prev ? `<a href="${converterUrl(oldId, prev)}">← ${esc(oldShort)} ${esc(prev)}</a>` : '<span></span>'}${next ? `<a class="next" href="${converterUrl(oldId, next)}">${esc(oldShort)} ${esc(next)} →</a>` : ''}</nav>
 </main>`;
       const description = targets.length
@@ -544,7 +532,7 @@ ${cta({ id: newId, short: newShort }, targets[0] ? base(targets[0]) : '')}
 ${listing.map((r) => `<tr data-q="${esc(`${oldShort} ${r.o} ${r.targets.join(' ')} ${r.heading}`.toLowerCase())}"><td><a href="${r.url}">${esc(r.o)}</a></td><td>${r.targets.length ? r.targets.map((t) => newLink(newId, t)).join(', ') : '—'}</td><td>${esc(r.heading)}</td></tr>`).join('\n')}
 </tbody></table>
 <p class="small">${SOURCE_NOTE}</p>
-${cta({ id: newId, short: newShort }, '')}
+${cta()}
 </main>
 <script src="/acts/converter.js" defer></script>`;
     mkdirSync(join(OUT, slug), { recursive: true });
@@ -618,7 +606,7 @@ function toolPages(urls) {
 ${limitationForm(0)}
 ${TOOL_NOTE}
 <section class="toc"><h2>Periods of limitation, Article by Article</h2><ol>${SCHEDULE.map((a) => `<li><a href="${limUrl}article-${a.article}/"><b>${a.article}.</b> ${esc(shortSubject(a))} — ${esc(a.period)}</a></li>`).join('')}</ol></section>
-${cta({ id: 'limitation', short: 'Limitation Act' }, '')}
+${cta()}
 </main>`,
   });
   urls.push([limUrl, 'monthly', '0.9']);
@@ -643,7 +631,7 @@ ${cta({ id: 'limitation', short: 'Limitation Act' }, '')}
 ${limitationForm(a.article)}
 ${TOOL_NOTE}
 <p class="actions">${whatsappShare(`Limitation for ${subject}: ${a.period} (Article ${a.article}, Limitation Act).`, url)}<a class="ghost" href="/acts/limitation/">Read the Limitation Act</a></p>
-${cta({ id: 'limitation', short: 'Limitation Act' }, '')}
+${cta()}
 <nav class="pager">${a.article > 1 ? `<a href="${limUrl}article-${a.article - 1}/">← Article ${a.article - 1}</a>` : '<span></span>'}${a.article < SCHEDULE.length ? `<a class="next" href="${limUrl}article-${a.article + 1}/">Article ${a.article + 1} →</a>` : ''}</nav>
 <p class="source">Source: <a href="/bare-acts/limitation.pdf" rel="nofollow">official text of the Limitation Act, 1963</a> (India Code).</p>
 </main>`,
@@ -672,7 +660,7 @@ ${cta({ id: 'limitation', short: 'Limitation Act' }, '')}
 <script src="${TOOLS_JS_URL}" defer></script>
 ${TOOL_NOTE}
 <p class="actions">${whatsappShare('Default bail calculator: 60/90 days under Section 187(3) BNSS.', bailUrl)}<a class="ghost" href="/acts/bnss/section-187/">Read Section 187 BNSS</a></p>
-${cta({ id: 'bnss', short: 'BNSS' }, '187')}
+${cta()}
 </main>`,
   });
   urls.push([bailUrl, 'monthly', '0.8']);
@@ -700,7 +688,7 @@ ${cta({ id: 'bnss', short: 'BNSS' }, '187')}
 <p class="small">Under Section 34 of the Code of Civil Procedure the court decides the rate. From the date of the decree to payment it may not exceed six per cent a year, except where the liability arose out of a commercial transaction, when it may go up to the contractual rate or, if there is none, the rate at which nationalised banks lend for commercial transactions.</p>
 ${TOOL_NOTE}
 <p class="actions">${whatsappShare('Interest calculator for advocates (simple and compound, between two dates):', interestUrl)}<a class="ghost" href="/acts/cpc/">Read the CPC</a></p>
-${cta({ id: 'cpc', short: 'CPC' }, '')}
+${cta()}
 </main>`,
   });
   urls.push([interestUrl, 'monthly', '0.7']);
@@ -728,7 +716,7 @@ ${cta({ id: 'cpc', short: 'CPC' }, '')}
 <p class="small">Part I of the First Schedule to the BNSS, 2023 (${OFFENCE_SCHEDULE.part_i.length} entries), from the Gazette text. For offences under other laws, Part II classifies by punishment: more than 7 years, life or death — cognizable, non-bailable, Court of Session; 3 to 7 years — cognizable, non-bailable, Magistrate of the first class; less than 3 years or fine only — non-cognizable, bailable, any Magistrate. Special laws (NDPS, UAPA, POCSO, SC/ST Act) set their own bail rules and default-bail periods. Compounding follows the two tables in Section 359 BNSS (${COMPOUNDING.filter((r) => r.part === 'victim').length} entries compoundable by the person affected, ${COMPOUNDING.filter((r) => r.part === 'court').length} only with the Court's permission); an offence in neither table is not compoundable, though the High Court may quash on settlement (Section 528).</p>
 ${TOOL_NOTE}
 <p class="actions">${whatsappShare('Offence screener: cognizable? bailable? which court? default bail days — for any BNS section.', offenceUrl)}<a class="ghost" href="/acts/bnss/">Read the BNSS</a></p>
-${cta({ id: 'bns', short: 'BNS' }, '')}
+${cta()}
 </main>`,
   });
   urls.push([offenceUrl, 'monthly', '0.8']);
@@ -747,7 +735,7 @@ ${cta({ id: 'bns', short: 'BNS' }, '')}
 <a class="act" href="${offenceUrl}"><b>Offence screener</b><span>Cognizable? Bailable? Which court? Default bail days — any BNS section</span><small>Lookup</small></a>
 ${CORRESPONDENCE.map((t) => `<a class="act" href="/acts/${CONVERTERS[t.old_act]}/"><b>${esc(OLD_SHORT[t.old_act])} → ${esc(NEW_SHORT[t.new_act])}</b><span>Find the new section for any old one</span><small>Converter</small></a>`).join('')}
 </div>
-${cta({ id: 'bns', short: 'Acts' }, '')}
+${cta()}
 </main>`,
   });
   urls.push(['/tools/', 'monthly', '0.9']);
@@ -839,7 +827,7 @@ ${changed.html}
 ${judgmentsSection(`Section ${sec.number} ${act.short}`, items)}
 ${faq.html}
 <p class="actions">${whatsappShare(`Section ${sec.number} ${act.short}${sec.heading ? ` — ${sec.heading}` : ''}:`, url)}</p>
-${sectionActions(act, sec.number)}
+${cta('bare_acts_section')}
 <nav class="pager">${prev ? `<a href="${actUrl}section-${prev.number.toLowerCase()}/">← ${esc(label(prev))}</a>` : '<span></span>'}${next ? `<a class="next" href="${actUrl}section-${next.number.toLowerCase()}/">${esc(label(next))} →</a>` : ''}</nav>
 <p class="source">Source: <a href="${act.source}" rel="nofollow noopener" target="_blank">official text of the ${esc(act.title)}</a>${AS_ON[act.id] ? ` (India Code, ${AS_ON[act.id]})` : ''}.</p>
 </main>`;
@@ -876,7 +864,7 @@ ${sectionActions(act, sec.number)}
 <p class="eyebrow">Bare Act · ${act.sections.length} sections</p>
 <h1>${esc(act.title)} (${esc(act.short)})</h1>
 ${repealed}
-${cta(act, '')}
+${cta()}
 ${chapters.map((c) => `<section class="toc"><h2>${esc((c.name || 'Sections').replace('CHAPTER', 'Chapter').replace('PART', 'Part'))}</h2><ol>${c.sections.map((s) => `<li><a href="${actUrl}section-${s.number.toLowerCase()}/"><b>${esc(s.number)}.</b> ${esc(s.heading || 'Section ' + s.number)}${s.omitted ? ' <span class="small">(omitted)</span>' : ''}</a></li>`).join('')}</ol></section>`).join('\n')}
 ${SCHEDULES[act.id] ? `<section class="toc"><h2>${SCHEDULES[act.id].length > 1 ? 'Schedules' : 'Schedule'}</h2><ol>${SCHEDULES[act.id].map((sc) => `<li><a href="${scheduleUrl(sc)}">${esc(sc.title)}${sc.forms ? ` (${sc.forms.length} forms)` : ''}</a></li>`).join('')}</ol></section>` : ''}
 <p class="source">Source: <a href="${act.source}" rel="nofollow noopener" target="_blank">official text</a>.</p>
@@ -930,7 +918,7 @@ ${SCHEDULES[act.id] ? `<section class="toc"><h2>${SCHEDULES[act.id].length > 1 ?
 <p class="lede">Read ${acts.length} central Acts as clear text, one section per page: the new criminal laws (BNS, BNSS, BSA), the Companies Act, CPC, Contract Act, IBC, IT Act and more, with old-law equivalents where they exist.</p>
 <h2 class="group">Old law to new law</h2><div class="acts">${CORRESPONDENCE.map((t) => `<a class="act" href="/acts/${CONVERTERS[t.old_act]}/"><b>${esc(OLD_SHORT[t.old_act])} → ${esc(NEW_SHORT[t.new_act])}</b><span>Find the ${esc(NEW_SHORT[t.new_act])} section for any ${esc(OLD_SHORT[t.old_act])} section</span><small>Converter</small></a>`).join('')}</div>
 ${groups.map(([name, test]) => { const list = acts.filter(test); return list.length ? `<h2 class="group">${esc(name)}</h2><div class="acts">${list.map(card).join('')}</div>` : ''; }).join('\n')}
-${cta({ id: 'bns', short: 'Acts' }, '')}
+${cta()}
 </main>`;
   writeFileSync(join(OUT, 'index.html'), page({
     title: 'Bare Acts of India section by section — BNS, BNSS, BSA, CPC, IPC and more | VidhiSangh',

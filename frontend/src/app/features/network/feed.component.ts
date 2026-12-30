@@ -84,15 +84,27 @@ export class FeedComponent implements OnInit {
       .subscribe(({ matches }) => this.compact.set(matches));
     // The dashboard's first-week card (20 Dec 2026): "Say hello" opens a new post with a short
     // introduction already written, for the member to change or post as it is.
+    // `?compose=new` is the Post tab on phones; `?compose=<idea>` starts from one of the post ideas (30 Dec 2026).
+    // A subscription, not the snapshot: Post is pressed while the feed is already on screen.
     const route = inject(ActivatedRoute);
-    if (route.snapshot.queryParamMap.get('compose') === 'hello') {
-      const router = inject(Router);
+    const router = inject(Router);
+    route.queryParamMap.pipe(takeUntilDestroyed()).subscribe((q) => {
+      const ask = q.get('compose');
+      if (!ask) return;
       setTimeout(() => {
-        this.openComposer(true);
-        setTimeout(() => this.composer()?.setText(helloDraft(this.auth.user()?.full_name)), 120);
+        this.view.set('all');
+        this.startPost(ask);
         void router.navigate([], { queryParams: { compose: null }, queryParamsHandling: 'merge', replaceUrl: true });
       });
-    }
+    });
+  }
+
+  /** Ideas for a first line (30 Dec 2026): most members read and never post, often for want of an opening. */
+  protected readonly ideas = POST_IDEAS;
+  protected startPost(key: string): void {
+    this.openComposer(true);
+    const text = key === 'hello' ? helloDraft(this.auth.user()?.full_name) : POST_IDEAS.find((i) => i.key === key)?.draft ?? '';
+    if (text) setTimeout(() => this.composer()?.setText(text), 120);
   }
 
   protected openComposer(scrollToTop = false): void {
@@ -484,6 +496,15 @@ export class FeedComponent implements OnInit {
 }
 
 /** The first post a new member is offered: short, theirs to change. */
+/** Openings a member can start a post from; the text is theirs to change. */
+export const POST_IDEAS: ReadonlyArray<{ key: string; label: string; draft: string }> = [
+  { key: 'hello', label: 'Introduce yourself', draft: '' },
+  { key: 'question', label: 'Ask colleagues', draft: 'A question for colleagues here: ' },
+  { key: 'milestone', label: 'Share a milestone', draft: 'Glad to share: ' },
+  { key: 'court', label: 'News from your bar', draft: 'From our bar this week: ' },
+  { key: 'referral', label: 'Find a colleague elsewhere', draft: 'I am looking for a colleague in (city) for (the work). Please message me, or tag someone you would recommend.' },
+];
+
 export function helloDraft(fullName: string | null | undefined): string {
   const name = (fullName ?? '').trim();
   return `Hello everyone${name ? `, I am ${name}` : ''}. I have just joined VidhiSangh and look forward to connecting with colleagues here.`;

@@ -17,7 +17,7 @@ import { UiLanguageService } from '@core/i18n/ui-language.service';
 
       <section class="rounded-card bg-surface-raised border border-line shadow-card p-5 mb-5">
         <h2 class="font-semibold text-content mb-1">Interface language · इंटरफ़ेस की भाषा</h2>
-        <p class="text-sm text-content-muted mb-4">Sign-up, the diary and the bare-act reader follow this; the rest of the app is in English for now, and the law texts stay as published.</p>
+        <p class="text-sm text-content-muted mb-4">Sign-up and the public pages follow this; the rest of the app is in English for now.</p>
         <div class="grid grid-cols-2 gap-3">
           <button type="button" class="vs-mode" [class.vs-mode--active]="i18n.lang() === 'en'" (click)="i18n.set('en')"><mat-icon class="material-icons-outlined">translate</mat-icon><span>English</span></button>
           <button type="button" class="vs-mode" [class.vs-mode--active]="i18n.lang() === 'hi'" (click)="i18n.set('hi')" lang="hi"><mat-icon class="material-icons-outlined">translate</mat-icon><span>हिन्दी</span></button>

@@ -88,9 +88,9 @@
         <mat-icon class="material-icons-outlined">menu</mat-icon>
       </button>
 
-      <a class="vs-search" routerLink="/app/research" aria-label="Search judgments and Bare Acts">
+      <a class="vs-search" routerLink="/app/people" aria-label="Search people">
         <mat-icon class="material-icons-outlined">search</mat-icon>
-        <span>Search</span>
+        <span>Search people</span>
       </a>
 
       <span class="flex-1"></span>
@@ -186,8 +186,9 @@
     <!-- Phones: the five places a member goes most, one thumb away (like any social app). -->
     @if (compact()) {
       <nav class="vs-tabbar" aria-label="Main sections">
-        @for (t of tabs(); track t.route) {
-          <a class="vs-tab" [routerLink]="t.route" routerLinkActive="vs-tab--on" [routerLinkActiveOptions]="{ exact: false }" [attr.aria-label]="t.label">
+        @for (t of tabs(); track t.label) {
+          <a class="vs-tab" [class.vs-tab--post]="t.post" [routerLink]="t.route" [queryParams]="t.queryParams ?? null"
+             [routerLinkActive]="t.post ? '' : 'vs-tab--on'" [routerLinkActiveOptions]="{ exact: false }" [attr.aria-label]="t.label">
             <mat-icon class="material-icons-outlined">{{ t.icon }}</mat-icon>
             <span>{{ t.label }}</span>
           </a>

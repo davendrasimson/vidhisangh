@@ -12,6 +12,13 @@ interface Feature {
   alt: string;
 }
 
+interface Card {
+  id?: string;
+  icon: string;
+  title: string;
+  text: string;
+}
+
 /** Google Play listing; the link works once the app is published. */
 const PLAY_URL = 'https://play.google.com/store/apps/details?id=com.vidhisangh.app';
 /** App Store listing (approved 30 Nov 2026). */
@@ -19,8 +26,10 @@ const APP_STORE_URL = 'https://apps.apple.com/in/app/vidhisangh-legal-network/id
 
 /**
  * Public home page for visitors (signed-in members are sent to the app by
- * `landingGuard`). It markets VidhiSangh as a professional network and a
- * knowledge tool — never as a way for advocates to win clients (BCI Rule 36).
+ * `landingGuard`). VidhiSangh is the fraternity's professional network and
+ * nothing else (owner, 30 Dec 2026): people, groups, posts, messages and a
+ * profile. No research, bare acts or practice tools are offered here. It is
+ * never sold as a way for advocates to win clients (BCI Rule 36).
  */
 import { PublicFooterComponent, PublicHeaderComponent } from '@shared/public-chrome/public-chrome.component';
 import { countStep } from '@core/analytics/funnel';
@@ -36,11 +45,11 @@ import { countStep } from '@core/analytics/funnel';
         <img src="/brand-mark.svg?v=4" alt="" width="34" height="34" /><span class="vs-wordmark">Vidhi<b>Sangh</b></span>
       </a>
       <nav aria-label="Sections">
-        <a href="#network">Network</a>
-        <a href="#research">Research</a>
-        <a href="/acts/">Bare Acts</a>
-        <a href="/judgments/">Judgments</a>
-        <a href="#practice">Practice tools</a>
+        <a href="#network">My network</a>
+        <a href="#groups">Groups</a>
+        <a href="#post">Posts</a>
+        <a href="#messages">Messages</a>
+        <a href="#profile">Profile</a>
       </nav>
       <div class="auth">
         <a routerLink="/auth/register" class="join">Join now</a>
@@ -53,7 +62,7 @@ import { countStep } from '@core/analytics/funnel';
         <div class="hero-copy">
           <p class="eyebrow">विधि संघ · the association of law</p>
           <h1>Welcome to India's legal fraternity</h1>
-          <p class="lede">The free professional network for advocates, judges, legal researchers, law students, munshis, law firms and corporate legal teams.</p>
+          <p class="lede">The free professional network for advocates, judges, legal researchers, law students, munshis, law firms and corporate legal teams. Connect with colleagues from your court, your bar and your city, and share what is happening where you practise.</p>
           <div class="cta">
             <a routerLink="/auth/register" class="btn primary">Join now — it's free</a>
             <a routerLink="/auth/login" class="btn ghost">Sign in</a>
@@ -68,7 +77,7 @@ import { countStep } from '@core/analytics/funnel';
           </div>
         </div>
         <div class="hero-shot">
-          <div class="phone"><img src="/images/landing/01-feed.webp" alt="Advocates sharing legal updates in the VidhiSangh feed" width="540" height="960" /></div>
+          <div class="phone"><img src="/images/landing/01-feed.webp" alt="Posts from advocates in the VidhiSangh feed" width="540" height="960" /></div>
         </div>
       </section>
 
@@ -82,9 +91,9 @@ import { countStep } from '@core/analytics/funnel';
       </section>
 
       <section class="stats" aria-label="VidhiSangh at a glance">
-        <div><strong>26 courts</strong><span>a community for the Supreme Court and every High Court bar, ready for you to join</span></div>
+        <div><strong>26 courts</strong><span>a group for the Supreme Court and for each of the 25 High Courts, ready for you to join</span></div>
         <div><strong>Free</strong><span>to join, to connect, to post and to message: no plans, no paywall for members</span></div>
-        <div><strong>Included</strong><span>5.9 million judgments, 25 Bare Acts and practice tools, free, for when you need them</span></div>
+        <div><strong>Web and app</strong><span>in your browser, on Android and on iPhone and iPad, with one account</span></div>
       </section>
 
       @for (f of features; track f.id; let odd = $odd) {
@@ -103,6 +112,28 @@ import { countStep } from '@core/analytics/funnel';
         </section>
       }
 
+      <section class="band" id="post" aria-labelledby="post-title">
+        <p class="eyebrow">Posts</p>
+        <h2 id="post-title">Share what is happening at your bar</h2>
+        <p class="intro">A network is worth what its members put into it, and a post can be two lines. If you are not sure how to begin, the app offers a first line for each of these.</p>
+        <ul class="cards">
+          @for (c of ideas; track c.title) {
+            <li><mat-icon class="material-icons-outlined">{{ c.icon }}</mat-icon><h3>{{ c.title }}</h3><p>{{ c.text }}</p></li>
+          }
+        </ul>
+        <p class="note">Add photos or a link. Colleagues can react, comment and repost, and you can save a post to read later.</p>
+      </section>
+
+      <section class="band" aria-labelledby="touch-title">
+        <p class="eyebrow">Messages and profile</p>
+        <h2 id="touch-title">Stay in touch, and be easy to find</h2>
+        <ul class="cards">
+          @for (c of more; track c.title) {
+            <li [id]="c.id ?? null"><mat-icon class="material-icons-outlined">{{ c.icon }}</mat-icon><h3>{{ c.title }}</h3><p>{{ c.text }}</p></li>
+          }
+        </ul>
+      </section>
+
       <section class="trust">
         <mat-icon class="material-icons-outlined">verified_user</mat-icon>
         <div>
@@ -114,7 +145,7 @@ import { countStep } from '@core/analytics/funnel';
 
       <section class="final">
         <h2>Join your colleagues on VidhiSangh</h2>
-        <p>Build your profile in two minutes. Free for every member of the legal fraternity.</p>
+        <p>Create your profile, connect with colleagues from your court and write your first post. Free for every member of the legal fraternity.</p>
         <div class="cta">
           <a routerLink="/auth/register" class="btn primary">Join now — it's free</a>
           <a [href]="playUrl" target="_blank" rel="noopener" class="btn ghost">Android app</a>
@@ -168,6 +199,16 @@ import { countStep } from '@core/analytics/funnel';
     .feature ul { display: grid; gap: .6rem; margin: 1.25rem 0 0; padding: 0; list-style: none; }
     .feature li { display: flex; gap: .55rem; align-items: flex-start; line-height: 1.45; }
     .feature li mat-icon { flex: none; width: 20px; height: 20px; font-size: 20px; color: rgb(var(--vs-success)); }
+    .band { width: min(1160px, calc(100% - 2rem)); margin: 0 auto; padding: 3rem 0; border-top: 1px solid rgb(var(--vs-line)); scroll-margin-top: 70px; }
+    .band .eyebrow { color: #215dcc; }
+    .band h2 { margin: 0; font-family: var(--vs-font-display); font-size: clamp(1.6rem, 3vw, 2.2rem); line-height: 1.15; }
+    .band .intro, .band .note { max-width: 720px; color: rgb(var(--vs-text-muted)); font-size: 1.05rem; line-height: 1.65; }
+    .band .note { margin: 1.5rem 0 0; font-size: .98rem; }
+    .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 1rem; margin: 1.75rem 0 0; padding: 0; list-style: none; }
+    .cards li { padding: 1.25rem; border: 1px solid rgb(var(--vs-line)); border-radius: 16px; background: rgb(var(--vs-surface-raised)); scroll-margin-top: 80px; }
+    .cards mat-icon { width: 28px; height: 28px; font-size: 28px; color: #215dcc; }
+    .cards h3 { margin: .6rem 0 0; font-size: 1.05rem; }
+    .cards p { margin: .35rem 0 0; color: rgb(var(--vs-text-muted)); line-height: 1.55; }
     .trust { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 1.25rem; width: min(1160px, calc(100% - 2rem)); margin: 2rem auto; padding: 1.5rem; border-radius: 16px; background: rgb(var(--vs-surface-sunken)); border: 1px solid rgb(var(--vs-line)); }
     .trust > mat-icon { width: 36px; height: 36px; font-size: 36px; color: rgb(var(--vs-success)); }
     .trust h2 { margin: 0; font-size: 1.2rem; } .trust p { margin: .3rem 0 0; color: rgb(var(--vs-text-muted)); line-height: 1.55; } .trust a { color: #215dcc; font-weight: 600; white-space: nowrap; }
@@ -210,40 +251,32 @@ export class LandingComponent {
 
   protected readonly features: Feature[] = [
     {
-      id: 'network', eyebrow: 'Professional network', title: 'Connect with the fraternity across India',
-      text: 'A profile made for Indian law — Bar Council, enrolment, courts of practice and areas of law — and a trusted network of seniors, peers and juniors.',
-      points: ['Verified professional profiles', 'Connections, follows and a feed of legal updates', 'Private messaging in real time'],
+      id: 'network', eyebrow: 'My network', title: 'Find colleagues from your court, your bar and your city',
+      text: 'Say where you practise, and VidhiSangh shows you the members near you: seniors, peers and juniors. Send a connection request, or follow someone whose posts you want to read.',
+      points: ['Colleagues in your city, shown first', 'Accept a connection request straight from its email, without signing in', 'Follow a member to see their posts without connecting'],
       image: '/images/landing/03-people.webp', alt: 'Connection requests and advocates to connect with',
     },
     {
-      id: 'communities', eyebrow: 'Communities', title: 'Communities for every court and practice',
-      text: 'Discuss arbitration, criminal law, service matters or life at the Bar with people who practise it.',
-      points: ['Communities by practice area, court, bar association or law school', 'Firm pages and moderated private groups', 'Hashtags such as #BNSS and #Arbitration'],
-      image: '/images/landing/04-groups.webp', alt: 'Legal communities for arbitration, criminal law and young advocates',
+      id: 'groups', eyebrow: 'Groups', title: 'A group for every High Court, and for what you practise',
+      text: 'The Supreme Court and each High Court has its own group, beside groups such as Ask a Senior, Law Students, Women in Law and Corporate & In-house Counsel. Start one for your bar association, chamber or law college batch.',
+      points: ['Open groups anyone can join, and private groups where members are approved', 'Invite colleagues to a group with a link', 'Pages for law firms and chambers'],
+      image: '/images/landing/04-groups.webp', alt: 'Groups for arbitration, criminal law and young advocates',
     },
-    {
-      id: 'research', eyebrow: 'Legal research', title: '5.9 million judgments, one search',
-      text: 'Search Supreme Court and High Court judgments and orders with parties, counsel, bench and the full case history.',
-      points: ['Exact phrases, exclusions and case numbers', 'Every order in a case on one page', 'Save, compare and set alerts'],
-      image: '/images/landing/07-research.webp', alt: 'Searching Supreme Court and High Court judgments',
-    },
-    {
-      id: 'bare-acts', eyebrow: 'Bare Acts', title: 'BNS, BNSS, BSA — clear and offline',
-      text: 'Read the new criminal laws and other central Acts as clear, searchable text on your phone, even without a connection.',
-      points: ['25 central Acts', 'Search within an Act by section or phrase', 'Read BNS, BNSS and BSA section by section at vidhisangh.com/acts'],
-      image: '/images/landing/09-bareact.webp', alt: 'Reading the Bharatiya Nyaya Sanhita 2023 as clear text',
-    },
-    {
-      id: 'local-counsel', eyebrow: 'Collaboration', title: 'Find local counsel in another city',
-      text: 'Post a request for counsel before another court or bench and hear back from professionals there. Also internships and jobs.',
-      points: ['Local counsel, experts and researchers', 'Internships and jobs for the fraternity', 'No referral fees — work, not commissions'],
-      image: '/images/landing/06-marketplace.webp', alt: 'Requests for local counsel and referrals',
-    },
-    {
-      id: 'practice', eyebrow: 'Practice tools (optional)', title: 'Run your practice in the same app',
-      text: 'When you need them: matters, hearings, clients, drafting and GST invoices for chambers and firms.',
-      points: ['Matters with next hearings and fee arrangements', 'Drafting in English, Hindi and Punjabi', 'Time entries and GST invoices'],
-      image: '/images/landing/12-matters.webp', alt: 'Tracking cases and next hearing dates',
-    },
+  ];
+
+  /** The same openings the app offers above the feed (`POST_IDEAS` in the feed component). */
+  protected readonly ideas: Card[] = [
+    { icon: 'waving_hand', title: 'Introduce yourself', text: 'Say who you are and where you practise. A short introduction is written for you to change or post as it is.' },
+    { icon: 'help_outline', title: 'Ask colleagues', text: 'A point of procedure, how another court does things, a book worth reading: ask the people who know.' },
+    { icon: 'emoji_events', title: 'Share a milestone', text: 'An enrolment, a designation, a publication, a first appearance in court. Let colleagues congratulate you.' },
+    { icon: 'campaign', title: 'News from your bar', text: 'An election, a reference, a lecture, a cricket match: what is happening at your court this week.' },
+    { icon: 'travel_explore', title: 'Find a colleague elsewhere', text: 'Looking for someone who practises in another city? Ask, and members there can message you or tag a colleague.' },
+  ];
+
+  protected readonly more: Card[] = [
+    { id: 'messages', icon: 'chat', title: 'Private messages', text: 'Write to a member from their profile. Messages are delivered at once, and replies reach you as notifications.' },
+    { id: 'profile', icon: 'account_circle', title: 'A profile made for law', text: 'Bar Council and enrolment, the courts where you appear, areas of practice, languages, education and publications. You choose who sees each part.' },
+    { icon: 'qr_code_2', title: 'Digital visiting card', text: 'A QR code and a contact card made from your profile, to show when you meet someone in court.' },
+    { icon: 'person_add', title: 'Invite your colleagues', text: 'Share your personal link with your chamber and your bar, and see how many joined through you.' },
   ];
 }

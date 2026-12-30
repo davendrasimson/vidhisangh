@@ -12,6 +12,11 @@ Legend: ✅ done · 🚧 in progress · ⬜ planned
 
 ---
 
+> **30 December 2026: networking only.** After member feedback the owner narrowed the product to the professional
+> network (feed, My network, Groups, Messages, profile). Phases 3–5 below (practice management, research and AI,
+> business operations) are built but **switched off** (`NETWORK_ONLY`); they are a record, not a plan. Current work
+> is in PROJECT_STATUS → "Networking only" and FUTURE_DELIVERABLES → "Networking only".
+
 ## Phase 1 — Foundation ✅ (this delivery)
 
 - ✅ Monorepo, Docker Compose stack, Makefile, CI/CD pipelines (lint, test, SAST, SCA, build).
