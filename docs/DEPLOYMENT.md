@@ -373,8 +373,15 @@ below is a record of how the corpus was built, not something to run.
   sc_daily_orders CASCADE` as the superuser (tables of the retired research features reference `judgments`
   with ON DELETE CASCADE: saved judgments, notes, daily picks) and `VACUUM`. The tables themselves stay, empty,
   so the models, the migrations and the test suite are untouched. Step 4 frees about 28 GB and brings the
-  nightly backup back to a few hundred MB. **State on 31 Dec 2026: see FUTURE_DELIVERABLES → "The parked case
-  data".**
+  nightly backup back to a few hundred MB.
+- **Done on 31 Dec 2026 (00:00 IST):** steps 1 and 2. The copy is
+  `/opt/vidhisangh/parked/vidhisangh-case-data-20261231.dump` (2.26 GB, custom format, with a `.sha256` beside
+  it and `verify-rows.txt`): five tables, `case_citations` included because it references `judgments`. Rows in
+  the copy equal the live tables at the time: judgments 5,902,336, judgment_aliases 11,328, case_citations 0,
+  counsel_pages 258,265, sc_daily_orders 931. To read it back anywhere:
+  `createdb casedata && pg_restore -d casedata --no-owner vidhisangh-case-data-20261231.dump`.
+  **Not done: steps 3 and 4.** The file is still on the app server and the tables are still full; both wait for
+  the owner (FUTURE_DELIVERABLES → "The parked case data").
 - **General rate limit** is now 600 requests a minute per IP address (was 120) and the realtime handshake 120
   (was 30); neither is set in `.env`, the defaults in `core/config.py` apply.
 
