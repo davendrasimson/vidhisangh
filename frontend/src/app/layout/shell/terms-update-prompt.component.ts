@@ -1,4 +1,5 @@
-import { ChangeDetectionStrategy, Component, OnInit, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, OnInit, computed, inject, signal } from '@angular/core';
+import { DatePipe } from '@angular/common';
 import { HttpClient } from '@angular/common/http';
 import { RouterLink } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
@@ -6,18 +7,26 @@ import { MatIconModule } from '@angular/material/icon';
 import { AuthService } from '@core/auth/auth.service';
 import { environment } from '@env/environment';
 
+import { canPostpone, postponedToday, todayIso } from './terms-notice-period';
+
 interface LegalVersions {
   terms_version: string;
   notice_version: string;
+  /** ISO date; until then a member on an older version may postpone accepting. */
+  terms_effective_date?: string;
 }
 
-/** Blocks continued use when the published legal terms are newer than the
- * authenticated user's recorded acceptance. */
+const LATER_KEY = 'vs.terms.later';
+
+/** Asks for acceptance when the published legal terms are newer than the member's recorded
+ * acceptance. During the notice period (until `terms_effective_date`, 30 days after a material
+ * change, as the Terms promise) the member may put it off, once a day; from that date the
+ * prompt blocks continued use. */
 @Component({
   selector: 'vs-terms-update-prompt',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [RouterLink, MatIconModule],
+  imports: [RouterLink, MatIconModule, DatePipe],
   template: `
     @if (required()) {
       <div class="backdrop" role="presentation">
@@ -26,8 +35,12 @@ interface LegalVersions {
           <p class="eyebrow">Privacy and terms update</p>
           <h2 id="terms-title">Please review the current legal terms</h2>
           <p class="copy">
-            We have updated the Terms of Service and Privacy Notice. Review both documents,
-            then record your acceptance to continue using VidhiSangh.
+            We have updated the Terms of Service and Privacy Notice. Each opens with what changed.
+            @if (postponable()) {
+              They apply to you from {{ versions()?.terms_effective_date | date }}, or from today if you accept now.
+            } @else {
+              Review both documents, then record your acceptance to continue using VidhiSangh.
+            }
           </p>
           <div class="links">
             <a routerLink="/terms" target="_blank">Terms of Service</a>
@@ -37,6 +50,9 @@ interface LegalVersions {
           <button type="button" (click)="accept()" [disabled]="saving()">
             {{ saving() ? 'Recording acceptance…' : 'I accept the current terms' }}
           </button>
+          @if (postponable()) {
+            <button type="button" class="later" (click)="later()" [disabled]="saving()">Remind me later</button>
+          }
           <p class="version">Terms {{ versions()?.terms_version }} · Notice {{ versions()?.notice_version }}</p>
         </section>
       </div>
@@ -55,6 +71,7 @@ interface LegalVersions {
     a { color: rgb(var(--vs-brand)); font-weight: 600; }
     button { width: 100%; border: 0; border-radius: 10px; padding: .75rem 1rem; color: #fff; background: rgb(var(--vs-brand)); font-weight: 700; cursor: pointer; }
     button:disabled { opacity: .65; cursor: wait; }
+    button.later { margin-top: .5rem; color: rgb(var(--vs-text-muted)); background: transparent; font-weight: 600; }
     .version { margin: .75rem 0 0; font-size: .75rem; }
     .error { margin: 0 0 .75rem; color: rgb(var(--vs-danger)); font-size: .85rem; }
   `],
@@ -66,6 +83,8 @@ export class TermsUpdatePromptComponent implements OnInit {
   protected readonly required = signal(false);
   protected readonly saving = signal(false);
   protected readonly error = signal('');
+  /** Still inside the notice period: "Remind me later" is offered. */
+  protected readonly postponable = computed(() => canPostpone(this.versions()?.terms_effective_date, todayIso()));
 
   async ngOnInit(): Promise<void> {
     try {
@@ -73,10 +92,25 @@ export class TermsUpdatePromptComponent implements OnInit {
         this.http.get<LegalVersions>(`${environment.apiBaseUrl}/privacy/notice`),
       );
       this.versions.set(versions);
-      this.required.set(this.auth.user()?.terms_version !== versions.terms_version);
+      const outdated = this.auth.user()?.terms_version !== versions.terms_version;
+      const putOff = canPostpone(versions.terms_effective_date, todayIso())
+        && postponedToday(this.stored(), versions.terms_version, todayIso());
+      this.required.set(outdated && !putOff);
     } catch {
       // A legal-status endpoint outage must not create an unrecoverable login loop.
     }
+  }
+
+  /** Put off until tomorrow (only offered before the effective date). */
+  protected later(): void {
+    const version = this.versions()?.terms_version;
+    if (!version || !this.postponable()) return;
+    try { localStorage.setItem(LATER_KEY, `${version}|${todayIso()}`); } catch { /* private mode: asks again next time */ }
+    this.required.set(false);
+  }
+
+  private stored(): string | null {
+    try { return localStorage.getItem(LATER_KEY); } catch { return null; }
   }
 
   protected async accept(): Promise<void> {

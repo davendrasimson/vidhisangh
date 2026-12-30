@@ -168,3 +168,38 @@ def test_jobs_of_retired_features_stand_down(monkeypatch, capsys) -> None:
     assert "nothing to do" in capsys.readouterr().out
     monkeypatch.setattr(settings, "NETWORK_ONLY", False)
     assert product.retired("hearing reminders") is False
+
+
+async def test_the_terms_and_notice_are_the_networks(client: AsyncClient, strong_password, session_factory) -> None:
+    """Terms and Privacy Notice 2026-12-30: the documents, the versions members accept, the 30 days'
+    notice the old Terms promised, and the outside services named, all describe the network."""
+    from pathlib import Path
+
+    from app.modules.privacy.config import privacy_setting
+
+    notice = (await client.get(f"{API}/privacy/notice")).json()
+    assert notice["terms_version"] == notice["notice_version"] == "2026-12-30"
+    assert notice["terms_effective_date"] == "2027-01-29"
+    names = [p["name"] for p in notice["sub_processors"]]
+    assert not any(n.startswith(("Razorpay", "Slack")) for n in names)
+    assert any(n.startswith("Brevo") for n in names) and any("Firebase" in n for n in names)
+
+    # The documents carry the same version and name every outside service the API lists.
+    docs = Path(__file__).resolve().parents[2] / "docs"
+    terms, privacy = (docs / "TERMS.md").read_text(encoding="utf-8"), (docs / "PRIVACY_NOTICE.md").read_text(encoding="utf-8")
+    assert f"**Version {privacy_setting('CURRENT_TERMS_VERSION')} " in terms
+    assert f"**Version {privacy_setting('CURRENT_PRIVACY_NOTICE_VERSION')} " in privacy
+    assert "29 January 2027" in terms
+    for name in ("Brevo", "Firebase", "Meta Platforms", "Google"):
+        assert name in privacy, name
+    for gone in ("Razorpay", "KYC", "Schedule A"):
+        assert gone not in privacy, gone
+
+    # A new member accepts the current version at sign-up, so is never asked again.
+    r = await client.post(f"{API}/auth/register", json={"organisation_name": "Sen Chambers", "full_name": "Adv. Sen", "email": "sen@example.com",
+                                                         "password": strong_password, "accept_terms": True})
+    assert r.status_code == 201, r.text
+    async with session_factory() as s:
+        from app.modules.identity.models import User
+
+        assert await s.scalar(select(User.terms_version).where(User.email == "sen@example.com")) == "2026-12-30"

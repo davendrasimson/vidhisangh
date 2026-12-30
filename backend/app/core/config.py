@@ -310,8 +310,11 @@ class Settings(BaseSettings):
     DB_IDLE_IN_TRANSACTION_TIMEOUT_MS: int = 60_000
 
     # ─── Privacy / DPDP (audit P-1, P-4, P-13, P-14) ────────────────
-    CURRENT_TERMS_VERSION: str = "2026-09-27"
-    CURRENT_PRIVACY_NOTICE_VERSION: str = "2026-10-25"
+    CURRENT_TERMS_VERSION: str = "2026-12-30"
+    CURRENT_PRIVACY_NOTICE_VERSION: str = "2026-12-30"
+    # The old Terms promised 30 days' notice of a material change: until this date (ISO) a member
+    # on an older version may postpone accepting; from it, the app asks before anything else.
+    TERMS_EFFECTIVE_DATE: str = "2027-01-29"
     GRIEVANCE_OFFICER_NAME: str = "Salil Shaida"
     GRIEVANCE_OFFICER_EMAIL: str = "grievance@vidhisangh.com"
     GRIEVANCE_OFFICER_ADDRESS: str = "VidhiSangh, India"

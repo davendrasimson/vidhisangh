@@ -8,6 +8,7 @@ import { MatIconModule } from '@angular/material/icon';
 import { MatSlideToggleModule } from '@angular/material/slide-toggle';
 import { environment } from '@env/environment';
 import { AuthService } from '@core/auth/auth.service';
+import { NETWORK_ONLY } from '@core/product/network-only';
 import { problemMessage } from '@core/http/problem-message';
 
 type Audience = 'everyone' | 'connections' | 'groups' | 'bar' | 'none';
@@ -77,6 +78,7 @@ export class PrivacySettingsComponent implements OnInit {
     { value: 'everyone', label: 'Everyone', hint: 'Every member of VidhiSangh.' },
   ];
   protected readonly isAdmin = this.auth.hasPermission('tenant:manage');
+  protected readonly networkOnly = NETWORK_ONLY;
   protected readonly tenantSettings = signal<TenantPrivacySettings | null>(null);
   protected readonly tenantSlug = signal<string>('');
 

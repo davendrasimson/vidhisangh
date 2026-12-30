@@ -65,7 +65,11 @@
     <p class="text-sm text-content-muted mb-3">
       Your account is anonymised immediately, all sessions and API keys are revoked and your directory profile is removed (s.12).
       Posts and messages you wrote stay, attributed to “Deleted user”. Audit-log entries naming you are retained (legal obligation).
-      If you are the only member of your organisation, the organisation is deleted with your account. If you are its only administrator but have colleagues, make someone else an admin first — or delete the organisation below.
+      @if (networkOnly) {
+        If you are the only person in your workspace, the workspace is deleted with your account.
+      } @else {
+        If you are the only member of your organisation, the organisation is deleted with your account. If you are its only administrator but have colleagues, make someone else an admin first — or delete the organisation below.
+      }
     </p>
     @if (!showDelete) {
       <button mat-stroked-button class="!text-danger" (click)="showDelete = true"><mat-icon class="material-icons-outlined">person_off</mat-icon> Delete my account…</button>
@@ -99,8 +103,10 @@
 
   <!-- ── Organisation (admins) ────────────────────────────────── -->
   @if (isAdmin && tenantSettings(); as ts) {
-    <h2 class="text-xs font-bold uppercase tracking-wider text-content-muted mb-3 mt-8">Organisation</h2>
+    <h2 class="text-xs font-bold uppercase tracking-wider text-content-muted mb-3 mt-8">{{ networkOnly ? 'Your workspace' : 'Organisation' }}</h2>
 
+    <!-- The network only (30 Dec 2026): no clients, no KYC forms, so no firm-as-fiduciary settings. -->
+    @if (!networkOnly) {
     <section class="rounded-card bg-surface-raised border border-line shadow-card p-5 mb-5">
       <h3 class="font-semibold mb-1">Your firm as Data Fiduciary</h3>
       <p class="text-sm text-content-muted mb-3">Shown to your clients on KYC forms. VidhiSangh processes client data on your instructions (Terms, Schedule A, version {{ ts.dpa_version }}). Sub-processors: {{ ts.sub_processors.join(', ') }}.</p>
@@ -119,26 +125,31 @@
         <button mat-flat-button color="primary" [disabled]="busy() === 'org'" (click)="saveOrg()">{{ busy() === 'org' ? 'Saving…' : 'Save' }}</button>
       </div>
     </section>
+    }
 
     <section class="rounded-card bg-surface-raised border border-line shadow-card p-5 mb-5">
-      <h3 class="font-semibold mb-1">Export the organisation</h3>
-      <p class="text-sm text-content-muted mb-3">A zip with one JSON file per table — clients, matters, documents metadata, invoices, users, audit log. Secrets are excluded. Use it for offboarding or your own records.</p>
+      <h3 class="font-semibold mb-1">{{ networkOnly ? 'Export the workspace' : 'Export the organisation' }}</h3>
+      @if (networkOnly) {
+        <p class="text-sm text-content-muted mb-3">A zip with one JSON file per table: everything in your workspace, including anything left from the practice features retired on 30/12/2026 (matters, clients, documents, invoices). Secrets are excluded.</p>
+      } @else {
+        <p class="text-sm text-content-muted mb-3">A zip with one JSON file per table — clients, matters, documents metadata, invoices, users, audit log. Secrets are excluded. Use it for offboarding or your own records.</p>
+      }
       <button mat-stroked-button [disabled]="busy() === 'org-export'" (click)="exportOrg()">
-        <mat-icon class="material-icons-outlined">folder_zip</mat-icon> {{ busy() === 'org-export' ? 'Preparing…' : 'Download organisation export (zip)' }}
+        <mat-icon class="material-icons-outlined">folder_zip</mat-icon> {{ busy() === 'org-export' ? 'Preparing…' : (networkOnly ? 'Download workspace export (zip)' : 'Download organisation export (zip)') }}
       </button>
     </section>
 
     <section class="rounded-card bg-surface-raised border border-danger/40 shadow-card p-5 mb-5">
-      <h3 class="font-semibold text-danger mb-1">Delete the organisation</h3>
+      <h3 class="font-semibold text-danger mb-1">{{ networkOnly ? 'Delete the workspace' : 'Delete the organisation' }}</h3>
       <p class="text-sm text-content-muted mb-3">
-        Cancels the subscription, disables every user immediately and erases all data — including document files —
+        {{ networkOnly ? 'Disables every user in the workspace immediately and erases all its data' : 'Cancels the subscription, disables every user immediately and erases all data — including document files —' }}
         after {{ facts()?.tenant_erase_grace_days ?? 30 }} days. Export first. Write to the grievance officer within the grace period to reverse it.
       </p>
       @if (!showOrgDelete) {
-        <button mat-stroked-button class="!text-danger" (click)="showOrgDelete = true"><mat-icon class="material-icons-outlined">domain_disabled</mat-icon> Delete organisation…</button>
+        <button mat-stroked-button class="!text-danger" (click)="showOrgDelete = true"><mat-icon class="material-icons-outlined">domain_disabled</mat-icon> {{ networkOnly ? 'Delete workspace…' : 'Delete organisation…' }}</button>
       } @else {
         <div class="grid gap-3 sm:grid-cols-2">
-          <label class="grid gap-1"><span class="text-sm text-content-muted">Type the organisation slug <code class="font-mono">{{ tenantSlug() }}</code></span>
+          <label class="grid gap-1"><span class="text-sm text-content-muted">Type the {{ networkOnly ? 'workspace' : 'organisation' }} slug <code class="font-mono">{{ tenantSlug() }}</code></span>
             <input class="vs-input font-mono" [(ngModel)]="orgConfirmSlug" /></label>
           <label class="grid gap-1"><span class="text-sm text-content-muted">Your password</span>
             <input class="vs-input" type="password" autocomplete="current-password" [(ngModel)]="orgPassword" /></label>

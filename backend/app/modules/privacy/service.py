@@ -71,12 +71,28 @@ SUB_PROCESSORS: list[dict[str, str]] = [
     {"name": "Hosting (India, ap-south-1)", "purpose": "Servers, database and document storage", "data": "All platform data"},
 ]
 
+# The network only (30 Dec 2026): the same table as section 6 of docs/PRIVACY_NOTICE.md. No payments,
+# no firm integrations; the outside services are the ones a member of the network actually meets.
+NETWORK_SUB_PROCESSORS: list[dict[str, str]] = [
+    {"name": "SMTP e-mail provider", "purpose": "E-mail to members: verification, password reset, connection requests, the morning digest", "data": "Name, e-mail address, message"},
+    {"name": "Google", "purpose": "Sign-in with Google, when you choose it", "data": "E-mail, name, Google's account identifier"},
+    {"name": "Google Firebase Cloud Messaging", "purpose": "Push notifications to the mobile app, if you allow them", "data": "Device token, notification text"},
+    {"name": "Meta Platforms (WhatsApp Business)", "purpose": "WhatsApp sign-in codes, and product updates if you agree to them", "data": "Mobile number, the code, or your first name"},
+    {"name": "Brevo (Sendinblue SAS)", "purpose": "Invitation e-mails to people not yet on VidhiSangh", "data": "E-mail address, name, the listing it came from"},
+    {"name": "Hosting (India, ap-south-1)", "purpose": "Servers, database and file storage", "data": "All platform data"},
+]
+
+
+def sub_processors() -> list[dict[str, str]]:
+    return NETWORK_SUB_PROCESSORS if settings.NETWORK_ONLY else SUB_PROCESSORS
+
 
 def notice() -> dict:
     base = settings.PUBLIC_APP_URL.rstrip("/")
     return {
         "terms_version": str(privacy_setting("CURRENT_TERMS_VERSION")),
         "notice_version": str(privacy_setting("CURRENT_PRIVACY_NOTICE_VERSION")),
+        "terms_effective_date": str(privacy_setting("TERMS_EFFECTIVE_DATE")),
         "grievance_officer": {
             "name": str(privacy_setting("GRIEVANCE_OFFICER_NAME")),
             "email": str(privacy_setting("GRIEVANCE_OFFICER_EMAIL")),
@@ -94,7 +110,7 @@ def notice() -> dict:
             "deleted_drafts": int(privacy_setting("DATA_RETENTION_DAYS_DELETED_DRAFTS")),
             "oauth_states": int(privacy_setting("DATA_RETENTION_DAYS_OAUTH_STATES")),
         },
-        "sub_processors": SUB_PROCESSORS,
+        "sub_processors": sub_processors(),
     }
 
 

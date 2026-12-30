@@ -105,7 +105,7 @@ class TenantService:
     @staticmethod
     def _privacy_read(tenant: Tenant) -> TenantPrivacySettingsRead:
         from app.modules.privacy.config import privacy_setting
-        from app.modules.privacy.service import SUB_PROCESSORS
+        from app.modules.privacy.service import sub_processors
 
         block = dict((tenant.settings or {}).get(PRIVACY_KEY) or {})
         block.setdefault("matter_retention_years", int(privacy_setting("LEGAL_HOLD_YEARS")))
@@ -113,7 +113,7 @@ class TenantService:
         return TenantPrivacySettingsRead(
             **{k: v for k, v in block.items() if k in TenantPrivacySettings.model_fields},
             dpa_version=str(privacy_setting("CURRENT_TERMS_VERSION")),
-            sub_processors=[p["name"] for p in SUB_PROCESSORS],
+            sub_processors=[p["name"] for p in sub_processors()],
         )
 
     async def cancel(

@@ -2,7 +2,7 @@ import { ChangeDetectionStrategy, Component } from '@angular/core';
 import { LegalPageComponent } from './legal-page.component';
 import { TERMS_MD } from './legal-text';
 
-/** Public /terms — Terms of Service with the Data Processing Schedule. */
+/** Public /terms: the Terms of Service of the network. */
 @Component({
   selector: 'app-terms',
   standalone: true,

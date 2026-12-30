@@ -9,6 +9,7 @@ import { legalToc, renderMarkdown } from './legal-text';
 export interface PrivacyNoticeFacts {
   terms_version: string;
   notice_version: string;
+  terms_effective_date?: string;
   grievance_officer: { name: string; email: string; address: string };
   notice_url: string;
   terms_url: string;

@@ -1,89 +1,100 @@
 /**
  * Source text for the public /privacy and /terms pages. Generated from
- * docs/PRIVACY_NOTICE.md and docs/TERMS.md — edit those files and re-copy;
- * bump CURRENT_TERMS_VERSION / CURRENT_PRIVACY_NOTICE_VERSION on the backend
- * when the substance changes.
+ * docs/PRIVACY_NOTICE.md and docs/TERMS.md: edit those files, then run
+ * `node scripts/sync-legal-text.mjs` from frontend/ (a test fails if they drift).
+ * When the substance changes, bump CURRENT_TERMS_VERSION /
+ * CURRENT_PRIVACY_NOTICE_VERSION on the backend, and TERMS_EFFECTIVE_DATE to
+ * 30 days ahead (members may postpone accepting until then).
  */
-export const LEGAL_VERSION = '2026-09-27';
+export const LEGAL_VERSION = '2026-12-30';
 
 export const PRIVACY_NOTICE_MD = `# VidhiSangh Privacy Notice
 
-**Version 2026-10-25 · Effective 25 October 2026**
+**Version 2026-12-30 · Published 30 December 2026**
 
 This notice is given under section 5 of the Digital Personal Data Protection Act, 2023 ("DPDP Act"). It explains what personal data VidhiSangh collects, why, for how long, who else touches it, and how you exercise your rights. It is written in plain English; a Hindi translation is available on request from the Grievance Officer (s.5(3)).
 
 VidhiSangh ("we") is operated by VidhiSangh, India. Contact details for privacy matters are in section 10.
 
+**What changed in this version.** VidhiSangh is now only a professional network. Practice management, billing and legal research inside the app were retired on 30 December 2026. This notice no longer describes the processing of client and matter data for law firms, payments, hearing reminders or firm integrations, because we no longer do any of it. It now also explains what we hold about people who are not members (section 9).
+
 ---
 
 ## 1. Who we are to you
 
-VidhiSangh is a practice-management and professional-network platform for advocates and law firms in India. Depending on who you are, we act in one of two capacities:
+VidhiSangh is the professional network of India's legal fraternity: a profile, connections, posts, groups and messages.
 
 | You are | We are | What that means |
 |---|---|---|
-| **A user** — an advocate, staff member, student or other person with an account | **Data Fiduciary** | We decide why and how your account, profile and network data are processed. This notice is our notice to you. |
-| **A client, party, lead or other person whose data a law firm stores in VidhiSangh** | **Data Processor** for that firm | The **firm** is the Data Fiduciary. It decides what to collect and why; we process the data on its written instructions (our Terms, Schedule A). The firm must give you its own notice; the version shown on the KYC form is the firm's notice rendered by us. Section 9 below explains what we do as processor. |
+| **A member**: an advocate, judicial officer, law teacher, student or other person with an account | **Data Fiduciary** | We decide why and how your account, profile and network data are processed. This notice is our notice to you. |
+| **Not a member**, but invited by e-mail or named on a public legal page | **Data Fiduciary** | Section 9 explains what we hold, where it came from and how to have it removed. |
 
-## 2. Personal data we collect (users)
+We no longer act as a Data Processor for law firms. Records left in a workspace from the retired practice features are only stored until they are deleted (section 4).
+
+## 2. Personal data we collect (members)
 
 | Category | Items | Source |
 |---|---|---|
-| Account | Name, work e-mail, password (stored as an Argon2id hash), phone (optional), avatar | You, at sign-up |
-| Organisation | Firm name, slug, plan, contact e-mail | You / your administrator |
+| Account | Name, e-mail, password (stored as an Argon2id hash), mobile number (optional), photo | You, at sign-up or later |
+| Sign-up details | Professional role, city, court, and firm or organisation name if you give one | You, at sign-up |
 | Professional profile | Headline, bio, bar enrolment number and council, years of experience, practice areas, courts, languages, education, publications, city, office address, website, LinkedIn, consultation fee | You |
-| Network activity | Posts, comments, reactions, connections, follows, group memberships, messages you send, endorsements and recommendations you give | You |
+| Network activity | Posts, photos, comments, reactions, bookmarks, connections and connection requests, follows, group memberships, messages you send, endorsements and recommendations you give, members you block, posts you report | You |
 | Security | MFA secret (encrypted), backup-code hashes, passkey public keys, session records (device label, IP address, browser user-agent, timestamps), failed-login counters, security audit events | Generated as you use the service |
-| Sign-in via a third party | E-mail, name and provider subject id from Google, Microsoft or LinkedIn — only if you choose that option | The provider you pick |
-| Payments | Name, e-mail, amount, Razorpay payment/order ids. **We never see or store card or bank details.** | Razorpay |
+| Sign-in with Google | E-mail, name and Google's identifier for your account, only if you choose that option | Google |
+| Sign-in with a WhatsApp code | Your mobile number and a one-time code, only if you choose that option | You |
+| Mobile app | The app's push-notification token, only if you allow notifications | Your phone |
 | Notifications | In-app notifications and a delivery log (channel, status; addresses are masked) | Generated |
-| Preferences | Theme, accent colour, notification channels | You (theme is kept in your browser only) |
-| Terms acceptance | Version of the Terms and this Notice you accepted, and when | You, at sign-up |
+| Preferences | Theme, accent colour, language, notification choices | You (theme is kept in your browser only) |
+| Terms acceptance | Version of the Terms and this Notice you accepted, and when | You |
+| Earlier practice records | Anything saved before 30 December 2026 in the retired practice features, including the sample workspace some accounts were given | You |
 
-We do **not** collect biometric data, location, contacts or anything from your device beyond what your browser sends with a normal web request.
+We do **not** collect biometric data (a passkey is checked on your own device; we receive only a public key), your location, or your phone's contacts. The app opens your camera or photo library only when you choose a picture to upload.
 
 ## 3. Why we process it (purposes) and the lawful basis
 
 | Purpose | Basis under the DPDP Act |
 |---|---|
-| Creating and securing your account; signing you in; MFA; detecting attacks | Consent given at sign-up (s.6); and legitimate use — it is necessary to provide what you asked for (s.7(a)) |
-| Running the practice-management features your firm uses | Consent / s.7(a) |
-| Publishing your professional profile in the cross-tenant directory and network | Consent. **You can opt out** in Settings → Privacy & data → "Directory listing" at any time; your profile then disappears from discovery |
-| Sending **push notifications** to the mobile app | Consent, given through your phone's notification permission. We store the app's Firebase device token (Google Firebase Cloud Messaging delivers the message); it is deleted when you sign out or Firebase reports it invalid. Switch off in Settings → Notifications or in your phone's settings |
+| Creating and securing your account; signing you in; MFA; detecting attacks | Consent given at sign-up (s.6); and legitimate use, because it is necessary to provide what you asked for (s.7(a)) |
+| Showing your profile, posts, comments and groups to other members, and delivering your messages | Consent / s.7(a). You choose the audience of each post (everyone on VidhiSangh, or your connections) |
+| Listing you in the People directory and suggesting you to members of your court or city, and telling members in your city that a colleague has joined | Consent. **You can narrow the audience or opt out** in Settings → Privacy & data → "Directory listing" at any time. Judicial officers are not shown unless they choose an audience |
 | Publishing a **public profile page** at vidhisangh.com/in/your-name, open to anyone and to search engines | Consent, given separately and only if you switch it on in Settings → Privacy & data → "Public profile page". It shows your name, photo, headline and the profile sections you set to "Everyone"; never your contact details. Withdraw by switching it off; the page is removed at once (search engines may take a few days to drop it) |
-| Sending notifications you turned on (e-mail, Slack) | Consent, per channel, in Settings → Notifications |
+| Sending news from your network by **e-mail**: connection requests, and a morning digest of new posts from colleagues, requests waiting for you and people from your city who joined | Consent. Switch off in Settings → Notifications, or with the unsubscribe link in the digest |
+| Sending **push notifications** to the mobile app | Consent, given through your phone's notification permission. We store the app's Firebase device token (Google Firebase Cloud Messaging delivers the message); it is deleted when you sign out or Firebase reports it invalid. Switch off in Settings → Notifications or in your phone's settings |
 | Sending **product updates on WhatsApp** (new features, about once or twice a month) | Consent, given separately and only if you say yes on the Home screen or switch on Settings → Notifications → "Product updates on WhatsApp". Each yes or no is recorded with the date and this notice's version. Withdraw by switching it off; no further updates are sent |
-| Billing your organisation | Performance of the contract; legal obligation (GST) |
-| Security logging and the audit trail | Legal obligation and legitimate use (s.7) — this is why audit entries are kept even after an account is erased |
+| Acting on reports about posts, and keeping the network free of abuse | Legitimate use (s.7) and legal obligation |
+| Security logging and the audit trail | Legal obligation and legitimate use (s.7). This is why audit entries are kept even after an account is erased |
 | Responding to your rights requests and grievances | Legal obligation (s.11–13) |
 
-We do not sell personal data, profile you for advertising, or use tracking pixels.
+We do not sell personal data, profile you for advertising, put trackers in the app or in the e-mails we send to members, or use your posts or messages to train models.
 
 ## 4. How long we keep it (retention)
 
 | Data | Retention |
 |---|---|
 | Account and profile | Until you delete your account; then anonymised immediately |
+| Posts, comments and messages | Until you delete them. If you delete your account without deleting them, they remain, shown as written by "Deleted user" |
+| Photos in posts | A photo uploaded but never posted: 1 day. Photos of a deleted post: 30 days, then destroyed |
 | Sessions (refresh tokens) | Deleted 30 days after expiry or revocation; the IP address and user-agent are removed as soon as the session is revoked |
-| Sign-in state (OAuth, passkey challenges) | Deleted within one day of expiry |
+| Sign-in state (Google sign-in, passkey challenges, WhatsApp codes) | Deleted within one day of expiry |
 | Used MFA backup codes | Deleted on the next nightly run |
+| Push-notification token | Until you sign out of the app or the token stops working |
 | In-app notifications | 365 days |
 | Notification delivery log | 90 days |
-| Deleted documents and drafts (soft-deleted) | 30 days in the recycle state, then the file bytes and records are destroyed |
-| Security audit log | Retained for the life of the organisation (legal obligation) |
-| Whole organisation after cancellation | Disabled at once; everything erased 30 days later (grace period for the owner to change their mind or export) |
-| Client, matter and invoice records held for a firm | As instructed by the firm; by default 8 years after a matter closes (Limitation Act, 1963 and Bar Council record-keeping practice), then erasable |
+| Security audit log | Retained for the life of the workspace (legal obligation) |
+| Earlier practice records | Until you delete them, your account or your workspace. Nothing new is added to them |
+| A workspace after its deletion is requested | Disabled at once; everything erased 30 days later (grace period for the owner to change their mind or export) |
+| Invitation contacts (people who are not members) | See section 9 |
 
-The retention job runs nightly (\`infra/jobs/vidhisangh-retention.timer\`). Periods are configurable by the operator and the current values are published at \`/api/v1/privacy/notice\`.
+The retention job runs nightly. The current periods are published at \`/api/v1/privacy/notice\`.
 
 ## 5. Your rights (s.11–s.14) and how to use them
 
 | Right | How |
 |---|---|
-| **Access** (s.11) — a copy of everything we hold about you | Settings → Privacy & data → *Download my data* (JSON), or \`GET /api/v1/privacy/me/export\` |
+| **Access** (s.11): a copy of everything we hold about you | Settings → Privacy & data → *Download my data* (JSON) |
 | **Correction and completion** (s.12) | Edit your profile and account directly; ask the Grievance Officer for anything you cannot edit |
-| **Erasure** (s.12) | Settings → Privacy & data → *Delete my account* (password required). Your account is anonymised at once and your sessions revoked. If you are the only member of your organisation, the organisation is cancelled with your account and erased after the grace period. If you are its only administrator but have colleagues, transfer that role first or delete the organisation instead. Audit entries naming you are retained under s.17(1)(a) |
-| **Withdraw consent** (s.6(4)) | Untick a notification channel, opt out of the directory, switch off your public profile page, or delete the account. Withdrawal is as easy as giving consent and does not affect processing done before it |
+| **Erasure** (s.12) | Settings → Privacy & data → *Delete my account* (password required). Your account is anonymised at once and your sessions revoked. If you are the only person in your workspace, the workspace is deleted with your account and erased after the grace period. If you are its only administrator but have colleagues in it, transfer that role first or delete the workspace instead. Audit entries naming you are retained under s.17(1)(a) |
+| **Withdraw consent** (s.6(4)) | Switch off a notification, narrow or leave the directory, switch off your public profile page, or delete the account. Withdrawal is as easy as giving consent and does not affect processing done before it |
 | **Grievance redressal** (s.13) | Write to the Grievance Officer (section 10). We acknowledge within 7 days and respond within 30 days |
 | **Nominate** (s.14) | E-mail the Grievance Officer with the nominee's details; we will record them against your account |
 | **Complain to the Board** | If you are not satisfied with our response, you may complain to the **Data Protection Board of India** (https://www.dpb.gov.in/) |
@@ -96,37 +107,33 @@ All production data is hosted on servers in **India (ap-south-1 / Mumbai region)
 
 | Sub-processor | Purpose | Data shared |
 |---|---|---|
-| SMTP e-mail provider (the operator's configured provider) | Transactional e-mail — KYC links, invitations, notifications | Name, e-mail address, message text |
-| Slack (your firm's own webhook, configured by your administrator) | Firm notifications | Notification text only; goes to your firm's workspace |
-| Razorpay | Subscription and invoice payments | Name, e-mail, amount |
-| Google / Microsoft / LinkedIn | Single sign-on, only when you choose it | E-mail, name, subject identifier |
-| Google Firebase Cloud Messaging | Push notifications to the mobile app, only if you allow them | Device token, notification text |
-| Meta Platforms (WhatsApp Business) | WhatsApp sign-in codes, hearing reminders if you turn them on, and product updates if you agree to them | Mobile number, the code, the list of next-day hearings, or your first name in an update |
-| Brevo (Sendinblue SAS) | Invitation e-mails to people not yet on VidhiSangh, from public professional listings | E-mail address, name, the listing it came from |
-| Hosting provider (India) | Servers, database, document storage | All platform data, encrypted at rest |
+| SMTP e-mail provider (the operator's configured provider) | E-mail to members: verification, password reset, connection requests, the morning digest | Name, e-mail address, message text |
+| Google | Sign-in with Google, only when you choose it | E-mail, name, Google's account identifier |
+| Google Firebase Cloud Messaging | Push notifications to the mobile app, only if you allow them (on iPhones Firebase passes the message to Apple's push service) | Device token, notification text |
+| Meta Platforms (WhatsApp Business) | WhatsApp sign-in codes, and product updates if you agree to them | Mobile number, the code, or your first name in an update |
+| Brevo (Sendinblue SAS) | Invitation e-mails to people not yet on VidhiSangh (section 9) | E-mail address, name, the listing it came from |
+| Hosting provider (India) | Servers, database and file storage | All platform data, encrypted at rest |
 
-Firms may also configure outbound webhooks to their own systems; those are the firm's processors, not ours. We will update this table before adding a sub-processor.
+We take no payments, so no payment provider receives your data. We will update this table before adding a sub-processor.
 
 ## 7. Children (s.9)
 
 VidhiSangh accounts are for legal professionals and students aged 18 or over. We do not knowingly create accounts for children, we do no behavioural tracking or targeted advertising of anyone, and we run no processing likely to harm a child.
 
-A law firm may need to record a **minor as a client** (for example in a guardianship or custody matter). For that case the platform provides a *minor* flag and guardian fields; the firm must record the parent's or lawful guardian's **verifiable consent** as a consent-ledger entry before a KYC form can be sent to that client. The firm is the Data Fiduciary for that decision.
-
 ## 8. Cookies and local storage
 
 We set **no cookies** and use **no analytics or advertising trackers**. Your browser's local storage holds your session tokens, your theme choice and unsent drafts so the app works between page loads; nothing in it is read by anyone else. Clearing site data signs you out.
 
-## 9. What we do as a Data Processor for law firms
+## 9. If you are not a member
 
-When a firm records a client, opposing party, lead or witness in VidhiSangh:
+We hold a limited amount of data about some people who have no account.
 
-- The **firm** decides the purpose and lawful basis and must give that person its own notice. The KYC form carries the firm's notice text and the version the person saw is stored with their declaration.
-- Client identity data (PAN, GSTIN, TAN, CIN, Udyam, date of birth, father's or spouse's name, phone numbers) is **encrypted at rest**; exact-match search uses keyed blind indexes so plaintext is never searched.
-- Consent to be contacted is recorded per channel as an **append-only ledger**; a withdrawal never deletes the original grant, and the platform refuses to send a client-facing message on a channel without a current grant (except messages the engagement itself requires, which are sent on the basis of the contract and marked as such).
-- We provide the firm with the tools to honour rights requests: per-client export, correction, erasure (with a legal-hold check against open or recently closed matters), and a register of requests and grievances.
-- Firm staff can see only their own firm's data (database row-level security), and the platform operator's staff do not read client data except to resolve a support request the firm raises, under confidentiality.
-- The firm can export everything and delete the whole organisation at any time (Settings → Privacy & data). Erasure is completed 30 days after cancellation.
+- **Invitations.** We invite legal professionals to join by e-mail, using professional e-mail addresses that the person, a court, a bar body, a legal-services authority or a law faculty has published in a public professional listing. We keep the name, e-mail address, city, court and (if shown) mobile number from the listing, the name of the listing, and whether the invitation was delivered or opened. Every invitation names the listing it came from and carries a one-tap unsubscribe link. Once you unsubscribe, or an address bounces, we keep only an irreversible fingerprint of the address so that it is never written to again. To have your details erased, write to the Grievance Officer.
+- **Advocates' pages.** For some courts we publish a page for each advocate named as counsel in that court's published orders and judgments: the name as recorded, how many such orders name it, and the latest of them. The page carries no fees, outcomes, ratings or reviews. The advocate can claim the page by joining, or remove it with the "Remove this page" form on the page itself.
+- **Judgments.** The judgments we publish are public court records and name parties, counsel and judges as the court published them. If you believe a record should be corrected or redacted under a court order, write to the Grievance Officer.
+- **Mentions by members.** If a member has posted something about you that you object to, write to the Grievance Officer.
+
+The rights in section 5 apply to you as well; use the Grievance Officer's address in section 10.
 
 ## 10. Grievance Officer (s.8(9), s.13)
 
@@ -134,17 +141,17 @@ When a firm records a client, opposing party, lead or witness in VidhiSangh:
 |---|---|
 | Name | Salil Shaida |
 | E-mail | grievance@vidhisangh.com |
-| Postal address | *set via \`VS_GRIEVANCE_OFFICER_ADDRESS\`* |
+| Postal address | Shown with the officer's details on the [/privacy](https://vidhisangh.com/privacy) page |
 
-The live values are shown on the [/privacy](https://vidhisangh.com/privacy) page and on every KYC form, and are returned by \`GET /api/v1/privacy/notice\`. If you have a grievance about a **firm's** handling of your data, contact that firm first; its data-protection contact is shown on its KYC form.
+The live values are shown on the [/privacy](https://vidhisangh.com/privacy) page and are returned by \`GET /api/v1/privacy/notice\`.
 
 ## 11. Security in brief
 
-Argon2id password hashing, short-lived access tokens with rotating refresh tokens, optional MFA and passkeys, PostgreSQL row-level security for tenant isolation, field-level encryption for client identity data, TLS in transit, security-event audit trail. The full controls matrix is in \`docs/SECURITY.md\`.
+Argon2id password hashing, short-lived access tokens with rotating refresh tokens, optional MFA and passkeys, database row-level security that keeps each workspace's data apart, TLS in transit, and a security-event audit trail. The current status of our security reviews is on the [/trust](https://vidhisangh.com/trust) page.
 
 ## 12. Changes to this notice
 
-We will publish a new version here with a new date, and existing users will be asked to review it on their next sign-in. Material reductions in your rights will never apply retroactively.
+We will publish a new version here with a new date, and existing members will be asked to review it on their next sign-in. Material reductions in your rights will never apply retroactively.
 
 ## 13. Breach notification
 
@@ -153,85 +160,108 @@ If a personal-data breach affects you, we will notify the Data Protection Board 
 
 export const TERMS_MD = `# VidhiSangh Terms of Service
 
-**Version 2026-09-27 · Effective 27 September 2026**
+**Version 2026-12-30 · Published 30 December 2026**
 
-These Terms govern your use of VidhiSangh (the "Service"), operated by VidhiSangh, India ("we", "us"). By creating an account you accept these Terms and the [Privacy Notice](PRIVACY_NOTICE.md) on behalf of yourself and, if you create an organisation, on behalf of that organisation (the "Firm"). The version you accepted and the time of acceptance are recorded against your account.
+These Terms govern your use of VidhiSangh (the "Service"), operated by VidhiSangh, India ("we", "us"). By creating an account you accept these Terms and the [Privacy Notice](/privacy). The version you accepted and the time of acceptance are recorded against your account.
+
+**What changed in this version.** VidhiSangh is now only a professional network. Practice management, billing and legal research inside the app were retired on 30 December 2026, so the terms about firms, fees and the processing of client data (the former Schedule A) have been removed, and the terms about posting, messaging and professional conduct on the network are set out more fully. If you joined before 30 December 2026, this version applies to you from **29 January 2027**, or from the day you accept it if that is earlier; until then version 2026-09-27 continues to apply, and a copy is available from legal@vidhisangh.com. If you join on or after 30 December 2026, this version applies from the day you join.
 
 ## 1. The Service
 
-VidhiSangh provides practice management (matters, clients, documents, drafting, billing), legal research over public judgments, and a professional network for advocates, law firms and law students in India. Features vary by plan. We may improve, add or retire features with reasonable notice.
+VidhiSangh is the professional network of India's legal fraternity. Members keep a professional profile, connect with colleagues, post updates and questions, take part in groups and exchange messages. The Service is free.
+
+We also publish legal reference pages on the open web (bare acts, judgments, and pages for courts and advocates). They need no account and are covered by Section 8.
+
+We may improve, add or retire features with reasonable notice.
 
 ## 2. Eligibility and accounts
 
-- You must be at least 18 and, where you hold yourself out as an advocate, enrolled with a State Bar Council.
-- Keep your credentials confidential. Enable multi-factor authentication for accounts that hold client data. You are responsible for activity under your account until you tell us it is compromised.
-- One e-mail address identifies one account on the platform.
+- You must be at least 18 and belong to, or be studying to join, the legal profession: advocates, judicial officers, law-firm and in-house legal staff, law teachers, law students and others who work with the law.
+- Give your real name and a true description of your role. Do not hold yourself out as an advocate unless you are enrolled with a State Bar Council, or as a judicial officer unless you are one.
+- One person, one account. One e-mail address identifies one account.
+- Keep your credentials confidential. You are responsible for activity under your account until you tell us it is compromised.
 
-## 3. Organisations, roles and administrators
+## 3. Your profile and who can see it
 
-The person who creates a Firm is its first **administrator** (\`org_admin\`). Administrators add users, assign roles and permissions, and may export or delete the Firm. The Firm is responsible for its users' compliance with these Terms. A Firm must keep at least one active administrator; an administrator who wants to leave must first make another user an administrator or delete the Firm.
+- Members are listed in the People directory so that colleagues can find them. You choose the audience (everyone on VidhiSangh, your connections, members of your groups, members of your State's bar) or withdraw from the directory altogether, in Settings → Privacy & data.
+- Judicial officers are not shown to other members unless they choose an audience.
+- While you are listed to everyone, members in your city may be told that a colleague has joined, and you may be suggested to members of your court or city.
+- A public profile page on the open web (vidhisangh.com/in/your-name) exists only if you switch it on. It shows the parts of your profile you set to "Everyone", never your contact details. You can switch it off at any time.
 
-## 4. Acceptable use
+## 4. What you post
 
-You will not: use the Service to break the law or the Bar Council of India Rules (including the restrictions on advertising and solicitation); upload malware; attempt to access another Firm's data; scrape the network or the judgment corpus for bulk redistribution; impersonate anyone; post content that is defamatory, harassing or infringes rights; or interfere with the Service's security controls.
+- **You own** your posts, comments, photos, messages and profile. You grant us a licence to host, store, back up and display them inside the Service to the audience you choose, only as needed to run the Service.
+- **You are responsible** for what you post. Post only what you have the right to share.
+- **Do not post client confidences.** Advocate–client privilege, confidentiality duties and court rules remain yours to honour. Do not post privileged material, the personal data of clients or other people without a lawful reason, or anything a court has ordered not to be published.
+- You can delete your posts and comments. Deleting your account is covered by Section 13.
+- We do not use your posts or messages to train models, and we do not sell them or use them for advertising.
 
-## 5. Your content and client data
+## 5. Professional conduct and acceptable use
 
-- **You own** what you and your Firm put into the Service. You grant us a licence to host, process, back up and display it only as needed to run the Service for you.
-- **Client and matter data is the Firm's.** We are a Data Processor for it (Schedule A). We do not use it to train models, for marketing, or for any purpose of our own.
-- **Professional-network content** (posts, comments, profile) is visible to other users as you choose (public / connections) and across Firms. You can opt out of the directory at any time. If you switch on a public profile page, the parts of your profile you set to "Everyone" are also published on the open web at vidhisangh.com/in/your-name; you can switch it off at any time.
-- **Public judgments** in the research library are court records reproduced for legal research. If you believe a record is inaccurate or should be redacted under a court order, write to the Grievance Officer.
+You will not:
 
-## 6. Confidentiality and professional obligations
+- use the Service to break the law or the Bar Council of India Rules, including the restrictions on advertising and soliciting work (Rule 36);
+- post content that is defamatory, harassing, hateful, obscene or in contempt of court, or that infringes anyone's rights;
+- impersonate anyone or misstate your enrolment, office or qualifications;
+- send bulk or unsolicited promotional messages, or collect members' details for use outside the Service;
+- scrape the network or the public legal pages for bulk redistribution;
+- upload malware, attempt to access another member's account or data, or interfere with the Service's security controls.
 
-The Service is a tool; it does not replace your professional judgment. Advocate–client privilege, confidentiality duties and court rules remain yours to honour. Share portal links and KYC forms only with the person they are meant for.
+Nothing a member posts is legal advice from us, and a post or message on the Service does not by itself create an advocate–client relationship.
 
-## 7. Fees and payment
+## 6. Connections, messages and groups
 
-Paid plans are billed in advance through Razorpay in Indian Rupees, plus GST. Fees are non-refundable except as required by law or stated in a plan. We may suspend a Firm for non-payment after 14 days' notice; data is retained during suspension and is subject to Section 10 on cancellation.
+- A connection is made only when both members agree. You can remove a connection or block a member at any time; a blocked member cannot connect with you or message you, and you no longer see each other's posts.
+- Messages are private to the people in the conversation. We do not read them except to investigate a report, to keep the Service secure, or where the law requires it.
+- Groups are run by their administrators, who may admit or remove members and remove posts in the group. Official groups for a court or bar are run by us.
 
-## 8. Availability, support and changes
+## 7. Reporting and moderation
 
-We aim for high availability but do not guarantee uninterrupted service. Planned maintenance is announced in the app. Support is by e-mail. We may change these Terms; material changes are notified 30 days in advance and you will be asked to accept the new version at sign-in. Continuing to use the Service after that date is acceptance.
+Any member can report a post from the post itself. Reports go to our Grievance Cell. We may remove content, and warn, suspend or close an account, where these Terms are broken. To complain about content or about a decision of ours, write to the Grievance Officer named in the Privacy Notice.
 
-## 9. Security
+## 8. The public legal pages
 
-We apply the controls described in \`docs/SECURITY.md\` (encryption at rest for client identity data, row-level tenant isolation, hashed credentials, audit trail, retention purges). You must report suspected security incidents to security@vidhisangh.com without undue delay.
+- Bare acts and judgments are reproduced from official public sources for reference. They are not legal advice and may contain errors or be out of date; check the official source before you rely on them.
+- An advocate's page is built from published orders and judgments that name that advocate as counsel. It carries no fees, outcomes, ratings or reviews. The advocate can claim the page by joining, or remove it from the page itself.
+- If you believe a record is inaccurate or should be redacted under a court order, write to the Grievance Officer.
 
-## 10. Term, export and deletion
+## 9. E-mails and notifications
 
-- **Your account**: you may delete it at any time from Settings → Privacy & data. It is anonymised immediately; see the Privacy Notice for what is retained and why.
-- **The Firm**: an administrator may export everything (a zip of every table) and delete the Firm. Deletion disables every user at once and permanently erases all Firm data 30 days later. During those 30 days the Firm may ask us in writing to reinstate it.
-- **By us**: we may terminate for material breach of Section 4 or non-payment. We will give the Firm 30 days to export its data unless the law or the safety of others prevents it.
+We send what the Service needs (verification and password reset) and, unless you switch them off, news from your network: connection requests and a morning digest. You control these in Settings → Notifications, and the morning digest also carries an unsubscribe link. Product updates on WhatsApp are sent only if you agree to them.
 
-## 11. Disclaimers and liability
+## 10. Fees
 
-The Service is provided "as is". We do not give legal advice and are not responsible for the outcome of any matter. To the extent permitted by law, our total liability to you for any claim in a year is limited to the fees the Firm paid us in the preceding twelve months. Nothing limits liability for fraud, death or personal injury, or breach of Schedule A caused by our gross negligence.
+The Service is free and we take no payments. If we introduce paid features, we will show the price before you buy, and nothing will be charged unless you choose to buy.
 
-## 12. Governing law and disputes
+## 11. Earlier practice-management features
+
+Matters, clients, documents, billing and research inside the app were retired on 30 December 2026. Anything left in your workspace from those features, including the sample workspace some accounts were given, stays private to your workspace and is not used for any purpose of ours. You can download it from Settings → Privacy & data, or ask us for it, and it is erased when your account or workspace is deleted (Section 13).
+
+## 12. Availability, support and changes
+
+We aim for high availability but do not guarantee uninterrupted service. Support is by e-mail. We may change these Terms; material changes are notified 30 days in advance and you will be asked to accept the new version at sign-in. Continuing to use the Service after that date is acceptance.
+
+## 13. Leaving, suspension and closure
+
+- **You** may delete your account at any time from Settings → Privacy & data. It is anonymised immediately. Posts and messages you wrote remain, shown as written by "Deleted user", unless you delete them first; see the Privacy Notice for what else is retained and why.
+- **A workspace with more than one person**: its administrator may export or delete it. Deletion disables every user at once and permanently erases the workspace's data 30 days later; during those 30 days the administrator may ask us in writing to reinstate it.
+- **We** may suspend or close an account for a material breach of Sections 2, 4 or 5. We will give notice and a chance to download your data unless the law or the safety of others prevents it.
+
+## 14. Security
+
+We apply the controls summarised in the Privacy Notice (hashed credentials, encryption in transit, isolation of each workspace, audit trail, retention purges). Report suspected security incidents to security@vidhisangh.com without undue delay.
+
+## 15. Disclaimers and liability
+
+The Service is provided "as is". We do not give legal advice. We do not verify what members post and are not responsible for it, or for any engagement, referral or other dealing between members. To the extent permitted by law, we are not liable for indirect or consequential loss, and our total liability to you for any claim in a year is limited to the amount, if any, you paid us in the preceding twelve months. Nothing limits liability for fraud, death or personal injury, or any liability the law does not allow us to limit.
+
+## 16. Governing law and disputes
 
 These Terms are governed by the laws of India. Courts at New Delhi have exclusive jurisdiction, subject to any mandatory forum for consumer disputes. Data-protection complaints may also be made to the Data Protection Board of India.
 
-## 13. Notices and contact
+## 17. Notices and contact
 
-Legal notices: legal@vidhisangh.com. Privacy and grievances: the Grievance Officer named in the Privacy Notice and at \`/privacy\`. Security: security@vidhisangh.com.
-
----
-
-## Schedule A — Data Processing Terms (Firm as Data Fiduciary, VidhiSangh as Data Processor)
-
-1. **Scope.** This Schedule applies to personal data of clients, parties, leads, witnesses and other persons that the Firm stores in the Service ("Firm Data"). The Firm is the Data Fiduciary and VidhiSangh the Data Processor under the DPDP Act, 2023.
-2. **Instructions.** We process Firm Data only to provide the Service as configured by the Firm and as documented in these Terms. The Firm's use of a feature (for example sending a KYC form) is its instruction to perform that processing.
-3. **The Firm's obligations.** The Firm is responsible for having a lawful basis, for giving notice under s.5 to the persons concerned, for recording consent where consent is the basis (the Service supplies an append-only consent ledger for this), for recording verifiable guardian consent before processing a child's data, and for responding to rights requests. The Service provides export, correction, erasure (with legal-hold safeguards) and a request register to help it do so.
-4. **Security (s.8(5)).** We maintain the technical and organisational measures in \`docs/SECURITY.md\`, including encryption of client identity data at rest, row-level tenant isolation, hashed tokens and credentials, TLS, audit logging and scheduled retention purges.
-5. **Confidentiality.** Our personnel access Firm Data only to resolve a support request the Firm raises, under written confidentiality obligations, and every such access is logged.
-6. **Sub-processors.** Listed in section 6 of the Privacy Notice. We will update the list before engaging a new sub-processor; the Firm may object within 30 days and terminate if we cannot resolve the objection.
-7. **Location.** Firm Data is stored and processed in India.
-8. **Breach.** We notify the Firm without undue delay, and in any case within 72 hours of confirming a personal-data breach affecting Firm Data, with the information the Firm needs to meet its own s.8(6) duties.
-9. **Assistance.** We help the Firm respond to access, correction and erasure requests through the Service's export and erasure functions and, where needed, manual assistance at cost.
-10. **Return and deletion.** On cancellation the Firm may export all Firm Data. We erase Firm Data 30 days after cancellation, including document bytes in object storage, except what we must keep by law (security audit trail).
-11. **Records.** We keep a record of processing categories, sub-processors and security measures and make it available to the Firm on request.
-12. **Audit.** Once a year, or after a breach, the Firm may request a written report of our controls; on-site or third-party audits may be agreed at the Firm's cost.
+Legal notices: legal@vidhisangh.com. Privacy and grievances: the Grievance Officer named in the Privacy Notice and at [/privacy](/privacy). Security: security@vidhisangh.com.
 `;
 
 /** Minimal Markdown → HTML for our own trusted documents (headings, paragraphs,

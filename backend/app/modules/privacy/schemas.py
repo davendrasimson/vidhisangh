@@ -25,6 +25,8 @@ class PrivacyNoticeRead(BaseModel):
 
     terms_version: str
     notice_version: str
+    # ISO date: a member on an older version may postpone accepting until then.
+    terms_effective_date: str
     grievance_officer: GrievanceOfficer
     notice_url: str
     terms_url: str

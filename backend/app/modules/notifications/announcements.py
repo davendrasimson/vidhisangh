@@ -4,7 +4,8 @@ One announcement is a key in ``ANNOUNCEMENTS`` with a builder that renders the
 message for one member. ``send_announcement`` claims a ``member_announcement_sends``
 row per member before sending, so a rerun never emails anyone twice. Members who
 switched the email channel off in Settings are not written to; demo and
-anonymised accounts are skipped.
+anonymised accounts are skipped. A notice the Terms oblige us to give (a key in
+``NOTICES``: a change to the Terms) goes to every member whatever that setting.
 
     python -m app.scripts.member_announcement --key ios_launch --dry-run
 """
@@ -13,6 +14,7 @@ from __future__ import annotations
 
 import logging
 from collections.abc import Callable
+from datetime import date
 from html import escape
 
 from sqlalchemy import select
@@ -111,12 +113,46 @@ def ios_launch(user: User) -> ChannelMessage:
     return ChannelMessage(to_email=user.email, to_name=user.full_name, subject=subject, body=text, html=html)
 
 
-ANNOUNCEMENTS: dict[str, Callable[[User], ChannelMessage]] = {"ios_launch": ios_launch}
+def terms_2026_12(user: User) -> ChannelMessage:
+    """30 Dec 2026: Terms and Privacy Notice 2026-12-30, rewritten for the network only. The Terms
+    promise 30 days' notice of a material change; this email is that notice (the app also asks)."""
+    from app.modules.privacy.config import privacy_setting
+
+    effective = date.fromisoformat(str(privacy_setting("TERMS_EFFECTIVE_DATE")))
+    when = f"{effective.day} {effective:%B %Y}"
+    subject = "VidhiSangh's Terms and Privacy Notice have changed"
+    text, html = _shell(
+        greeting=_greeting(user),
+        paragraphs=[
+            "VidhiSangh is now only a professional network for the legal fraternity: your profile, your connections, "
+            "posts, groups and messages. Practice management, billing and legal research inside the app were retired "
+            "on 30 December 2026, after members told us the network is what they come for.",
+            "We have rewritten the Terms of Service and the Privacy Notice to match. In short:",
+            "1. The terms about firms, fees and client data are gone. VidhiSangh is free and takes no payments.",
+            "2. The terms about posting, messaging and professional conduct on the network are set out more fully.",
+            "3. The Privacy Notice now covers only what a network needs, and explains what we hold about people who are not members.",
+            f"The new versions apply to you from {when}, or earlier if you accept them when the app asks. Until then the "
+            "previous Terms continue to apply. If you would rather not continue, you can delete your account at any time "
+            "in Settings, under Privacy & data.",
+        ],
+        buttons=[("Read the Terms", f"{base_url()}/terms"), ("Read the Privacy Notice", f"{base_url()}/privacy")],
+        closing="With regards,\nDavendra Singh\nVidhiSangh",
+        footer=(f"You receive this because you are a member of VidhiSangh. It concerns the terms of your account, so it goes to "
+                f"every member whatever their email preferences.\n{settings.OUTREACH_SENDER_LINE}. Grievance officer: grievance@vidhisangh.com"),
+        title=subject,
+    )
+    return ChannelMessage(to_email=user.email, to_name=user.full_name, subject=subject, body=text, html=html)
 
 
-async def recipients(session: AsyncSession) -> list[User]:
-    """Active members with an address, minus those who switched email off, demo and anonymised accounts. Needs RLS bypass."""
-    email_off = set(await session.scalars(select(NotificationPreference.user_id).where(
+ANNOUNCEMENTS: dict[str, Callable[[User], ChannelMessage]] = {"ios_launch": ios_launch, "terms_2026_12": terms_2026_12}
+# Notices we are bound to give: sent even to members who switched the email channel off.
+NOTICES = frozenset({"terms_2026_12"})
+
+
+async def recipients(session: AsyncSession, key: str | None = None) -> list[User]:
+    """Active members with an address, minus those who switched email off (unless ``key`` is a notice),
+    demo and anonymised accounts. Needs RLS bypass."""
+    email_off = set() if key in NOTICES else set(await session.scalars(select(NotificationPreference.user_id).where(
         NotificationPreference.channel == NotificationChannel.EMAIL, NotificationPreference.enabled.is_(False))))
     users = await session.scalars(select(User).where(
         User.deleted_at.is_(None), User.is_active.is_(True), User.email.is_not(None)).order_by(User.created_at))
@@ -136,18 +172,23 @@ async def _commit(session: AsyncSession) -> None:
 
 
 async def send_announcement(session: AsyncSession, sender: ChannelProvider, key: str, *,
-                            only_email: str | None = None, retry_failed: bool = False) -> dict[str, int]:
+                            only_email: str | None = None, retry_failed: bool = False,
+                            limit: int | None = None) -> dict[str, int]:
     """Emails one announcement to every recipient once. ``only_email`` sends a preview to that
     one address (recorded like any other send, so the real run skips it). ``retry_failed`` sends
-    again to members whose earlier attempt failed (the SMTP hourly quota, 30 Nov 2026)."""
+    again to members whose earlier attempt failed (the SMTP hourly quota, 30 Nov 2026). ``limit``
+    stops the run after that many attempts, so a run stays inside the hourly quota and leaves room
+    for verification mail; the next run carries on."""
     build = ANNOUNCEMENTS[key]
     report = {"sent": 0, "already": 0, "failed": 0, "skipped": 0}
     if not sender.configured or sender.name != "email":
         report["skipped"] = -1
         return report
-    for user in await recipients(session):
+    for user in await recipients(session, key):
         if only_email and user.email.lower() != only_email.lower():
             continue
+        if limit is not None and report["sent"] + report["failed"] >= limit:
+            break
         row = await session.scalar(select(MemberAnnouncementSend).where(
             MemberAnnouncementSend.announcement == key, MemberAnnouncementSend.user_id == user.id))
         if row is not None and not (retry_failed and row.status == "failed"):

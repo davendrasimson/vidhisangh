@@ -560,4 +560,8 @@ async def test_public_notice_and_settings_defaults(client: AsyncClient) -> None:
     assert n["grievance_officer"]["name"] and n["notice_url"].endswith("/privacy") and n["terms_url"].endswith("/terms")
     assert n["legal_hold_years"] == 8 and n["tenant_erase_grace_days"] == 30 and n["retention_days"]["notifications"] == 365
     assert any(p["name"].startswith("Razorpay") for p in n["sub_processors"])
+    # The notice period: a date 30 days after the Terms version, which the app lets members wait for.
+    from datetime import date
+
+    assert (date.fromisoformat(n["terms_effective_date"]) - date.fromisoformat(n["terms_version"])).days == 30
     assert settings.PUBLIC_APP_URL.rstrip("/") in n["notice_url"]

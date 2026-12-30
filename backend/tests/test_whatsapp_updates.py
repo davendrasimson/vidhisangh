@@ -65,7 +65,7 @@ async def test_consent_is_a_ledger_of_yes_and_no(client: AsyncClient, strong_pas
         rows = list(await s.scalars(select(WhatsAppUpdatesConsent).order_by(WhatsAppUpdatesConsent.recorded_at)))
     # Withdrawal adds a row; the earlier grant stays as evidence.
     assert [(r.granted, r.source) for r in rows] == [(True, "home"), (False, "settings")]
-    assert rows[0].notice_version == "2026-10-25"
+    assert rows[0].notice_version == "2026-12-30"
 
 
 async def test_campaign_audience_templates_and_consent(client: AsyncClient, strong_password: str, session_factory) -> None:

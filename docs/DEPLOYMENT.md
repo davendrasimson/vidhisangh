@@ -892,6 +892,15 @@ larger run fails the rest with `550 5.4.6 Sender Hourly Quota Exceeded`, so sche
 an hour later (`systemd-run --on-calendar=… --unit=vs-announce-retry systemctl start
 vidhisangh-announce.service`).
 
+**Batches (30 December 2026).** Better than running into the quota: the drop-in
+`/etc/systemd/system/vidhisangh-announce.service.d/key.conf` sets both
+`Environment="VS_ANNOUNCEMENT=<key>"` and `Environment="VS_ANNOUNCEMENT_LIMIT=45"`, and the unit is
+started once an hour until a run reports `sent: 0` (45 leaves room for verification and
+connection mail in the same hour). Keys in `announcements.NOTICES` (a change to the Terms:
+`terms_2026_12`) go to **every** member, including those who switched email off, because the Terms
+promise that notice; other announcements still respect the setting. Keep announcement runs away from
+the 07:30 IST network digest, which uses the same SMTP account.
+
 ## New Criminal Laws in 30 Days (22 December 2026)
 
 Migration `0100_course`. Unit `vidhisangh-course-reminders.service` + `.timer` (18:30 IST daily) from
