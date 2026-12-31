@@ -11,7 +11,6 @@ Legend: 🟢 built, needs only config/credentials to go live · 🟡 needs an ex
 ## 📰 Home feed (redone 31 Dec 2026) — what is left
 See PROJECT_STATUS → "Home feed redone". Not done, in the order I would take them:
 - **Group feeds and the posts on a member's page still use the old card** (`features/groups/group-detail.component.*`, `features/network/person.component.html`): flag icon, two-tap reactions, date and time instead of age. The new card lives in the feed component; making it a component of its own (`vs-post-card`) would let all three share it.
-- **Post text is justified** (owner, 20 Dec 2026: "any article showing should be full aligned"). In a phone-width column justified lines open wide gaps beside a long word or a web address; left-aligned text is what LinkedIn and every other feed use. Left as the owner chose; one line in `feed.component.scss` and one in `styles.scss` if he changes his mind.
 - **"Accept" on the post of someone who has asked to connect** (`author_relation = pending_in` is sent by the API; the card shows nothing for it, the request is answered in the Network tab).
 - **Hashtags are coloured but do not open anything.** A page of posts for a tag needs an API (`GET /network/feed?tag=`); the rail's "In discussion" chips would link to it too.
 - **Unread count on Messages** in the phone's tab bar (`unread_count` is on each conversation; nothing sums it for the shell).

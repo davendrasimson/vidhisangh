@@ -235,10 +235,9 @@
 .vs-post__title { margin-top: 0.7rem; font: 600 1rem/1.35 var(--vs-font-ui); color: rgb(var(--vs-text)); }
 .vs-post__text { margin-top: 0.65rem; color: rgb(var(--vs-text)); font-size: 0.95rem; line-height: 1.55; overflow-wrap: anywhere; }
 .vs-post__title + .vs-post__text { margin-top: 0.3rem; }
-/* 20 Dec 2026, owner: "any article showing should be full aligned". Post text is justified (hyphenated so phone
-   columns don't open gaps). The rich body is injected HTML, which component styles cannot reach: its justify
-   rules are in styles.scss. */
-.vs-post .vs-post-text { text-align: justify; hyphens: auto; -webkit-hyphens: auto; hyphenate-limit-chars: 9 4 4; }
+/* Post text is left-aligned (owner, 31 Dec 2026: "do left align, justify is not looking right"). The rich body
+   is injected HTML, which component styles cannot reach: its alignment rule is in styles.scss. */
+.vs-post .vs-post-text { text-align: start; }
 .vs-post__text a, .vs-post__quote a { color: rgb(var(--vs-brand)); font-weight: 500; text-decoration: none; &:hover { text-decoration: underline; } }
 .vs-post__tag { color: rgb(var(--vs-brand)); font-weight: 500; }
 

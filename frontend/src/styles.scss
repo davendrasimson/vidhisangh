@@ -696,7 +696,6 @@ button[color='primary'].mat-mdc-unelevated-button {
 body.vs-sheet-open .vs-topbar,
 body.vs-sheet-open .vs-tabbar { display: none !important; }
 
-/* Feed posts (20 Dec 2026): running text justified and hyphenated; headings and bold-only headline lines stay
-   left — justified they opened wide gaps and split words ("evid-ence"). */
-.vs-post .vs-post-body :is(p, li, blockquote) { text-align: justify; hyphens: auto; -webkit-hyphens: auto; }
-.vs-post .vs-post-body :is(h1, h2, h3, h4, p:has(> strong:only-child)) { text-align: left; hyphens: manual; -webkit-hyphens: manual; }
+/* Feed posts are left-aligned and not hyphenated (owner, 31 Dec 2026: "justify is not looking right"; it had
+   been justified since 20 Dec). In a phone column justified lines opened gaps beside long words and links. */
+.vs-post .vs-post-body :is(p, li, blockquote, h1, h2, h3, h4) { text-align: start; hyphens: manual; -webkit-hyphens: manual; }
