@@ -380,8 +380,9 @@ below is a record of how the corpus was built, not something to run.
   the copy equal the live tables at the time: judgments 5,902,336, judgment_aliases 11,328, case_citations 0,
   counsel_pages 258,265, sc_daily_orders 931. To read it back anywhere:
   `createdb casedata && pg_restore -d casedata --no-owner vidhisangh-case-data-20261231.dump`.
-  **Not done: steps 3 and 4.** The file is still on the app server and the tables are still full; both wait for
-  the owner (FUTURE_DELIVERABLES → "The parked case data").
+  **Steps 3 and 4 are not to be done for now.** Owner, 31 Dec 2026: "no keep it. we don't have space
+  constraints, so let it remain for some time". The tables stay full and the copy stays on the app server until
+  he asks (FUTURE_DELIVERABLES → "The parked case data").
 - **General rate limit** is now 600 requests a minute per IP address (was 120) and the realtime handshake 120
   (was 30); neither is set in `.env`, the defaults in `core/config.py` apply.
 
