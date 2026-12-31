@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, DestroyRef, ElementRef, OnInit, computed, effect, inject, signal, viewChild } from '@angular/core';
+import { ChangeDetectionStrategy, Component, DestroyRef, OnInit, computed, effect, inject, signal, viewChild } from '@angular/core';
 import { BreakpointObserver } from '@angular/cdk/layout';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
@@ -12,6 +12,8 @@ import { NotificationService } from '@core/services/notification.service';
 import { ComposerValue, PostComposerComponent } from './post-composer.component';
 import { ShareInboxService } from '@core/platform/share-inbox';
 import { PostCardsComponent } from './post-cards.component';
+import { MorePostsComponent } from './more-posts.component';
+import { PostPager } from './post-pager';
 import { DirectoryPerson, FeedItem, LinkPreview, TrendingTag } from '@core/models/network.models';
 
 export { OFFICIAL_AUTHOR_ID } from './post-cards.component';
@@ -20,7 +22,7 @@ export { OFFICIAL_AUTHOR_ID } from './post-cards.component';
   selector: 'app-feed',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [RouterLink, MatIconModule, MatButtonModule, MatMenuModule, PostComposerComponent, PostCardsComponent],
+  imports: [RouterLink, MatIconModule, MatButtonModule, MatMenuModule, PostComposerComponent, PostCardsComponent, MorePostsComponent],
   templateUrl: './feed.component.html',
   styleUrl: './feed.component.scss',
 })
@@ -29,8 +31,11 @@ export class FeedComponent implements OnInit {
   private readonly notify = inject(NotificationService);
   protected readonly auth = inject(AuthService);
 
-  protected readonly posts = signal<FeedItem[]>([]);
-  protected readonly loading = signal(true);
+  // More posts as the member nears the end (31 Dec 2026): the feed used to stop at twenty. The pager is the
+  // one a group's feed, a member's page and My profile use.
+  protected readonly pager = new PostPager<FeedItem>((page, size) => firstValueFrom(this.source(page, size)));
+  protected readonly posts = this.pager.posts;
+  protected readonly loading = this.pager.loading;
   protected readonly draft = signal('');
   /** What the rich composer holds: HTML, its plain text and uploaded photo ids. */
   protected readonly composed = signal<ComposerValue>({ html: '', text: '', imageIds: [], uploading: false });
@@ -44,19 +49,6 @@ export class FeedComponent implements OnInit {
   protected readonly views = FEED_VIEWS;
   protected readonly viewLabel = computed(() => FEED_VIEWS.find((v) => v.key === this.view())?.label ?? '');
   protected readonly trending = signal<TrendingTag[]>([]);
-
-  // More posts as the member nears the end (31 Dec 2026): the feed used to stop at twenty.
-  private page = 1;
-  protected readonly done = signal(false);
-  protected readonly loadingMore = signal(false);
-  private readonly more = viewChild<ElementRef<HTMLElement>>('more');
-  private readonly watchMore = effect((onCleanup) => {
-    const el = this.more()?.nativeElement;
-    if (!el || typeof IntersectionObserver === 'undefined') return;
-    const seen = new IntersectionObserver((entries) => { if (entries.some((e) => e.isIntersecting)) void this.loadMore(); }, { rootMargin: '600px 0px' });
-    seen.observe(el);
-    onCleanup(() => seen.disconnect());
-  });
 
   // Wide screens: a rail beside the posts with colleagues to connect with and the tags in use.
   protected readonly rail = signal(false);
@@ -172,58 +164,20 @@ export class FeedComponent implements OnInit {
     } catch { /* handled */ }
   }
 
-  private source(page: number) {
-    return this.view() === 'saved' ? this.net.bookmarks(page, PAGE_SIZE)
-      : this.view() === 'mentions' ? this.net.mentions(page, PAGE_SIZE)
-        : this.net.feed(page, PAGE_SIZE);
+  private source(page: number, size: number) {
+    return this.view() === 'saved' ? this.net.bookmarks(page, size)
+      : this.view() === 'mentions' ? this.net.mentions(page, size)
+        : this.net.feed(page, size);
   }
 
-  private async load(): Promise<void> {
-    this.loading.set(true);
-    this.page = 1;
-    this.done.set(false);
-    const view = this.view();
-    try {
-      const first = await firstValueFrom(this.source(1));
-      if (view !== this.view()) return;   // the member chose another view meanwhile
-      this.posts.set(first);
-      this.done.set(first.length < PAGE_SIZE);
-    } catch {
-      /* handled by interceptor */
-    } finally {
-      if (view === this.view()) this.loading.set(false);   // a later choice of view is still loading
-    }
-  }
-
-  /** The next page, added below; a post that moved between pages meanwhile is not shown twice. */
-  protected async loadMore(): Promise<void> {
-    if (this.loading() || this.loadingMore() || this.done()) return;
-    this.loadingMore.set(true);
-    const view = this.view();
-    try {
-      const next = await firstValueFrom(this.source(this.page + 1));
-      if (view !== this.view()) return;
-      this.page += 1;
-      const have = new Set(this.posts().map((p) => p.id));
-      this.posts.update((list) => [...list, ...next.filter((p) => !have.has(p.id))]);
-      this.done.set(next.length < PAGE_SIZE);
-    } catch {
-      this.done.set(true);   // do not ask again and again on a failing connection
-    } finally {
-      this.loadingMore.set(false);
-      // The marker reports only when it comes into view. If the page added nothing new it never left: ask again.
-      setTimeout(() => {
-        const el = this.more()?.nativeElement;
-        if (el && !this.done() && el.getBoundingClientRect().top < window.innerHeight + 600) void this.loadMore();
-      }, 80);
-    }
+  private load(): Promise<void> {
+    return this.pager.load();
   }
 
   protected async switchView(view: FeedView): Promise<void> {
     if (this.view() === view) return;
     this.view.set(view);
-    this.posts.set([]);
-    await this.load();
+    await this.pager.load(true);   // an answer for the view just left is dropped by the pager
   }
 
   protected readonly connecting = signal<string | null>(null);
@@ -377,7 +331,6 @@ export class FeedComponent implements OnInit {
 
 }
 
-const PAGE_SIZE = 20;
 
 export type FeedView = 'all' | 'saved' | 'mentions';
 /** Which posts the column shows; chosen from the "Showing" line above them. */

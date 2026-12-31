@@ -10,15 +10,15 @@ Legend: 🟢 built, needs only config/credentials to go live · 🟡 needs an ex
 
 ## 📰 Home feed (redone 31 Dec 2026) — what is left
 See PROJECT_STATUS → "Home feed redone". Not done, in the order I would take them:
-- **A group's feed and a member's page show the newest 20 posts only.** Both use the post card now (`post-cards.component`, 31 Dec 2026) but not the home feed's "more on scroll": the APIs page already (`GET /groups/{id}/posts?page=`, `GET /network/users/{id}/posts?page=`); the pages need the feed's marker and `loadMore()`.
-- **A group's posts are liked, not reacted to** (`group_post_likes` has no kind), and cannot be reposted or saved. The card hides what a group post cannot do; the five reactions would need a `reaction` column and the endpoints to take it.
-- **The posts on My profile** (`/app/profile`): the member's own page does not list their posts at all; the card component would drop in (`<app-post-cards [(posts)]>` with `net.userPosts(me)`).
 - **"Accept" on the post of someone who has asked to connect** (`author_relation = pending_in` is sent by the API; the card shows nothing for it, the request is answered in the Network tab).
 - **Hashtags are coloured but do not open anything.** A page of posts for a tag needs an API (`GET /network/feed?tag=`); the rail's "In discussion" chips would link to it too.
 - **Unread count on Messages** in the phone's tab bar (`unread_count` is on each conversation; nothing sums it for the shell).
 - **Replies to a comment** (the API takes `parent_id`; the app shows comments flat) and reactions on comments.
 - **The picture of the app on the landing page** (`landing.component.ts`, a drawn phone) shows the old card with React and Save.
 - **New posts while the feed is open**: nothing tells the member; they see them on the next visit.
+- **Saved group posts are listed inside their group only** (Showing: Saved posts on the group's feed, 31 Dec 2026). Home's Saved posts lists feed posts; one place for both would need a merged list across two tables.
+- **A group repost is not announced to the original's author** (the feed does not notify on a repost either), and **a comment on a group post cannot be reacted to**.
+- **A deleted post shifts the pages by one**, so one post can be missed until the list is reloaded (more on scroll pages by offset; a post added meanwhile is handled, the app drops the repeat). A cursor ("older than this post") would close it; not worth it at today's volumes.
 
 ## 🤝 Network first, practice tools free, no case data (owner, 30–31 Dec 2026) — what is left
 See PROJECT_STATUS → "Network first, practice tools free, no case data". **My desk, matters and the practice tools are part of the product again (free); research, case search, judgment and advocates' pages and AI headnotes are out.** Open:

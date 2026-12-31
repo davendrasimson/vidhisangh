@@ -1,6 +1,7 @@
 import { ChangeDetectionStrategy, Component, OnInit, computed, inject, signal } from '@angular/core';
 import { FormBuilder, FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { firstValueFrom } from 'rxjs';
+import { RouterLink } from '@angular/router';
 import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { MatIconModule } from '@angular/material/icon';
 import { MatButtonModule } from '@angular/material/button';
@@ -12,6 +13,11 @@ import { DomSanitizer, SafeHtml } from '@angular/platform-browser';
 import { AuthService } from '@core/auth/auth.service';
 import { CASE_DATA } from '@core/product/network-only';
 import { ProfileService } from '@core/services/profile.service';
+import { NetworkService } from '@core/services/network.service';
+import type { FeedItem } from '@core/models/network.models';
+import { PostCardsComponent } from '@features/network/post-cards.component';
+import { MorePostsComponent } from '@features/network/more-posts.component';
+import { PostPager } from '@features/network/post-pager';
 import { NotificationService } from '@core/services/notification.service';
 import {
   EducationItem,
@@ -39,7 +45,7 @@ const csv = (v: string | null | undefined): string[] =>
   imports: [
     ReactiveFormsModule, FormsModule, MatIconModule, MatButtonModule, MatFormFieldModule,
     MatInputModule, MatSlideToggleModule, MatChipsModule, PublicPageCardComponent, InviteCardComponent,
-    CourtRecordCardComponent,
+    CourtRecordCardComponent, RouterLink, PostCardsComponent, MorePostsComponent,
   ],
   templateUrl: './profile.component.html',
   styleUrl: './profile.component.scss',
@@ -50,6 +56,12 @@ export class ProfileComponent implements OnInit {
   private readonly notify = inject(NotificationService);
   private readonly sanitizer = inject(DomSanitizer);
   protected readonly auth = inject(AuthService);
+
+  /** The member's own posts, with the feed's post card (31 Dec 2026): the profile showed everything about
+   *  the member except what they had written. More load as they scroll. */
+  private readonly net = inject(NetworkService);
+  protected readonly pager = new PostPager<FeedItem>((page, size) => firstValueFrom(this.net.userPosts(this.auth.user()?.id ?? '', page, size)));
+  protected readonly posts = this.pager.posts;
 
   protected readonly qr = signal<SafeHtml | null>(null);
   protected readonly showCard = signal(false);
@@ -173,6 +185,7 @@ export class ProfileComponent implements OnInit {
   });
 
   async ngOnInit(): Promise<void> {
+    if (this.auth.user()?.id) void this.pager.load();
     try { this.masters.set(await firstValueFrom(this.profiles.masters())); } catch { /* handled */ }
     await this.reload();
   }

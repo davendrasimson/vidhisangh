@@ -12,6 +12,7 @@ from app.modules.groups.models import (
     Group,
     GroupMembership,
     GroupPost,
+    GroupPostBookmark,
     GroupPostComment,
     GroupPostLike,
     GroupType,
@@ -154,12 +155,31 @@ class GroupPostRepository:
         return res.scalar_one_or_none()
 
     async def list_for_group(
-        self, group_id: uuid.UUID, limit: int, offset: int
+        self, group_id: uuid.UUID, limit: int, offset: int, exclude_authors: set[uuid.UUID] | None = None,
     ) -> list[GroupPost]:
+        # Members blocked either way are left out here, not after the page is cut: a page that comes
+        # back short tells the app the feed has ended.
+        hidden = [GroupPost.author_id.not_in(exclude_authors)] if exclude_authors else []
         res = await self.session.execute(
             select(GroupPost)
-            .where(GroupPost.group_id == group_id, GroupPost.deleted_at.is_(None))
-            .order_by(GroupPost.created_at.desc())
+            .where(GroupPost.group_id == group_id, GroupPost.deleted_at.is_(None), *hidden)
+            # The id settles two posts of the same instant, so a page loaded on scroll never repeats or skips one.
+            .order_by(GroupPost.created_at.desc(), GroupPost.id.desc())
+            .limit(limit)
+            .offset(offset)
+        )
+        return list(res.scalars().all())
+
+    async def saved_in_group(
+        self, group_id: uuid.UUID, user_id: uuid.UUID, limit: int, offset: int, exclude_authors: set[uuid.UUID] | None = None,
+    ) -> list[GroupPost]:
+        """The group's posts this member has saved, the latest saved first."""
+        hidden = [GroupPost.author_id.not_in(exclude_authors)] if exclude_authors else []
+        res = await self.session.execute(
+            select(GroupPost)
+            .join(GroupPostBookmark, GroupPostBookmark.group_post_id == GroupPost.id)
+            .where(GroupPost.group_id == group_id, GroupPost.deleted_at.is_(None), GroupPostBookmark.user_id == user_id, *hidden)
+            .order_by(GroupPostBookmark.created_at.desc(), GroupPost.created_at.desc(), GroupPost.id.desc())
             .limit(limit)
             .offset(offset)
         )
@@ -237,6 +257,60 @@ class GroupPostLikeRepository:
             select(GroupPostLike.group_post_id).where(
                 GroupPostLike.user_id == user_id,
                 GroupPostLike.group_post_id.in_(post_ids),
+            )
+        )
+        return set(res.scalars().all())
+
+    async def mine_for_posts(self, user_id: uuid.UUID, post_ids: Sequence[uuid.UUID]) -> dict[uuid.UUID, str]:
+        """The member's own reaction on each of these posts."""
+        if not post_ids:
+            return {}
+        res = await self.session.execute(
+            select(GroupPostLike.group_post_id, GroupPostLike.reaction).where(
+                GroupPostLike.user_id == user_id, GroupPostLike.group_post_id.in_(post_ids)
+            )
+        )
+        return {post_id: str(reaction or "like") for post_id, reaction in res.all()}
+
+    async def kinds_for_posts(self, post_ids: Sequence[uuid.UUID]) -> dict[uuid.UUID, list[str]]:
+        """The kinds of reaction on each post, most used first, at most three (one grouped query)."""
+        if not post_ids:
+            return {}
+        res = await self.session.execute(
+            select(GroupPostLike.group_post_id, GroupPostLike.reaction, func.count())
+            .where(GroupPostLike.group_post_id.in_(post_ids))
+            .group_by(GroupPostLike.group_post_id, GroupPostLike.reaction)
+        )
+        counted: dict[uuid.UUID, list[tuple[int, str]]] = {}
+        for post_id, reaction, count in res.all():
+            counted.setdefault(post_id, []).append((int(count), str(reaction or "like")))
+        return {pid: [kind for _, kind in sorted(pairs, key=lambda p: (-p[0], p[1]))[:3]] for pid, pairs in counted.items()}
+
+
+class GroupPostBookmarkRepository:
+    def __init__(self, session: AsyncSession) -> None:
+        self.session = session
+
+    def add(self, bookmark: GroupPostBookmark) -> None:
+        self.session.add(bookmark)
+
+    async def delete(self, bookmark: GroupPostBookmark) -> None:
+        await self.session.delete(bookmark)
+
+    async def get(self, post_id: uuid.UUID, user_id: uuid.UUID) -> GroupPostBookmark | None:
+        res = await self.session.execute(
+            select(GroupPostBookmark).where(
+                GroupPostBookmark.group_post_id == post_id, GroupPostBookmark.user_id == user_id
+            )
+        )
+        return res.scalar_one_or_none()
+
+    async def for_posts(self, user_id: uuid.UUID, post_ids: Sequence[uuid.UUID]) -> set[uuid.UUID]:
+        if not post_ids:
+            return set()
+        res = await self.session.execute(
+            select(GroupPostBookmark.group_post_id).where(
+                GroupPostBookmark.user_id == user_id, GroupPostBookmark.group_post_id.in_(post_ids)
             )
         )
         return set(res.scalars().all())

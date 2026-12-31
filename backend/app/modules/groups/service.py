@@ -8,6 +8,7 @@ cross-tenant member lists and community feeds render without RLS joins.
 from __future__ import annotations
 
 import re
+from dataclasses import dataclass, field
 import secrets
 import uuid
 from datetime import UTC, datetime
@@ -26,6 +27,7 @@ from app.modules.groups.models import (
     Group,
     GroupMembership,
     GroupPost,
+    GroupPostBookmark,
     GroupPostComment,
     GroupPostLike,
     GroupType,
@@ -34,6 +36,7 @@ from app.modules.groups.models import (
     MemberStatus,
 )
 from app.modules.groups.repository import (
+    GroupPostBookmarkRepository,
     GroupPostCommentRepository,
     GroupPostLikeRepository,
     GroupPostRepository,
@@ -60,6 +63,17 @@ def _slugify(value: str) -> str:
     return slug or "group"
 
 
+@dataclass(frozen=True)
+class PostMarks:
+    """What the post card shows on a page of group posts beyond the posts themselves."""
+
+    mine: dict[uuid.UUID, str] = field(default_factory=dict)            # the viewer's reaction per post
+    kinds: dict[uuid.UUID, list[str]] = field(default_factory=dict)     # reaction kinds, most used first
+    saved: set[uuid.UUID] = field(default_factory=set)
+    shared_images: dict[uuid.UUID, list] = field(default_factory=dict)  # a repost's original's photos
+    authors: dict = field(default_factory=dict)                         # the network's AuthorView per author
+
+
 class GroupService:
     def __init__(self, session: AsyncSession, user_id: uuid.UUID, tenant_id: uuid.UUID) -> None:
         self.session = session
@@ -69,6 +83,7 @@ class GroupService:
         self.members = MembershipRepository(session)
         self.posts = GroupPostRepository(session)
         self.likes = GroupPostLikeRepository(session)
+        self.bookmarks = GroupPostBookmarkRepository(session)
         self.comments = GroupPostCommentRepository(session)
 
     # ── Snapshot helper ─────────────────────────────────────────────
@@ -426,14 +441,35 @@ class GroupService:
             rows[image_id].position = position
         return [rows[i] for i in ids]
 
-    async def list_posts(
-        self, group_id: uuid.UUID, limit: int, offset: int
-    ) -> tuple[list[GroupPost], set[uuid.UUID]]:
+    async def list_posts(self, group_id: uuid.UUID, limit: int, offset: int, saved: bool = False) -> list[GroupPost]:
+        """A page of the group's posts, newest first; with ``saved`` only the ones this member saved."""
         await self._require_active_member(group_id)
         hidden = await hidden_user_ids(self.session, self.user_id)
-        posts = [p for p in await self.posts.list_for_group(group_id, limit, offset) if p.author_id not in hidden]
-        liked = await self.likes.liked_post_ids(self.user_id, [p.id for p in posts])
-        return posts, liked
+        if saved:
+            return await self.posts.saved_in_group(group_id, self.user_id, limit, offset, exclude_authors=hidden)
+        return await self.posts.list_for_group(group_id, limit, offset, exclude_authors=hidden)
+
+    async def post_marks(self, posts: list[GroupPost]) -> PostMarks:
+        """The viewer's reaction and saved mark, the kinds of reaction, a repost's original's photos and
+        what the card shows of each author, for a page of posts (a fixed number of queries)."""
+        from app.modules.network.models import PostImage
+
+        ids = [p.id for p in posts]
+        origin_ids = {p.shared_from_id for p in posts if p.shared_from_id}
+        shared_images: dict[uuid.UUID, list] = {}
+        if origin_ids:
+            live = select(GroupPost.id).where(GroupPost.id.in_(origin_ids), GroupPost.deleted_at.is_(None))
+            for image in await self.session.scalars(
+                select(PostImage).where(PostImage.group_post_id.in_(live), PostImage.deleted_at.is_(None)).order_by(PostImage.position)
+            ):
+                shared_images.setdefault(image.group_post_id, []).append(image)
+        return PostMarks(
+            mine=await self.likes.mine_for_posts(self.user_id, ids),
+            kinds=await self.likes.kinds_for_posts(ids),
+            saved=await self.bookmarks.for_posts(self.user_id, ids),
+            shared_images=shared_images,
+            authors=await self.post_authors(posts),
+        )
 
     async def post_authors(self, posts: list[GroupPost]) -> dict:
         """What the post card shows about each author beyond the snapshot on the post (the network's
@@ -446,7 +482,7 @@ class GroupService:
         """The newest posts across the groups the member is active in, with their groups."""
         groups = {g.id: g for g, _ in await self.my_groups()}
         posts = await self.posts.latest_in_groups(list(groups.keys()), limit)
-        liked = await self.likes.liked_post_ids(self.user_id, [p.id for p in posts])
+        liked = await self.likes.liked_post_ids(self.user_id, [p.id for p in posts])   # any reaction counts
         return [(p, groups[p.group_id]) for p in posts], liked
 
     async def delete_post(self, post_id: uuid.UUID) -> None:
@@ -460,16 +496,88 @@ class GroupService:
         group = await self.groups.get(post.group_id)
         if group is not None:
             group.post_count = max(0, group.post_count - 1)
+        if post.shared_from_id is not None:
+            # A repost taken down is no longer counted on the original.
+            origin = await self.posts.get(post.shared_from_id)
+            if origin is not None:
+                origin.share_count = max(0, origin.share_count - 1)
 
     async def like_post(self, post_id: uuid.UUID) -> None:
+        """A plain like (apps that only know Like). A reaction already there is left as it is."""
         post = await self.posts.get(post_id)
         if post is None:
             raise NotFoundError("Post not found.")
         await self._require_active_member(post.group_id)
         if await self.likes.get(post_id, self.user_id) is not None:
             return
-        self.likes.add(GroupPostLike(group_post_id=post_id, user_id=self.user_id))
+        self.likes.add(GroupPostLike(group_post_id=post_id, user_id=self.user_id, reaction="like"))
         post.like_count += 1
+
+    async def react(self, post_id: uuid.UUID, reaction: str) -> None:
+        """Set the member's reaction on a group post: one per member, a second choice replaces the first."""
+        post = await self.posts.get(post_id)
+        if post is None:
+            raise NotFoundError("Post not found.")
+        await self._require_active_member(post.group_id)
+        existing = await self.likes.get(post_id, self.user_id)
+        if existing is not None:
+            existing.reaction = reaction
+            return
+        self.likes.add(GroupPostLike(group_post_id=post_id, user_id=self.user_id, reaction=reaction))
+        post.like_count += 1
+
+    # ── Saved posts ─────────────────────────────────────────────────
+    async def bookmark(self, post_id: uuid.UUID) -> None:
+        post = await self.posts.get(post_id)
+        if post is None:
+            raise NotFoundError("Post not found.")
+        await self._require_active_member(post.group_id)
+        if await self.bookmarks.get(post_id, self.user_id) is None:
+            self.bookmarks.add(GroupPostBookmark(group_post_id=post_id, user_id=self.user_id))
+
+    async def unbookmark(self, post_id: uuid.UUID) -> None:
+        existing = await self.bookmarks.get(post_id, self.user_id)
+        if existing is not None:
+            await self.bookmarks.delete(existing)
+
+    # ── Repost inside the group ─────────────────────────────────────
+    async def share_post(self, post_id: uuid.UUID, content: str) -> GroupPost:
+        """Repost a group post into the same group, with the member's own words above it when they wrote
+        some. A repost never leaves the group (owner, 31 Dec 2026): what is posted in a group is seen by
+        its members only. Reposting a repost quotes the original, as on the feed."""
+        target = await self.posts.get(post_id)
+        if target is None:
+            raise NotFoundError("Post not found.")
+        group = await self._get_group(target.group_id)
+        await self._require_active_member(target.group_id)
+        name, _headline, avatar = await self._my_snapshot()
+        origin = target
+        if target.shared_from_id is not None:
+            origin_id, origin_name, origin_avatar = target.shared_from_id, target.shared_author_name, target.shared_author_avatar_url
+            origin_content, origin_created = target.shared_content, target.shared_created_at
+            origin = await self.posts.get(target.shared_from_id)
+        else:
+            origin_id, origin_name, origin_avatar = target.id, target.author_name, target.author_avatar_url
+            origin_content, origin_created = target.content, target.created_at
+        repost = GroupPost(
+            group_id=target.group_id,
+            author_id=self.user_id,
+            author_name=name,
+            author_avatar_url=avatar,
+            content=content.strip(),
+            shared_from_id=origin_id,
+            shared_author_name=origin_name,
+            shared_author_avatar_url=origin_avatar,
+            shared_content=origin_content,
+            shared_created_at=origin_created,
+        )
+        self.posts.add(repost)
+        if origin is not None:
+            origin.share_count += 1   # credited to the original while it exists
+        group.post_count += 1
+        await self.session.flush()
+        await self.session.refresh(repost, ["images"])
+        return repost
 
     async def unlike_post(self, post_id: uuid.UUID) -> None:
         post = await self.posts.get(post_id)

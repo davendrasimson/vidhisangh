@@ -14,6 +14,7 @@ import {
   Invitation,
   MemberRole,
 } from '@core/models/groups.models';
+import type { ReactionType } from '@core/models/network.models';
 
 @Injectable({ providedIn: 'root' })
 export class GroupsService {
@@ -103,8 +104,9 @@ export class GroupsService {
     return this.http.get<GroupFeedItem[]>(`${this.api}/mine/posts`, { params: { limit } });
   }
 
-  posts(groupId: string, page = 1, size = 20): Observable<GroupPost[]> {
-    return this.http.get<GroupPost[]>(`${this.api}/${groupId}/posts`, { params: { page, size } });
+  /** A page of the group's posts, newest first; with `saved` only the ones this member saved. */
+  posts(groupId: string, page = 1, size = 20, saved = false): Observable<GroupPost[]> {
+    return this.http.get<GroupPost[]>(`${this.api}/${groupId}/posts`, { params: saved ? { page, size, saved: true } : { page, size } });
   }
 
   reportPost(postId: string, category: string, reason: string): Observable<{ ticket_number: string }> {
@@ -117,6 +119,28 @@ export class GroupsService {
 
   deletePost(postId: string): Observable<void> {
     return this.http.delete<void>(`${this.api}/posts/${postId}`);
+  }
+
+  /** One of the feed's five reactions; a second choice replaces the first. */
+  reactPost(postId: string, reaction: ReactionType): Observable<void> {
+    return this.http.put<void>(`${this.api}/posts/${postId}/reaction`, { reaction });
+  }
+
+  unreactPost(postId: string): Observable<void> {
+    return this.http.delete<void>(`${this.api}/posts/${postId}/reaction`);
+  }
+
+  /** Repost inside the same group, with the member's own words above the original when given. */
+  sharePost(postId: string, content = ''): Observable<GroupPost> {
+    return this.http.post<GroupPost>(`${this.api}/posts/${postId}/share`, { content });
+  }
+
+  bookmarkPost(postId: string): Observable<void> {
+    return this.http.put<void>(`${this.api}/posts/${postId}/bookmark`, {});
+  }
+
+  unbookmarkPost(postId: string): Observable<void> {
+    return this.http.delete<void>(`${this.api}/posts/${postId}/bookmark`);
   }
 
   likePost(postId: string): Observable<void> {

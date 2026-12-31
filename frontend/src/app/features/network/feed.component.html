@@ -180,17 +180,11 @@
     <app-post-cards [(posts)]="posts" [(asked)]="asked" (reposted)="onReposted($event)" (unsaved)="onUnsaved($event)" />
 
     <!-- More posts load as the member nears the end; no "page 2". -->
-    @if (!loading() && posts().length) {
-      @if (done()) {
-        @if (view() === 'all' && posts().length > 4) {
-          <p class="vs-feed__end">You have seen every post. <button type="button" (click)="openComposer(true)">Share something with the fraternity</button></p>
-        }
-      } @else {
-        <div #more class="vs-feed__more" aria-hidden="true">
-          @if (loadingMore()) { <mat-icon class="material-icons-outlined animate-spin">progress_activity</mat-icon> }
-        </div>
+    <app-more-posts [pager]="pager">
+      @if (view() === 'all' && posts().length > 4) {
+        <p class="vs-feed__end">You have seen every post. <button type="button" (click)="openComposer(true)">Share something with the fraternity</button></p>
       }
-    }
+    </app-more-posts>
   </div><!-- /column -->
 
   @if (rail()) {

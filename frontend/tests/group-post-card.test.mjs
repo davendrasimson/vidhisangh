@@ -10,7 +10,7 @@ const post = {
   author_headline: 'Advocate, High Court', author_verified: true, author_profile: true, author_relation: 'none',
 };
 
-test('a liked group post is the card\'s plain like', () => {
+test('a liked group post from an API that only knows Like is the card\'s plain like', () => {
   const card = asCard(post);
   assert.equal(card.my_reaction, 'like');
   assert.deepEqual(card.reaction_types, ['like']);
@@ -42,11 +42,36 @@ test('a post just created has no author fields: no profile link, nothing to conn
   assert.equal(card.author_relation, null);
 });
 
-test('what a group post cannot have is empty, so the card shows none of it', () => {
+test('the reaction, its kinds, the saved mark and the repost count are the feed\'s', () => {
+  const card = asCard({ ...post, liked: true, my_reaction: 'celebrate', reaction_types: ['celebrate', 'like'], bookmarked: true, share_count: 3 });
+  assert.equal(card.my_reaction, 'celebrate');
+  assert.deepEqual(card.reaction_types, ['celebrate', 'like']);
+  assert.equal(card.bookmarked, true);
+  assert.equal(card.share_count, 3);
+  // Reactions by others only: nothing pressed, their kinds shown.
+  const others = asCard({ ...post, liked: false, my_reaction: null, reaction_types: ['support'] });
+  assert.equal(others.my_reaction, null);
+  assert.deepEqual(others.reaction_types, ['support']);
+});
+
+test('a repost inside the group carries the original it quotes', () => {
+  const card = asCard({
+    ...post, content: 'Please note.', shared_from_id: 'p0', shared_author_name: 'Adv. Meera', shared_author_avatar_url: null,
+    shared_content: 'Court 4 will not sit on Monday.', shared_created_at: '2026-12-30T09:00:00Z', shared_images: [{ id: 'i9', width: 400, height: 300 }],
+  });
+  assert.equal(card.shared_from_id, 'p0');
+  assert.equal(card.shared_author_name, 'Adv. Meera');
+  assert.equal(card.shared_content, 'Court 4 will not sit on Monday.');
+  assert.equal(card.shared_created_at, '2026-12-30T09:00:00Z');
+  assert.deepEqual(card.shared_images, [{ id: 'i9', width: 400, height: 300 }]);
+});
+
+test('a plain group post quotes nothing, and what no group post has is empty', () => {
   const card = asCard(post);
   assert.equal(card.share_count, 0);
   assert.equal(card.bookmarked, false);
   assert.equal(card.shared_from_id, null);
+  assert.deepEqual(card.shared_images, []);
   assert.equal(card.link_url, null);
   assert.deepEqual(card.mentions, []);
   assert.deepEqual(card.hashtags, []);

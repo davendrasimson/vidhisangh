@@ -24,6 +24,7 @@ from app.modules.groups.models import (
     Group,
     GroupMembership,
     GroupPost,
+    GroupPostBookmark,
     GroupPostComment,
     GroupPostLike,
 )
@@ -163,6 +164,7 @@ __all__ = [
     "GroupMembership",
     "GroupPost",
     "GroupPostLike",
+    "GroupPostBookmark",
     "GroupPostComment",
     "Conversation",
     "ConversationParticipant",

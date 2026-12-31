@@ -10,10 +10,12 @@ cross-tenant identity joins.
 from __future__ import annotations
 
 import uuid
+from datetime import datetime
 from enum import StrEnum
 
 from sqlalchemy import (
     Boolean,
+    DateTime,
     ForeignKey,
     Integer,
     String,
@@ -125,6 +127,14 @@ class GroupPost(AuditedBase):
     content_html: Mapped[str | None] = mapped_column(Text, nullable=True)
     like_count: Mapped[int] = mapped_column(Integer, default=0, nullable=False)
     comment_count: Mapped[int] = mapped_column(Integer, default=0, nullable=False)
+    # Repost inside the group (migration 0101; owner, 31 Dec 2026: a repost never leaves the group): a frozen
+    # snapshot of the original, as on feed posts, and how many times this post was reposted.
+    share_count: Mapped[int] = mapped_column(Integer, default=0, server_default="0", nullable=False)
+    shared_from_id: Mapped[uuid.UUID | None] = mapped_column(Uuid(as_uuid=True), nullable=True, index=True)
+    shared_author_name: Mapped[str | None] = mapped_column(String(200), nullable=True)
+    shared_author_avatar_url: Mapped[str | None] = mapped_column(String(500), nullable=True)
+    shared_content: Mapped[str | None] = mapped_column(Text, nullable=True)
+    shared_created_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
 
     group: Mapped[Group] = relationship(back_populates="posts")
     images: Mapped[list["PostImage"]] = relationship(
@@ -149,8 +159,25 @@ class GroupPostLike(AuditedBase):
         Uuid(as_uuid=True), ForeignKey("group_posts.id", ondelete="CASCADE"), index=True
     )
     user_id: Mapped[uuid.UUID] = mapped_column(Uuid(as_uuid=True), nullable=False, index=True)
+    # The kind of reaction, as on feed posts (network ``ReactionType``; migration 0101). A row made by
+    # "Like" before that, or by an app that only knows Like, is a plain like.
+    reaction: Mapped[str] = mapped_column(String(20), default="like", server_default="like", nullable=False)
 
     post: Mapped[GroupPost] = relationship(back_populates="likes")
+
+
+class GroupPostBookmark(AuditedBase):
+    """A member's saved group post (private to the member; shown only while they are in the group)."""
+
+    __tablename__ = "group_post_bookmarks"
+    __table_args__ = (
+        UniqueConstraint("group_post_id", "user_id", name="group_post_bookmark_unique"),
+    )
+
+    group_post_id: Mapped[uuid.UUID] = mapped_column(
+        Uuid(as_uuid=True), ForeignKey("group_posts.id", ondelete="CASCADE"), index=True
+    )
+    user_id: Mapped[uuid.UUID] = mapped_column(Uuid(as_uuid=True), nullable=False, index=True)
 
 
 class GroupPostComment(AuditedBase):

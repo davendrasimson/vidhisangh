@@ -1,9 +1,10 @@
 import type { GroupPost } from '@core/models/groups.models';
 import type { FeedItem } from '@core/models/network.models';
 
-/** A group post in the shape the post card reads. A like is the card's plain 👍 reaction; what a group post
- *  cannot have (a repost, a saved mark, a link card, mentions) is empty, so the card shows none of it. Without
- *  the author fields (an API older than the card) nothing is offered: no profile link, no Connect. */
+/** A group post in the shape the post card reads: its reaction, saved mark and repost as on the feed (31 Dec
+ *  2026); what a group post cannot have (a link card, mentions, hashtags below) is empty, so the card shows
+ *  none of it. From an API that only knows Like, a like is the card's plain 👍. Without the author fields
+ *  nothing is offered: no profile link, no Connect. */
 export function asCard(post: GroupPost): FeedItem {
   return {
     id: post.id,
@@ -20,24 +21,25 @@ export function asCard(post: GroupPost): FeedItem {
     hashtags: [],
     like_count: post.like_count,
     comment_count: post.comment_count,
-    share_count: 0,
+    share_count: post.share_count ?? 0,
     created_at: post.created_at,
     link_url: null,
     link_title: null,
     link_description: null,
     link_image: null,
     link_site_name: null,
-    my_reaction: post.liked ? 'like' : null,
-    bookmarked: false,
-    shared_from_id: null,
-    shared_author_name: null,
-    shared_author_avatar_url: null,
-    shared_content: null,
-    shared_created_at: null,
+    my_reaction: post.my_reaction ?? (post.liked ? 'like' : null),
+    bookmarked: post.bookmarked ?? false,
+    shared_from_id: post.shared_from_id ?? null,
+    shared_author_name: post.shared_author_name ?? null,
+    shared_author_avatar_url: post.shared_author_avatar_url ?? null,
+    shared_content: post.shared_content ?? null,
+    shared_created_at: post.shared_created_at ?? null,
+    shared_images: post.shared_images ?? [],
     mentions: [],
     author_verified: post.author_verified ?? false,
     author_profile: post.author_profile ?? false,
     author_relation: post.author_relation ?? null,
-    reaction_types: post.like_count ? ['like'] : [],
+    reaction_types: post.reaction_types?.length ? post.reaction_types : post.like_count ? ['like'] : [],
   };
 }

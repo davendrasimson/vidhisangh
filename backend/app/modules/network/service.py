@@ -437,6 +437,11 @@ class NetworkService:
         if post.author_id != self.user_id:
             raise PermissionDeniedError("You can only delete your own posts.")
         post.deleted_at = datetime.now(UTC)
+        if post.shared_from_id is not None:
+            # A repost taken down is no longer counted on the original.
+            root = await self.posts.get(post.shared_from_id)
+            if root is not None:
+                root.share_count = max(0, root.share_count - 1)
 
     async def feed(self, limit: int, offset: int) -> "AnnotatedPosts":
         hidden = await blocks.hidden_user_ids(self.session, self.user_id)

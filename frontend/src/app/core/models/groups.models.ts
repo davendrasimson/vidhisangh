@@ -1,3 +1,5 @@
+import type { ReactionType } from './network.models';
+
 /** Groups / communities / firm-pages API contracts (mirrors the backend groups module). */
 
 export type GroupType = 'community' | 'firm';
@@ -65,8 +67,21 @@ export interface GroupPost {
   like_count: number;
   comment_count: number;
   created_at: string;
+  /** The viewer reacted in any way (apps that only know Like read this). */
   liked: boolean;
-  // The post card (31 Dec 2026), as on the home feed; absent on a post just created.
+  // As on feed posts (31 Dec 2026): the viewer's reaction, the kinds on the post (most used first), the
+  // saved mark, reposts inside the group, and on a repost the frozen copy of the original.
+  my_reaction?: ReactionType | null;
+  reaction_types?: ReactionType[];
+  bookmarked?: boolean;
+  share_count?: number;
+  shared_from_id?: string | null;
+  shared_author_name?: string | null;
+  shared_author_avatar_url?: string | null;
+  shared_content?: string | null;
+  shared_created_at?: string | null;
+  shared_images?: { id: string; width: number; height: number }[];
+  // The post card (31 Dec 2026), as on the home feed.
   author_headline?: string | null;
   author_verified?: boolean;
   /** The viewer may open the author's profile page. */

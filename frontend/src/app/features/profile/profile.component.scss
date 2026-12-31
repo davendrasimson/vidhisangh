@@ -148,3 +148,10 @@
   .profile-grid { grid-template-columns: 1fr; }.profile-field.full { grid-column: auto; }
   .repeat-card.inline { grid-template-columns: 1fr; }.facts { grid-template-columns: 1fr; }
 }
+
+/* The member's own posts (31 Dec 2026): the feed's card at the feed's reading width. */
+.profile-posts { max-width: 680px; margin-top: 1.5rem; }
+.profile-posts > h2 { font-size: 1.05rem; font-weight: 700; margin-bottom: .75rem; }
+.profile-posts__note { padding: 1rem; text-align: center; font-size: .85rem; color: rgb(var(--vs-text-muted)); }
+.profile-posts__none { display: grid; gap: .75rem; justify-items: start; }
+.profile-posts__none > p { display: block; margin: 0; color: rgb(var(--vs-text-muted)); }

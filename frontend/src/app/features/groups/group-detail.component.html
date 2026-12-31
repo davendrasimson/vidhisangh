@@ -135,13 +135,43 @@
             </section>
           }
 
-          @if (posts().length === 0) {
+          <!-- Which posts: all of the group's, or the ones this member saved (the feed's quiet line). -->
+          @if (posts().length || view() === 'saved') {
+            <div class="vs-feedline">
+              <span class="vs-feedline__rule" aria-hidden="true"></span>
+              <button type="button" class="vs-feedline__pick" [matMenuTriggerFor]="viewMenu" aria-label="Choose which posts to show">
+                <span>Showing:</span> <strong>{{ view() === 'saved' ? 'Saved posts' : 'All posts' }}</strong><mat-icon aria-hidden="true">arrow_drop_down</mat-icon>
+              </button>
+            </div>
+            <mat-menu #viewMenu="matMenu" xPosition="before">
+              <button mat-menu-item (click)="switchView('all')">
+                <mat-icon class="material-icons-outlined">forum</mat-icon><span [class.font-semibold]="view() === 'all'">All posts</span>
+              </button>
+              <button mat-menu-item (click)="switchView('saved')">
+                <mat-icon class="material-icons-outlined">bookmark_border</mat-icon><span [class.font-semibold]="view() === 'saved'">Saved posts</span>
+              </button>
+            </mat-menu>
+          }
+
+          @if (pager.loading()) {
+            <p class="text-center text-content-muted text-sm py-8">Loading posts…</p>
+          } @else if (posts().length === 0) {
             <div class="text-center text-content-muted py-10">
-              <mat-icon class="material-icons-outlined !text-4xl !w-10 !h-10">forum</mat-icon>
-              <p class="mt-2">No posts yet. Start the conversation.</p>
+              @if (view() === 'saved') {
+                <mat-icon class="material-icons-outlined !text-4xl !w-10 !h-10">bookmark_border</mat-icon>
+                <p class="mt-2">Nothing saved in this group yet. Open a post's ⋯ menu and choose Save.</p>
+              } @else {
+                <mat-icon class="material-icons-outlined !text-4xl !w-10 !h-10">forum</mat-icon>
+                <p class="mt-2">No posts yet. Start the conversation.</p>
+              }
             </div>
           } @else {
-            <app-post-cards [(posts)]="posts" [actions]="postActions" [group]="cardGroup()" (removed)="onPostRemoved()" />
+            <app-post-cards [(posts)]="posts" [actions]="postActions" [group]="cardGroup()"
+                            (removed)="onPostRemoved()" (reposted)="onReposted($event)" (unsaved)="onUnsaved($event)" />
+            <!-- More posts load as the member nears the end. -->
+            <app-more-posts [pager]="pager">
+              @if (posts().length > 4) { <p class="vs-feed__end">You have seen every post {{ view() === 'saved' ? 'you saved here' : 'in this group' }}.</p> }
+            </app-more-posts>
           }
         </div>
       } @else {

@@ -2,9 +2,11 @@ import { ChangeDetectionStrategy, Component, DestroyRef, OnInit, computed, effec
 import { BreakpointObserver } from '@angular/cdk/layout';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
-import { firstValueFrom } from 'rxjs';
+import { firstValueFrom, map } from 'rxjs';
 import { ComposerValue, PostComposerComponent } from '../network/post-composer.component';
 import { PostActions, PostCardsComponent, PostGroup } from '../network/post-cards.component';
+import { MorePostsComponent } from '../network/more-posts.component';
+import { PostPager } from '../network/post-pager';
 import { HttpClient } from '@angular/common/http';
 import { environment } from '@env/environment';
 import { MatIconModule } from '@angular/material/icon';
@@ -14,19 +16,20 @@ import { AuthService } from '@core/auth/auth.service';
 import { GroupsService } from '@core/services/groups.service';
 import { NetworkService } from '@core/services/network.service';
 import { NotificationService } from '@core/services/notification.service';
-import { Group, GroupMember, GroupPost } from '@core/models/groups.models';
+import { Group, GroupMember } from '@core/models/groups.models';
 import { DirectoryPerson, FeedItem } from '@core/models/network.models';
 import { asCard } from './group-post-card';
 import { TellAFriendService } from '@core/services/tell-a-friend.service';
 import { publicOrigin } from '@core/platform/platform';
 
 type Section = 'feed' | 'members';
+type FeedView = 'all' | 'saved';
 
 @Component({
   selector: 'app-group-detail',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [RouterLink, MatIconModule, MatButtonModule, MatMenuModule, PostComposerComponent, PostCardsComponent],
+  imports: [RouterLink, MatIconModule, MatButtonModule, MatMenuModule, PostComposerComponent, PostCardsComponent, MorePostsComponent],
   templateUrl: './group-detail.component.html',
   // "Start a post", the editor and the phone sheet are the home feed's; the posts are its card (post-cards.component).
   styleUrls: ['../network/feed.component.scss'],
@@ -55,8 +58,12 @@ export class GroupDetailComponent implements OnInit {
   protected readonly group = signal<Group | null>(null);
   protected readonly members = signal<GroupMember[]>([]);
   protected readonly requests = signal<GroupMember[]>([]);
-  /** The group's posts, in the shape the post card reads (see `asCard`). */
-  protected readonly posts = signal<FeedItem[]>([]);
+  /** Which of the group's posts: all of them, or the ones this member saved. */
+  protected readonly view = signal<FeedView>('all');
+  /** The group's posts, in the shape the post card reads (see `asCard`); more load as the member scrolls. */
+  protected readonly pager = new PostPager<FeedItem>(async (page, size) =>
+    (await firstValueFrom(this.groups.posts(this.groupId, page, size, this.view() === 'saved'))).map(asCard));
+  protected readonly posts = this.pager.posts;
   protected readonly loading = signal(true);
   protected readonly section = signal<Section>('feed');
   protected readonly posting = signal(false);
@@ -121,13 +128,15 @@ export class GroupDetailComponent implements OnInit {
     setTimeout(() => this.composer()?.addFiles(files), 80);
   }
 
-  /** What the post card needs to know about the place: a plain Like, no Repost, managers can delete. */
+  /** What the post card needs to know about the place: a repost stays in the group, managers can delete. */
   protected readonly cardGroup = computed<PostGroup>(() => ({ name: this.group()?.name ?? 'the group', moderator: this.isManager() }));
 
-  /** The post card's actions, sent to the group's endpoints (a group post is liked, not reacted to). */
+  /** The post card's actions, sent to the group's endpoints. */
   protected readonly postActions: PostActions = {
-    react: (post) => this.groups.likePost(post.id),
-    unreact: (post) => this.groups.unlikePost(post.id),
+    react: (post, kind) => this.groups.reactPost(post.id, kind),
+    unreact: (post) => this.groups.unreactPost(post.id),
+    repost: (post, thoughts) => this.groups.sharePost(post.id, thoughts).pipe(map(asCard)),
+    bookmark: (post, on) => (on ? this.groups.bookmarkPost(post.id) : this.groups.unbookmarkPost(post.id)),
     comments: (post) => this.groups.comments(post.id),
     addComment: (post, body) => this.groups.addComment(post.id, body),
     deleteComment: (comment) => this.groups.deleteComment(comment.id),
@@ -145,6 +154,23 @@ export class GroupDetailComponent implements OnInit {
 
   protected onPostRemoved(): void {
     this.patchGroup({ post_count: Math.max(0, (this.group()?.post_count ?? 1) - 1) });
+  }
+
+  /** A repost is a new post in this group: at the top of its feed (not among the saved ones). */
+  protected onReposted(repost: FeedItem): void {
+    if (this.view() === 'all') this.posts.update((list) => [repost, ...list]);
+    this.patchGroup({ post_count: (this.group()?.post_count ?? 0) + 1 });
+  }
+
+  /** Taken out of the saved ones while looking at them. */
+  protected onUnsaved(post: FeedItem): void {
+    if (this.view() === 'saved') this.posts.update((list) => list.filter((p) => p.id !== post.id));
+  }
+
+  protected async switchView(view: FeedView): Promise<void> {
+    if (this.view() === view) return;
+    this.view.set(view);
+    await this.pager.load(true);
   }
 
   private groupUrl(): string {
@@ -173,9 +199,7 @@ export class GroupDetailComponent implements OnInit {
       const group = await firstValueFrom(this.groups.get(this.groupId));
       this.group.set(group);
       await this.refreshMemberViews();
-      if (group.my_status === 'active') {
-        this.posts.set((await firstValueFrom(this.groups.posts(this.groupId))).map(asCard));
-      }
+      if (group.my_status === 'active') await this.pager.load();
     } catch {
       /* handled */
     } finally {
@@ -322,7 +346,8 @@ export class GroupDetailComponent implements OnInit {
       const post = await firstValueFrom(this.groups.createPost(this.groupId, {
         content: c.text.trim(), content_html: c.html || null, image_ids: c.imageIds,
       }));
-      this.posts.update((list) => [asCard(post), ...list]);
+      if (this.view() === 'all') this.posts.update((list) => [asCard(post), ...list]);
+      else await this.switchView('all');   // the new post is among all posts, not the saved ones
       this.patchGroup({ post_count: (this.group()?.post_count ?? 0) + 1 });
       this.composer()?.clear();
       // Back to the one-line prompt, with the new post right below it.

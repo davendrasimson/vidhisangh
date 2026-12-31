@@ -469,7 +469,7 @@ export const HELP_TOPICS: HelpTopic[] = [
     "steps": [
       "The card at the top has the member's name, headline and city, and the buttons: Connect (it reads Request sent until they answer, then Connected), Follow, Message and Block.",
       "Message opens a conversation with the member in Messages.",
-      "Below are their Professional profile (role, about, areas of practice, Bar Council), Education & career, Location & contact, and their posts. Each member chooses who sees each part, so some of it may be hidden from you.",
+      "Below are their Professional profile (role, about, areas of practice, Bar Council), Education & career, Location & contact, and their posts, which you can like, comment on, repost and save as on Home; more load as you reach the end. Each member chooses who sees each part, so some of it may be hidden from you.",
       "Block hides their posts and messages from you and stops them contacting you. Unblock is on the same page, and under Settings → Privacy & data → Blocked members."
     ],
     "tip": "Colleagues see your own page the same way: fill it in under My profile.",
@@ -499,7 +499,8 @@ export const HELP_TOPICS: HelpTopic[] = [
     "summary": "Read and post in a group, see its members and invite colleagues.",
     "steps": [
       "Join, or Request to join a private group, to see its feed and members. Once you are in, Share sends the group to colleagues and Leave is on the same row.",
-      "Feed: post in the group from the line at the top (the photo and camera buttons add pictures, up to four). Posts look as they do on Home: Like, Comment or Share one, press Connect beside a member you do not know yet, and use the three dots to copy the text, report the post to the Grievance Cell or block its author. The group's owner and admins can delete any post or comment.",
+      "Feed: post in the group from the line at the top (the photo and camera buttons add pictures, up to four). Posts look and work as they do on Home: Like (hold it on a phone, or rest the mouse on it, for Insightful, Celebrate, Support or Curious), Comment, Repost and Share, with Connect beside a member you do not know yet. Repost puts the post at the top of this group again under your name, at once or with a few words of your own; it stays in the group and does not go to the home feed. More posts load as you reach the end.",
+      "The three dots on a group post: Save keeps it under Saved posts (the Showing line above the posts switches between All posts and Saved posts, for this group), Copy text copies it, Report post sends it to the Grievance Cell and Block hides its author from you. The group's owner and admins can delete any post or comment.",
       "Members: everyone in the group, with the owner and admins marked. Tap a name to open the member's page.",
       "Admins and the owner, under Members: Get invite link gives one link for a whole bar association, college or chamber (Share link, Copy, Reset); Invite from my network invites people one by one; Join requests are approved or ignored.",
       "The owner can make a member an admin or remove a member (the ⋮ next to the name), and delete the group (the ⋮ at the top)."
@@ -562,7 +563,8 @@ export const HELP_TOPICS: HelpTopic[] = [
       "Under Invite colleagues, send your own link on WhatsApp or any app; the card counts who joined through it, towards the Founding Member badge.",
       "Under Your court record, find your name as the court spells it and press This is me: the public page of your recorded appearances (vidhisangh.com/advocates/…) then links to your profile. A claim whose name differs from the court's spelling waits for review.",
       "Public profile page: switch it on for a page at vidhisangh.com/in/your-name that anyone can open and search engines can list. It shows only the parts you set to Everyone, never your phone, email or address.",
-      "Bar enrolment verification: enter your enrolment number and Bar Council and press Request verification. Your profile shows Verification pending, then Verified."
+      "Bar enrolment verification: enter your enrolment number and Bar Council and press Request verification. Your profile shows Verification pending, then Verified.",
+      "Your posts, at the end of the page: everything you have posted, the newest first, the ones for connections only included. More load as you reach the end; the three dots on a post delete it."
     ],
     "tip": "Your photo and your courts come first: colleagues recognise a face and look for people from their court.",
     "permission": null,

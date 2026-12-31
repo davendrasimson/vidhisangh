@@ -247,6 +247,11 @@ async def test_share_repost(client: AsyncClient, strong_password: str) -> None:
     got = (await client.get(f"/api/v1/network/posts/{orig_id}", headers=h1)).json()
     assert got["share_count"] == 2
 
+    # A repost taken down is no longer counted on the original (31 Dec 2026).
+    assert (await client.delete(f"/api/v1/network/posts/{reshare.json()['id']}", headers=h1)).status_code == 204
+    got = (await client.get(f"/api/v1/network/posts/{orig_id}", headers=h1)).json()
+    assert got["share_count"] == 1
+
 
 async def test_trending_hashtags(client: AsyncClient, strong_password: str) -> None:
     h1, _ = await _user(client, "Firm A", "trend@firma.co", strong_password)

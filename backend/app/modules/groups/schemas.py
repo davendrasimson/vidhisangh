@@ -113,6 +113,12 @@ class GroupPostCreate(BaseModel):
     image_ids: list[uuid.UUID] = Field(default_factory=list, max_length=4)
 
 
+class GroupShareCreate(BaseModel):
+    """A repost inside the group; the member's own words above the original are optional."""
+
+    content: str = Field(default="", max_length=3000)
+
+
 class GroupPostRead(BaseModel):
     model_config = ConfigDict(from_attributes=True)
     id: uuid.UUID
@@ -127,8 +133,22 @@ class GroupPostRead(BaseModel):
     comment_count: int
     created_at: datetime
 
-    # Whether the viewer has liked this post (annotated by the service).
+    # Whether the viewer has reacted to this post in any way (annotated by the service; apps that only
+    # know Like read this).
     liked: bool = False
+    # As on feed posts (migration 0101): the viewer's own reaction, the kinds of reaction on the post
+    # (most used first, at most three), whether the viewer saved it, how many times it was reposted
+    # in the group, and on a repost the frozen copy of the original (its photos while it exists).
+    my_reaction: str | None = None
+    reaction_types: list[str] = Field(default_factory=list)
+    bookmarked: bool = False
+    share_count: int = 0
+    shared_from_id: uuid.UUID | None = None
+    shared_author_name: str | None = None
+    shared_author_avatar_url: str | None = None
+    shared_content: str | None = None
+    shared_created_at: datetime | None = None
+    shared_images: list[PostImageRead] = Field(default_factory=list)
     # The post card (31 Dec 2026), as on the home feed: the author's headline and verified tick as they
     # stand today, whether this viewer may open their profile, and how the two stand (none | pending_out |
     # pending_in | connected; null for the viewer's own post, the official account, a hidden member).

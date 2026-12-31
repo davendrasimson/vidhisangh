@@ -11,15 +11,20 @@ import { ProfileService } from '@core/services/profile.service';
 import { FeedItem, PublicProfile } from '@core/models/network.models';
 import { ProfileDetail } from '@core/models/profile.models';
 import { PostCardsComponent } from './post-cards.component';
+import { MorePostsComponent } from './more-posts.component';
+import { PostPager } from './post-pager';
 
 @Component({
   selector: 'app-person',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [RouterLink, MatIconModule, MatButtonModule, PostCardsComponent],
+  imports: [RouterLink, MatIconModule, MatButtonModule, PostCardsComponent, MorePostsComponent],
   templateUrl: './person.component.html',
   // The posts keep the feed's reading width on a wide screen.
-  styles: [`.vs-person-posts { max-width: 680px; }`],
+  styles: [`
+    .vs-person-posts { max-width: 680px; }
+    .vs-person-posts__end { padding: 1.25rem 1rem 1.5rem; text-align: center; font-size: 0.85rem; color: rgb(var(--vs-text-muted)); }
+  `],
 })
 export class PersonComponent {
   private readonly route = inject(ActivatedRoute);
@@ -31,7 +36,10 @@ export class PersonComponent {
 
   protected readonly person = signal<PublicProfile | null>(null);
   protected readonly professionalProfile = signal<ProfileDetail | null>(null);
-  protected readonly posts = signal<FeedItem[]>([]);
+  /** The member's posts; more load as the reader scrolls (the page showed the newest twenty only). */
+  private personId = '';
+  protected readonly pager = new PostPager<FeedItem>((page, size) => firstValueFrom(this.net.userPosts(this.personId, page, size)));
+  protected readonly posts = this.pager.posts;
   protected readonly loading = signal(true);
 
   constructor() {
@@ -45,20 +53,20 @@ export class PersonComponent {
     this.loading.set(true);
     this.person.set(null);
     this.professionalProfile.set(null);
-    this.posts.set([]);
+    this.personId = id;
     try {
-      const [personResult, postsResult, profileResult] = await Promise.allSettled([
+      const [personResult, , profileResult] = await Promise.allSettled([
         firstValueFrom(this.net.person(id)),
-        firstValueFrom(this.net.userPosts(id)),
+        this.pager.load(true),
         firstValueFrom(this.profiles.getProfile(id)),
       ]);
+      if (id !== this.personId) return;   // another member was opened meanwhile
       if (personResult.status === 'fulfilled') this.person.set(personResult.value);
-      if (postsResult.status === 'fulfilled') this.posts.set(postsResult.value);
       if (profileResult.status === 'fulfilled') this.professionalProfile.set(profileResult.value);
     } catch {
       /* handled by interceptor */
     } finally {
-      this.loading.set(false);
+      if (id === this.personId) this.loading.set(false);
     }
   }
 

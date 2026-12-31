@@ -30,11 +30,15 @@ export interface PostActions {
   deleteComment(comment: PostComment): Observable<unknown>;
   deletePost(post: FeedItem): Observable<unknown>;
   report(post: FeedItem, category: PostReportCategory, reason: string): Observable<{ ticket_number: string }>;
+  /** Repost, with the member's own words above it when they wrote some; answers with the new post. */
+  repost(post: FeedItem, thoughts: string): Observable<FeedItem>;
+  /** Save (`on`) or take out of the saved ones. */
+  bookmark(post: FeedItem, on: boolean): Observable<unknown>;
   /** The phone's share sheet for this post; the network's own wording when absent. */
   sendOut?(post: FeedItem): Promise<void>;
 }
 
-/** Posts that belong to a group: a plain Like, no Repost and no Save, and its managers can delete. */
+/** Posts that belong to a group: a repost stays inside the group, and its managers can delete. */
 export interface PostGroup {
   name: string;
   /** The viewer is the group's owner or an admin. */
@@ -88,6 +92,8 @@ export class PostCardsComponent {
     deleteComment: (comment) => this.net.deleteComment(comment.id),
     deletePost: (post) => this.net.deletePost(post.id),
     report: (post, category, reason) => this.net.reportPost(post.id, category, reason),
+    repost: (post, thoughts) => this.net.share(post.id, thoughts),
+    bookmark: (post, on) => (on ? this.net.bookmark(post.id) : this.net.unbookmark(post.id)),
   };
   private act(): PostActions { return this.actions() ?? this.network; }
 
@@ -219,7 +225,7 @@ export class PostCardsComponent {
     const saved = post.bookmarked;
     this.patch(post.id, { bookmarked: !saved });
     try {
-      await firstValueFrom(saved ? this.net.unbookmark(post.id) : this.net.bookmark(post.id));
+      await firstValueFrom(this.act().bookmark(post, !saved));
       if (saved) this.unsaved.emit(post);
     } catch {
       this.patch(post.id, { bookmarked: saved });
@@ -270,6 +276,9 @@ export class PostCardsComponent {
     try {
       await firstValueFrom(this.act().deletePost(post));
       this.posts.update((list) => list.filter((p) => p.id !== post.id));
+      // A repost taken down is no longer counted on the original.
+      const origin = post.shared_from_id ? this.postById(post.shared_from_id) : undefined;
+      if (origin) this.patch(origin.id, { share_count: Math.max(0, origin.share_count - 1) });
       this.removed.emit(post);
       this.notify.success('Post deleted.');
     } catch { /* handled */ }
@@ -280,7 +289,7 @@ export class PostCardsComponent {
   }
 
   // Like is one tap (it took two: open the picker, then choose). Holding the button on a phone, or resting
-  // the mouse on it, offers the other reactions. A group's posts take a plain Like only.
+  // the mouse on it, offers the other reactions (a group's posts too, since 31 Dec 2026).
   private holdTimer?: ReturnType<typeof setTimeout>;
   private hoverTimer?: ReturnType<typeof setTimeout>;
   private held = false;
@@ -293,7 +302,7 @@ export class PostCardsComponent {
 
   protected pressReact(post: FeedItem, ev: PointerEvent): void {
     this.held = false;
-    if (ev.pointerType === 'mouse' || this.group()) return;
+    if (ev.pointerType === 'mouse') return;
     clearTimeout(this.holdTimer);
     this.holdTimer = setTimeout(() => {
       this.held = true;
@@ -307,7 +316,7 @@ export class PostCardsComponent {
   }
 
   protected hoverReact(post: FeedItem, ev: PointerEvent): void {
-    if (ev.pointerType !== 'mouse' || this.group()) return;
+    if (ev.pointerType !== 'mouse') return;
     clearTimeout(this.hoverTimer);
     this.hoverTimer = setTimeout(() => this.reactionPickerPost.set(post.id), 450);
   }
@@ -393,18 +402,19 @@ export class PostCardsComponent {
     this.repostingPost.set(post.id);
   }
 
-  /** Repost to the member's feed, with a few words of their own when they wrote some. */
+  /** Repost to the member's feed, with a few words of their own when they wrote some. A group's post is
+   *  reposted inside the group: what is said there stays with its members. */
   protected async share(post: FeedItem, thoughts = ''): Promise<void> {
     if (this.reposting()) return;
     this.reposting.set(true);
     try {
-      const repost = await firstValueFrom(this.net.share(post.id, thoughts.trim()));
+      const repost = await firstValueFrom(this.act().repost(post, thoughts.trim()));
       this.repostingPost.set(null);
       // Reflect the incremented share count on the source card.
       const sourceId = post.shared_from_id ?? post.id;
       this.patch(sourceId, { share_count: (this.postById(sourceId)?.share_count ?? 0) + 1 });
       this.reposted.emit(repost);
-      this.notify.success('Reposted to your feed.');
+      this.notify.success(this.group() ? `Reposted in ${this.group()!.name}.` : 'Reposted to your feed.');
     } catch {
       /* handled */
     } finally {

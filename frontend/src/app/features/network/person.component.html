@@ -121,6 +121,9 @@
         <p class="text-content-muted text-sm">No posts yet.</p>
       } @else {
         <app-post-cards [(posts)]="posts" [connectOffered]="false" (blocked)="onBlocked()" />
+        <app-more-posts [pager]="pager">
+          @if (posts().length > 4) { <p class="vs-person-posts__end">You have seen every post by {{ p.display_name }}.</p> }
+        </app-more-posts>
       }
     </div>
   } @else {

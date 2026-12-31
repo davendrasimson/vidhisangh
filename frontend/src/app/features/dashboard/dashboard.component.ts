@@ -251,9 +251,10 @@ export class DashboardComponent implements OnInit {
     void this.invites.loadReferral();
   }
 
-  /** The first line or so of a post, without markup. */
+  /** The first line or so of a post, without markup; of a repost with no words of its own, what it quotes. */
   protected snippet(p: GroupFeedItem): string {
-    const text = p.content.replace(/\s+/g, ' ').trim();
+    const own = p.content.replace(/\s+/g, ' ').trim();
+    const text = own || (p.shared_content ? `Reposted: ${p.shared_content.replace(/\s+/g, ' ').trim()}` : '');
     return text.length > 160 ? `${text.slice(0, 157).trimEnd()}…` : text;
   }
 

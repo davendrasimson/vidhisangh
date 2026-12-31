@@ -80,6 +80,23 @@
     <section class="profile-card"><h2>Top skills</h2>@for (e of endorsements(); track e[0]) { <div class="flex justify-between py-1"><span>{{ e[0] }}</span><span class="vs-count">{{ e[1] }}</span></div> } @empty { <p class="text-content-muted text-sm">No endorsements yet.</p> }</section>
     @if (p.verification_status === 'unverified') { <section class="profile-card"><h2>Bar enrolment verification</h2><form [formGroup]="verifyForm" (ngSubmit)="requestVerification()" class="grid gap-2"><input class="vs-input" formControlName="enrollment_number" placeholder="Enrolment number" /><select class="vs-input" formControlName="bar_council"><option value="">Select Bar Council</option>@for (item of masters()?.bar_councils ?? []; track item) { <option [value]="item">{{ item }}</option> }</select><button mat-flat-button color="primary">Request verification</button></form></section> }
   </aside></div>
+  <!-- The member's own posts, below everything else so a long list keeps nothing out of reach on a phone. -->
+  <section class="profile-posts" aria-label="Your posts">
+    <h2>Your posts</h2>
+    @if (pager.loading()) {
+      <p class="profile-posts__note">Loading your posts…</p>
+    } @else if (posts().length === 0) {
+      <div class="profile-card profile-posts__none">
+        <p>You have not posted yet. A first line about your practice or today's court is how colleagues find you.</p>
+        <a mat-flat-button color="primary" routerLink="/app/network" [queryParams]="{ compose: 'new' }"><mat-icon class="material-icons-outlined">edit</mat-icon>Write a post</a>
+      </div>
+    } @else {
+      <app-post-cards [(posts)]="posts" [connectOffered]="false" />
+      <app-more-posts [pager]="pager">
+        @if (posts().length > 4) { <p class="profile-posts__note">These are all your posts.</p> }
+      </app-more-posts>
+    }
+  </section>
   }
 </div>
 } @else { <p class="text-content-muted">Loading profile…</p> }

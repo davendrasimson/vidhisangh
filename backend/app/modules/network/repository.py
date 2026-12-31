@@ -251,7 +251,7 @@ class PostRepository:
         res = await self.session.execute(
             select(Post)
             .where(*conds)
-            .order_by(Post.created_at.desc())
+            .order_by(Post.created_at.desc(), Post.id.desc())   # the id settles a tie, so pages never overlap
             .limit(limit)
             .offset(offset)
         )

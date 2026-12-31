@@ -361,3 +361,143 @@ async def test_group_posts_carry_what_the_post_card_shows(client: AsyncClient, s
     # A request sent from the card shows as pending the next time the posts load.
     assert (await client.post(f"{API}/network/connections/{me1['id']}", headers=h2, json={})).status_code == 201
     assert (await card(h2))["author_relation"] == "pending_out"
+
+
+async def test_group_post_reactions_like_the_feed(client: AsyncClient, strong_password: str) -> None:
+    """A group post takes the feed's five reactions (31 Dec 2026): one per member, a second choice replaces
+    the first, the kinds come back most used first, and the older Like endpoints still work."""
+    h1, _ = await _user(client, "React Firm A", "reactposter@firma.co", strong_password)
+    h2, _ = await _user(client, "React Firm B", "reactone@firmb.co", strong_password)
+    h3, _ = await _user(client, "React Firm C", "reacttwo@firmc.co", strong_password)
+    group = await _create_group(client, h1)
+    for h in (h2, h3):
+        assert (await client.post(f"{API}/groups/{group['id']}/join", headers=h)).status_code in (200, 201)
+    pid = (await client.post(f"{API}/groups/{group['id']}/posts", headers=h1, json={"content": "Elevated today."})).json()["id"]
+
+    async def card(headers: dict) -> dict:
+        return next(p for p in (await client.get(f"{API}/groups/{group['id']}/posts", headers=headers)).json() if p["id"] == pid)
+
+    for h, kind in ((h1, "celebrate"), (h2, "celebrate"), (h3, "insightful")):
+        assert (await client.put(f"{API}/groups/posts/{pid}/reaction", headers=h, json={"reaction": kind})).status_code == 204
+    seen = await card(h3)
+    assert seen["like_count"] == 3 and seen["reaction_types"] == ["celebrate", "insightful"]
+    assert seen["my_reaction"] == "insightful" and seen["liked"] is True
+
+    # A second choice replaces the first; the count does not move.
+    assert (await client.put(f"{API}/groups/posts/{pid}/reaction", headers=h3, json={"reaction": "support"})).status_code == 204
+    seen = await card(h3)
+    assert seen["like_count"] == 3 and seen["my_reaction"] == "support" and "insightful" not in seen["reaction_types"]
+    assert (await client.put(f"{API}/groups/posts/{pid}/reaction", headers=h3, json={"reaction": "applause"})).status_code == 422
+
+    # Taking it back; then the older Like endpoint (apps that only know Like) makes a plain like.
+    assert (await client.delete(f"{API}/groups/posts/{pid}/reaction", headers=h3)).status_code == 204
+    seen = await card(h3)
+    assert seen["like_count"] == 2 and seen["my_reaction"] is None and seen["liked"] is False
+    assert (await client.put(f"{API}/groups/posts/{pid}/like", headers=h3)).status_code == 204
+    assert (await card(h3))["my_reaction"] == "like"
+    # Like from an older app does not overwrite a reaction already chosen.
+    assert (await client.put(f"{API}/groups/posts/{pid}/like", headers=h2)).status_code == 204
+    assert (await card(h2))["my_reaction"] == "celebrate" and (await card(h2))["like_count"] == 3
+
+    # Someone outside the group cannot react.
+    outsider, _ = await _user(client, "React Firm D", "reactout@firmd.co", strong_password)
+    assert (await client.put(f"{API}/groups/posts/{pid}/reaction", headers=outsider, json={"reaction": "like"})).status_code in (403, 404)
+
+
+async def test_group_post_saved_by_a_member(client: AsyncClient, strong_password: str) -> None:
+    """Save on a group post: private to the member, listed with ``saved=true`` in that group only."""
+    h1, _ = await _user(client, "Save Firm A", "saveposter@firma.co", strong_password)
+    h2, _ = await _user(client, "Save Firm B", "savereader@firmb.co", strong_password)
+    group = await _create_group(client, h1)
+    assert (await client.post(f"{API}/groups/{group['id']}/join", headers=h2)).status_code in (200, 201)
+    first = (await client.post(f"{API}/groups/{group['id']}/posts", headers=h1, json={"content": "Roster for January."})).json()["id"]
+    second = (await client.post(f"{API}/groups/{group['id']}/posts", headers=h1, json={"content": "Library hours."})).json()["id"]
+
+    assert (await client.put(f"{API}/groups/posts/{first}/bookmark", headers=h2)).status_code == 204
+    assert (await client.put(f"{API}/groups/posts/{first}/bookmark", headers=h2)).status_code == 204   # twice is once
+    listed = (await client.get(f"{API}/groups/{group['id']}/posts", headers=h2)).json()
+    assert {p["id"]: p["bookmarked"] for p in listed} == {first: True, second: False}
+    saved = (await client.get(f"{API}/groups/{group['id']}/posts", headers=h2, params={"saved": "true"})).json()
+    assert [p["id"] for p in saved] == [first] and saved[0]["bookmarked"] is True
+    # Another member's saved list is their own.
+    assert (await client.get(f"{API}/groups/{group['id']}/posts", headers=h1, params={"saved": "true"})).json() == []
+
+    assert (await client.delete(f"{API}/groups/posts/{first}/bookmark", headers=h2)).status_code == 204
+    assert (await client.get(f"{API}/groups/{group['id']}/posts", headers=h2, params={"saved": "true"})).json() == []
+    outsider, _ = await _user(client, "Save Firm C", "saveout@firmc.co", strong_password)
+    assert (await client.put(f"{API}/groups/posts/{first}/bookmark", headers=outsider)).status_code in (403, 404)
+
+
+async def test_group_post_is_reposted_inside_the_group_only(client: AsyncClient, strong_password: str) -> None:
+    """Repost on a group post (owner, 31 Dec 2026): the repost is a post in the same group quoting the
+    original; nothing reaches the home feed, and someone outside the group cannot do it."""
+    h1, _ = await _user(client, "Share Firm A", "shareposter@firma.co", strong_password)
+    h2, me2 = await _user(client, "Share Firm B", "sharer@firmb.co", strong_password)
+    h3, _ = await _user(client, "Share Firm C", "sharethird@firmc.co", strong_password)
+    group = await _create_group(client, h1)
+    for h in (h2, h3):
+        assert (await client.post(f"{API}/groups/{group['id']}/join", headers=h)).status_code in (200, 201)
+    original = (await client.post(f"{API}/groups/{group['id']}/posts", headers=h1, json={"content": "Court 4 will not sit on Monday."})).json()
+
+    made = await client.post(f"{API}/groups/posts/{original['id']}/share", headers=h2, json={"content": "Please note, colleagues."})
+    assert made.status_code == 201, made.text
+    repost = made.json()
+    assert repost["group_id"] == group["id"] and repost["author_id"] == me2["id"] and repost["content"] == "Please note, colleagues."
+    assert repost["shared_from_id"] == original["id"] and repost["shared_content"] == "Court 4 will not sit on Monday."
+    assert repost["shared_author_name"] == original["author_name"] and repost["shared_created_at"]
+
+    posts = (await client.get(f"{API}/groups/{group['id']}/posts", headers=h3)).json()
+    assert {p["id"] for p in posts} == {repost["id"], original["id"]}   # a post in the group, like any other
+    assert next(p for p in posts if p["id"] == original["id"])["share_count"] == 1
+    assert (await client.get(f"{API}/groups/{group['id']}", headers=h3)).json()["post_count"] == 2
+
+    # A repost of the repost quotes the original and credits it; no words of one's own are needed.
+    again = await client.post(f"{API}/groups/posts/{repost['id']}/share", headers=h3, json={})
+    assert again.status_code == 201, again.text
+    assert again.json()["shared_from_id"] == original["id"] and again.json()["content"] == ""
+    posts = (await client.get(f"{API}/groups/{group['id']}/posts", headers=h1)).json()
+    assert next(p for p in posts if p["id"] == original["id"])["share_count"] == 2
+
+    # It stays in the group: not on anyone's home feed, and not for someone outside the group.
+    for h in (h1, h2, h3):
+        feed = (await client.get(f"{API}/network/feed", headers=h)).json()
+        assert all("Court 4" not in (p.get("content") or "") + (p.get("shared_content") or "") for p in feed)
+    outsider, _ = await _user(client, "Share Firm D", "shareout@firmd.co", strong_password)
+    assert (await client.post(f"{API}/groups/posts/{original['id']}/share", headers=outsider, json={})).status_code in (403, 404)
+
+    # A repost taken down is no longer counted on the original.
+    assert (await client.delete(f"{API}/groups/posts/{again.json()['id']}", headers=h3)).status_code == 204
+    posts = (await client.get(f"{API}/groups/{group['id']}/posts", headers=h1)).json()
+    assert next(p for p in posts if p["id"] == original["id"])["share_count"] == 1
+    again = await client.post(f"{API}/groups/posts/{original['id']}/share", headers=h3, json={})
+    assert again.status_code == 201, again.text
+
+    # The original is deleted: the reposts keep their copy.
+    assert (await client.delete(f"{API}/groups/posts/{original['id']}", headers=h1)).status_code == 204
+    posts = (await client.get(f"{API}/groups/{group['id']}/posts", headers=h2)).json()
+    assert len(posts) == 2 and all(p["shared_content"] == "Court 4 will not sit on Monday." for p in posts)
+
+
+async def test_group_feed_pages_do_not_repeat_or_stop_short(client: AsyncClient, strong_password: str) -> None:
+    """More on scroll (31 Dec 2026): pages of a group's feed never overlap, and a blocked member's posts are
+    left out before the page is cut, so a full page still means "there may be more"."""
+    h1, _ = await _user(client, "Paging Firm A", "pageowner@firma.co", strong_password)
+    h2, me2 = await _user(client, "Paging Firm B", "pagenoisy@firmb.co", strong_password)
+    group = await _create_group(client, h1)
+    assert (await client.post(f"{API}/groups/{group['id']}/join", headers=h2)).status_code in (200, 201)
+    for n in range(5):
+        assert (await client.post(f"{API}/groups/{group['id']}/posts", headers=h1, json={"content": f"Notice {n}"})).status_code == 201
+    for n in range(2):
+        assert (await client.post(f"{API}/groups/{group['id']}/posts", headers=h2, json={"content": f"Noise {n}"})).status_code == 201
+
+    async def page(n: int, size: int = 3) -> list[dict]:
+        return (await client.get(f"{API}/groups/{group['id']}/posts", headers=h1, params={"page": n, "size": size})).json()
+
+    seen = [p["id"] for n in (1, 2, 3) for p in await page(n)]
+    assert len(seen) == 7 and len(set(seen)) == 7
+    assert await page(4) == []
+
+    assert (await client.put(f"{API}/network/block/{me2['id']}", headers=h1)).status_code == 204
+    first = await page(1)
+    assert len(first) == 3 and all(p["content"].startswith("Notice") for p in first)   # a full page, not a short one
+    assert [p["content"][:6] for n in (1, 2) for p in await page(n)] == ["Notice"] * 5

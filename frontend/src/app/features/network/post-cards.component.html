@@ -1,5 +1,5 @@
 <!-- The post card (31 Dec 2026): the home feed, a member's page and a group's feed show posts with this one
-     template. A group's posts take a plain Like, no Repost and no Save, and its managers can delete. -->
+     template. In a group a repost stays inside the group, and its managers can delete. -->
 <ng-template #face let-post="post">
   @if (isOfficial(post)) {
     <img src="/brand-mark.svg" alt="" width="48" height="48" class="vs-post__photo vs-post__photo--mark" />
@@ -150,12 +150,12 @@
     }
 
     <!-- The actions. Like is one tap; holding it (or resting the mouse on it) offers the other reactions.
-         A group's posts have no Repost: they stay with the group. -->
+         A group's post is reposted inside the group. -->
     <div class="vs-post-actions">
       <div class="vs-reaction-control" (pointerenter)="hoverReact(post, $event)" (pointerleave)="leaveReact($event)">
         <button type="button" class="vs-act" [class.vs-liked]="post.my_reaction" [attr.aria-pressed]="!!post.my_reaction"
                 (click)="tapReact(post)" (pointerdown)="pressReact(post, $event)" (pointerup)="releaseReact()" (pointercancel)="releaseReact()"
-                (contextmenu)="$event.preventDefault()" [title]="group() ? 'Like' : 'Like. Hold for more reactions.'">
+                (contextmenu)="$event.preventDefault()" title="Like. Hold for more reactions.">
           @if (post.my_reaction) { <span class="vs-act__emoji">{{ reactionFor(post.my_reaction).emoji }}</span> }
           @else { <mat-icon class="material-icons-outlined">thumb_up</mat-icon> }
           <span>{{ post.my_reaction ? reactionFor(post.my_reaction).label : 'Like' }}</span>
@@ -174,11 +174,10 @@
       <button type="button" class="vs-act" (click)="toggleComments(post, true)">
         <mat-icon class="material-icons-outlined">chat_bubble_outline</mat-icon><span>Comment</span>
       </button>
-      @if (!group()) {
-        <button type="button" class="vs-act" [matMenuTriggerFor]="repostMenu" [matMenuTriggerData]="{ post: post }">
-          <mat-icon class="material-icons-outlined">repeat</mat-icon><span>Repost</span>
-        </button>
-      }
+      <button type="button" class="vs-act" [matMenuTriggerFor]="repostMenu" [matMenuTriggerData]="{ post: post }"
+              [title]="group() ? 'Repost in this group' : 'Repost to your feed'">
+        <mat-icon class="material-icons-outlined">repeat</mat-icon><span>Repost</span>
+      </button>
       <!-- 20 Dec 2026: the phone's share sheet (WhatsApp, Telegram, mail, any app). -->
       <button type="button" class="vs-act" (click)="sendOut(post)" aria-label="Share to another app">
         <mat-icon class="material-icons-outlined">send</mat-icon><span>Share</span>
@@ -258,11 +257,9 @@
 <!-- One menu for every post's ⋯ and one for Repost; each opens with the post it was asked for. -->
 <mat-menu #postMenu="matMenu" xPosition="before">
   <ng-template matMenuContent let-post="post">
-    @if (!group()) {
-      <button mat-menu-item (click)="toggleBookmark(post)">
-        <mat-icon class="material-icons-outlined">{{ post.bookmarked ? 'bookmark' : 'bookmark_border' }}</mat-icon><span>{{ post.bookmarked ? 'Remove from saved' : 'Save' }}</span>
-      </button>
-    }
+    <button mat-menu-item (click)="toggleBookmark(post)">
+      <mat-icon class="material-icons-outlined">{{ post.bookmarked ? 'bookmark' : 'bookmark_border' }}</mat-icon><span>{{ post.bookmarked ? 'Remove from saved' : 'Save' }}</span>
+    </button>
     <button mat-menu-item (click)="copyText(post)">
       <mat-icon class="material-icons-outlined">content_copy</mat-icon><span>Copy text</span>
     </button>
@@ -286,7 +283,7 @@
 <mat-menu #repostMenu="matMenu">
   <ng-template matMenuContent let-post="post">
     <button mat-menu-item (click)="share(post)">
-      <mat-icon class="material-icons-outlined">repeat</mat-icon><span>Repost now</span>
+      <mat-icon class="material-icons-outlined">repeat</mat-icon><span>{{ group() ? 'Repost in this group' : 'Repost now' }}</span>
     </button>
     <button mat-menu-item (click)="startRepost(post)">
       <mat-icon class="material-icons-outlined">edit_note</mat-icon><span>Repost with your thoughts</span>

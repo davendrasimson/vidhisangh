@@ -27,6 +27,7 @@ from app.modules.groups.schemas import (
     GroupFeedItem,
     GroupPostRead,
     GroupPreview,
+    GroupShareCreate,
     GroupRead,
     GroupUpdate,
     InvitationRead,
@@ -34,6 +35,7 @@ from app.modules.groups.schemas import (
     MemberRoleUpdate,
 )
 from app.modules.groups.service import GroupService
+from app.modules.network.schemas import PostImageRead, ReactionCreate
 
 router = APIRouter(prefix="/groups", tags=["Groups & Communities"])
 
@@ -364,20 +366,26 @@ async def list_posts(
     page: Pagination,
     current: CurrentUserDep,
     session: TenantSessionDep,
+    saved: Annotated[bool, Query(description="Only the posts this member has saved")] = False,
 ) -> list[GroupPostRead]:
     svc = _svc(current, session)
-    posts, liked = await svc.list_posts(group_id, page.limit, page.offset)
-    return await _post_reads(svc, posts, liked)
+    return await _post_reads(svc, await svc.list_posts(group_id, page.limit, page.offset, saved=saved))
 
 
-async def _post_reads(svc: GroupService, posts: list, liked: set[uuid.UUID]) -> list[GroupPostRead]:
-    """Group posts as the post card shows them: with the viewer's like and what it shows of each author."""
-    authors = await svc.post_authors(posts)
+async def _post_reads(svc: GroupService, posts: list) -> list[GroupPostRead]:
+    """Group posts as the post card shows them: the viewer's reaction and saved mark, the kinds of
+    reaction, a repost's original's photos and what the card shows of each author."""
+    marks = await svc.post_marks(posts)
     items: list[GroupPostRead] = []
     for post in posts:
         item = GroupPostRead.model_validate(post)
-        item.liked = post.id in liked
-        author = authors.get(post.author_id)
+        item.my_reaction = marks.mine.get(post.id)
+        item.liked = item.my_reaction is not None
+        item.reaction_types = marks.kinds.get(post.id, [])
+        item.bookmarked = post.id in marks.saved
+        if post.shared_from_id:
+            item.shared_images = [PostImageRead.model_validate(i) for i in marks.shared_images.get(post.shared_from_id, [])]
+        author = marks.authors.get(post.author_id)
         if author is not None:
             item.author_headline, item.author_verified = author.headline, author.verified
             item.author_profile, item.author_relation = author.profile, author.relation
@@ -400,7 +408,7 @@ async def create_post(
 ) -> GroupPostRead:
     svc = _svc(current, session)
     post = await svc.create_post(group_id, data)
-    return (await _post_reads(svc, [post], set()))[0]
+    return (await _post_reads(svc, [post]))[0]
 
 
 @router.delete(
@@ -438,6 +446,63 @@ async def unlike_post(
 ) -> Response:
     await _svc(current, session).unlike_post(post_id)
     return Response(status_code=status.HTTP_204_NO_CONTENT)
+
+
+@router.put(
+    "/posts/{post_id}/reaction",
+    dependencies=[require_permission("post:create")], status_code=status.HTTP_204_NO_CONTENT,
+    summary="React to a group post (like, insightful, celebrate, support, curious)",
+)
+async def react_to_post(
+    post_id: uuid.UUID, data: ReactionCreate, current: CurrentUserDep, session: TenantSessionDep
+) -> Response:
+    await _svc(current, session).react(post_id, data.reaction.value)
+    return Response(status_code=status.HTTP_204_NO_CONTENT)
+
+
+@router.delete(
+    "/posts/{post_id}/reaction",
+    dependencies=[require_permission("post:create")], status_code=status.HTTP_204_NO_CONTENT,
+    summary="Remove your reaction",
+)
+async def unreact_to_post(
+    post_id: uuid.UUID, current: CurrentUserDep, session: TenantSessionDep
+) -> Response:
+    await _svc(current, session).unlike_post(post_id)
+    return Response(status_code=status.HTTP_204_NO_CONTENT)
+
+
+@router.put(
+    "/posts/{post_id}/bookmark",
+    dependencies=[require_permission("group:read")], status_code=status.HTTP_204_NO_CONTENT, summary="Save a group post",
+)
+async def bookmark_post(post_id: uuid.UUID, current: CurrentUserDep, session: TenantSessionDep) -> Response:
+    await _svc(current, session).bookmark(post_id)
+    return Response(status_code=status.HTTP_204_NO_CONTENT)
+
+
+@router.delete(
+    "/posts/{post_id}/bookmark",
+    dependencies=[require_permission("group:read")], status_code=status.HTTP_204_NO_CONTENT, summary="Unsave a group post",
+)
+async def unbookmark_post(post_id: uuid.UUID, current: CurrentUserDep, session: TenantSessionDep) -> Response:
+    await _svc(current, session).unbookmark(post_id)
+    return Response(status_code=status.HTTP_204_NO_CONTENT)
+
+
+@router.post(
+    "/posts/{post_id}/share",
+    dependencies=[Depends(require_verified_contact), require_permission("post:create")],
+    response_model=GroupPostRead,
+    status_code=status.HTTP_201_CREATED,
+    summary="Repost a group post inside the same group",
+)
+async def share_post(
+    post_id: uuid.UUID, data: GroupShareCreate, current: CurrentUserDep, session: TenantSessionDep
+) -> GroupPostRead:
+    svc = _svc(current, session)
+    repost = await svc.share_post(post_id, data.content)
+    return (await _post_reads(svc, [repost]))[0]
 
 
 # ─── Group post comments ────────────────────────────────────────────
