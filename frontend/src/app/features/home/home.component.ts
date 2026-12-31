@@ -43,11 +43,12 @@ const STORAGE_KEY = 'vs-home-tab';
     @switch (tab()) {
       @case ('network') { <vs-network-tab (pending)="pending.set($event)" /> }
       @case ('desk') { @defer { <app-dashboard /> } }
-      @default { <vs-first-week /><app-feed /> }
+      @default { <app-feed><vs-first-week /></app-feed> }
     }
   `,
   styles: [`
-    .vs-home-tabs { display: flex; gap: 0; margin: -0.5rem 0 1rem; border-bottom: 1px solid rgb(var(--vs-line)); position: sticky; top: 0; z-index: 5; background: rgb(var(--vs-surface)); }
+    .vs-home-tabs { display: flex; gap: 0; margin: -0.5rem 0 0.75rem; border-bottom: 1px solid rgb(var(--vs-line)); position: sticky; top: 0; z-index: 5; background: rgb(var(--vs-surface)); }
+    @media (max-width: 767px) { .vs-home-tabs { margin: -0.75rem -0.75rem 0.5rem; } }   /* phones: edge to edge, flush under the top bar */
     .vs-home-tab { flex: 1; padding: 0.75rem 0.5rem; font-weight: 600; color: rgb(var(--vs-content-muted)); border-bottom: 2px solid transparent; display: inline-flex; justify-content: center; align-items: center; gap: 0.4rem; }
     .vs-home-tab--on { color: rgb(var(--vs-content)); border-bottom-color: rgb(var(--vs-content)); }
     .vs-home-tab__badge { min-width: 1.25rem; height: 1.25rem; padding: 0 0.35rem; border-radius: 999px; background: rgb(var(--vs-danger)); color: #fff; font-size: 0.7rem; display: inline-flex; align-items: center; justify-content: center; }

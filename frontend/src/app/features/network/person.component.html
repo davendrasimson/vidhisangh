@@ -8,7 +8,9 @@
   } @else if (person(); as p) {
     <section class="rounded-card bg-surface-raised border border-line shadow-card p-6 mb-5">
       <div class="flex gap-4">
-        <span class="vs-avatar-lg">{{ initials(p.display_name) }}</span>
+        <!-- The member's photo (31 Dec 2026: the page showed initials even when there was one). -->
+        @if (p.avatar_url) { <img [src]="p.avatar_url" alt="" width="64" height="64" class="vs-avatar-lg object-cover" /> }
+        @else { <span class="vs-avatar-lg">{{ initials(p.display_name) }}</span> }
         <div class="flex-1 min-w-0">
           <div class="flex items-center gap-1">
             <h1 class="text-xl font-bold text-content">{{ p.display_name }}</h1>

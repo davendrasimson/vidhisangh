@@ -362,3 +362,57 @@ async def test_members_are_listed_by_default_and_judicial_officers_choose_their_
     assert (await client.patch("/api/v1/network/me/visibility", headers=adv, json={"discoverable": False})).json()["discoverable"] is False
     assert adv_me["id"] not in {p["user_id"] for p in (await client.get("/api/v1/network/directory", headers=peer)).json()}
     assert (await client.patch("/api/v1/network/me/visibility", headers=adv, json={"discoverable": True})).json()["audience"] == "everyone"
+
+
+async def test_feed_cards_carry_the_author_relation_and_the_reaction_kinds(client: AsyncClient, strong_password: str) -> None:
+    """The post card (31 Dec 2026): Connect on a stranger's post, the reaction icons beside the count."""
+    writer, writer_me = await _user(client, "Writer Chambers", "writer@bar.law", strong_password)
+    reader, reader_me = await _user(client, "Reader Chambers", "reader@bar.law", strong_password)
+    third, _ = await _user(client, "Third Chambers", "third@bar.law", strong_password)
+    post = (await client.post("/api/v1/network/posts", headers=writer, json={"content": "First day at the High Court."})).json()
+
+    async def card(headers: dict) -> dict:
+        items = (await client.get("/api/v1/network/feed", headers=headers)).json()
+        return next(i for i in items if i["id"] == post["id"])
+
+    # A stranger: the profile opens and Connect is offered. Their own post: nothing to offer.
+    seen = await card(reader)
+    assert seen["author_profile"] is True and seen["author_relation"] == "none" and seen["reaction_types"] == []
+    own = await card(writer)
+    assert own["author_relation"] is None and own["author_profile"] is False
+
+    # Asked, then accepted: each side sees where the request stands.
+    req = await client.post(f"/api/v1/network/connections/{writer_me['id']}", headers=reader, json={})
+    assert req.status_code == 201, req.text
+    assert (await card(reader))["author_relation"] == "pending_out"
+    mine = (await client.post("/api/v1/network/posts", headers=reader, json={"content": "Hello from the reader."})).json()
+    theirs = next(i for i in (await client.get("/api/v1/network/feed", headers=writer)).json() if i["id"] == mine["id"])
+    assert theirs["author_relation"] == "pending_in"
+    assert (await client.post(f"/api/v1/network/connections/{req.json()['id']}/accept", headers=writer)).status_code == 200
+    assert (await card(reader))["author_relation"] == "connected"
+    assert (await card(third))["author_relation"] == "none"
+
+    # Reaction kinds, most used first; the count is unchanged.
+    for headers, kind in ((reader, "celebrate"), (third, "celebrate"), (writer, "insightful")):
+        assert (await client.put(f"/api/v1/network/posts/{post['id']}/reaction", headers=headers, json={"reaction": kind})).status_code == 204
+    seen = await card(reader)
+    assert seen["reaction_types"] == ["celebrate", "insightful"] and seen["like_count"] == 3 and seen["my_reaction"] == "celebrate"
+    saved = (await client.get("/api/v1/network/bookmarks", headers=reader)).json()
+    assert saved == []
+
+
+async def test_a_post_by_a_hidden_judicial_officer_offers_no_profile_and_no_connect(client: AsyncClient, strong_password: str) -> None:
+    """A judicial officer is shown only to the audience they chose; their post's card must not open a way round it."""
+    adv, _ = await _user(client, "Adv Chambers", "adv2@lko.law", strong_password)
+    resp = await client.post("/api/v1/auth/register", json={
+        "organisation_name": "Court", "full_name": "Hon'ble Judge", "email": "judge2@court.gov", "password": strong_password,
+        "accept_terms": True, "professional_role": "judicial_officer"})
+    assert resp.status_code == 201, resp.text
+    judge = {"Authorization": f"Bearer {resp.json()['access_token']}"}
+    post = await client.post("/api/v1/network/posts", headers=judge, json={"content": "A note on court etiquette."})
+    assert post.status_code == 201, post.text
+    seen = next(i for i in (await client.get("/api/v1/network/feed", headers=adv)).json() if i["id"] == post.json()["id"])
+    assert seen["author_profile"] is False and seen["author_relation"] is None
+    assert (await client.patch("/api/v1/network/me/visibility", headers=judge, json={"audience": "everyone"})).status_code == 200
+    seen = next(i for i in (await client.get("/api/v1/network/feed", headers=adv)).json() if i["id"] == post.json()["id"])
+    assert seen["author_profile"] is True and seen["author_relation"] == "none"

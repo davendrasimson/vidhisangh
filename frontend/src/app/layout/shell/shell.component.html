@@ -80,8 +80,8 @@
   </mat-sidenav>
 
   <mat-sidenav-content class="vs-content">
-    <!-- Top bar, kept to what a phone needs (3 Nov 2026 clean-up): menu, search, messages, notifications,
-         account. Invitations, help, language, theme, accent and settings live in the account menu
+    <!-- Top bar, kept to what a phone needs (3 Nov 2026 clean-up): menu, search, notifications, account
+         (Messages is in the phone's tab bar since 30 Dec 2026; its second icon here went on 31 Dec). Invitations, help, language, theme, accent and settings live in the account menu
          (help, invite and language also show on wide screens). -->
     <mat-toolbar class="vs-topbar">
       <button mat-icon-button (click)="toggle()" aria-label="Toggle navigation">
@@ -101,9 +101,6 @@
       <app-help-controls class="vs-wide-only" />
       <vs-language-toggle class="vs-wide-only mr-1" />
 
-      <a mat-icon-button routerLink="/app/messages" matTooltip="Messages" aria-label="Messages" class="vs-compact-only">
-        <mat-icon class="material-icons-outlined">chat_bubble_outline</mat-icon>
-      </a>
       <app-notifications-bell />
 
       <button mat-button [matMenuTriggerFor]="userMenu" (menuOpened)="loadAppVersion()" class="vs-userbtn" aria-label="Account menu">

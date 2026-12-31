@@ -23,7 +23,7 @@ export const HELP_TOPICS: HelpTopic[] = [
     "path": "/app/dashboard",
     "summary": "Three tabs: For you (the feed), Network (requests, your connections and colleagues to connect with) and My desk (your practice).",
     "steps": [
-      "For you: the feed. Read what colleagues post, and react, comment, repost or share. Start your own post from the box at the top, or from an idea in the Post something row.",
+      "For you: the feed. Read what colleagues post, and react, comment, repost or share. Start your own post from the box at the top, or from one of the ideas under it.",
       "Network: the My network card counts your Connections, the Requests you received (accept ✓ or ignore ✕) and the ones you Sent; tap a count to open its list. Below it are colleagues in your city, or the newest members, each with a Connect button, All people for the full list, and Invite colleagues.",
       "My desk: your own work. Doors to your matters, diary, documents and messages, today's hearings and your practice overview. It is free.",
       "Your first week on VidhiSangh: a card above the feed with three steps (add your photo and courts, connect with 3 colleagues, say hello to the fraternity). Each step ticks itself off; the card goes when all three are done or you close it.",
@@ -40,10 +40,10 @@ export const HELP_TOPICS: HelpTopic[] = [
     "path": "/app/dashboard?compose=new",
     "summary": "Share with the fraternity: an introduction, a question to colleagues, a milestone, news from your bar, or a request for a colleague in another city.",
     "steps": [
-      "Start a post: on a phone tap Post in the bar at the bottom, or Photo, Camera or Write under the box on Home. On a computer write in the box at the top of the feed; it has bold, lists, quotes and links.",
-      "Not sure what to write? Tap an idea in the Post something row: Introduce yourself (a short introduction is written for you), Ask colleagues, Share a milestone, News from your bar, or Find a colleague elsewhere. The first line is filled in; change it as you like.",
+      "Start a post: tap Start a post at the top of Home, or Post in the bar at the bottom of a phone. The picture and camera buttons beside the box start a post with a photo. On a computer the box opens an editor with bold, lists, quotes and links.",
+      "Not sure what to write? Tap one of the ideas under the box: Introduce yourself (a short introduction is written for you), Ask colleagues, Share a milestone, News from your bar, or Find a colleague elsewhere. The first line is filled in; change it as you like.",
       "Add up to four photos with Photo, or Camera on a phone. Photos are made smaller before they are sent, and the location stored in them by the camera is removed.",
-      "Paste a link and its preview is added below the text; the ✕ on the preview removes it. Tag people names colleagues in the post, and it then shows under their Mentions.",
+      "Paste a link and its preview is added below the text; the ✕ on the preview removes it. Tag people names colleagues in the post, and it then shows for them under Posts that mention you.",
       "Press Post. A post from Home goes to everyone: every member who is signed in can see it, and nobody outside VidhiSangh. A post written inside a group is seen by that group's members only.",
       "From another app: share a photo, a link or some text and choose VidhiSangh (Android app 1.0.7 or later); it opens as a new post ready to send.",
       "To remove a post of yours, use the bin icon at its top right."
@@ -432,12 +432,13 @@ export const HELP_TOPICS: HelpTopic[] = [
     "id": "network",
     "title": "The feed",
     "path": "/app/network",
-    "summary": "Read what colleagues post, and react, comment, repost, share or save.",
+    "summary": "Read what colleagues post, and react, comment, repost, share or save; connect with an author from their post.",
     "steps": [
-      "The feed is the For you tab of Home. Three views at the top: Feed (every post), Saved (posts you kept) and Mentions (posts that name you).",
-      "Under each post: React (Like, Insightful, Celebrate, Support or Curious; pick yours again to remove it), Comment, Repost (the post goes on the feed again under your name), Share (a short extract to WhatsApp or any other app; reading the full post needs sign-in) and Save.",
-      "Tap a photo to see it full size; See more opens the rest of a long post. A name tagged under a post opens that member's page.",
-      "The flag at the top right of a post reports it to the VidhiSangh Grievance Cell: choose a category and say what is wrong. From the same panel you can block the author; their posts and messages then disappear for you.",
+      "The feed is the For you tab of Home. The Showing line above the posts chooses which ones you see: All posts, Saved posts (the ones you kept) or Posts that mention you. More posts load as you reach the end.",
+      "Under each post: Like (one tap; tap again to take it back; hold it on a phone, or rest the mouse on it, for Insightful, Celebrate, Support or Curious), Comment, Repost (the post goes on the feed again under your name, at once or with a few words of your own) and Share (a short extract to WhatsApp or any other app; reading the full post needs sign-in). The icons beside the count show which reactions a post has.",
+      "Connect beside an author's name sends them a connection request; it then reads Pending until they answer. The name and the photo open their profile.",
+      "Tap a photo to see it full size; see more opens the rest of a long post. A web address in a post opens; a name tagged under a post opens that member's page. You can delete a comment you wrote.",
+      "The three dots at the top right of a post open its menu: Save keeps the post under Saved posts, Copy text copies it, Report post sends it to the VidhiSangh Grievance Cell (choose a category and say what is wrong) and Block makes the author's posts and messages disappear for you. On your own post the menu has Delete post.",
       "To write your own, see Posting."
     ],
     "tip": "A quiet feed? Connect with colleagues under My network, and post the first update yourself.",

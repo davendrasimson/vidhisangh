@@ -1,361 +1,513 @@
-<div class="w-full">
-  <div class="flex gap-2 border-b border-line mb-4">
-    <button class="vs-tab" [class.vs-tab-active]="view() === 'all'" (click)="switchView('all')">Feed</button>
-    <button class="vs-tab" [class.vs-tab-active]="view() === 'saved'" (click)="switchView('saved')">Saved</button>
-    <button class="vs-tab" [class.vs-tab-active]="view() === 'mentions'" (click)="switchView('mentions')">Mentions</button>
-  </div>
+<!-- Home · For you (redone 31 Dec 2026, the owner: "improve this page to a professional level"). One column of
+     posts; from 1180px a rail beside it with colleagues to connect with and the tags in use. -->
+<ng-template #face let-post="post">
+  @if (isOfficial(post)) {
+    <img src="/brand-mark.svg" alt="" width="48" height="48" class="vs-post__photo vs-post__photo--mark" />
+  } @else if (post.author_avatar_url) {
+    <img [src]="post.author_avatar_url" alt="" width="48" height="48" class="vs-post__photo" loading="lazy" />
+  } @else {
+    <span class="vs-post__photo vs-post__photo--initials" aria-hidden="true">{{ initials(post.author_name) }}</span>
+  }
+</ng-template>
 
-  <!-- Content fills the full page width, fluid at every breakpoint. -->
-  <div class="w-full">
-    <div class="min-w-0">
-  <!-- Composer: on phones a one-line prompt until tapped (3 Nov 2026), the full editor on wide screens. -->
-  @if (view() === 'all' && compact() && !composerOpen()) {
-    <section class="rounded-card bg-surface-raised border border-line shadow-card p-3 mb-4">
-      <div class="flex items-center gap-3">
-        @if (auth.user()?.avatar_url; as photo) { <img [src]="photo" alt="" class="vs-avatar-sm object-cover" /> }
-        @else { <span class="vs-avatar-sm">{{ myInitials() }}</span> }
-        <button type="button" class="vs-composer-prompt" (click)="openComposer()">Share an update, a milestone or a question…</button>
-      </div>
-      <!-- Three doors like LinkedIn's (18 Dec 2026): a picture from the gallery or the camera goes straight into a new post. -->
-      <div class="vs-composer-doors" role="group" aria-label="Start a post">
-        <button type="button" (click)="galleryInput.click()"><mat-icon class="material-icons-outlined">add_photo_alternate</mat-icon> Photo</button>
-        <button type="button" (click)="cameraInput.click()"><mat-icon class="material-icons-outlined">photo_camera</mat-icon> Camera</button>
-        <button type="button" (click)="openComposer()"><mat-icon class="material-icons-outlined">edit_note</mat-icon> Write</button>
-      </div>
-      <input #galleryInput type="file" accept="image/*" multiple hidden (change)="quickPhotos(galleryInput)" />
-      <input #cameraInput type="file" accept="image/*" capture="environment" hidden (change)="quickPhotos(cameraInput)" />
-    </section>
-  } @else if (view() === 'all') {
-    <!-- Phones (18 Dec 2026): a full-screen "Create a post" sheet instead of the inline editor. -->
-    <section [class]="compact() ? 'vs-sheet' : 'rounded-card bg-surface-raised border border-line shadow-card p-4 mb-4'"
-             [attr.role]="compact() ? 'dialog' : null" [attr.aria-modal]="compact() ? 'true' : null" [attr.aria-label]="compact() ? 'Create a post' : null">
-      @if (compact()) {
-        <header class="vs-sheet__bar">
-          <button mat-icon-button type="button" (click)="composerOpen.set(false)" aria-label="Close"><mat-icon>close</mat-icon></button>
-          <h2>Create a post</h2>
-          <button mat-flat-button color="primary" (click)="publish()" [disabled]="!canPost()">{{ composed().uploading ? 'Uploading…' : 'Post' }}</button>
-        </header>
-      }
-      <div class="flex gap-3" [class.vs-sheet__body]="compact()">
-        @if (!compact()) {
+<div class="vs-feed" [class.vs-feed--rail]="rail()">
+  <div class="vs-feed__main">
+    <!-- What Home puts above the posts (the first-week card) sits in the same column. -->
+    <ng-content />
+    <!-- Start a post: one line until tapped, at every width (the editor is fetched only when it opens). -->
+    @if (view() === 'all' && !composerOpen()) {
+      <section class="vs-start" aria-label="Start a post">
+        <div class="vs-start__row">
           @if (auth.user()?.avatar_url; as photo) { <img [src]="photo" alt="" class="vs-avatar-sm object-cover" /> }
           @else { <span class="vs-avatar-sm">{{ myInitials() }}</span> }
-        }
-        <div class="flex-1 min-w-0">
+          <button type="button" class="vs-composer-prompt" (click)="openComposer()">{{ compact() ? 'Start a post' : 'Share an update, a milestone or a question…' }}</button>
+          <!-- A picture from the gallery or the camera goes straight into a new post (18 Dec 2026). -->
+          <button type="button" class="vs-start__door" (click)="galleryInput.click()" aria-label="Add a photo" title="Photo">
+            <mat-icon class="material-icons-outlined">image</mat-icon>@if (!compact()) { <span>Photo</span> }
+          </button>
           @if (compact()) {
-            <div class="flex items-center gap-3 mb-3">
-              @if (auth.user()?.avatar_url; as photo) { <img [src]="photo" alt="" class="vs-avatar-sm object-cover" /> }
-              @else { <span class="vs-avatar-sm">{{ myInitials() }}</span> }
-              <span class="min-w-0"><span class="block font-semibold text-content truncate">{{ auth.user()?.full_name }}</span><span class="block text-xs text-content-muted">Posting to everyone</span></span>
-            </div>
+            <button type="button" class="vs-start__door" (click)="cameraInput.click()" aria-label="Take a photo" title="Camera">
+              <mat-icon class="material-icons-outlined">photo_camera</mat-icon>
+            </button>
           }
-          <app-post-composer [simple]="compact()" (changed)="onComposed($event)" />
-          @if (taggedPeople().length) {
-            <div class="flex flex-wrap gap-2 mt-2">
-              @for (p of taggedPeople(); track p.user_id) {
-                <span class="vs-chip"><span class="text-brand">&#64;{{ p.display_name }}</span></span>
-              }
-            </div>
+          <input #galleryInput type="file" accept="image/*" multiple hidden (change)="quickPhotos(galleryInput)" />
+          <input #cameraInput type="file" accept="image/*" capture="environment" hidden (change)="quickPhotos(cameraInput)" />
+        </div>
+        <!-- Post ideas (30 Dec 2026): one tap opens a new post with a first line written. -->
+        <div class="vs-start__ideas" role="group" aria-label="Ideas for a post">
+          @for (i of ideas; track i.key) {
+            <button type="button" (click)="startPost(i.key)">{{ i.label }}</button>
           }
-
-          <!-- Link preview (unfurl) -->
-          @if (previewLoading()) {
-            <div class="vs-linkcard vs-linkcard--loading mt-3">
-              <mat-icon class="material-icons-outlined animate-spin">progress_activity</mat-icon>
-              <span class="text-sm text-content-muted">Fetching preview…</span>
-            </div>
-          } @else if (linkPreview(); as lp) {
-            <div class="vs-linkcard mt-3">
-              @if (lp.image) {
-                <img class="vs-linkcard__img" [src]="lp.image" alt="" loading="lazy" (error)="onPreviewImgError($event)" />
-              }
-              <div class="vs-linkcard__body">
-                @if (lp.site_name) {
-                  <span class="vs-linkcard__site">{{ lp.site_name }}</span>
-                }
-                <span class="vs-linkcard__title">{{ lp.title || lp.url }}</span>
-                @if (lp.description) {
-                  <span class="vs-linkcard__desc">{{ lp.description }}</span>
+        </div>
+      </section>
+    } @else if (view() === 'all') {
+      <!-- Phones (18 Dec 2026): a full-screen "Create a post" sheet; wide screens: the editor in the column. -->
+      <section [class]="compact() ? 'vs-sheet' : 'vs-editor'"
+               [attr.role]="compact() ? 'dialog' : null" [attr.aria-modal]="compact() ? 'true' : null" [attr.aria-label]="compact() ? 'Create a post' : null">
+        @if (compact()) {
+          <header class="vs-sheet__bar">
+            <button mat-icon-button type="button" (click)="composerOpen.set(false)" aria-label="Close"><mat-icon>close</mat-icon></button>
+            <h2>Create a post</h2>
+            <button mat-flat-button color="primary" (click)="publish()" [disabled]="!canPost()">{{ composed().uploading ? 'Uploading…' : 'Post' }}</button>
+          </header>
+        }
+        <div class="flex gap-3" [class.vs-sheet__body]="compact()">
+          @if (!compact()) {
+            @if (auth.user()?.avatar_url; as photo) { <img [src]="photo" alt="" class="vs-avatar-sm object-cover" /> }
+            @else { <span class="vs-avatar-sm">{{ myInitials() }}</span> }
+          }
+          <div class="flex-1 min-w-0">
+            @if (compact()) {
+              <div class="flex items-center gap-3 mb-3">
+                @if (auth.user()?.avatar_url; as photo) { <img [src]="photo" alt="" class="vs-avatar-sm object-cover" /> }
+                @else { <span class="vs-avatar-sm">{{ myInitials() }}</span> }
+                <span class="min-w-0"><span class="block font-semibold text-content truncate">{{ auth.user()?.full_name }}</span><span class="block text-xs text-content-muted">Posting to everyone</span></span>
+              </div>
+            }
+            <app-post-composer [simple]="compact()" (changed)="onComposed($event)" />
+            @if (taggedPeople().length) {
+              <div class="flex flex-wrap gap-2 mt-2">
+                @for (p of taggedPeople(); track p.user_id) {
+                  <span class="vs-chip"><span class="text-brand">&#64;{{ p.display_name }}</span></span>
                 }
               </div>
-              <button
-                type="button"
-                class="vs-linkcard__remove"
-                (click)="removePreview()"
-                aria-label="Remove preview"
-              >
-                <mat-icon class="material-icons-outlined">close</mat-icon>
-              </button>
-            </div>
-          }
+            }
 
-          <div class="flex justify-between items-center mt-2 gap-2">
-            <button mat-button (click)="toggleTagPicker()">
-              <mat-icon class="material-icons-outlined">alternate_email</mat-icon> Tag people
+            <!-- Link preview (unfurl) -->
+            @if (previewLoading()) {
+              <div class="vs-linkcard vs-linkcard--loading mt-3">
+                <mat-icon class="material-icons-outlined animate-spin">progress_activity</mat-icon>
+                <span class="text-sm text-content-muted">Fetching preview…</span>
+              </div>
+            } @else if (linkPreview(); as lp) {
+              <div class="vs-linkcard mt-3">
+                @if (lp.image) {
+                  <img class="vs-linkcard__img" [src]="lp.image" alt="" loading="lazy" (error)="onPreviewImgError($event)" />
+                }
+                <div class="vs-linkcard__body">
+                  @if (lp.site_name) {
+                    <span class="vs-linkcard__site">{{ lp.site_name }}</span>
+                  }
+                  <span class="vs-linkcard__title">{{ lp.title || lp.url }}</span>
+                  @if (lp.description) {
+                    <span class="vs-linkcard__desc">{{ lp.description }}</span>
+                  }
+                </div>
+                <button type="button" class="vs-linkcard__remove" (click)="removePreview()" aria-label="Remove preview">
+                  <mat-icon class="material-icons-outlined">close</mat-icon>
+                </button>
+              </div>
+            }
+
+            <div class="flex justify-between items-center mt-2 gap-2">
+              <button mat-button (click)="toggleTagPicker()">
+                <mat-icon class="material-icons-outlined">alternate_email</mat-icon> Tag people
+              </button>
+              @if (!compact()) {
+                <span class="flex items-center gap-2">
+                  <button mat-button type="button" (click)="composerOpen.set(false)">Cancel</button>
+                  <button mat-flat-button color="primary" (click)="publish()" [disabled]="!canPost()">
+                    <mat-icon class="material-icons-outlined">send</mat-icon> {{ composed().uploading ? 'Uploading photo…' : 'Post' }}
+                  </button>
+                </span>
+              }
+            </div>
+
+            @if (showTagPicker()) {
+              <div class="rounded-card border border-line bg-surface-sunken p-3 mt-2 max-h-64 overflow-y-auto">
+                @if (directory().length === 0) {
+                  <p class="text-content-muted text-sm">No one in your directory yet.</p>
+                } @else {
+                  @for (person of directory(); track person.user_id) {
+                    <button type="button" class="flex items-center gap-3 w-full py-1.5 text-left" (click)="toggleTag(person)">
+                      @if (person.avatar_url) { <img [src]="person.avatar_url" alt="" class="vs-avatar-xs object-cover" /> }
+                      @else { <span class="vs-avatar-xs">{{ initials(person.display_name) }}</span> }
+                      <span class="flex-1 min-w-0 truncate text-sm">{{ person.display_name }}</span>
+                      <mat-icon class="material-icons-outlined" [class.text-brand]="isTagged(person.user_id)">
+                        {{ isTagged(person.user_id) ? 'check_circle' : 'radio_button_unchecked' }}
+                      </mat-icon>
+                    </button>
+                  }
+                }
+              </div>
+            }
+          </div>
+        </div>
+      </section>
+    }
+
+    <!-- Which posts: every post, the ones kept, the ones that name the member. One quiet line, not a second row of tabs. -->
+    <div class="vs-feedline">
+      <span class="vs-feedline__rule" aria-hidden="true"></span>
+      <button type="button" class="vs-feedline__pick" [matMenuTriggerFor]="viewMenu" aria-label="Choose which posts to show">
+        <span>Showing:</span> <strong>{{ viewLabel() }}</strong><mat-icon aria-hidden="true">arrow_drop_down</mat-icon>
+      </button>
+    </div>
+    <mat-menu #viewMenu="matMenu" xPosition="before">
+      @for (v of views; track v.key) {
+        <button mat-menu-item (click)="switchView(v.key)">
+          <mat-icon class="material-icons-outlined">{{ v.icon }}</mat-icon><span [class.font-semibold]="view() === v.key">{{ v.label }}</span>
+        </button>
+      }
+    </mat-menu>
+
+    @if (loading()) {
+      <!-- The shape of the posts to come, not the word "Loading". -->
+      <div aria-busy="true" aria-label="Loading posts">
+        @for (n of [1, 2, 3]; track n) {
+          <div class="vs-post vs-post--ghost" aria-hidden="true">
+            <div class="vs-post__head">
+              <span class="vs-ghost vs-ghost--face"></span>
+              <span class="flex-1"><span class="vs-ghost vs-ghost--line" style="width: 42%"></span><span class="vs-ghost vs-ghost--line" style="width: 64%"></span></span>
+            </div>
+            <span class="vs-ghost vs-ghost--line mt-3" style="width: 96%"></span>
+            <span class="vs-ghost vs-ghost--line" style="width: 88%"></span>
+            <span class="vs-ghost vs-ghost--line" style="width: 54%"></span>
+          </div>
+        }
+      </div>
+    } @else if (posts().length === 0) {
+      <div class="vs-feed__empty">
+        <mat-icon class="material-icons-outlined">
+          @switch (view()) {
+            @case ('saved') { bookmark_border }
+            @case ('mentions') { alternate_email }
+            @default { forum }
+          }
+        </mat-icon>
+        <p>
+          @switch (view()) {
+            @case ('saved') { No saved posts yet. Choose Save from a post's menu to keep it here. }
+            @case ('mentions') { No one has mentioned you yet. }
+            @default { Your feed is quiet. Publish the first post, or connect with people. }
+          }
+        </p>
+        @if (view() !== 'all') { <button mat-stroked-button type="button" (click)="switchView('all')">Back to all posts</button> }
+      </div>
+    }
+
+    <!-- Feed -->
+    @for (post of posts(); track post.id) {
+      @let link = profileLink(post);
+      <article class="vs-post" [attr.aria-label]="'Post by ' + post.author_name">
+        <header class="vs-post__head">
+          @if (link) {
+            <a class="vs-post__face" [routerLink]="link" [attr.aria-label]="post.author_name + ': profile'"><ng-container [ngTemplateOutlet]="face" [ngTemplateOutletContext]="{ post: post }" /></a>
+          } @else {
+            <span class="vs-post__face"><ng-container [ngTemplateOutlet]="face" [ngTemplateOutletContext]="{ post: post }" /></span>
+          }
+          <div class="vs-post__who">
+            <p class="vs-post__name">
+              @if (link) { <a [routerLink]="link">{{ post.author_name }}</a> } @else { <span>{{ post.author_name }}</span> }
+              @if (isOfficial(post) || post.author_verified) {
+                <mat-icon class="vs-post__tick" [attr.aria-label]="isOfficial(post) ? 'Official account' : 'Verified member'" [title]="isOfficial(post) ? 'Official account' : 'Verified member'">verified</mat-icon>
+              }
+            </p>
+            <p class="vs-post__headline">{{ post.author_headline || 'Legal professional' }}</p>
+            <p class="vs-post__meta">
+              <time [attr.datetime]="post.created_at" [title]="post.created_at | date: 'dd/MM/yyyy, h:mm a'">{{ ago(post.created_at) }}</time>
+              @if (post.shared_from_id && !post.content) { <span>· Reposted</span> }
+              <span aria-hidden="true">·</span>
+              <mat-icon class="material-icons-outlined" [attr.aria-label]="post.visibility === 'connections' ? 'Connections only' : 'Everyone'"
+                        [title]="post.visibility === 'connections' ? 'Seen by connections only' : 'Seen by everyone on VidhiSangh'">{{ post.visibility === 'connections' ? 'group' : 'public' }}</mat-icon>
+            </p>
+          </div>
+          <!-- Connect from the post itself: reading someone's story is when a member wants to know them. -->
+          @if (relation(post) === 'none') {
+            <button type="button" class="vs-post__connect" [disabled]="connecting() === post.author_id" (click)="connect(post)">
+              <mat-icon aria-hidden="true">add</mat-icon>Connect
             </button>
-            @if (!compact()) {
-              <button mat-flat-button color="primary" (click)="publish()" [disabled]="!canPost()">
-                <mat-icon class="material-icons-outlined">send</mat-icon> {{ composed().uploading ? 'Uploading photo…' : 'Post' }}
+          } @else if (relation(post) === 'pending_out') {
+            <span class="vs-post__pending">Pending</span>
+          }
+          <button mat-icon-button class="vs-post__more" [matMenuTriggerFor]="postMenu" [matMenuTriggerData]="{ post: post }" aria-label="More about this post">
+            <mat-icon>more_horiz</mat-icon>
+          </button>
+        </header>
+
+        @if (post.title) { <h3 class="vs-post__title">{{ post.title }}</h3> }
+        @if (post.content_html) {
+          <div class="vs-post-body vs-post__text" [class.vs-post-body--clamp]="clamped(post)" [innerHTML]="body(post.content_html)"></div>
+        } @else if (post.content) {
+          <!-- Plain text: web addresses open, hashtags are coloured. One span per piece: the line breaks are the member's. -->
+          <p class="vs-post-text vs-post__text whitespace-pre-line" [class.vs-post-body--clamp]="clamped(post)">@for (part of parts(post.content); track $index) {@switch (part.kind) {@case ('url') {<a [href]="part.value" target="_blank" rel="noopener noreferrer nofollow">{{ label(part.value) }}</a>} @case ('tag') {<span class="vs-post__tag">{{ part.value }}</span>} @default {<span>{{ part.value }}</span>}}}</p>
+        }
+        @if (clamped(post)) {
+          <button type="button" class="vs-see-more" (click)="expand(post)">…see more</button>
+        }
+
+        @if (post.images?.length) {
+          <div class="vs-post__media vs-post-images" [class]="'vs-post-images--' + layout(post.images!.length)">
+            @for (img of post.images; track img.id; let n = $index) {
+              <button type="button" (click)="openPhotos(post, n)" [attr.aria-label]="'Open photo ' + (n + 1) + ' of ' + post.images!.length">
+                <img [src]="imageUrl(img.id)" [attr.width]="img.width" [attr.height]="img.height" alt="Photo in the post" loading="lazy" />
               </button>
             }
           </div>
+        }
 
-          @if (showTagPicker()) {
-            <div class="rounded-card border border-line bg-surface-sunken p-3 mt-2 max-h-64 overflow-y-auto">
-              @if (directory().length === 0) {
-                <p class="text-content-muted text-sm">No one in your directory yet.</p>
-              } @else {
-                @for (person of directory(); track person.user_id) {
-                  <button type="button" class="flex items-center gap-3 w-full py-1.5 text-left"
-                          (click)="toggleTag(person)">
-                    @if (person.avatar_url) { <img [src]="person.avatar_url" alt="" class="vs-avatar-xs object-cover" /> }
-                    @else { <span class="vs-avatar-xs">{{ initials(person.display_name) }}</span> }
-                    <span class="flex-1 min-w-0 truncate text-sm">{{ person.display_name }}</span>
-                    <mat-icon class="material-icons-outlined" [class.text-brand]="isTagged(person.user_id)">
-                      {{ isTagged(person.user_id) ? 'check_circle' : 'radio_button_unchecked' }}
-                    </mat-icon>
+        @if (post.link_url) {
+          <a class="vs-linkcard vs-linkcard--link mt-3" [class.vs-linkcard--brief]="isOfficial(post)" [href]="post.link_url" target="_blank" rel="noopener noreferrer">
+            @if (post.link_image) {
+              <img class="vs-linkcard__img" [src]="post.link_image" alt="" loading="lazy" (error)="onPreviewImgError($event)" />
+            }
+            <div class="vs-linkcard__body">
+              @if (post.link_site_name) {
+                <span class="vs-linkcard__site">{{ post.link_site_name }}</span>
+              }
+              <span class="vs-linkcard__title">{{ post.link_title || post.link_url }}</span>
+              @if (post.link_description) {
+                <span class="vs-linkcard__desc">{{ post.link_description }}</span>
+              }
+            </div>
+          </a>
+        }
+
+        @if (post.shared_from_id) {
+          <div class="vs-post__quoted">
+            <div class="flex items-center gap-2">
+              @if (post.shared_author_avatar_url) { <img [src]="post.shared_author_avatar_url" alt="" class="vs-avatar-xs object-cover" loading="lazy" /> }
+              @else { <span class="vs-avatar-xs">{{ initials(post.shared_author_name || '?') }}</span> }
+              <p class="text-sm font-semibold text-content min-w-0 truncate">{{ post.shared_author_name }}</p>
+              @if (post.shared_created_at) {
+                <span class="text-xs text-content-muted shrink-0">· {{ post.shared_created_at | date: 'dd/MM/yyyy' }}</span>
+              }
+            </div>
+            @if (post.shared_content; as original) {
+              <p class="vs-post__quote whitespace-pre-line" [class.vs-post__quote--clamp]="quoteClamped(post)">@for (part of parts(original); track $index) {@switch (part.kind) {@case ('url') {<a [href]="part.value" target="_blank" rel="noopener noreferrer nofollow">{{ label(part.value) }}</a>} @case ('tag') {<span class="vs-post__tag">{{ part.value }}</span>} @default {<span>{{ part.value }}</span>}}}</p>
+              @if (quoteClamped(post)) { <button type="button" class="vs-see-more" (click)="expandQuote(post)">…see more</button> }
+            }
+            @if (post.shared_images?.length) {
+              <div class="vs-post-images mt-2" [class]="'vs-post-images--' + layout(post.shared_images!.length)">
+                @for (img of post.shared_images; track img.id; let n = $index) {
+                  <button type="button" (click)="openShared(post, n)" [attr.aria-label]="'Open photo ' + (n + 1) + ' of ' + post.shared_images!.length">
+                    <img [src]="imageUrl(img.id)" [attr.width]="img.width" [attr.height]="img.height" alt="Photo in the original post" loading="lazy" />
                   </button>
                 }
-              }
-            </div>
-          }
-        </div>
-      </div>
-    </section>
-  }
-
-  <!-- Post ideas (30 Dec 2026): one tap opens a new post with a first line written. The phone's Post tab
-       replaced the floating button. -->
-  @if (view() === 'all' && !(compact() && composerOpen())) {
-    <div class="flex items-center gap-2 overflow-x-auto pb-1 mb-4 text-sm" role="group" aria-label="Ideas for a post">
-      <span class="text-content-muted whitespace-nowrap">Post something:</span>
-      @for (i of ideas; track i.key) {
-        <button type="button" class="vs-chip whitespace-nowrap hover:border-brand" (click)="startPost(i.key)">{{ i.label }}</button>
-      }
-    </div>
-  }
-
-  <!-- Trending: one scrollable line below the composer, so the first post is never far down. -->
-  <!-- 20 Dec 2026: the tag cloud took a screenful on phones and told members nothing; wide screens only. -->
-  @if (view() === 'all' && trending().length && !compact()) {
-    <div class="vs-trend mb-4" aria-label="Trending now">
-      @for (t of trending(); track t.tag) {
-        <span class="vs-chip"><span class="text-brand">#{{ t.tag }}</span> · {{ t.count }}</span>
-      }
-    </div>
-  }
-
-  @if (loading()) {
-    <p class="text-content-muted text-center py-6">Loading…</p>
-  } @else if (posts().length === 0) {
-    <div class="text-center py-10 text-content-muted">
-      <mat-icon class="material-icons-outlined" style="font-size:40px;height:40px;width:40px">
-        @switch (view()) {
-          @case ('saved') { bookmark_border }
-          @case ('mentions') { alternate_email }
-          @default { forum }
-        }
-      </mat-icon>
-      <p class="mt-2">
-        @switch (view()) {
-          @case ('saved') { No saved posts yet. Tap Save on a post to keep it here. }
-          @case ('mentions') { No one has mentioned you yet. }
-          @default { Your feed is quiet. Publish the first post, or connect with people. }
-        }
-      </p>
-    </div>
-  }
-
-  <!-- Feed -->
-  @for (post of posts(); track post.id) {
-    <article class="vs-post rounded-card bg-surface-raised border border-line shadow-card p-4 mb-4">
-      <header class="flex items-center gap-3">
-        @if (isOfficial(post)) {
-          <img src="/brand-mark.svg" alt="" width="36" height="36" class="w-9 h-9 rounded-full bg-white border border-line p-1 shrink-0" />
-        } @else if (post.author_avatar_url) {
-          <img [src]="post.author_avatar_url" alt="" class="vs-avatar-sm object-cover" loading="lazy" />
-        } @else {
-          <span class="vs-avatar-sm">{{ initials(post.author_name) }}</span>
-        }
-        <div class="min-w-0">
-          <p class="font-semibold text-content truncate flex items-center gap-1">
-            {{ post.author_name }}
-            @if (isOfficial(post)) {
-              <mat-icon class="material-icons-outlined !text-base !w-4 !h-4 text-brand" aria-hidden="true">verified</mat-icon>
-              <span class="vs-chip text-xs">Official</span>
+              </div>
             }
-          </p>
-          <p class="text-xs text-content-muted truncate">
-            {{ post.author_headline || 'Legal professional' }} · {{ post.created_at | date: 'dd/MM/yyyy, h:mm a' }}
-          </p>
-        </div>
-        @if (post.author_id !== auth.user()?.id) {
-          <button mat-icon-button class="ml-auto" (click)="openReport(post)" aria-label="Report this post" title="Report post">
-            <mat-icon class="material-icons-outlined">flag</mat-icon>
-          </button>
-        } @else {
-          <button mat-icon-button class="ml-auto" (click)="deletePost(post)" aria-label="Delete this post" title="Delete post">
-            <mat-icon class="material-icons-outlined">delete</mat-icon>
-          </button>
+          </div>
         }
-      </header>
 
-      @if (post.title) { <h3 class="font-semibold mt-3">{{ post.title }}</h3> }
-      @if (post.content_html) {
-        <div class="vs-post-body mt-2 text-content" [class.vs-post-body--clamp]="clamped(post)" [innerHTML]="post.content_html"></div>
-      } @else if (post.content) { <p class="vs-post-text mt-2 text-content whitespace-pre-line" [class.vs-post-body--clamp]="clamped(post)">{{ post.content }}</p> }
-      @if (clamped(post)) {
-        <button type="button" class="vs-see-more" (click)="expand(post)">See more</button>
-      }
-      @if (post.images?.length) {
-        <div class="vs-post-images mt-3" [class.vs-post-images--single]="post.images!.length === 1">
-          @for (img of post.images; track img.id; let n = $index) {
-            <button type="button" class="block p-0 border-0 bg-transparent cursor-zoom-in" (click)="openPhotos(post, n)" [attr.aria-label]="'Open photo ' + (n + 1) + ' of ' + post.images!.length">
-              <img [src]="imageUrl(img.id)" [attr.width]="img.width" [attr.height]="img.height" alt="Photo in the post" loading="lazy" />
+        @if (tagsBelow(post).length) {
+          <div class="flex flex-wrap gap-x-2 gap-y-1 mt-2">
+            @for (tag of tagsBelow(post); track tag) { <span class="vs-post__tag text-sm">#{{ tag }}</span> }
+          </div>
+        }
+
+        @if (post.mentions.length) {
+          <div class="flex flex-wrap items-center gap-1 mt-2 text-sm text-content-muted">
+            <mat-icon class="material-icons-outlined !text-base !w-4 !h-4">alternate_email</mat-icon>
+            @for (m of post.mentions; track m.user_id) {
+              <a [routerLink]="['/app/people', m.user_id]" class="text-brand hover:underline">&#64;{{ m.name }}</a>
+            }
+          </div>
+        }
+
+        <!-- Who reacted (their kinds, most used first) on the left; comments and reposts on the right. -->
+        @if (post.like_count || post.comment_count || post.share_count) {
+          <div class="vs-post__stats">
+            @if (post.like_count) {
+              <span class="vs-post__reacted" [attr.aria-label]="count(post.like_count, 'reaction', 'reactions')">
+                <span class="vs-post__kinds" aria-hidden="true">@for (kind of kinds(post); track kind) {<span>{{ reactionFor(kind).emoji }}</span>}</span>
+                <span>{{ post.like_count }}</span>
+              </span>
+            }
+            <span class="vs-post__counts">
+              @if (post.comment_count) { <button type="button" (click)="toggleComments(post)">{{ count(post.comment_count, 'comment', 'comments') }}</button> }
+              @if (post.comment_count && post.share_count) { <span aria-hidden="true">·</span> }
+              @if (post.share_count) { <span>{{ count(post.share_count, 'repost', 'reposts') }}</span> }
+            </span>
+          </div>
+        }
+
+        <!-- Four actions. Like is one tap; holding it (or resting the mouse on it) offers the other reactions. -->
+        <div class="vs-post-actions">
+          <div class="vs-reaction-control" (pointerenter)="hoverReact(post, $event)" (pointerleave)="leaveReact($event)">
+            <button type="button" class="vs-act" [class.vs-liked]="post.my_reaction" [attr.aria-pressed]="!!post.my_reaction"
+                    (click)="tapReact(post)" (pointerdown)="pressReact(post, $event)" (pointerup)="releaseReact()" (pointercancel)="releaseReact()"
+                    (contextmenu)="$event.preventDefault()" title="Like. Hold for more reactions.">
+              @if (post.my_reaction) { <span class="vs-act__emoji">{{ reactionFor(post.my_reaction).emoji }}</span> }
+              @else { <mat-icon class="material-icons-outlined">thumb_up</mat-icon> }
+              <span>{{ post.my_reaction ? reactionFor(post.my_reaction).label : 'Like' }}</span>
             </button>
-          }
-        </div>
-      }
-
-      @if (post.link_url) {
-        <a class="vs-linkcard vs-linkcard--link mt-3" [class.vs-linkcard--brief]="isOfficial(post)" [href]="post.link_url" target="_blank" rel="noopener noreferrer">
-          @if (post.link_image) {
-            <img class="vs-linkcard__img" [src]="post.link_image" alt="" loading="lazy" (error)="onPreviewImgError($event)" />
-          }
-          <div class="vs-linkcard__body">
-            @if (post.link_site_name) {
-              <span class="vs-linkcard__site">{{ post.link_site_name }}</span>
-            }
-            <span class="vs-linkcard__title">{{ post.link_title || post.link_url }}</span>
-            @if (post.link_description) {
-              <span class="vs-linkcard__desc">{{ post.link_description }}</span>
+            @if (reactionPickerPost() === post.id) {
+              <div class="vs-reaction-picker" role="menu" aria-label="Choose a reaction">
+                @for (reaction of reactions; track reaction.type) {
+                  <button type="button" role="menuitem" [class.is-selected]="post.my_reaction === reaction.type"
+                          (click)="selectReaction(post, reaction.type)" [attr.aria-label]="reaction.label" [title]="reaction.label">
+                    {{ reaction.emoji }}
+                  </button>
+                }
+              </div>
             }
           </div>
-        </a>
-      }
-
-      @if (post.shared_from_id) {
-        <div class="mt-3 rounded-card border border-line bg-surface-sunken p-3">
-          <div class="flex items-center gap-2">
-            @if (post.shared_author_avatar_url) { <img [src]="post.shared_author_avatar_url" alt="" class="vs-avatar-xs object-cover" loading="lazy" /> }
-            @else { <span class="vs-avatar-xs">{{ initials(post.shared_author_name || '?') }}</span> }
-            <p class="text-sm font-medium text-content">{{ post.shared_author_name }}</p>
-            @if (post.shared_created_at) {
-              <span class="text-xs text-content-muted">· {{ post.shared_created_at | date: 'dd/MM/yyyy' }}</span>
-            }
-          </div>
-          <p class="mt-1 text-sm text-content whitespace-pre-line">{{ post.shared_content }}</p>
-          @if (post.shared_images?.length) {
-            <div class="vs-post-images mt-2" [class.vs-post-images--single]="post.shared_images!.length === 1">
-              @for (img of post.shared_images; track img.id; let n = $index) {
-                <button type="button" class="block p-0 border-0 bg-transparent cursor-zoom-in" (click)="openShared(post, n)" [attr.aria-label]="'Open photo ' + (n + 1) + ' of ' + post.shared_images!.length">
-                  <img [src]="imageUrl(img.id)" [attr.width]="img.width" [attr.height]="img.height" alt="Photo in the original post" loading="lazy" />
-                </button>
-              }
-            </div>
-          }
-        </div>
-      }
-
-      @if (post.hashtags.length) {
-        <div class="flex flex-wrap gap-2 mt-2">
-          @for (tag of post.hashtags; track tag) { <span class="text-brand text-sm">#{{ tag }}</span> }
-        </div>
-      }
-
-      @if (post.mentions.length) {
-        <div class="flex flex-wrap items-center gap-1 mt-2 text-sm text-content-muted">
-          <mat-icon class="material-icons-outlined text-base">alternate_email</mat-icon>
-          @for (m of post.mentions; track m.user_id) {
-            <a [routerLink]="['/app/people', m.user_id]" class="text-brand hover:underline">&#64;{{ m.name }}</a>
-          }
-        </div>
-      }
-
-      <div class="flex items-center gap-1 text-xs text-content-muted mt-3">
-        @if (post.like_count) { <span>{{ post.like_count }} {{ post.like_count === 1 ? 'reaction' : 'reactions' }}</span> }
-        @if (post.comment_count) { <span>· {{ post.comment_count }} {{ post.comment_count === 1 ? 'comment' : 'comments' }}</span> }
-        @if (post.share_count) { <span>· {{ post.share_count }} {{ post.share_count === 1 ? 'share' : 'shares' }}</span> }
-      </div>
-
-      <div class="vs-post-actions border-t border-line mt-2 pt-1">
-        <div class="vs-reaction-control">
-          <button type="button" class="vs-act" (click)="reactionPickerPost.set(reactionPickerPost() === post.id ? null : post.id)" [class.vs-liked]="post.my_reaction">
-            <span class="vs-act__emoji">{{ reactionFor(post.my_reaction).emoji }}</span>
-            <span>{{ reactionFor(post.my_reaction).label }}</span>
+          <button type="button" class="vs-act" (click)="toggleComments(post, true)">
+            <mat-icon class="material-icons-outlined">chat_bubble_outline</mat-icon><span>Comment</span>
           </button>
-          @if (reactionPickerPost() === post.id) {
-            <div class="vs-reaction-picker" role="menu" aria-label="Choose a reaction">
-              @for (reaction of reactions; track reaction.type) {
-                <button type="button" role="menuitem" [class.is-selected]="post.my_reaction === reaction.type"
-                        (click)="selectReaction(post, reaction.type)" [attr.aria-label]="reaction.label" [title]="reaction.label">
-                  {{ reaction.emoji }}
-                </button>
-              }
-            </div>
-          }
+          <button type="button" class="vs-act" [matMenuTriggerFor]="repostMenu" [matMenuTriggerData]="{ post: post }">
+            <mat-icon class="material-icons-outlined">repeat</mat-icon><span>Repost</span>
+          </button>
+          <!-- 20 Dec 2026: the phone's share sheet (WhatsApp, Telegram, mail, any app). -->
+          <button type="button" class="vs-act" (click)="sendOut(post)" aria-label="Share to another app">
+            <mat-icon class="material-icons-outlined">send</mat-icon><span>Share</span>
+          </button>
         </div>
-        <button type="button" class="vs-act" (click)="toggleComments(post)">
-          <mat-icon class="material-icons-outlined">chat_bubble_outline</mat-icon><span>Comment</span>
-        </button>
-        <button type="button" class="vs-act" (click)="share(post)">
-          <mat-icon class="material-icons-outlined">repeat</mat-icon><span>Repost</span>
-        </button>
-        <!-- 20 Dec 2026: the phone's share sheet (WhatsApp, Telegram, mail, any app) instead of WhatsApp only. -->
-        <button type="button" class="vs-act" (click)="sendOut(post)" aria-label="Share to another app">
-          <mat-icon class="material-icons-outlined">share</mat-icon><span>Share</span>
-        </button>
-        <button type="button" class="vs-act" (click)="toggleBookmark(post)" [class.vs-liked]="post.bookmarked">
-          <mat-icon class="material-icons-outlined">{{ post.bookmarked ? 'bookmark' : 'bookmark_border' }}</mat-icon>
-          <span>{{ post.bookmarked ? 'Saved' : 'Save' }}</span>
-        </button>
-      </div>
 
-      @if (reportedPosts().has(post.id)) {
-        <p class="mt-2 text-sm text-success flex items-center gap-1"><mat-icon class="material-icons-outlined text-base">check_circle</mat-icon> Report submitted for review.</p>
-      } @else if (reportingPost() === post.id) {
-        <section class="vs-report-panel" aria-label="Report post">
-          <div class="flex items-center gap-2"><mat-icon class="material-icons-outlined text-danger">flag</mat-icon><strong>Report this post</strong></div>
-          <p class="text-xs text-content-muted mt-1">This creates a confidential case for the VidhiSangh Grievance Cell. You can also <button type="button" class="text-danger underline" (click)="blockAuthor(post)">block {{ post.author_name }}</button>: their posts and messages disappear for you.</p>
-          <div class="grid md:grid-cols-[12rem_1fr] gap-2 mt-3">
-            <select class="vs-input" [(ngModel)]="reportCategory" aria-label="Report category">
-              <option value="spam">Spam</option><option value="harassment">Harassment</option>
-              <option value="hate_or_abuse">Hate or abuse</option><option value="misinformation">Misinformation</option>
-              <option value="privacy">Privacy concern</option><option value="impersonation">Impersonation</option><option value="other">Other</option>
-            </select>
-            <textarea class="vs-input min-h-20" [(ngModel)]="reportReason" maxlength="2000" placeholder="Explain what is wrong (at least 10 characters)"></textarea>
+        @if (repostingPost() === post.id) {
+          <section class="vs-post__panel" aria-label="Repost with your thoughts">
+            <textarea class="vs-input min-h-20" [(ngModel)]="repostText" maxlength="3000" placeholder="What do you want to say about this post?" aria-label="Your thoughts"></textarea>
+            <div class="flex justify-end gap-2 mt-2">
+              <button mat-button type="button" (click)="repostingPost.set(null)">Cancel</button>
+              <button mat-flat-button color="primary" type="button" [disabled]="reposting()" (click)="share(post, repostText)">Repost</button>
+            </div>
+          </section>
+        }
+
+        @if (reportedPosts().has(post.id)) {
+          <p class="mt-2 text-sm text-success flex items-center gap-1"><mat-icon class="material-icons-outlined text-base">check_circle</mat-icon> Report submitted for review.</p>
+        } @else if (reportingPost() === post.id) {
+          <section class="vs-report-panel" [attr.id]="'report-' + post.id" aria-label="Report post">
+            <div class="flex items-center gap-2"><mat-icon class="material-icons-outlined text-danger">flag</mat-icon><strong>Report this post</strong></div>
+            <p class="text-xs text-content-muted mt-1">This creates a confidential case for the VidhiSangh Grievance Cell. You can also <button type="button" class="text-danger underline" (click)="blockAuthor(post)">block {{ post.author_name }}</button>: their posts and messages disappear for you.</p>
+            <div class="grid md:grid-cols-[12rem_1fr] gap-2 mt-3">
+              <select class="vs-input" [(ngModel)]="reportCategory" aria-label="Report category">
+                <option value="spam">Spam</option><option value="harassment">Harassment</option>
+                <option value="hate_or_abuse">Hate or abuse</option><option value="misinformation">Misinformation</option>
+                <option value="privacy">Privacy concern</option><option value="impersonation">Impersonation</option><option value="other">Other</option>
+              </select>
+              <textarea class="vs-input min-h-20" [(ngModel)]="reportReason" maxlength="2000" placeholder="Explain what is wrong (at least 10 characters)"></textarea>
+            </div>
+            <div class="flex justify-end gap-2 mt-2"><button mat-button (click)="cancelReport()">Cancel</button><button mat-flat-button color="primary" [disabled]="reportReason.trim().length < 10 || submittingReport()" (click)="submitReport(post)">Submit report</button></div>
+          </section>
+        }
+
+        @if (openComments()[post.id] !== undefined || commentsLoading().has(post.id)) {
+          <div class="vs-post__comments">
+            <div class="vs-comment-box">
+              @if (auth.user()?.avatar_url; as photo) { <img [src]="photo" alt="" class="vs-avatar-xs object-cover" /> }
+              @else { <span class="vs-avatar-xs">{{ myInitials() }}</span> }
+              <input class="vs-comment-input" [attr.id]="'comment-' + post.id" placeholder="Add a comment…" maxlength="3000" autocomplete="off" enterkeyhint="send"
+                     aria-label="Add a comment"
+                     [ngModel]="commentDraft()[post.id]" (ngModelChange)="setCommentDraft(post.id, $event)" (keyup.enter)="submitComment(post)" />
+              <button type="button" class="vs-comment-send" [disabled]="!(commentDraft()[post.id] || '').trim() || commenting() === post.id" (click)="submitComment(post)" aria-label="Post comment">
+                <mat-icon>send</mat-icon>
+              </button>
+            </div>
+            @if (commentsLoading().has(post.id)) {
+              <p class="text-xs text-content-muted mt-3">Loading comments…</p>
+            } @else if (!openComments()[post.id]?.length) {
+              <p class="text-xs text-content-muted mt-3">Be the first to comment.</p>
+            }
+            @for (c of openComments()[post.id] ?? []; track c.id) {
+              <div class="vs-comment-row">
+                <a [routerLink]="personLink(c.author_id)" class="shrink-0" [attr.aria-label]="c.author_name + ': profile'">
+                  @if (c.author_avatar_url) { <img [src]="c.author_avatar_url" alt="" class="vs-avatar-xs object-cover" loading="lazy" /> }
+                  @else { <span class="vs-avatar-xs">{{ initials(c.author_name) }}</span> }
+                </a>
+                <div class="min-w-0 flex-1">
+                  <div class="vs-comment">
+                    <p class="vs-comment__head">
+                      <a [routerLink]="personLink(c.author_id)">{{ c.author_name }}</a>
+                      <time [attr.datetime]="c.created_at" [title]="c.created_at | date: 'dd/MM/yyyy, h:mm a'">{{ ago(c.created_at) }}</time>
+                    </p>
+                    <p class="vs-comment__body">{{ c.body }}</p>
+                  </div>
+                  @if (c.author_id === auth.user()?.id) {
+                    <button type="button" class="vs-comment__delete" (click)="deleteComment(post, c)">Delete</button>
+                  }
+                </div>
+              </div>
+            }
           </div>
-          <div class="flex justify-end gap-2 mt-2"><button mat-button (click)="cancelReport()">Cancel</button><button mat-flat-button color="primary" [disabled]="reportReason.trim().length < 10 || submittingReport()" (click)="submitReport(post)">Submit report</button></div>
+        }
+      </article>
+    }
+
+    <!-- More posts load as the member nears the end; no "page 2". -->
+    @if (!loading() && posts().length) {
+      @if (done()) {
+        @if (view() === 'all' && posts().length > 4) {
+          <p class="vs-feed__end">You have seen every post. <button type="button" (click)="openComposer(true)">Share something with the fraternity</button></p>
+        }
+      } @else {
+        <div #more class="vs-feed__more" aria-hidden="true">
+          @if (loadingMore()) { <mat-icon class="material-icons-outlined animate-spin">progress_activity</mat-icon> }
+        </div>
+      }
+    }
+  </div><!-- /column -->
+
+  @if (rail()) {
+    <aside class="vs-feed__rail" aria-label="Beside the feed">
+      @if (suggested().length) {
+        <section class="vs-railcard">
+          <h2>Colleagues to connect with</h2>
+          <ul>
+            @for (p of suggested(); track p.user_id) {
+              <li>
+                <a [routerLink]="['/app/people', p.user_id]" class="shrink-0">
+                  @if (p.avatar_url) { <img [src]="p.avatar_url" alt="" class="vs-avatar-sm object-cover" loading="lazy" /> }
+                  @else { <span class="vs-avatar-sm">{{ initials(p.display_name) }}</span> }
+                </a>
+                <span class="min-w-0 flex-1">
+                  <a [routerLink]="['/app/people', p.user_id]" class="vs-railcard__name">{{ p.display_name }}@if (p.is_verified) { <mat-icon class="vs-post__tick" aria-label="Verified member">verified</mat-icon> }</a>
+                  <span class="vs-railcard__sub">{{ p.headline || p.city || 'Legal professional' }}</span>
+                  @if (asked().has(p.user_id)) { <span class="vs-post__pending">Pending</span> }
+                  @else { <button type="button" class="vs-railcard__connect" [disabled]="connecting() === p.user_id" (click)="connectPerson(p)"><mat-icon aria-hidden="true">add</mat-icon>Connect</button> }
+                </span>
+              </li>
+            }
+          </ul>
+          <a routerLink="/app/people" class="vs-railcard__all">See more people</a>
         </section>
       }
-
-      @if (openComments()[post.id] !== undefined) {
-        <div class="mt-3 border-t border-line pt-3">
-          @for (c of openComments()[post.id]; track c.id) {
-            <div class="flex gap-2 mb-3">
-              @if (c.author_avatar_url) { <img [src]="c.author_avatar_url" alt="" class="vs-avatar-xs object-cover" loading="lazy" /> }
-              @else { <span class="vs-avatar-xs">{{ initials(c.author_name) }}</span> }
-              <div class="vs-comment">
-                <p class="text-sm font-medium">{{ c.author_name }}</p>
-                <p class="text-sm">{{ c.body }}</p>
-              </div>
-            </div>
-          }
-          <div class="flex gap-2 items-center">
-            @if (auth.user()?.avatar_url; as photo) { <img [src]="photo" alt="" class="vs-avatar-xs object-cover" /> }
-            @else { <span class="vs-avatar-xs">{{ myInitials() }}</span> }
-            <input
-              class="vs-comment-input"
-              placeholder="Add a comment…"
-              [ngModel]="commentDraft()[post.id]"
-              (ngModelChange)="setCommentDraft(post.id, $event)"
-              (keyup.enter)="submitComment(post)"
-            />
+      @if (trending().length) {
+        <section class="vs-railcard">
+          <h2>In discussion</h2>
+          <div class="vs-trend">
+            @for (t of trending(); track t.tag) {
+              <span class="vs-chip"><span class="text-brand">#{{ t.tag }}</span> · {{ t.count }}</span>
+            }
           </div>
-        </div>
+        </section>
       }
-    </article>
+    </aside>
   }
-    </div><!-- /column -->
-  </div>
 </div>
+
+<!-- One menu for every post's ⋯ and one for Repost; each opens with the post it was asked for. -->
+<mat-menu #postMenu="matMenu" xPosition="before">
+  <ng-template matMenuContent let-post="post">
+    <button mat-menu-item (click)="toggleBookmark(post)">
+      <mat-icon class="material-icons-outlined">{{ post.bookmarked ? 'bookmark' : 'bookmark_border' }}</mat-icon><span>{{ post.bookmarked ? 'Remove from saved' : 'Save' }}</span>
+    </button>
+    <button mat-menu-item (click)="copyText(post)">
+      <mat-icon class="material-icons-outlined">content_copy</mat-icon><span>Copy text</span>
+    </button>
+    @if (post.author_id === auth.user()?.id) {
+      <button mat-menu-item (click)="deletePost(post)">
+        <mat-icon class="material-icons-outlined">delete</mat-icon><span>Delete post</span>
+      </button>
+    } @else {
+      <button mat-menu-item (click)="openReport(post)">
+        <mat-icon class="material-icons-outlined">flag</mat-icon><span>Report post</span>
+      </button>
+      @if (!isOfficial(post)) {
+        <button mat-menu-item (click)="blockAuthor(post)">
+          <mat-icon class="material-icons-outlined">block</mat-icon><span>Block {{ post.author_name }}</span>
+        </button>
+      }
+    }
+  </ng-template>
+</mat-menu>
+<mat-menu #repostMenu="matMenu">
+  <ng-template matMenuContent let-post="post">
+    <button mat-menu-item (click)="share(post)">
+      <mat-icon class="material-icons-outlined">repeat</mat-icon><span>Repost now</span>
+    </button>
+    <button mat-menu-item (click)="startRepost(post)">
+      <mat-icon class="material-icons-outlined">edit_note</mat-icon><span>Repost with your thoughts</span>
+    </button>
+  </ng-template>
+</mat-menu>

@@ -108,6 +108,10 @@ export class NetworkService {
     return this.http.post<Comment>(`${this.api}/posts/${postId}/comments`, { body });
   }
 
+  deleteComment(commentId: string): Observable<void> {
+    return this.http.delete<void>(`${this.api}/comments/${commentId}`);
+  }
+
   // ── Directory & graph ─────────────────────────────────────────
   directory(page = 1, size = 30): Observable<DirectoryPerson[]> {
     return this.http.get<DirectoryPerson[]>(`${this.api}/directory`, { params: { page, size } });

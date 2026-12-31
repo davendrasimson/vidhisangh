@@ -11,9 +11,10 @@ import re
 import secrets
 import uuid
 from collections import Counter
+from dataclasses import dataclass, field
 from datetime import UTC, datetime, timedelta
 
-from sqlalchemy import func, select
+from sqlalchemy import and_, func, or_, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.exceptions import (
@@ -64,14 +65,30 @@ from app.modules.notifications.service import create_notification
 from app.modules.profile.models import ProfileVisibility
 from app.modules.profile.repository import ProfileRepository
 
+@dataclass(frozen=True)
+class AuthorView:
+    """What a post card shows about its author beyond the snapshot on the post (31 Dec 2026)."""
+
+    verified: bool = False
+    profile: bool = False         # the viewer may open the author's profile page
+    relation: str | None = None   # none | pending_out | pending_in | connected; None = nothing to offer
+
+
+@dataclass(frozen=True)
+class PostExtras:
+    authors: dict[uuid.UUID, AuthorView] = field(default_factory=dict)
+    reaction_types: dict[uuid.UUID, list[str]] = field(default_factory=dict)
+
+
 # Posts plus the viewer's per-post annotations: reactions, bookmarks, mentions,
-# and the photos of reposted originals.
+# the photos of reposted originals, and what the card shows about authors and reactions.
 AnnotatedPosts = tuple[
     list[Post],
     dict[uuid.UUID, PostReaction],
     set[uuid.UUID],
     dict[uuid.UUID, list[PostMention]],
     dict[uuid.UUID, list[PostImage]],
+    PostExtras,
 ]
 
 
@@ -442,7 +459,69 @@ class NetworkService:
                 select(PostImage).where(PostImage.post_id.in_(live)).order_by(PostImage.position)
             ):
                 shared_images.setdefault(image.post_id, []).append(image)
-        return posts, my_reactions, my_bookmarks, mentions, shared_images
+        extras = PostExtras(authors=await self._author_views({p.author_id for p in posts}),
+                            reaction_types=await self._reaction_types(post_ids))
+        return posts, my_reactions, my_bookmarks, mentions, shared_images, extras
+
+    async def _author_views(self, author_ids: set[uuid.UUID]) -> dict[uuid.UUID, AuthorView]:
+        """For a page of posts: each author's verified tick, whether this viewer may open their profile,
+        and how the two stand (for the Connect button on the card). Two queries for the page, plus one
+        per author who has narrowed their audience (a judicial officer's choice; rare)."""
+        from app.modules.network.official import OFFICIAL_AUTHOR_ID
+
+        others = author_ids - {self.user_id, OFFICIAL_AUTHOR_ID}
+        views: dict[uuid.UUID, AuthorView] = {}
+        if not others:
+            return views
+        identities = {
+            i.user_id: i
+            for i in await self.session.scalars(select(NetworkIdentity).where(NetworkIdentity.user_id.in_(others)))
+        }
+        relations: dict[uuid.UUID, str | None] = {}
+        for conn in await self.session.scalars(
+            select(Connection).where(or_(
+                and_(Connection.requester_id == self.user_id, Connection.addressee_id.in_(others)),
+                and_(Connection.addressee_id == self.user_id, Connection.requester_id.in_(others)),
+            ))
+        ):
+            mine = conn.requester_id == self.user_id
+            other = conn.addressee_id if mine else conn.requester_id
+            if conn.status == ConnectionStatus.ACCEPTED:
+                relations[other] = "connected"
+            elif conn.status == ConnectionStatus.PENDING:
+                relations[other] = "pending_out" if mine else "pending_in"
+            else:
+                # Declined: a new request is refused ("already exists"), so the card offers nothing.
+                relations[other] = "pending_out" if mine else None
+        me: NetworkIdentity | None = None
+        for author_id in others:
+            identity = identities.get(author_id)
+            if identity is None:
+                continue  # an account that has gone: the snapshot on the post is all there is
+            visible = (identity.audience or Audience.EVERYONE) == Audience.EVERYONE
+            if not visible:
+                me = me or await self.ensure_my_identity()
+                visible = await self.visible_to(me, identity)
+            views[author_id] = AuthorView(
+                verified=bool(identity.is_verified),
+                profile=visible,
+                relation=relations.get(author_id, "none") if visible else None,
+            )
+        return views
+
+    async def _reaction_types(self, post_ids: list[uuid.UUID]) -> dict[uuid.UUID, list[str]]:
+        """The kinds of reaction on each post, most used first, at most three (one grouped query)."""
+        if not post_ids:
+            return {}
+        rows = await self.session.execute(
+            select(PostReaction.post_id, PostReaction.reaction, func.count())
+            .where(PostReaction.post_id.in_(post_ids))
+            .group_by(PostReaction.post_id, PostReaction.reaction)
+        )
+        counted: dict[uuid.UUID, list[tuple[int, str]]] = {}
+        for post_id, reaction, count in rows.all():
+            counted.setdefault(post_id, []).append((int(count), str(getattr(reaction, "value", reaction))))
+        return {pid: [kind for _, kind in sorted(pairs, key=lambda p: (-p[0], p[1]))[:3]] for pid, pairs in counted.items()}
 
     # ── Bookmarks ───────────────────────────────────────────────────
     async def bookmark(self, post_id: uuid.UUID) -> None:

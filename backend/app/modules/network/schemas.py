@@ -223,6 +223,15 @@ class FeedItem(PostRead):
     bookmarked: bool = False
     # A repost shows the original's photos (while the original exists).
     shared_images: list[PostImageRead] = Field(default_factory=list)
+    # The post card (31 Dec 2026). The author's verified tick; whether their profile page opens for this
+    # viewer (not for the official account, nor a member whose chosen audience leaves the viewer out);
+    # how the viewer stands to them: none | pending_out | pending_in | connected, or null when there is
+    # nothing to offer (their own post, the official account, a request that was declined).
+    author_verified: bool = False
+    author_profile: bool = False
+    author_relation: str | None = None
+    # The kinds of reaction on the post, most used first (at most three), for the icons beside the count.
+    reaction_types: list[ReactionType] = Field(default_factory=list)
 
 
 # ─── Trending ───────────────────────────────────────────────────────

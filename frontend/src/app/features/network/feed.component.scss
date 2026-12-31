@@ -1,3 +1,7 @@
+/* Home · For you: the column of posts, the "start a post" card above it and the rail beside it (redone 31 Dec 2026). */
+/* Also loaded by the group page (features/groups/group-detail.component.ts), whose posts use the same class names:
+   check a group's feed after changing .vs-post, .vs-act, .vs-comment or the composer rules here. */
+
 .vs-avatar-sm,
 .vs-avatar-xs {
   display: inline-grid;
@@ -9,52 +13,110 @@
   flex-shrink: 0;
 }
 .vs-avatar-sm { width: 42px; height: 42px; font-size: 0.85rem; }
-.vs-avatar-xs { width: 30px; height: 30px; font-size: 0.7rem; }
+.vs-avatar-xs { width: 32px; height: 32px; font-size: 0.7rem; }
 
-.vs-composer {
-  width: 100%;
+/* ── Layout: one readable column; from 1180px a rail beside it ── */
+.vs-feed { width: 100%; }
+.vs-feed__main { min-width: 0; max-width: 680px; margin-inline: auto; }
+.vs-feed--rail {
+  display: grid;
+  grid-template-columns: minmax(0, 680px) 300px;
+  gap: 1.5rem;
+  justify-content: center;
+  align-items: start;
+  .vs-feed__main { margin-inline: 0; width: 100%; }
+}
+.vs-feed__rail { position: sticky; top: 3.5rem; display: grid; gap: 1rem; }
+
+%card {
+  background: rgb(var(--vs-surface-raised));
   border: 1px solid rgb(var(--vs-border));
-  border-radius: 10px;
-  background: rgb(var(--vs-surface-sunken));
-  color: rgb(var(--vs-text));
-  padding: 0.6rem 0.8rem;
-  resize: vertical;
-  font: inherit;
-  outline: none;
-
-  &:focus { border-color: rgb(var(--vs-brand)); }
+  border-radius: 12px;
+  box-shadow: var(--vs-shadow-sm);
+}
+/* Phones: every block runs edge to edge like the posts; the page shows between them. */
+%bleed {
+  @media (max-width: 767px) {
+    margin-inline: -0.75rem;          /* the shell's phone padding */
+    border-radius: 0;
+    border-inline: 0;
+    box-shadow: none;
+  }
 }
 
-.vs-liked {
-  color: rgb(var(--vs-brand)) !important;
-  font-weight: 600;
-}
-
-/* Phone composer prompt: looks like an input, opens the editor on tap. */
+/* ── Start a post ── */
+.vs-start { @extend %card; @extend %bleed; padding: 0.75rem 0.75rem 0.6rem; margin-bottom: 0.5rem; }
+.vs-start__row { display: flex; align-items: center; gap: 0.6rem; }
 .vs-composer-prompt {
   flex: 1;
   min-width: 0;
+  height: 44px;
   text-align: left;
   border: 1px solid rgb(var(--vs-border));
   border-radius: 999px;
-  background: rgb(var(--vs-surface-sunken));
+  background: rgb(var(--vs-surface-raised));
   color: rgb(var(--vs-text-muted));
-  padding: 0.6rem 0.9rem;
-  font: inherit;
-  font-size: 0.9rem;
+  padding: 0 1rem;
+  font: 600 0.9rem var(--vs-font-ui);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
   cursor: text;
+  transition: background 120ms ease, border-color 120ms ease;
+  &:hover, &:focus-visible { background: rgb(var(--vs-surface-sunken)); border-color: rgb(var(--vs-text-muted)); outline: none; }
 }
-/* The three doors under the prompt on phones: Photo · Camera · Write. */
+.vs-start__door {
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.35rem;
+  min-width: 44px;
+  height: 44px;
+  padding: 0 0.5rem;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: rgb(var(--vs-text-muted));
+  font: 600 0.85rem var(--vs-font-ui);
+  cursor: pointer;
+  mat-icon { color: rgb(var(--vs-brand)); width: 24px; height: 24px; font-size: 24px; }
+  &:hover, &:active { background: rgb(var(--vs-surface-sunken)); }
+}
+/* Ideas for a first line: one row that scrolls sideways, fading at the right edge to show there are more. */
+.vs-start__ideas {
+  display: flex;
+  gap: 0.4rem;
+  margin-top: 0.6rem;
+  overflow-x: auto;
+  scrollbar-width: none;
+  -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 2rem), transparent);
+  mask-image: linear-gradient(to right, #000 calc(100% - 2rem), transparent);
+  padding-right: 1.5rem;
+  &::-webkit-scrollbar { display: none; }
+  button {
+    flex-shrink: 0;
+    padding: 0.3rem 0.7rem;
+    border: 1px solid rgb(var(--vs-border));
+    border-radius: 999px;
+    background: transparent;
+    color: rgb(var(--vs-text-muted));
+    font: 600 0.78rem var(--vs-font-ui);
+    white-space: nowrap;
+    cursor: pointer;
+    &:hover, &:active { border-color: rgb(var(--vs-brand)); color: rgb(var(--vs-brand)); }
+  }
+}
+.vs-editor { @extend %card; padding: 1rem; margin-bottom: 0.5rem; }
+
+/* Group pages share this stylesheet (group-detail.component.ts): the three doors under their composer prompt. */
 .vs-composer-doors {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
   gap: 0.25rem;
   margin-top: 0.75rem;
   padding-top: 0.5rem;
-  border-top: 1px solid rgb(var(--vs-line));
+  border-top: 1px solid rgb(var(--vs-border));
 
   button {
     display: inline-flex;
@@ -65,7 +127,7 @@
     border: 0;
     border-radius: 0.5rem;
     background: transparent;
-    color: rgb(var(--vs-content));
+    color: rgb(var(--vs-text));
     font-weight: 600;
     font-size: 0.875rem;
     cursor: pointer;
@@ -75,133 +137,371 @@
   }
 }
 
-/* Floating "new post" button on phones, above the tab bar (72px + the safe area). */
-.vs-fab {
-  position: fixed;
-  right: 1rem;
-  bottom: calc(72px + env(safe-area-inset-bottom, 0px) + 1rem);
-  z-index: 20;
-  width: 56px;
-  height: 56px;
+/* ── "Showing: All posts" ── */
+.vs-feedline { display: flex; align-items: center; gap: 0.5rem; margin: 0.15rem 0 0.35rem; }
+.vs-feedline__rule { flex: 1; height: 1px; background: rgb(var(--vs-border)); }
+.vs-feedline__pick {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  padding: 0.2rem 0 0.2rem 0.25rem;
   border: 0;
-  border-radius: 50%;
+  background: transparent;
+  color: rgb(var(--vs-text-muted));
+  font: 400 0.76rem var(--vs-font-ui);
+  cursor: pointer;
+  strong { color: rgb(var(--vs-text)); font-weight: 600; }
+  mat-icon { width: 20px; height: 20px; font-size: 20px; margin-left: -2px; }
+}
+
+/* ── A post ── */
+.vs-post {
+  @extend %card;
+  @extend %bleed;
+  padding: 0.85rem 1rem 0.25rem;
+  margin-bottom: 0.5rem;
+  @media (max-width: 767px) { padding: 0.75rem 0.75rem 0.15rem; }
+}
+.vs-post__head { display: flex; align-items: flex-start; gap: 0.65rem; }
+.vs-post__face { flex-shrink: 0; display: block; width: 48px; height: 48px; border-radius: 50%; }
+.vs-post__photo {
   display: grid;
   place-items: center;
-  background: rgb(var(--vs-brand));
-  color: rgb(var(--vs-brand-fg));
-  box-shadow: 0 4px 12px rgb(0 0 0 / 0.28);
-  cursor: pointer;
-
-  mat-icon { width: 26px; height: 26px; font-size: 26px; }
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  object-fit: cover;
+  background: rgb(var(--vs-surface-sunken));
+  &--initials { background: rgb(var(--vs-brand)); color: rgb(var(--vs-brand-fg)); font: 700 0.95rem var(--vs-font-ui); }
+  &--mark { background: #fff; border: 1px solid rgb(var(--vs-border)); padding: 6px; object-fit: contain; }
 }
-
-/* Trending: one line that scrolls sideways on phones, wraps on wide screens. */
-/* 18 Dec 2026: wraps on phones too — sideways strips hid half their items off the edge. */
-.vs-trend {
+.vs-post__who { flex: 1; min-width: 0; padding-top: 1px; }
+.vs-post__name {
   display: flex;
-  flex-wrap: wrap;
-  gap: 0.5rem;
-  .vs-chip { white-space: nowrap; }
+  align-items: center;
+  gap: 0.2rem;
+  min-width: 0;
+  font: 600 0.94rem/1.25 var(--vs-font-ui);
+  color: rgb(var(--vs-text));
+  a, span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: inherit; text-decoration: none; }
+  a:hover { color: rgb(var(--vs-brand)); text-decoration: underline; }
+}
+.vs-post__tick { flex-shrink: 0; width: 16px; height: 16px; font-size: 16px; color: rgb(var(--vs-brand)); vertical-align: -3px; }
+/* Two lines at most: beside Connect a phone has room for half a headline on one. */
+.vs-post__headline {
+  display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+  font-size: 0.78rem; line-height: 1.3; color: rgb(var(--vs-text-muted)); overflow-wrap: anywhere;
+}
+.vs-post__meta {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+  margin-top: 1px;
+  font-size: 0.74rem;
+  line-height: 1.3;
+  color: rgb(var(--vs-text-muted));
+  mat-icon { width: 14px; height: 14px; font-size: 14px; }
+}
+.vs-post__connect,
+.vs-railcard__connect {
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.1rem;
+  height: 32px;
+  padding: 0 0.55rem 0 0.3rem;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: rgb(var(--vs-brand));
+  font: 600 0.86rem var(--vs-font-ui);
+  cursor: pointer;
+  mat-icon { width: 18px; height: 18px; font-size: 18px; }
+  &:hover, &:active { background: color-mix(in srgb, rgb(var(--vs-brand)) 10%, transparent); }
+  &:disabled { opacity: 0.55; cursor: default; }
+}
+.vs-post__pending { flex-shrink: 0; align-self: center; font: 600 0.78rem var(--vs-font-ui); color: rgb(var(--vs-text-muted)); padding: 0 0.3rem; }
+.vs-post__head > .vs-post__pending { height: 32px; line-height: 32px; }
+.vs-post__more.mat-mdc-icon-button {
+  flex-shrink: 0;
+  --mdc-icon-button-state-layer-size: 34px;
+  width: 34px;
+  height: 34px;
+  padding: 5px;
+  margin: -1px -0.4rem 0 -0.25rem;
+  color: rgb(var(--vs-text-muted));
 }
 
-/* Long posts: first lines only until "See more". */
+.vs-post__title { margin-top: 0.7rem; font: 600 1rem/1.35 var(--vs-font-ui); color: rgb(var(--vs-text)); }
+.vs-post__text { margin-top: 0.65rem; color: rgb(var(--vs-text)); font-size: 0.95rem; line-height: 1.55; overflow-wrap: anywhere; }
+.vs-post__title + .vs-post__text { margin-top: 0.3rem; }
+/* 20 Dec 2026, owner: "any article showing should be full aligned". Post text is justified (hyphenated so phone
+   columns don't open gaps). The rich body is injected HTML, which component styles cannot reach: its justify
+   rules are in styles.scss. */
+.vs-post .vs-post-text { text-align: justify; hyphens: auto; -webkit-hyphens: auto; hyphenate-limit-chars: 9 4 4; }
+.vs-post__text a, .vs-post__quote a { color: rgb(var(--vs-brand)); font-weight: 500; text-decoration: none; &:hover { text-decoration: underline; } }
+.vs-post__tag { color: rgb(var(--vs-brand)); font-weight: 500; }
+
+/* Long posts: first lines only until "see more". */
 .vs-post-body--clamp {
-  max-height: 10.5rem;
+  max-height: 9.3rem;
   overflow: hidden;
-  -webkit-mask-image: linear-gradient(to bottom, #000 70%, transparent);
-  mask-image: linear-gradient(to bottom, #000 70%, transparent);
+  -webkit-mask-image: linear-gradient(to bottom, #000 65%, transparent);
+  mask-image: linear-gradient(to bottom, #000 65%, transparent);
 }
 .vs-see-more {
-  border: 0; background: transparent; padding: 0.25rem 0; margin-top: 0.25rem;
-  color: rgb(var(--vs-brand)); font: 600 0.85rem var(--vs-font-ui); cursor: pointer;
+  display: block;
+  margin-left: auto;
+  border: 0; background: transparent; padding: 0.15rem 0 0.1rem;
+  color: rgb(var(--vs-text-muted)); font: 600 0.85rem var(--vs-font-ui); cursor: pointer;
+  &:hover { color: rgb(var(--vs-brand)); text-decoration: underline; }
 }
 
-/* The action row under a post: five equal actions that never overlap. On narrow
-   screens the label sits under the icon; from 480px it sits beside it. */
+/* Photos: one large; two side by side; three with the first tall on the left; four in a square. On phones they
+   run to the screen's edges. (The base grid is in styles.scss, shared with the profile page.) */
+.vs-post__media {
+  margin-top: 0.7rem;
+  @media (max-width: 767px) { margin-inline: -0.75rem; border-radius: 0; gap: 2px; }
+}
+.vs-post-images > button { padding: 0; border: 0; cursor: zoom-in; overflow: hidden; }
+.vs-post-images--one { grid-template-columns: 1fr; }
+.vs-post-images--one img { aspect-ratio: auto; height: auto; max-height: 560px; object-fit: contain; }
+.vs-post-images--three {
+  grid-template-columns: 2fr 1fr;
+  grid-template-rows: 1fr 1fr;
+  aspect-ratio: 3 / 2;
+  > button:first-child { grid-row: 1 / span 2; }
+  img { aspect-ratio: auto; height: 100%; }
+}
+
+.vs-post__quoted {
+  margin-top: 0.7rem;
+  padding: 0.7rem 0.8rem;
+  border: 1px solid rgb(var(--vs-border));
+  border-radius: 10px;
+}
+.vs-post__quote { margin-top: 0.4rem; font-size: 0.9rem; line-height: 1.5; color: rgb(var(--vs-text)); overflow-wrap: anywhere; }
+.vs-post__quote--clamp {
+  max-height: 6.75rem;
+  overflow: hidden;
+  -webkit-mask-image: linear-gradient(to bottom, #000 60%, transparent);
+  mask-image: linear-gradient(to bottom, #000 60%, transparent);
+}
+
+/* Reactions and counts */
+.vs-post__stats {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 2rem;
+  margin-top: 0.45rem;
+  font-size: 0.78rem;
+  color: rgb(var(--vs-text-muted));
+}
+.vs-post__reacted { display: inline-flex; align-items: center; gap: 0.3rem; }
+.vs-post__kinds {
+  display: inline-flex;
+  span {
+    display: grid;
+    place-items: center;
+    width: 20px;
+    height: 20px;
+    margin-left: -5px;
+    border-radius: 50%;
+    background: rgb(var(--vs-surface-sunken));
+    box-shadow: 0 0 0 1.5px rgb(var(--vs-surface-raised));
+    font-size: 12px;
+    line-height: 1;
+    &:first-child { margin-left: 0; }
+  }
+}
+.vs-post__counts {
+  margin-left: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  button { border: 0; background: transparent; padding: 0.3rem 0; color: inherit; font: inherit; cursor: pointer; &:hover { color: rgb(var(--vs-brand)); text-decoration: underline; } }
+}
+
+/* The action row: four equal actions. On narrow screens the label sits under the icon; from 480px beside it. */
 .vs-post-actions {
   display: flex;
   align-items: stretch;
-  justify-content: space-between;
-  gap: 0;
+  border-top: 1px solid rgb(var(--vs-border));
+  margin-top: 0.65rem;
+  padding: 0.15rem 0;
   .vs-reaction-control { display: flex; flex: 1; }
 }
+.vs-post__stats + .vs-post-actions { margin-top: 0; }
 .vs-act {
   flex: 1;
   display: inline-flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 2px;
+  gap: 3px;
   min-width: 0;
-  padding: 0.4rem 0.1rem;
+  min-height: 44px;
+  padding: 0.3rem 0.1rem;
   border: 0;
   border-radius: 8px;
   background: transparent;
   color: rgb(var(--vs-text-muted));
-  font: 600 0.62rem var(--vs-font-ui);   /* 20 Dec 2026: smaller labels and icons on phones (owner) */
+  font: 600 0.7rem var(--vs-font-ui);
   text-decoration: none;
   cursor: pointer;
   line-height: 1.1;
-  mat-icon { width: 18px; height: 18px; font-size: 18px; }
-  .vs-act__emoji { font-size: 1rem; line-height: 18px; height: 18px; }
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  touch-action: manipulation;
+  transition: background 120ms ease, color 120ms ease;
+  mat-icon { width: 20px; height: 20px; font-size: 20px; }
+  .vs-act__emoji { font-size: 1.1rem; line-height: 20px; height: 20px; }
   span:last-child { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
-  &:hover { background: rgb(var(--vs-surface-sunken)); color: rgb(var(--vs-content)); }
+  /* Hover only where there is a pointer that hovers: on a phone it would stay lit after the tap. */
+  @media (hover: hover) { &:hover { background: rgb(var(--vs-surface-sunken)); color: rgb(var(--vs-text)); } }
+  &:active { background: color-mix(in srgb, rgb(var(--vs-text-muted)) 18%, transparent); }
   @media (min-width: 480px) {
     flex-direction: row;
-    gap: 6px;
-    padding: 0.4rem 0.5rem;
-    font-size: 0.78rem;
+    gap: 7px;
+    padding: 0.3rem 0.5rem;
+    font-size: 0.84rem;
   }
 }
+.vs-liked { color: rgb(var(--vs-brand)) !important; }
 
 .vs-reaction-control { position: relative; }
 .vs-reaction-picker {
   position: absolute;
   left: 0;
-  bottom: calc(100% + 6px);
+  bottom: calc(100% + 4px);
   z-index: 20;
   display: flex;
-  gap: 0.2rem;
-  padding: 0.35rem;
+  gap: 0.15rem;
+  padding: 0.3rem 0.4rem;
   border: 1px solid rgb(var(--vs-border));
   border-radius: 999px;
   background: rgb(var(--vs-surface-raised));
   box-shadow: 0 8px 24px rgb(15 23 42 / 0.18);
+  animation: vs-pop 140ms ease-out;
 
   button {
-    width: 2.25rem; height: 2.25rem; border: 0; border-radius: 50%; background: transparent;
-    font-size: 1.35rem; cursor: pointer; transition: transform 120ms ease, background 120ms ease;
-    &:hover, &:focus-visible { transform: scale(1.2); background: rgb(var(--vs-surface-sunken)); outline: none; }
+    width: 2.6rem; height: 2.6rem; border: 0; border-radius: 50%; background: transparent;
+    font-size: 1.5rem; line-height: 1; cursor: pointer; transition: transform 120ms ease, background 120ms ease;
+    &:hover, &:focus-visible { transform: scale(1.25) translateY(-3px); background: rgb(var(--vs-surface-sunken)); outline: none; }
     &.is-selected { background: color-mix(in srgb, rgb(var(--vs-brand)) 15%, transparent); }
   }
 }
+@keyframes vs-pop { from { opacity: 0; transform: translateY(6px) scale(0.96); } to { opacity: 1; transform: none; } }
+
+.vs-post__panel { margin: 0.5rem 0 0.75rem; }
 .vs-report-panel {
-  margin-top: 0.75rem;
+  margin: 0.5rem 0 0.75rem;
   border: 1px solid color-mix(in srgb, rgb(var(--vs-danger)) 35%, rgb(var(--vs-border)));
   border-radius: 12px;
   padding: 0.85rem;
   background: rgb(var(--vs-surface-sunken));
 }
 
-.vs-comment {
-  background: rgb(var(--vs-surface-sunken));
-  border-radius: 10px;
-  padding: 0.5rem 0.75rem;
-  flex: 1;
-}
-
+/* ── Comments ── */
+.vs-post__comments { border-top: 1px solid rgb(var(--vs-border)); padding: 0.75rem 0 0.6rem; }
+.vs-comment-box { display: flex; align-items: center; gap: 0.5rem; }
 .vs-comment-input {
   flex: 1;
+  min-width: 0;
+  height: 40px;
   border: 1px solid rgb(var(--vs-border));
   border-radius: 999px;
-  background: rgb(var(--vs-surface-sunken));
+  background: rgb(var(--vs-surface-raised));
   color: rgb(var(--vs-text));
-  padding: 0.5rem 0.9rem;
+  padding: 0 0.95rem;
   font: inherit;
+  font-size: 0.9rem;
   outline: none;
-
   &:focus { border-color: rgb(var(--vs-brand)); }
 }
+.vs-comment-send {
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border: 0;
+  border-radius: 50%;
+  background: rgb(var(--vs-brand));
+  color: rgb(var(--vs-brand-fg));
+  cursor: pointer;
+  mat-icon { width: 20px; height: 20px; font-size: 20px; }
+  &:disabled { background: rgb(var(--vs-surface-sunken)); color: rgb(var(--vs-text-muted)); cursor: default; }
+}
+.vs-comment-row { display: flex; gap: 0.5rem; margin-top: 0.7rem; }
+.vs-comment {
+  background: rgb(var(--vs-surface-sunken));
+  border-radius: 0 12px 12px 12px;
+  padding: 0.5rem 0.75rem 0.55rem;
+}
+.vs-comment__head {
+  display: flex;
+  align-items: baseline;
+  gap: 0.5rem;
+  font-size: 0.84rem;
+  a { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 600; color: rgb(var(--vs-text)); text-decoration: none; &:hover { color: rgb(var(--vs-brand)); text-decoration: underline; } }
+  time { margin-left: auto; flex-shrink: 0; font-size: 0.72rem; color: rgb(var(--vs-text-muted)); }
+}
+.vs-comment__body { margin-top: 0.15rem; font-size: 0.9rem; line-height: 1.45; color: rgb(var(--vs-text)); white-space: pre-line; overflow-wrap: anywhere; }
+.vs-comment__delete {
+  border: 0; background: transparent; padding: 0.2rem 0.75rem; color: rgb(var(--vs-text-muted)); font: 600 0.72rem var(--vs-font-ui); cursor: pointer;
+  &:hover { color: rgb(var(--vs-danger)); }
+}
+
+/* ── Waiting, nothing, the end ── */
+.vs-ghost {
+  display: block;
+  border-radius: 6px;
+  background: linear-gradient(90deg, rgb(var(--vs-surface-sunken)) 25%, color-mix(in srgb, rgb(var(--vs-surface-sunken)) 55%, rgb(var(--vs-surface-raised))) 37%, rgb(var(--vs-surface-sunken)) 63%);
+  background-size: 400% 100%;
+  animation: vs-shimmer 1.4s ease infinite;
+  &--face { width: 48px; height: 48px; border-radius: 50%; flex-shrink: 0; }
+  &--line { height: 0.7rem; margin: 0.45rem 0; }
+}
+.vs-post--ghost { padding-bottom: 0.9rem; }
+@keyframes vs-shimmer { from { background-position: 100% 50%; } to { background-position: 0 50%; } }
+@media (prefers-reduced-motion: reduce) { .vs-ghost, .vs-reaction-picker { animation: none; } }
+
+.vs-feed__empty {
+  padding: 2.5rem 1rem;
+  text-align: center;
+  color: rgb(var(--vs-text-muted));
+  mat-icon { width: 40px; height: 40px; font-size: 40px; }
+  p { margin: 0.5rem 0 1rem; }
+}
+.vs-feed__more { display: grid; place-items: center; min-height: 3rem; color: rgb(var(--vs-text-muted)); }
+.vs-feed__end {
+  padding: 1.25rem 1rem 1.5rem;
+  text-align: center;
+  font-size: 0.85rem;
+  color: rgb(var(--vs-text-muted));
+  button { border: 0; background: transparent; padding: 0; color: rgb(var(--vs-brand)); font: 600 0.85rem var(--vs-font-ui); cursor: pointer; &:hover { text-decoration: underline; } }
+}
+
+/* ── The rail ── */
+.vs-railcard {
+  @extend %card;
+  padding: 0.9rem 1rem;
+  h2 { font: 600 0.95rem var(--vs-font-ui); color: rgb(var(--vs-text)); margin-bottom: 0.5rem; }
+  ul { display: grid; gap: 0.85rem; }
+  li { display: flex; align-items: flex-start; gap: 0.65rem; }
+}
+.vs-railcard__name { display: block; font: 600 0.88rem/1.3 var(--vs-font-ui); color: rgb(var(--vs-text)); text-decoration: none; &:hover { color: rgb(var(--vs-brand)); text-decoration: underline; } }
+.vs-railcard__sub {
+  display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+  font-size: 0.76rem; line-height: 1.35; color: rgb(var(--vs-text-muted));
+}
+.vs-railcard__connect { margin: 0.3rem 0 0 -0.3rem; border: 1px solid rgb(var(--vs-brand)); padding: 0 0.75rem 0 0.5rem; height: 30px; }
+.vs-railcard .vs-post__pending { display: inline-block; margin-top: 0.35rem; padding: 0; }
+.vs-railcard__all { display: block; margin-top: 0.85rem; font: 600 0.82rem var(--vs-font-ui); color: rgb(var(--vs-text-muted)); text-decoration: none; &:hover { color: rgb(var(--vs-brand)); } }
+.vs-trend { display: flex; flex-wrap: wrap; gap: 0.4rem; .vs-chip { white-space: nowrap; } }
 
 /* ── Link preview card (LinkedIn/Facebook-style unfurl) ── */
 .vs-linkcard {
@@ -291,8 +591,6 @@
 .animate-spin { animation: vs-spin 1s linear infinite; }
 @keyframes vs-spin { to { transform: rotate(360deg); } }
 
-
-/* One-tap replies under a post (LinkedIn-style chips). */
 /* Phones: the composer as a full-screen sheet above the tab bar (z 6) and below snackbars (cdk overlay, z 1000). */
 .vs-sheet {
   position: fixed;
@@ -308,9 +606,9 @@
   align-items: center;
   gap: 0.5rem;
   padding: 0.375rem 0.75rem 0.375rem 0.25rem;
-  border-bottom: 1px solid rgb(var(--vs-line));
+  border-bottom: 1px solid rgb(var(--vs-border));
 
-  h2 { flex: 1; margin: 0; font-size: 1.05rem; font-weight: 600; color: rgb(var(--vs-content)); }
+  h2 { flex: 1; margin: 0; font-size: 1.05rem; font-weight: 600; color: rgb(var(--vs-text)); }
 }
 .vs-sheet__body {
   flex: 1;
@@ -318,22 +616,5 @@
   padding: 1rem 1rem calc(1rem + env(safe-area-inset-bottom, 0px));
 }
 
-/* 20 Dec 2026, owner: "any article showing should be full aligned". Post text is justified (hyphenated so phone
-   columns don't open gaps) and on phones each post runs edge to edge like LinkedIn's, in slightly smaller type. */
-.vs-post .vs-post-body,
-.vs-post .vs-post-text { line-height: 1.55; }
-.vs-post .vs-post-text { text-align: justify; hyphens: auto; -webkit-hyphens: auto; }
-/* The rich body is injected HTML, which component styles cannot reach: its justify rules are in styles.scss. */
-@media (max-width: 767px) {
-  .vs-post {
-    margin-inline: -0.75rem;          /* the shell's phone padding */
-    border-radius: 0;
-    border-inline: 0;
-    box-shadow: none;
-    margin-bottom: 0.5rem !important;
-  }
-  .vs-post .vs-post-body,
-  .vs-post .vs-post-text { font-size: 0.95rem; }
-}
 /* Official posts already carry the summary; the card under them only needs the title and where it goes. */
 .vs-linkcard--brief .vs-linkcard__desc { display: none; }

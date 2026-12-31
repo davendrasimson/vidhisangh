@@ -47,6 +47,14 @@ export interface FeedItem {
   shared_images?: PostImage[];
   shared_created_at: string | null;
   mentions: Mention[];
+  // The post card (31 Dec 2026); absent on a post just created (PostRead).
+  author_verified?: boolean;
+  /** The viewer may open the author's profile page. */
+  author_profile?: boolean;
+  /** none | pending_out | pending_in | connected; null when there is nothing to offer. */
+  author_relation?: 'none' | 'pending_out' | 'pending_in' | 'connected' | null;
+  /** The kinds of reaction on the post, most used first (at most three). */
+  reaction_types?: ReactionType[];
 }
 
 export interface LinkPreview {

@@ -1,12 +1,13 @@
-import { ChangeDetectionStrategy, Component, DestroyRef, OnInit, computed, effect, inject, signal, viewChild } from '@angular/core';
+import { ChangeDetectionStrategy, Component, DestroyRef, ElementRef, OnInit, computed, effect, inject, signal, viewChild } from '@angular/core';
 import { BreakpointObserver } from '@angular/cdk/layout';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
-import { DatePipe } from '@angular/common';
+import { DatePipe, NgTemplateOutlet } from '@angular/common';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
 import { MatIconModule } from '@angular/material/icon';
 import { MatButtonModule } from '@angular/material/button';
+import { MatMenuModule } from '@angular/material/menu';
 import { AuthService } from '@core/auth/auth.service';
 import { publicOrigin } from '@core/platform/platform';
 import { NetworkService } from '@core/services/network.service';
@@ -15,6 +16,7 @@ import { ComposerValue, PostComposerComponent } from './post-composer.component'
 import { PhotoViewerService } from '@shared/photo-viewer/photo-viewer.service';
 import { TellAFriendService } from '@core/services/tell-a-friend.service';
 import { ShareInboxService } from '@core/platform/share-inbox';
+import { TextPart, countLabel, extraTags, linkLabel, photoLayout, tagHtml, textParts, timeAgo } from './post-text';
 import {
   Comment,
   DirectoryPerson,
@@ -32,7 +34,8 @@ export const OFFICIAL_AUTHOR_ID = '5e1d0f00-7a1d-4e5a-9c0b-000000000001';
   selector: 'app-feed',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [FormsModule, DatePipe, RouterLink, MatIconModule, MatButtonModule, PostComposerComponent],
+  imports: [FormsModule, DatePipe, NgTemplateOutlet, RouterLink, MatIconModule, MatButtonModule, MatMenuModule, PostComposerComponent],
+  host: { '(document:pointerdown)': 'closePickerOutside($event)' },
   templateUrl: './feed.component.html',
   styleUrl: './feed.component.scss',
 })
@@ -53,8 +56,29 @@ export class FeedComponent implements OnInit {
     return !this.posting() && !c.uploading && (!!c.text.trim() || c.imageIds.length > 0);
   });
   protected readonly posting = signal(false);
-  protected readonly view = signal<'all' | 'saved' | 'mentions'>('all');
+  protected readonly view = signal<FeedView>('all');
+  protected readonly views = FEED_VIEWS;
+  protected readonly viewLabel = computed(() => FEED_VIEWS.find((v) => v.key === this.view())?.label ?? '');
   protected readonly trending = signal<TrendingTag[]>([]);
+
+  // More posts as the member nears the end (31 Dec 2026): the feed used to stop at twenty.
+  private page = 1;
+  protected readonly done = signal(false);
+  protected readonly loadingMore = signal(false);
+  private readonly more = viewChild<ElementRef<HTMLElement>>('more');
+  private readonly watchMore = effect((onCleanup) => {
+    const el = this.more()?.nativeElement;
+    if (!el || typeof IntersectionObserver === 'undefined') return;
+    const seen = new IntersectionObserver((entries) => { if (entries.some((e) => e.isIntersecting)) void this.loadMore(); }, { rootMargin: '600px 0px' });
+    seen.observe(el);
+    onCleanup(() => seen.disconnect());
+  });
+
+  // Wide screens: a rail beside the posts with colleagues to connect with and the tags in use.
+  protected readonly rail = signal(false);
+  protected readonly suggested = signal<DirectoryPerson[]>([]);
+  protected readonly asked = signal<Set<string>>(new Set());
+  private railLoaded = false;
 
   // Phones (3 Nov 2026): the composer is a one-line prompt until tapped, and long posts are clamped.
   protected readonly compact = signal(false);
@@ -80,8 +104,13 @@ export class FeedComponent implements OnInit {
   protected readonly expanded = signal<Set<string>>(new Set());
 
   constructor() {
-    inject(BreakpointObserver).observe('(max-width: 767px)').pipe(takeUntilDestroyed())
+    const screen = inject(BreakpointObserver);
+    screen.observe('(max-width: 767px)').pipe(takeUntilDestroyed())
       .subscribe(({ matches }) => this.compact.set(matches));
+    screen.observe('(min-width: 1180px)').pipe(takeUntilDestroyed()).subscribe(({ matches }) => {
+      this.rail.set(matches);
+      if (matches && !this.railLoaded) { this.railLoaded = true; void this.loadRail(); }
+    });
     // The dashboard's first-week card (20 Dec 2026): "Say hello" opens a new post with a short
     // introduction already written, for the member to change or post as it is.
     // `?compose=new` is the Post tab on phones; `?compose=<idea>` starts from one of the post ideas (30 Dec 2026).
@@ -131,6 +160,15 @@ export class FeedComponent implements OnInit {
     this.expanded.update((s) => new Set(s).add(post.id));
   }
 
+  /** The original inside a repost shows its first lines; the member opens the rest. */
+  protected quoteClamped(post: FeedItem): boolean {
+    return !this.expanded().has(`q:${post.id}`) && (post.shared_content?.length ?? 0) > 280;
+  }
+
+  protected expandQuote(post: FeedItem): void {
+    this.expanded.update((s) => new Set(s).add(`q:${post.id}`));
+  }
+
   // Link preview (LinkedIn/Facebook-style unfurl) for a URL in the draft.
   protected readonly linkPreview = signal<LinkPreview | null>(null);
   protected readonly previewLoading = signal(false);
@@ -169,38 +207,154 @@ export class FeedComponent implements OnInit {
   });
 
   async ngOnInit(): Promise<void> {
-    await Promise.all([this.load(), this.loadTrending()]);
+    await this.load();
   }
 
-  private async loadTrending(): Promise<void> {
+  /** The rail (wide screens only): people the member is not yet connected with, and the tags in use. */
+  private async loadRail(): Promise<void> {
+    void firstValueFrom(this.net.trending()).then((t) => this.trending.set(t)).catch(() => undefined);
     try {
-      this.trending.set(await firstValueFrom(this.net.trending()));
-    } catch {
-      /* handled */
-    }
+      const home = await firstValueFrom(this.net.home());
+      const seen = new Set<string>();
+      this.suggested.set([...home.nearby, ...home.recent].filter((p) => {
+        if (p.connection_status || seen.has(p.user_id)) return false;
+        seen.add(p.user_id);
+        return true;
+      }).slice(0, 5));
+    } catch { /* handled */ }
+  }
+
+  private source(page: number) {
+    return this.view() === 'saved' ? this.net.bookmarks(page, PAGE_SIZE)
+      : this.view() === 'mentions' ? this.net.mentions(page, PAGE_SIZE)
+        : this.net.feed(page, PAGE_SIZE);
   }
 
   private async load(): Promise<void> {
     this.loading.set(true);
+    this.page = 1;
+    this.done.set(false);
+    const view = this.view();
     try {
-      const source =
-        this.view() === 'saved'
-          ? this.net.bookmarks()
-          : this.view() === 'mentions'
-            ? this.net.mentions()
-            : this.net.feed();
-      this.posts.set(await firstValueFrom(source));
+      const first = await firstValueFrom(this.source(1));
+      if (view !== this.view()) return;   // the member chose another view meanwhile
+      this.posts.set(first);
+      this.done.set(first.length < PAGE_SIZE);
     } catch {
       /* handled by interceptor */
     } finally {
-      this.loading.set(false);
+      if (view === this.view()) this.loading.set(false);   // a later choice of view is still loading
     }
   }
 
-  protected async switchView(view: 'all' | 'saved' | 'mentions'): Promise<void> {
+  /** The next page, added below; a post that moved between pages meanwhile is not shown twice. */
+  protected async loadMore(): Promise<void> {
+    if (this.loading() || this.loadingMore() || this.done()) return;
+    this.loadingMore.set(true);
+    const view = this.view();
+    try {
+      const next = await firstValueFrom(this.source(this.page + 1));
+      if (view !== this.view()) return;
+      this.page += 1;
+      const have = new Set(this.posts().map((p) => p.id));
+      this.posts.update((list) => [...list, ...next.filter((p) => !have.has(p.id))]);
+      this.done.set(next.length < PAGE_SIZE);
+    } catch {
+      this.done.set(true);   // do not ask again and again on a failing connection
+    } finally {
+      this.loadingMore.set(false);
+      // The marker reports only when it comes into view. If the page added nothing new it never left: ask again.
+      setTimeout(() => {
+        const el = this.more()?.nativeElement;
+        if (el && !this.done() && el.getBoundingClientRect().top < window.innerHeight + 600) void this.loadMore();
+      }, 80);
+    }
+  }
+
+  protected async switchView(view: FeedView): Promise<void> {
     if (this.view() === view) return;
     this.view.set(view);
+    this.posts.set([]);
     await this.load();
+  }
+
+  // ── What the card shows ────────────────────────────────────────
+  /** Where the author's name and photo lead: the member's own profile, a colleague's page, or nowhere
+   *  (the official account; a member whose chosen audience leaves the viewer out). */
+  protected profileLink(post: FeedItem): unknown[] | null {
+    if (post.author_id === this.auth.user()?.id) return ['/app/profile'];
+    return post.author_profile ? ['/app/people', post.author_id] : null;
+  }
+
+  protected personLink(userId: string): unknown[] {
+    return userId === this.auth.user()?.id ? ['/app/profile'] : ['/app/people', userId];
+  }
+
+  /** How the member stands to the author; a request sent from a card shows at once on all their posts. */
+  protected relation(post: FeedItem): string | null {
+    if (post.author_id === this.auth.user()?.id) return null;
+    if (this.asked().has(post.author_id) && post.author_relation === 'none') return 'pending_out';
+    return post.author_relation ?? null;
+  }
+
+  protected readonly connecting = signal<string | null>(null);
+  protected connect(post: FeedItem): Promise<void> {
+    return this.sendRequest(post.author_id, post.author_name);
+  }
+  protected connectPerson(p: DirectoryPerson): Promise<void> {
+    return this.sendRequest(p.user_id, p.display_name);
+  }
+  private async sendRequest(userId: string, name: string): Promise<void> {
+    if (this.connecting()) return;
+    this.connecting.set(userId);
+    try {
+      await firstValueFrom(this.net.connect(userId));
+      this.asked.update((s) => new Set(s).add(userId));
+      this.notify.success(`Request sent to ${name}.`);
+    } catch { /* handled */ } finally { this.connecting.set(null); }
+  }
+
+  protected ago(iso: string): string { return timeAgo(iso); }
+  protected label(url: string): string { return linkLabel(url); }
+  protected count(n: number, one: string, many: string): string { return countLabel(n, one, many); }
+  protected layout(count: number): string { return photoLayout(count); }
+  private readonly partsOf = new Map<string, TextPart[]>();
+  protected parts(text: string): TextPart[] {
+    let parts = this.partsOf.get(text);
+    if (!parts) {
+      if (this.partsOf.size > 400) this.partsOf.clear();
+      this.partsOf.set(text, (parts = textParts(text)));
+    }
+    return parts;
+  }
+  private readonly tagsOf = new Map<string, string[]>();
+  protected tagsBelow(post: FeedItem): string[] {
+    let tags = this.tagsOf.get(post.id);
+    if (!tags) this.tagsOf.set(post.id, (tags = extraTags(post.hashtags, post.content ?? '')));
+    return tags;
+  }
+  /** A formatted post's body with its hashtags coloured (the HTML is the server's cleaned copy). */
+  private readonly htmlOf = new Map<string, string>();
+  protected body(html: string): string {
+    let out = this.htmlOf.get(html);
+    if (out === undefined) {
+      if (this.htmlOf.size > 200) this.htmlOf.clear();
+      this.htmlOf.set(html, (out = tagHtml(html)));
+    }
+    return out;
+  }
+  /** The reaction icons beside the count: the kinds on the post, or a plain like until the server says. */
+  protected kinds(post: FeedItem): ReactionType[] {
+    return post.reaction_types?.length ? post.reaction_types : ['like'];
+  }
+
+  protected async copyText(post: FeedItem): Promise<void> {
+    try {
+      await navigator.clipboard.writeText(post.content || post.link_url || '');
+      this.notify.success('Post text copied.');
+    } catch {
+      this.notify.error('Could not copy the text.');
+    }
   }
 
   // ── Tag people ─────────────────────────────────────────────────
@@ -370,8 +524,8 @@ export class FeedComponent implements OnInit {
       this.linkPreview.set(null);
       this.lastPreviewUrl = null;
       this.dismissedUrls.clear();
-      // Phones: back to the one-line prompt, with the new post right below it.
-      if (this.compact()) this.composerOpen.set(false);
+      // Back to the one-line prompt, with the new post right below it.
+      this.composerOpen.set(false);
     } catch {
       /* handled */
     } finally {
@@ -380,22 +534,69 @@ export class FeedComponent implements OnInit {
   }
 
   protected reactionFor(type: ReactionType | null): { emoji: string; label: string } {
-    return this.reactions.find((item) => item.type === type) ?? { emoji: '👍', label: 'React' };
+    return this.reactions.find((item) => item.type === type) ?? { emoji: '👍', label: 'Like' };
+  }
+
+  // Like is one tap (it took two: open the picker, then choose). Holding the button on a phone, or resting
+  // the mouse on it, offers the other reactions.
+  private holdTimer?: ReturnType<typeof setTimeout>;
+  private hoverTimer?: ReturnType<typeof setTimeout>;
+  private held = false;
+
+  protected tapReact(post: FeedItem): void {
+    if (this.held) { this.held = false; return; }   // the hold already opened the picker
+    clearTimeout(this.hoverTimer);
+    void this.selectReaction(post, post.my_reaction ?? 'like');
+  }
+
+  protected pressReact(post: FeedItem, ev: PointerEvent): void {
+    this.held = false;
+    if (ev.pointerType === 'mouse') return;
+    clearTimeout(this.holdTimer);
+    this.holdTimer = setTimeout(() => {
+      this.held = true;
+      this.reactionPickerPost.set(post.id);
+      try { navigator.vibrate?.(10); } catch { /* not allowed here */ }
+    }, 380);
+  }
+
+  protected releaseReact(): void {
+    clearTimeout(this.holdTimer);
+  }
+
+  protected hoverReact(post: FeedItem, ev: PointerEvent): void {
+    if (ev.pointerType !== 'mouse') return;
+    clearTimeout(this.hoverTimer);
+    this.hoverTimer = setTimeout(() => this.reactionPickerPost.set(post.id), 450);
+  }
+
+  protected leaveReact(ev: PointerEvent): void {
+    if (ev.pointerType !== 'mouse') return;
+    clearTimeout(this.hoverTimer);
+    this.hoverTimer = setTimeout(() => this.reactionPickerPost.set(null), 300);
+  }
+
+  /** A tap anywhere else closes the reaction picker. */
+  protected closePickerOutside(ev: Event): void {
+    if (this.reactionPickerPost() === null) return;
+    if ((ev.target as HTMLElement | null)?.closest?.('.vs-reaction-control')) return;
+    this.reactionPickerPost.set(null);
   }
 
   protected async selectReaction(post: FeedItem, reaction: ReactionType): Promise<void> {
     const previous = post.my_reaction;
     const remove = previous === reaction;
     this.reactionPickerPost.set(null);
-    // Optimistic update.
-    this.patch(post.id, {
-      my_reaction: remove ? null : reaction,
-      like_count: post.like_count + (remove ? -1 : previous ? 0 : 1),
-    });
+    clearTimeout(this.hoverTimer);
+    // Optimistic update, the icons beside the count included.
+    const count = Math.max(0, post.like_count + (remove ? -1 : previous ? 0 : 1));
+    const kinds = post.reaction_types ?? [];
+    const reaction_types = count === 0 ? [] : remove || kinds.includes(reaction) ? kinds : [...kinds, reaction].slice(0, 3);
+    this.patch(post.id, { my_reaction: remove ? null : reaction, like_count: count, reaction_types });
     try {
       await firstValueFrom(remove ? this.net.unreact(post.id) : this.net.react(post.id, reaction));
     } catch {
-      this.patch(post.id, { my_reaction: post.my_reaction, like_count: post.like_count });
+      this.patch(post.id, { my_reaction: post.my_reaction, like_count: post.like_count, reaction_types: kinds });
     }
   }
 
@@ -403,6 +604,8 @@ export class FeedComponent implements OnInit {
     this.reportingPost.set(post.id);
     this.reportCategory = 'spam';
     this.reportReason = '';
+    // The menu is at the top of the card and the form opens under it: bring the form into view on a long post.
+    setTimeout(() => document.getElementById(`report-${post.id}`)?.scrollIntoView({ block: 'center', behavior: 'smooth' }), 60);
   }
 
   /** Block the author of a post (App Store guideline 1.2); their posts leave the feed at once. */
@@ -439,9 +642,21 @@ export class FeedComponent implements OnInit {
     }
   }
 
-  protected async share(post: FeedItem): Promise<void> {
+  protected readonly repostingPost = signal<string | null>(null);
+  protected readonly reposting = signal(false);
+  protected repostText = '';
+  protected startRepost(post: FeedItem): void {
+    this.repostText = '';
+    this.repostingPost.set(post.id);
+  }
+
+  /** Repost to the member's feed, with a few words of their own when they wrote some. */
+  protected async share(post: FeedItem, thoughts = ''): Promise<void> {
+    if (this.reposting()) return;
+    this.reposting.set(true);
     try {
-      const repost = await firstValueFrom(this.net.share(post.id));
+      const repost = await firstValueFrom(this.net.share(post.id, thoughts.trim()));
+      this.repostingPost.set(null);
       // Reflect the incremented share count on the source card.
       const sourceId = post.shared_from_id ?? post.id;
       this.patch(sourceId, { share_count: (this.postById(sourceId)?.share_count ?? 0) + 1 });
@@ -449,6 +664,8 @@ export class FeedComponent implements OnInit {
       this.notify.success('Reposted to your feed.');
     } catch {
       /* handled */
+    } finally {
+      this.reposting.set(false);
     }
   }
 
@@ -456,18 +673,42 @@ export class FeedComponent implements OnInit {
     return this.posts().find((p) => p.id === id);
   }
 
-  protected async toggleComments(post: FeedItem): Promise<void> {
+  protected readonly commentsLoading = signal<Set<string>>(new Set());
+  protected readonly commenting = signal<string | null>(null);
+
+  /** Open or close a post's comments. From the Comment button (`write`) they stay open and the box takes the cursor. */
+  protected async toggleComments(post: FeedItem, write = false): Promise<void> {
     const open = this.openComments();
     if (open[post.id] !== undefined) {
-      this.openComments.set({ ...open, [post.id]: undefined });
+      if (write) this.focusComment(post.id);
+      else this.openComments.set({ ...open, [post.id]: undefined });
       return;
     }
+    if (this.commentsLoading().has(post.id)) return;
+    this.commentsLoading.update((s) => new Set(s).add(post.id));
+    if (write) this.focusComment(post.id);
     try {
       const comments = await firstValueFrom(this.net.comments(post.id));
       this.openComments.set({ ...this.openComments(), [post.id]: comments });
     } catch {
       /* handled */
+    } finally {
+      this.commentsLoading.update((s) => { const next = new Set(s); next.delete(post.id); return next; });
     }
+  }
+
+  private focusComment(postId: string): void {
+    setTimeout(() => document.getElementById(`comment-${postId}`)?.focus({ preventScroll: false }), 60);
+  }
+
+  protected async deleteComment(post: FeedItem, comment: Comment): Promise<void> {
+    if (!window.confirm('Delete this comment?')) return;
+    try {
+      await firstValueFrom(this.net.deleteComment(comment.id));
+      const left = (this.openComments()[post.id] ?? []).filter((c) => c.id !== comment.id);
+      this.openComments.set({ ...this.openComments(), [post.id]: left });
+      this.patch(post.id, { comment_count: Math.max(0, (this.postById(post.id)?.comment_count ?? 1) - 1) });
+    } catch { /* handled */ }
   }
 
   protected setCommentDraft(postId: string, value: string): void {
@@ -476,15 +717,18 @@ export class FeedComponent implements OnInit {
 
   protected async submitComment(post: FeedItem): Promise<void> {
     const body = (this.commentDraft()[post.id] ?? '').trim();
-    if (!body) return;
+    if (!body || this.commenting()) return;
+    this.commenting.set(post.id);
     try {
       const comment = await firstValueFrom(this.net.addComment(post.id, body));
       const current = this.openComments()[post.id] ?? [];
       this.openComments.set({ ...this.openComments(), [post.id]: [...current, comment] });
       this.setCommentDraft(post.id, '');
-      this.patch(post.id, { comment_count: post.comment_count + 1 });
+      this.patch(post.id, { comment_count: (this.postById(post.id)?.comment_count ?? post.comment_count) + 1 });
     } catch {
       /* handled */
+    } finally {
+      this.commenting.set(null);
     }
   }
 
@@ -495,7 +739,16 @@ export class FeedComponent implements OnInit {
   }
 }
 
-/** The first post a new member is offered: short, theirs to change. */
+const PAGE_SIZE = 20;
+
+export type FeedView = 'all' | 'saved' | 'mentions';
+/** Which posts the column shows; chosen from the "Showing" line above them. */
+export const FEED_VIEWS: ReadonlyArray<{ key: FeedView; label: string; icon: string }> = [
+  { key: 'all', label: 'All posts', icon: 'dynamic_feed' },
+  { key: 'saved', label: 'Saved posts', icon: 'bookmark_border' },
+  { key: 'mentions', label: 'Posts that mention you', icon: 'alternate_email' },
+];
+
 /** Openings a member can start a post from; the text is theirs to change. */
 export const POST_IDEAS: ReadonlyArray<{ key: string; label: string; draft: string }> = [
   { key: 'hello', label: 'Introduce yourself', draft: '' },

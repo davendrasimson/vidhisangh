@@ -136,6 +136,14 @@ $vs-devanagari: U+0900-097F, U+1CD0-1CF9, U+200C-200D, U+20A8, U+20B9, U+20F0, U
   --vs-warning: 217 119 6;
   --vs-danger: 220 38 38;
 
+  /* The names Tailwind uses for the same colours (`border-line`, `text-content`). Some sixty rules in component
+     styles were written with them as variables, which did not exist, so their hairlines and colours were
+     silently dropped (found 31 Dec 2026). They follow the dark theme too: both sit on the root element. */
+  --vs-line: var(--vs-border);
+  --vs-content: var(--vs-text);
+  --vs-content-muted: var(--vs-text-muted);
+  --vs-shadow-card: 0 1px 2px rgb(15 23 42 / 0.04);
+
   /* Elevation — soft, layered shadows for a premium, non-flat feel. */
   --vs-shadow-sm: 0 1px 2px rgb(15 23 42 / 0.04), 0 1px 3px rgb(15 23 42 / 0.06);
   --vs-shadow: 0 2px 6px rgb(15 23 42 / 0.05), 0 8px 24px -6px rgb(15 23 42 / 0.10);
@@ -640,6 +648,8 @@ button[color='primary'].mat-mdc-unelevated-button {
 .vs-post-body blockquote, .vs-pc__editor blockquote { margin: .6rem 0; padding-left: .8rem; border-left: 3px solid rgb(var(--vs-brand)); color: rgb(var(--vs-text-muted)); }
 .vs-post-body a, .vs-pc__editor a { color: rgb(var(--vs-brand)); text-decoration: underline; }
 .vs-post-body > :first-child { margin-top: 0; }
+/* Hashtags in a formatted post (wrapped by features/network/post-text.ts tagHtml). */
+.vs-post-body .vs-post__tag { color: rgb(var(--vs-brand)); font-weight: 500; }
 .vs-post-images { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; border-radius: 12px; overflow: hidden; }
 .vs-post-images a, .vs-post-images > button { display: block; width: 100%; background: rgb(var(--vs-surface-sunken)); }
 .vs-post-images img { display: block; width: 100%; height: 100%; aspect-ratio: 1; object-fit: cover; }

@@ -8,6 +8,17 @@ Legend: 🟢 built, needs only config/credentials to go live · 🟡 needs an ex
 
 ---
 
+## 📰 Home feed (redone 31 Dec 2026) — what is left
+See PROJECT_STATUS → "Home feed redone". Not done, in the order I would take them:
+- **Group feeds and the posts on a member's page still use the old card** (`features/groups/group-detail.component.*`, `features/network/person.component.html`): flag icon, two-tap reactions, date and time instead of age. The new card lives in the feed component; making it a component of its own (`vs-post-card`) would let all three share it.
+- **Post text is justified** (owner, 20 Dec 2026: "any article showing should be full aligned"). In a phone-width column justified lines open wide gaps beside a long word or a web address; left-aligned text is what LinkedIn and every other feed use. Left as the owner chose; one line in `feed.component.scss` and one in `styles.scss` if he changes his mind.
+- **"Accept" on the post of someone who has asked to connect** (`author_relation = pending_in` is sent by the API; the card shows nothing for it, the request is answered in the Network tab).
+- **Hashtags are coloured but do not open anything.** A page of posts for a tag needs an API (`GET /network/feed?tag=`); the rail's "In discussion" chips would link to it too.
+- **Unread count on Messages** in the phone's tab bar (`unread_count` is on each conversation; nothing sums it for the shell).
+- **Replies to a comment** (the API takes `parent_id`; the app shows comments flat) and reactions on comments.
+- **The picture of the app on the landing page** (`landing.component.ts`, a drawn phone) shows the old card with React and Save.
+- **New posts while the feed is open**: nothing tells the member; they see them on the next visit.
+
 ## 🤝 Network first, practice tools free, no case data (owner, 30–31 Dec 2026) — what is left
 See PROJECT_STATUS → "Network first, practice tools free, no case data". **My desk, matters and the practice tools are part of the product again (free); research, case search, judgment and advocates' pages and AI headnotes are out.** Open:
 - **The parked case data stays in the production database for now (owner, 31 Dec 2026).** Asked whether to empty the five case-data tables, the owner said: "no keep it. we don't have space constraints, so let it remain for some time". So the tables stay full (about 28 GB of a 97 GB disk; the nightly backup stays about 2.3 GB) and nothing in the app can reach them (`VS_CASE_DATA` off). A verified copy made on 31 Dec 2026 also stays at `/opt/vidhisangh/parked/vidhisangh-case-data-20261231.dump` (2.26 GB, row counts equal to the live tables; DEPLOYMENT → "Case data parked"). **Do not empty the tables or move the copy unless the owner asks.** Revisit when he raises it, or if free disk space (22 GB on 31 Dec 2026) runs low: then the steps are (1) put the copy somewhere off the app server, (2) `TRUNCATE … CASCADE` and `VACUUM`.
