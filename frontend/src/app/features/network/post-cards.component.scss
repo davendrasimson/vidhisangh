@@ -1,0 +1,294 @@
+/* The post card (31 Dec 2026): one card for the home feed, a member's page and a group's feed
+   (features/network/post-cards.component). */
+@use './card-surface' as surface;
+@use './linkcard';
+
+@include surface.avatars;
+
+/* ── A post ── */
+.vs-post {
+  @include surface.card;
+  @include surface.bleed;
+  padding: 0.85rem 1rem 0.25rem;
+  margin-bottom: 0.5rem;
+  @media (max-width: 767px) { padding: 0.75rem 0.75rem 0.15rem; }
+}
+.vs-post__head { display: flex; align-items: flex-start; gap: 0.65rem; }
+.vs-post__face { flex-shrink: 0; display: block; width: 48px; height: 48px; border-radius: 50%; }
+.vs-post__photo {
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  object-fit: cover;
+  background: rgb(var(--vs-surface-sunken));
+  &--initials { background: rgb(var(--vs-brand)); color: rgb(var(--vs-brand-fg)); font: 700 0.95rem var(--vs-font-ui); }
+  &--mark { background: #fff; border: 1px solid rgb(var(--vs-border)); padding: 6px; object-fit: contain; }
+}
+.vs-post__who { flex: 1; min-width: 0; padding-top: 1px; }
+.vs-post__name {
+  display: flex;
+  align-items: center;
+  gap: 0.2rem;
+  min-width: 0;
+  font: 600 0.94rem/1.25 var(--vs-font-ui);
+  color: rgb(var(--vs-text));
+  a, span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: inherit; text-decoration: none; }
+  a:hover { color: rgb(var(--vs-brand)); text-decoration: underline; }
+}
+.vs-post__tick { @include surface.tick; }
+/* Two lines at most: beside Connect a phone has room for half a headline on one. */
+.vs-post__headline {
+  display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+  font-size: 0.78rem; line-height: 1.3; color: rgb(var(--vs-text-muted)); overflow-wrap: anywhere;
+}
+.vs-post__meta {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+  margin-top: 1px;
+  font-size: 0.74rem;
+  line-height: 1.3;
+  color: rgb(var(--vs-text-muted));
+  mat-icon { width: 14px; height: 14px; font-size: 14px; }
+}
+.vs-post__connect { @include surface.connect-button; }
+.vs-post__pending { @include surface.pending; }
+.vs-post__head > .vs-post__pending { height: 32px; line-height: 32px; }
+.vs-post__more.mat-mdc-icon-button {
+  flex-shrink: 0;
+  --mdc-icon-button-state-layer-size: 34px;
+  width: 34px;
+  height: 34px;
+  padding: 5px;
+  margin: -1px -0.4rem 0 -0.25rem;
+  color: rgb(var(--vs-text-muted));
+}
+
+.vs-post__title { margin-top: 0.7rem; font: 600 1rem/1.35 var(--vs-font-ui); color: rgb(var(--vs-text)); }
+.vs-post__text { margin-top: 0.65rem; color: rgb(var(--vs-text)); font-size: 0.95rem; line-height: 1.55; overflow-wrap: anywhere; }
+.vs-post__title + .vs-post__text { margin-top: 0.3rem; }
+/* Post text is left-aligned (owner, 31 Dec 2026: "do left align, justify is not looking right"). The rich body
+   is injected HTML, which component styles cannot reach: its alignment rule is in styles.scss. */
+.vs-post .vs-post-text { text-align: start; }
+.vs-post__text a, .vs-post__quote a { color: rgb(var(--vs-brand)); font-weight: 500; text-decoration: none; &:hover { text-decoration: underline; } }
+.vs-post__tag { color: rgb(var(--vs-brand)); font-weight: 500; }
+
+/* Long posts: first lines only until "see more". */
+.vs-post-body--clamp {
+  max-height: 9.3rem;
+  overflow: hidden;
+  -webkit-mask-image: linear-gradient(to bottom, #000 65%, transparent);
+  mask-image: linear-gradient(to bottom, #000 65%, transparent);
+}
+.vs-see-more {
+  display: block;
+  margin-left: auto;
+  border: 0; background: transparent; padding: 0.15rem 0 0.1rem;
+  color: rgb(var(--vs-text-muted)); font: 600 0.85rem var(--vs-font-ui); cursor: pointer;
+  &:hover { color: rgb(var(--vs-brand)); text-decoration: underline; }
+}
+
+/* Photos: one large; two side by side; three with the first tall on the left; four in a square. On phones they
+   run to the screen's edges. (The base grid is in styles.scss, shared with the profile page.) */
+.vs-post__media {
+  margin-top: 0.7rem;
+  @media (max-width: 767px) { margin-inline: -0.75rem; border-radius: 0; gap: 2px; }
+}
+.vs-post-images > button { padding: 0; border: 0; cursor: zoom-in; overflow: hidden; }
+.vs-post-images--one { grid-template-columns: 1fr; }
+.vs-post-images--one img { aspect-ratio: auto; height: auto; max-height: 560px; object-fit: contain; }
+.vs-post-images--three {
+  grid-template-columns: 2fr 1fr;
+  grid-template-rows: 1fr 1fr;
+  aspect-ratio: 3 / 2;
+  > button:first-child { grid-row: 1 / span 2; }
+  img { aspect-ratio: auto; height: 100%; }
+}
+
+.vs-post__quoted {
+  margin-top: 0.7rem;
+  padding: 0.7rem 0.8rem;
+  border: 1px solid rgb(var(--vs-border));
+  border-radius: 10px;
+}
+.vs-post__quote { margin-top: 0.4rem; font-size: 0.9rem; line-height: 1.5; color: rgb(var(--vs-text)); overflow-wrap: anywhere; }
+.vs-post__quote--clamp {
+  max-height: 6.75rem;
+  overflow: hidden;
+  -webkit-mask-image: linear-gradient(to bottom, #000 60%, transparent);
+  mask-image: linear-gradient(to bottom, #000 60%, transparent);
+}
+
+/* Reactions and counts */
+.vs-post__stats {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 2rem;
+  margin-top: 0.45rem;
+  font-size: 0.78rem;
+  color: rgb(var(--vs-text-muted));
+}
+.vs-post__reacted { display: inline-flex; align-items: center; gap: 0.3rem; }
+.vs-post__kinds {
+  display: inline-flex;
+  span {
+    display: grid;
+    place-items: center;
+    width: 20px;
+    height: 20px;
+    margin-left: -5px;
+    border-radius: 50%;
+    background: rgb(var(--vs-surface-sunken));
+    box-shadow: 0 0 0 1.5px rgb(var(--vs-surface-raised));
+    font-size: 12px;
+    line-height: 1;
+    &:first-child { margin-left: 0; }
+  }
+}
+.vs-post__counts {
+  margin-left: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  button { border: 0; background: transparent; padding: 0.3rem 0; color: inherit; font: inherit; cursor: pointer; &:hover { color: rgb(var(--vs-brand)); text-decoration: underline; } }
+}
+
+/* The action row: four equal actions. On narrow screens the label sits under the icon; from 480px beside it. */
+.vs-post-actions {
+  display: flex;
+  align-items: stretch;
+  border-top: 1px solid rgb(var(--vs-border));
+  margin-top: 0.65rem;
+  padding: 0.15rem 0;
+  .vs-reaction-control { display: flex; flex: 1; }
+}
+.vs-post__stats + .vs-post-actions { margin-top: 0; }
+.vs-act {
+  flex: 1;
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  min-width: 0;
+  min-height: 44px;
+  padding: 0.3rem 0.1rem;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: rgb(var(--vs-text-muted));
+  font: 600 0.7rem var(--vs-font-ui);
+  text-decoration: none;
+  cursor: pointer;
+  line-height: 1.1;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  touch-action: manipulation;
+  transition: background 120ms ease, color 120ms ease;
+  mat-icon { width: 20px; height: 20px; font-size: 20px; }
+  .vs-act__emoji { font-size: 1.1rem; line-height: 20px; height: 20px; }
+  span:last-child { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+  /* Hover only where there is a pointer that hovers: on a phone it would stay lit after the tap. */
+  @media (hover: hover) { &:hover { background: rgb(var(--vs-surface-sunken)); color: rgb(var(--vs-text)); } }
+  &:active { background: color-mix(in srgb, rgb(var(--vs-text-muted)) 18%, transparent); }
+  @media (min-width: 480px) {
+    flex-direction: row;
+    gap: 7px;
+    padding: 0.3rem 0.5rem;
+    font-size: 0.84rem;
+  }
+}
+.vs-liked { color: rgb(var(--vs-brand)) !important; }
+
+.vs-reaction-control { position: relative; }
+.vs-reaction-picker {
+  position: absolute;
+  left: 0;
+  bottom: calc(100% + 4px);
+  z-index: 20;
+  display: flex;
+  gap: 0.15rem;
+  padding: 0.3rem 0.4rem;
+  border: 1px solid rgb(var(--vs-border));
+  border-radius: 999px;
+  background: rgb(var(--vs-surface-raised));
+  box-shadow: 0 8px 24px rgb(15 23 42 / 0.18);
+  animation: vs-pop 140ms ease-out;
+
+  button {
+    width: 2.6rem; height: 2.6rem; border: 0; border-radius: 50%; background: transparent;
+    font-size: 1.5rem; line-height: 1; cursor: pointer; transition: transform 120ms ease, background 120ms ease;
+    &:hover, &:focus-visible { transform: scale(1.25) translateY(-3px); background: rgb(var(--vs-surface-sunken)); outline: none; }
+    &.is-selected { background: color-mix(in srgb, rgb(var(--vs-brand)) 15%, transparent); }
+  }
+}
+@keyframes vs-pop { from { opacity: 0; transform: translateY(6px) scale(0.96); } to { opacity: 1; transform: none; } }
+
+.vs-post__panel { margin: 0.5rem 0 0.75rem; }
+.vs-report-panel {
+  margin: 0.5rem 0 0.75rem;
+  border: 1px solid color-mix(in srgb, rgb(var(--vs-danger)) 35%, rgb(var(--vs-border)));
+  border-radius: 12px;
+  padding: 0.85rem;
+  background: rgb(var(--vs-surface-sunken));
+}
+
+/* ── Comments ── */
+.vs-post__comments { border-top: 1px solid rgb(var(--vs-border)); padding: 0.75rem 0 0.6rem; }
+.vs-comment-box { display: flex; align-items: center; gap: 0.5rem; }
+.vs-comment-input {
+  flex: 1;
+  min-width: 0;
+  height: 40px;
+  border: 1px solid rgb(var(--vs-border));
+  border-radius: 999px;
+  background: rgb(var(--vs-surface-raised));
+  color: rgb(var(--vs-text));
+  padding: 0 0.95rem;
+  font: inherit;
+  font-size: 0.9rem;
+  outline: none;
+  &:focus { border-color: rgb(var(--vs-brand)); }
+}
+.vs-comment-send {
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border: 0;
+  border-radius: 50%;
+  background: rgb(var(--vs-brand));
+  color: rgb(var(--vs-brand-fg));
+  cursor: pointer;
+  mat-icon { width: 20px; height: 20px; font-size: 20px; }
+  &:disabled { background: rgb(var(--vs-surface-sunken)); color: rgb(var(--vs-text-muted)); cursor: default; }
+}
+.vs-comment-row { display: flex; gap: 0.5rem; margin-top: 0.7rem; }
+.vs-comment {
+  background: rgb(var(--vs-surface-sunken));
+  border-radius: 0 12px 12px 12px;
+  padding: 0.5rem 0.75rem 0.55rem;
+}
+.vs-comment__head {
+  display: flex;
+  align-items: baseline;
+  gap: 0.5rem;
+  font-size: 0.84rem;
+  a { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 600; color: rgb(var(--vs-text)); text-decoration: none; &:hover { color: rgb(var(--vs-brand)); text-decoration: underline; } }
+  time { margin-left: auto; flex-shrink: 0; font-size: 0.72rem; color: rgb(var(--vs-text-muted)); }
+}
+.vs-comment__body { margin-top: 0.15rem; font-size: 0.9rem; line-height: 1.45; color: rgb(var(--vs-text)); white-space: pre-line; overflow-wrap: anywhere; }
+.vs-comment__delete {
+  border: 0; background: transparent; padding: 0.2rem 0.75rem; color: rgb(var(--vs-text-muted)); font: 600 0.72rem var(--vs-font-ui); cursor: pointer;
+  &:hover { color: rgb(var(--vs-danger)); }
+}
+
+@media (prefers-reduced-motion: reduce) { .vs-reaction-picker { animation: none; } }
+
+/* Official posts already carry the summary; the card under them only needs the title and where it goes. */
+.vs-linkcard--brief .vs-linkcard__desc { display: none; }

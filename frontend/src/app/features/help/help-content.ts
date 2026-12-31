@@ -499,7 +499,7 @@ export const HELP_TOPICS: HelpTopic[] = [
     "summary": "Read and post in a group, see its members and invite colleagues.",
     "steps": [
       "Join, or Request to join a private group, to see its feed and members. Once you are in, Share sends the group to colleagues and Leave is on the same row.",
-      "Feed: post in the group from the box at the top (Photo, Camera and Write on a phone), with up to four photos. Like, Comment or Share a post; the flag reports it to the Grievance Cell.",
+      "Feed: post in the group from the line at the top (the photo and camera buttons add pictures, up to four). Posts look as they do on Home: Like, Comment or Share one, press Connect beside a member you do not know yet, and use the three dots to copy the text, report the post to the Grievance Cell or block its author. The group's owner and admins can delete any post or comment.",
       "Members: everyone in the group, with the owner and admins marked. Tap a name to open the member's page.",
       "Admins and the owner, under Members: Get invite link gives one link for a whole bar association, college or chamber (Share link, Copy, Reset); Invite from my network invites people one by one; Join requests are approved or ignored.",
       "The owner can make a member an admin or remove a member (the ⋮ next to the name), and delete the group (the ⋮ at the top)."

@@ -365,11 +365,22 @@ async def list_posts(
     current: CurrentUserDep,
     session: TenantSessionDep,
 ) -> list[GroupPostRead]:
-    posts, liked = await _svc(current, session).list_posts(group_id, page.limit, page.offset)
+    svc = _svc(current, session)
+    posts, liked = await svc.list_posts(group_id, page.limit, page.offset)
+    return await _post_reads(svc, posts, liked)
+
+
+async def _post_reads(svc: GroupService, posts: list, liked: set[uuid.UUID]) -> list[GroupPostRead]:
+    """Group posts as the post card shows them: with the viewer's like and what it shows of each author."""
+    authors = await svc.post_authors(posts)
     items: list[GroupPostRead] = []
     for post in posts:
         item = GroupPostRead.model_validate(post)
         item.liked = post.id in liked
+        author = authors.get(post.author_id)
+        if author is not None:
+            item.author_headline, item.author_verified = author.headline, author.verified
+            item.author_profile, item.author_relation = author.profile, author.relation
         items.append(item)
     return items
 
@@ -387,8 +398,9 @@ async def create_post(
     current: CurrentUserDep,
     session: TenantSessionDep,
 ) -> GroupPostRead:
-    post = await _svc(current, session).create_post(group_id, data)
-    return GroupPostRead.model_validate(post)
+    svc = _svc(current, session)
+    post = await svc.create_post(group_id, data)
+    return (await _post_reads(svc, [post], set()))[0]
 
 
 @router.delete(

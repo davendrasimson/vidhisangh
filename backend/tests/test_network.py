@@ -416,3 +416,25 @@ async def test_a_post_by_a_hidden_judicial_officer_offers_no_profile_and_no_conn
     assert (await client.patch("/api/v1/network/me/visibility", headers=judge, json={"audience": "everyone"})).status_code == 200
     seen = next(i for i in (await client.get("/api/v1/network/feed", headers=adv)).json() if i["id"] == post.json()["id"])
     assert seen["author_profile"] is True and seen["author_relation"] == "none"
+
+
+async def test_a_members_page_gets_their_posts_as_the_feed_shows_them(client: AsyncClient, strong_password: str) -> None:
+    """A member's page uses the feed's post card (31 Dec 2026): the viewer's reaction and saved mark, the
+    kinds of reaction and the relation come with the member's posts, as they do with the feed."""
+    writer, writer_me = await _user(client, "Page Chambers", "pagewriter@bar.law", strong_password)
+    reader, _ = await _user(client, "Visitor Chambers", "pagereader@bar.law", strong_password)
+    post = (await client.post("/api/v1/network/posts", headers=writer, json={"content": "Notes from the #moot court."})).json()
+    assert (await client.put(f"/api/v1/network/posts/{post['id']}/reaction", headers=reader, json={"reaction": "insightful"})).status_code == 204
+    assert (await client.put(f"/api/v1/network/posts/{post['id']}/bookmark", headers=reader)).status_code == 204
+
+    listed = await client.get(f"/api/v1/network/users/{writer_me['id']}/posts", headers=reader)
+    assert listed.status_code == 200, listed.text
+    card = next(p for p in listed.json() if p["id"] == post["id"])
+    assert card["my_reaction"] == "insightful" and card["bookmarked"] is True
+    assert card["reaction_types"] == ["insightful"] and card["like_count"] == 1
+    assert card["author_profile"] is True and card["author_relation"] == "none"
+    assert card["mentions"] == []
+
+    # The member's own view of their page: nothing to connect to, no reaction of their own.
+    own = next(p for p in (await client.get(f"/api/v1/network/users/{writer_me['id']}/posts", headers=writer)).json() if p["id"] == post["id"])
+    assert own["author_relation"] is None and own["my_reaction"] is None and own["bookmarked"] is False

@@ -10,7 +10,9 @@ Legend: 🟢 built, needs only config/credentials to go live · 🟡 needs an ex
 
 ## 📰 Home feed (redone 31 Dec 2026) — what is left
 See PROJECT_STATUS → "Home feed redone". Not done, in the order I would take them:
-- **Group feeds and the posts on a member's page still use the old card** (`features/groups/group-detail.component.*`, `features/network/person.component.html`): flag icon, two-tap reactions, date and time instead of age. The new card lives in the feed component; making it a component of its own (`vs-post-card`) would let all three share it.
+- **A group's feed and a member's page show the newest 20 posts only.** Both use the post card now (`post-cards.component`, 31 Dec 2026) but not the home feed's "more on scroll": the APIs page already (`GET /groups/{id}/posts?page=`, `GET /network/users/{id}/posts?page=`); the pages need the feed's marker and `loadMore()`.
+- **A group's posts are liked, not reacted to** (`group_post_likes` has no kind), and cannot be reposted or saved. The card hides what a group post cannot do; the five reactions would need a `reaction` column and the endpoints to take it.
+- **The posts on My profile** (`/app/profile`): the member's own page does not list their posts at all; the card component would drop in (`<app-post-cards [(posts)]>` with `net.userPosts(me)`).
 - **"Accept" on the post of someone who has asked to connect** (`author_relation = pending_in` is sent by the API; the card shows nothing for it, the request is answered in the Network tab).
 - **Hashtags are coloured but do not open anything.** A page of posts for a tag needs an API (`GET /network/feed?tag=`); the rail's "In discussion" chips would link to it too.
 - **Unread count on Messages** in the phone's tab bar (`unread_count` is on each conversation; nothing sums it for the shell).

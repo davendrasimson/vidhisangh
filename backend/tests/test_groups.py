@@ -331,3 +331,33 @@ async def test_latest_posts_across_my_groups(client: AsyncClient, strong_passwor
     # Not a member of anything: an empty card, not an error.
     h3, _ = await _user(client, "Firm E", "lonely@firme.co", strong_password)
     assert (await client.get(f"{API}/groups/mine/posts", headers=h3)).json() == []
+
+
+async def test_group_posts_carry_what_the_post_card_shows(client: AsyncClient, strong_password: str) -> None:
+    """Group posts use the feed's post card (31 Dec 2026): the author's headline and tick as they stand,
+    whether the viewer may open the profile, and how the two stand, so the card can offer Connect."""
+    h1, me1 = await _user(client, "Card Firm A", "cardposter@firma.co", strong_password)
+    h2, _ = await _user(client, "Card Firm B", "cardreader@firmb.co", strong_password)
+    group = await _create_group(client, h1)
+    assert (await client.post(f"{API}/groups/{group['id']}/join", headers=h2)).status_code in (200, 201)
+    created = await client.post(f"{API}/groups/{group['id']}/posts", headers=h1, json={"content": "Welcome, colleagues."})
+    assert created.status_code == 201, created.text
+
+    async def card(headers: dict) -> dict:
+        items = (await client.get(f"{API}/groups/{group['id']}/posts", headers=headers)).json()
+        return next(p for p in items if p["id"] == created.json()["id"])
+
+    seen = await card(h2)
+    assert seen["author_profile"] is True and seen["author_relation"] == "none" and seen["author_verified"] is False
+    assert "author_headline" in seen
+    own = await card(h1)
+    assert own["author_relation"] is None and own["author_profile"] is False
+    # The member's own post carries their headline as it stands (a group post keeps no snapshot), also when just created.
+    assert (await client.put(f"{API}/profiles/me", headers=h1, json={"headline": "Advocate, High Court"})).status_code == 200
+    assert (await card(h1))["author_headline"] == "Advocate, High Court"
+    fresh = await client.post(f"{API}/groups/{group['id']}/posts", headers=h1, json={"content": "A second note."})
+    assert fresh.status_code == 201 and fresh.json()["author_headline"] == "Advocate, High Court"
+
+    # A request sent from the card shows as pending the next time the posts load.
+    assert (await client.post(f"{API}/network/connections/{me1['id']}", headers=h2, json={})).status_code == 201
+    assert (await card(h2))["author_relation"] == "pending_out"

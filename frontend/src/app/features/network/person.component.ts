@@ -1,5 +1,4 @@
 import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
-import { DatePipe } from '@angular/common';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { firstValueFrom } from 'rxjs';
@@ -11,19 +10,21 @@ import { NotificationService } from '@core/services/notification.service';
 import { ProfileService } from '@core/services/profile.service';
 import { FeedItem, PublicProfile } from '@core/models/network.models';
 import { ProfileDetail } from '@core/models/profile.models';
+import { PostCardsComponent } from './post-cards.component';
 
 @Component({
   selector: 'app-person',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [DatePipe, RouterLink, MatIconModule, MatButtonModule],
+  imports: [RouterLink, MatIconModule, MatButtonModule, PostCardsComponent],
   templateUrl: './person.component.html',
+  // The posts keep the feed's reading width on a wide screen.
+  styles: [`.vs-person-posts { max-width: 680px; }`],
 })
 export class PersonComponent {
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
   private readonly net = inject(NetworkService);
-  protected imageUrl(id: string): string { return this.net.postImageUrl(id); }
   private readonly messaging = inject(MessagingService);
   private readonly notify = inject(NotificationService);
   private readonly profiles = inject(ProfileService);
@@ -79,6 +80,11 @@ export class PersonComponent {
     } catch {
       this.notify.error('Could not block this member. Please try again.');
     }
+  }
+
+  /** Blocked from one of the posts' menus: the header says so too. */
+  protected onBlocked(): void {
+    this.patch({ is_blocked: true, connection_status: null, is_following: false });
   }
 
   protected async unblock(): Promise<void> {

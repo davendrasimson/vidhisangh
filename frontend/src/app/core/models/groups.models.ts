@@ -66,6 +66,12 @@ export interface GroupPost {
   comment_count: number;
   created_at: string;
   liked: boolean;
+  // The post card (31 Dec 2026), as on the home feed; absent on a post just created.
+  author_headline?: string | null;
+  author_verified?: boolean;
+  /** The viewer may open the author's profile page. */
+  author_profile?: boolean;
+  author_relation?: 'none' | 'pending_out' | 'pending_in' | 'connected' | null;
 }
 
 /** A post on the home screen's "latest in your groups" card: the post plus its group. */

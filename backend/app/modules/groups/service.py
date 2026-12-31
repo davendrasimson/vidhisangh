@@ -435,6 +435,13 @@ class GroupService:
         liked = await self.likes.liked_post_ids(self.user_id, [p.id for p in posts])
         return posts, liked
 
+    async def post_authors(self, posts: list[GroupPost]) -> dict:
+        """What the post card shows about each author beyond the snapshot on the post (the network's
+        ``AuthorView``): headline, verified tick, whether the viewer may open the profile, the relation."""
+        from app.modules.network.service import NetworkService
+
+        return await NetworkService(self.session, self.user_id, self.tenant_id).author_views({p.author_id for p in posts})
+
     async def latest_in_my_groups(self, limit: int) -> tuple[list[tuple[GroupPost, Group]], set[uuid.UUID]]:
         """The newest posts across the groups the member is active in, with their groups."""
         groups = {g.id: g for g, _ in await self.my_groups()}

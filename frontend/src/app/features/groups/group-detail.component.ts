@@ -1,12 +1,10 @@
 import { ChangeDetectionStrategy, Component, DestroyRef, OnInit, computed, effect, inject, signal, viewChild } from '@angular/core';
 import { BreakpointObserver } from '@angular/cdk/layout';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { FormsModule } from '@angular/forms';
-import { DatePipe } from '@angular/common';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
 import { ComposerValue, PostComposerComponent } from '../network/post-composer.component';
-import { PhotoViewerService } from '@shared/photo-viewer/photo-viewer.service';
+import { PostActions, PostCardsComponent, PostGroup } from '../network/post-cards.component';
 import { HttpClient } from '@angular/common/http';
 import { environment } from '@env/environment';
 import { MatIconModule } from '@angular/material/icon';
@@ -16,8 +14,9 @@ import { AuthService } from '@core/auth/auth.service';
 import { GroupsService } from '@core/services/groups.service';
 import { NetworkService } from '@core/services/network.service';
 import { NotificationService } from '@core/services/notification.service';
-import { Group, GroupComment, GroupMember, GroupPost } from '@core/models/groups.models';
-import { DirectoryPerson } from '@core/models/network.models';
+import { Group, GroupMember, GroupPost } from '@core/models/groups.models';
+import { DirectoryPerson, FeedItem } from '@core/models/network.models';
+import { asCard } from './group-post-card';
 import { TellAFriendService } from '@core/services/tell-a-friend.service';
 import { publicOrigin } from '@core/platform/platform';
 
@@ -27,14 +26,15 @@ type Section = 'feed' | 'members';
   selector: 'app-group-detail',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [FormsModule, DatePipe, RouterLink, MatIconModule, MatButtonModule, MatMenuModule, PostComposerComponent],
+  imports: [RouterLink, MatIconModule, MatButtonModule, MatMenuModule, PostComposerComponent, PostCardsComponent],
   templateUrl: './group-detail.component.html',
-  // 20 Dec 2026: posts, actions, the phone composer sheet and comments look exactly like the main feed.
+  // "Start a post", the editor and the phone sheet are the home feed's; the posts are its card (post-cards.component).
   styleUrls: ['../network/feed.component.scss'],
   styles: [`
     .vs-group-av { width: 56px; height: 56px; border-radius: 9999px; flex-shrink: 0; font-size: 1.1rem; }
     .vs-group-name { font-size: 1.125rem; line-height: 1.3; font-weight: 700; color: rgb(var(--vs-content)); overflow-wrap: anywhere; }
     .vs-row-av { width: 2.25rem; height: 2.25rem; font-size: 0.75rem; }
+    .vs-group-feed { max-width: 680px; margin-inline: auto; }
     .vs-row-name { display: block; font-size: 0.875rem; font-weight: 600; color: rgb(var(--vs-content)); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     @media (min-width: 768px) {
       .vs-group-av { width: 64px; height: 64px; font-size: 1.25rem; }
@@ -49,49 +49,17 @@ export class GroupDetailComponent implements OnInit {
   private readonly net = inject(NetworkService);
   private readonly notify = inject(NotificationService);
   private readonly auth = inject(AuthService);
-  /** Reporting a group post (App Store guideline 1.2) and blocking its author. */
-  protected readonly reportingPost = signal<string | null>(null);
-  protected readonly reportedPosts = signal<Set<string>>(new Set());
-  protected reportCategory = 'spam';
-  protected reportReason = '';
-
-  protected async submitReport(post: GroupPost): Promise<void> {
-    try {
-      const r = await firstValueFrom(this.groups.reportPost(post.id, this.reportCategory, this.reportReason.trim()));
-      this.reportedPosts.update((set) => new Set(set).add(post.id));
-      this.reportingPost.set(null);
-      this.reportReason = '';
-      this.notify.success(`Reported. Grievance ${r.ticket_number} is open with the Grievance Cell.`);
-    } catch {
-      this.notify.error('The report could not be sent. Please try again.');
-    }
-  }
-
-  protected async blockAuthor(post: GroupPost): Promise<void> {
-    if (!confirm(`Block ${post.author_name}? Their posts, comments and messages disappear for you, and they cannot contact you. Unblock later under Settings → Privacy.`)) return;
-    try {
-      await firstValueFrom(this.net.block(post.author_id));
-      this.posts.update((list) => list.filter((p) => p.author_id !== post.author_id));
-      this.reportingPost.set(null);
-      this.notify.success(`${post.author_name} is blocked.`);
-    } catch {
-      this.notify.error('Could not block this member. Please try again.');
-    }
-  }
   private readonly http = inject(HttpClient);
 
   private groupId = '';
   protected readonly group = signal<Group | null>(null);
   protected readonly members = signal<GroupMember[]>([]);
   protected readonly requests = signal<GroupMember[]>([]);
-  protected readonly posts = signal<GroupPost[]>([]);
+  /** The group's posts, in the shape the post card reads (see `asCard`). */
+  protected readonly posts = signal<FeedItem[]>([]);
   protected readonly loading = signal(true);
   protected readonly section = signal<Section>('feed');
   protected readonly posting = signal(false);
-
-  // Per-post comment UI state.
-  protected readonly openComments = signal<Record<string, GroupComment[] | undefined>>({});
-  protected readonly commentDraft = signal<Record<string, string>>({});
 
   // Invite-from-directory panel (managers).
   protected readonly showInvite = signal(false);
@@ -133,7 +101,6 @@ export class GroupDetailComponent implements OnInit {
   private readonly sheetOpen = computed(() => this.compact() && this.composerOpen() && this.section() === 'feed');
   private readonly sheetClass = effect(() => document.body.classList.toggle('vs-sheet-open', this.sheetOpen()));
   private readonly clearSheetClass = inject(DestroyRef).onDestroy(() => document.body.classList.remove('vs-sheet-open'));
-  protected readonly expanded = signal<Set<string>>(new Set());
   private readonly tellAFriend = inject(TellAFriendService);
 
   constructor() {
@@ -154,25 +121,34 @@ export class GroupDetailComponent implements OnInit {
     setTimeout(() => this.composer()?.addFiles(files), 80);
   }
 
-  protected clamped(post: GroupPost): boolean {
-    return !this.expanded().has(post.id) && (post.content?.length ?? 0) > 420;
-  }
+  /** What the post card needs to know about the place: a plain Like, no Repost, managers can delete. */
+  protected readonly cardGroup = computed<PostGroup>(() => ({ name: this.group()?.name ?? 'the group', moderator: this.isManager() }));
 
-  protected expand(post: GroupPost): void {
-    this.expanded.update((s) => new Set(s).add(post.id));
+  /** The post card's actions, sent to the group's endpoints (a group post is liked, not reacted to). */
+  protected readonly postActions: PostActions = {
+    react: (post) => this.groups.likePost(post.id),
+    unreact: (post) => this.groups.unlikePost(post.id),
+    comments: (post) => this.groups.comments(post.id),
+    addComment: (post, body) => this.groups.addComment(post.id, body),
+    deleteComment: (comment) => this.groups.deleteComment(comment.id),
+    deletePost: (post) => this.groups.deletePost(post.id),
+    report: (post, category, reason) => this.groups.reportPost(post.id, category, reason),
+    /** The phone's share sheet (any app): an excerpt and the group's address. */
+    sendOut: (post) => {
+      const name = this.group()?.name ?? 'a group';
+      const excerpt = (post.content || '').replace(/\s+/g, ' ').trim();
+      const short = excerpt.length > 220 ? `${excerpt.slice(0, 220).replace(/\s+\S*$/, '')}…` : excerpt;
+      return this.tellAFriend.shareLink(`${post.author_name} in ${name}`,
+        `${post.author_name} in ${name} on VidhiSangh: "${short}"`, this.groupUrl());
+    },
+  };
+
+  protected onPostRemoved(): void {
+    this.patchGroup({ post_count: Math.max(0, (this.group()?.post_count ?? 1) - 1) });
   }
 
   private groupUrl(): string {
     return `${publicOrigin()}/app/groups/${this.groupId}`;
-  }
-
-  /** The phone's share sheet (any app), as on the main feed. */
-  protected sendOut(post: GroupPost): Promise<void> {
-    const name = this.group()?.name ?? 'a group';
-    const excerpt = (post.content || '').replace(/\s+/g, ' ').trim();
-    const short = excerpt.length > 220 ? `${excerpt.slice(0, 220).replace(/\s+\S*$/, '')}…` : excerpt;
-    return this.tellAFriend.shareLink(`${post.author_name} in ${name}`,
-      `${post.author_name} in ${name} on VidhiSangh: "${short}"`, this.groupUrl());
   }
 
   protected shareGroup(): Promise<void> {
@@ -198,7 +174,7 @@ export class GroupDetailComponent implements OnInit {
       this.group.set(group);
       await this.refreshMemberViews();
       if (group.my_status === 'active') {
-        this.posts.set(await firstValueFrom(this.groups.posts(this.groupId)));
+        this.posts.set((await firstValueFrom(this.groups.posts(this.groupId))).map(asCard));
       }
     } catch {
       /* handled */
@@ -337,11 +313,6 @@ export class GroupDetailComponent implements OnInit {
     const c = this.composed();
     return !c.uploading && (!!c.text.trim() || c.imageIds.length > 0);
   });
-  private readonly photoViewer = inject(PhotoViewerService);
-  protected imageUrl(id: string): string { return this.net.postImageUrl(id); }
-  protected openPhotos(post: GroupPost, start: number): void {
-    this.photoViewer.open((post.images ?? []).map((i) => this.imageUrl(i.id)), start);
-  }
 
   protected async publish(): Promise<void> {
     const c = this.composed();
@@ -351,10 +322,11 @@ export class GroupDetailComponent implements OnInit {
       const post = await firstValueFrom(this.groups.createPost(this.groupId, {
         content: c.text.trim(), content_html: c.html || null, image_ids: c.imageIds,
       }));
-      this.posts.update((list) => [post, ...list]);
+      this.posts.update((list) => [asCard(post), ...list]);
       this.patchGroup({ post_count: (this.group()?.post_count ?? 0) + 1 });
       this.composer()?.clear();
-      if (this.compact()) this.composerOpen.set(false);
+      // Back to the one-line prompt, with the new post right below it.
+      this.composerOpen.set(false);
     } catch {
       /* handled */
     } finally {
@@ -362,82 +334,7 @@ export class GroupDetailComponent implements OnInit {
     }
   }
 
-  protected async toggleLike(post: GroupPost): Promise<void> {
-    const liked = post.liked;
-    this.patchPost(post.id, { liked: !liked, like_count: post.like_count + (liked ? -1 : 1) });
-    try {
-      await firstValueFrom(liked ? this.groups.unlikePost(post.id) : this.groups.likePost(post.id));
-    } catch {
-      this.patchPost(post.id, { liked, like_count: post.like_count });
-    }
-  }
-
-  protected async deletePost(post: GroupPost): Promise<void> {
-    try {
-      await firstValueFrom(this.groups.deletePost(post.id));
-      this.posts.update((list) => list.filter((p) => p.id !== post.id));
-      this.patchGroup({ post_count: Math.max(0, (this.group()?.post_count ?? 1) - 1) });
-    } catch {
-      /* handled */
-    }
-  }
-
-  protected canDelete(authorId: string): boolean {
-    return authorId === this.myId() || this.isManager();
-  }
-
-  // ── Comments ───────────────────────────────────────────────────
-  protected async toggleComments(post: GroupPost): Promise<void> {
-    const open = this.openComments();
-    if (open[post.id] !== undefined) {
-      this.openComments.set({ ...open, [post.id]: undefined });
-      return;
-    }
-    try {
-      const comments = await firstValueFrom(this.groups.comments(post.id));
-      this.openComments.set({ ...this.openComments(), [post.id]: comments });
-    } catch {
-      /* handled */
-    }
-  }
-
-  protected setCommentDraft(postId: string, value: string): void {
-    this.commentDraft.set({ ...this.commentDraft(), [postId]: value });
-  }
-
-  protected async submitComment(post: GroupPost): Promise<void> {
-    const body = (this.commentDraft()[post.id] ?? '').trim();
-    if (!body) return;
-    try {
-      const comment = await firstValueFrom(this.groups.addComment(post.id, body));
-      const current = this.openComments()[post.id] ?? [];
-      this.openComments.set({ ...this.openComments(), [post.id]: [...current, comment] });
-      this.setCommentDraft(post.id, '');
-      this.patchPost(post.id, { comment_count: post.comment_count + 1 });
-    } catch {
-      /* handled */
-    }
-  }
-
-  protected async deleteComment(post: GroupPost, comment: GroupComment): Promise<void> {
-    try {
-      await firstValueFrom(this.groups.deleteComment(comment.id));
-      const current = this.openComments()[post.id] ?? [];
-      this.openComments.set({
-        ...this.openComments(),
-        [post.id]: current.filter((c) => c.id !== comment.id),
-      });
-      this.patchPost(post.id, { comment_count: Math.max(0, post.comment_count - 1) });
-    } catch {
-      /* handled */
-    }
-  }
-
   private patchGroup(changes: Partial<Group>): void {
     this.group.update((g) => (g ? { ...g, ...changes } : g));
-  }
-
-  private patchPost(id: string, changes: Partial<GroupPost>): void {
-    this.posts.update((list) => list.map((p) => (p.id === id ? { ...p, ...changes } : p)));
   }
 }

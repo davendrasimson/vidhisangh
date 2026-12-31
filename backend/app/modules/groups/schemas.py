@@ -129,6 +129,13 @@ class GroupPostRead(BaseModel):
 
     # Whether the viewer has liked this post (annotated by the service).
     liked: bool = False
+    # The post card (31 Dec 2026), as on the home feed: the author's headline and verified tick as they
+    # stand today, whether this viewer may open their profile, and how the two stand (none | pending_out |
+    # pending_in | connected; null for the viewer's own post, the official account, a hidden member).
+    author_headline: str | None = None
+    author_verified: bool = False
+    author_profile: bool = False
+    author_relation: str | None = None
 
 
 class GroupFeedItem(GroupPostRead):

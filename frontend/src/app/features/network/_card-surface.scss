@@ -1,0 +1,56 @@
+// What the feed's blocks and the post card share (31 Dec 2026). Mixins only: nothing is emitted from here.
+
+/* A raised block: the post, "start a post", a rail card. */
+@mixin card {
+  background: rgb(var(--vs-surface-raised));
+  border: 1px solid rgb(var(--vs-border));
+  border-radius: 12px;
+  box-shadow: var(--vs-shadow-sm);
+}
+
+/* Phones: every block runs edge to edge like the posts; the page shows between them. */
+@mixin bleed {
+  @media (max-width: 767px) {
+    margin-inline: -0.75rem;          /* the shell's phone padding */
+    border-radius: 0;
+    border-inline: 0;
+    box-shadow: none;
+  }
+}
+
+@mixin avatars {
+  .vs-avatar-sm,
+  .vs-avatar-xs {
+    display: inline-grid;
+    place-items: center;
+    border-radius: 50%;
+    background: rgb(var(--vs-brand));
+    color: rgb(var(--vs-brand-fg));
+    font-weight: 700;
+    flex-shrink: 0;
+  }
+  .vs-avatar-sm { width: 42px; height: 42px; font-size: 0.85rem; }
+  .vs-avatar-xs { width: 32px; height: 32px; font-size: 0.7rem; }
+}
+
+/* "+ Connect" on a post and in the rail. */
+@mixin connect-button {
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.1rem;
+  height: 32px;
+  padding: 0 0.55rem 0 0.3rem;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: rgb(var(--vs-brand));
+  font: 600 0.86rem var(--vs-font-ui);
+  cursor: pointer;
+  mat-icon { width: 18px; height: 18px; font-size: 18px; }
+  &:hover, &:active { background: color-mix(in srgb, rgb(var(--vs-brand)) 10%, transparent); }
+  &:disabled { opacity: 0.55; cursor: default; }
+}
+
+@mixin pending { flex-shrink: 0; align-self: center; font: 600 0.78rem var(--vs-font-ui); color: rgb(var(--vs-text-muted)); padding: 0 0.3rem; }
+@mixin tick { flex-shrink: 0; width: 16px; height: 16px; font-size: 16px; color: rgb(var(--vs-brand)); vertical-align: -3px; }

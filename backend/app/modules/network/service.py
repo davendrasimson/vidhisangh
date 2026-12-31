@@ -72,6 +72,7 @@ class AuthorView:
     verified: bool = False
     profile: bool = False         # the viewer may open the author's profile page
     relation: str | None = None   # none | pending_out | pending_in | connected; None = nothing to offer
+    headline: str | None = None   # as it stands today (a group post keeps no snapshot of it)
 
 
 @dataclass(frozen=True)
@@ -442,9 +443,11 @@ class NetworkService:
         posts = await self.posts.feed(await self.network_ids(), limit, offset, exclude_authors=hidden)
         return await self._annotate(posts)
 
-    async def author_posts(self, author_id: uuid.UUID, limit: int, offset: int) -> list[Post]:
+    async def author_posts(self, author_id: uuid.UUID, limit: int, offset: int) -> "AnnotatedPosts":
+        """A member's posts as the feed shows them: with the viewer's reaction and saved mark, the kinds
+        of reaction and the mentions (their page uses the feed's post card since 31 Dec 2026)."""
         include_private = await self._can_view_author(author_id)
-        return await self.posts.by_author(author_id, limit, offset, include_private=include_private)
+        return await self._annotate(await self.posts.by_author(author_id, limit, offset, include_private=include_private))
 
     async def _annotate(self, posts: list[Post]) -> "AnnotatedPosts":
         post_ids = [p.id for p in posts]
@@ -459,11 +462,11 @@ class NetworkService:
                 select(PostImage).where(PostImage.post_id.in_(live)).order_by(PostImage.position)
             ):
                 shared_images.setdefault(image.post_id, []).append(image)
-        extras = PostExtras(authors=await self._author_views({p.author_id for p in posts}),
+        extras = PostExtras(authors=await self.author_views({p.author_id for p in posts}),
                             reaction_types=await self._reaction_types(post_ids))
         return posts, my_reactions, my_bookmarks, mentions, shared_images, extras
 
-    async def _author_views(self, author_ids: set[uuid.UUID]) -> dict[uuid.UUID, AuthorView]:
+    async def author_views(self, author_ids: set[uuid.UUID]) -> dict[uuid.UUID, AuthorView]:
         """For a page of posts: each author's verified tick, whether this viewer may open their profile,
         and how the two stand (for the Connect button on the card). Two queries for the page, plus one
         per author who has narrowed their audience (a judicial officer's choice; rare)."""
@@ -471,6 +474,12 @@ class NetworkService:
 
         others = author_ids - {self.user_id, OFFICIAL_AUTHOR_ID}
         views: dict[uuid.UUID, AuthorView] = {}
+        if self.user_id in author_ids:
+            # The viewer's own post: their tick and headline as the profile has them now, nothing to connect
+            # to (the card links to My profile).
+            profile = await ProfileRepository(self.session).get_by_user(self.user_id)
+            if profile is not None:
+                views[self.user_id] = AuthorView(verified=bool(profile.is_verified), headline=profile.headline)
         if not others:
             return views
         identities = {
@@ -506,6 +515,7 @@ class NetworkService:
                 verified=bool(identity.is_verified),
                 profile=visible,
                 relation=relations.get(author_id, "none") if visible else None,
+                headline=identity.headline,
             )
         return views
 

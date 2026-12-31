@@ -315,14 +315,13 @@ async def report_post(
 @router.get(
     "/users/{user_id}/posts",
     dependencies=[require_permission("post:read")],
-    response_model=list[PostRead],
+    response_model=list[FeedItem],
     summary="Posts by a user",
 )
 async def user_posts(
     user_id: uuid.UUID, page: Pagination, current: CurrentUserDep, session: TenantSessionDep
-) -> list[PostRead]:
-    posts = await _svc(current, session).author_posts(user_id, page.limit, page.offset)
-    return [PostRead.model_validate(p) for p in posts]
+) -> list[FeedItem]:
+    return _feed_items(*await _svc(current, session).author_posts(user_id, page.limit, page.offset))
 
 
 # ─── Reactions ──────────────────────────────────────────────────────
