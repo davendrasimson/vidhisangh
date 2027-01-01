@@ -317,10 +317,31 @@ async def queued_count(session: AsyncSession, *, focus: str | None = None) -> in
     return int(await session.scalar(select(func.count()).select_from(OutreachContact).where(*where)) or 0)
 
 
+CREDITS_CHECK_EVERY = 25
+
+
+async def relay_out_of_credits() -> bool:
+    """True only when the sending service's account says, just now, that no credits are left.
+    Brevo accepts a message it has no credits for and does not send it (1 Jan 2027: "Email not
+    sent: Your account has insufficient credits", nothing said at sending time), so an invitation
+    sent then would be recorded as sent and never leave. Credits that cannot be read are not "out":
+    the batch goes on as before."""
+    if "brevo" not in (settings.OUTREACH_SMTP_HOST or "").lower():
+        return False
+    try:
+        from app.core import mail_watch
+
+        return await mail_watch.fetch_credits() == 0
+    except Exception as exc:
+        log.warning("outreach_credits_unreadable", error=type(exc).__name__)
+        return False
+
+
 async def send_batch(
     session: AsyncSession, sender: OutreachSender, *, now: datetime | None = None, pause=None, force: bool = False,
 ) -> dict[str, int]:
-    """Send today's invitations: up to the daily limit minus what went out today (IST).
+    """Send today's invitations: up to the daily limit minus what went out today (IST), and
+    never into an account that has no credits left (`relay_out_of_credits`).
 
     `pause` is awaited between messages (the job spaces them out). Commits
     after every contact, so a crash never re-sends. `force` sends even while
@@ -336,7 +357,14 @@ async def send_batch(
     # Court by court: only the bar in focus (the first of a list with anyone waiting); `Random`: anyone, in random order.
     focus = await active_focus(session, cfg.focus)
     where = [OutreachContact.status == OutreachStatus.QUEUED, OutreachContact.deleted_at.is_(None), *focus_where(focus)]
+    credits_checked_at = -1
     while (budget := await budget_today(session, now)) > 0:
+        # Before the first invitation and every 25 after it: has the account any credits left?
+        if report["sent"] % CREDITS_CHECK_EVERY == 0 and credits_checked_at != report["sent"]:
+            credits_checked_at = report["sent"]
+            if await relay_out_of_credits():
+                log.warning("outreach_out_of_credits", sent=report["sent"], still_allowed=budget)
+                break
         contact = await session.scalar(
             select(OutreachContact).where(*where)
             .order_by(*pick_order(focus)).limit(1).with_for_update(skip_locked=True)

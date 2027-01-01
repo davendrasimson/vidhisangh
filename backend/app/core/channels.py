@@ -190,8 +190,10 @@ class EmailSmtpProvider:
         if not routes:
             raise RuntimeError("SMTP is not configured")
         error: Exception | None = None
+        waits: list[int] = []
         for route in routes:
-            if not await mail_watch.has_room(route, bulk=message.bulk):
+            if wait := await mail_watch.room_in(route, bulk=message.bulk):
+                waits.append(wait)
                 continue
             try:
                 await asyncio.to_thread(self._send_via, route, message)
@@ -207,7 +209,7 @@ class EmailSmtpProvider:
             return route.name
         if error is not None:
             raise error
-        raise MailQuotaReached(mail_watch.BUCKET_SECONDS)
+        raise MailQuotaReached(min(waits) if waits else mail_watch.BUCKET_SECONDS)
 
     async def check(self, route: MailRoute) -> None:
         """Log in to the route and leave: raises what a send would raise, sends nothing."""

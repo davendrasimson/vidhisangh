@@ -1044,6 +1044,7 @@ second**; each message goes by the first route that takes it (`app/core/channels
 |---|---|---|
 | `VS_SMTP_RELAY_HOST`, `VS_SMTP_RELAY_PORT` (587), `VS_SMTP_RELAY_USER` | `backend/.env` | The sending service (Brevo's SMTP relay; the same account and user as `VS_OUTREACH_SMTP_USER`). Unset = the mailbox alone, as before. |
 | `VS_SMTP_RELAY_PASSWORD_FILE=%d/outreach_smtp` | per unit (drop-in) | The encrypted credential `vidhisangh.outreach_smtp`. **A unit without it sends by the mailbox alone** (the route is left out, nothing fails). |
+| `VS_BREVO_API_KEY_FILE=%d/brevo_api_key` | per unit (drop-in) | The encrypted credential `vidhisangh.brevo_api_key`. **Brevo accepts a message it has no credits for and does not send it**, so a Brevo relay is used only while its credits (read from `GET /v3/account`), less the invitations still due today, leave `VS_SMTP_RELAY_KEEP_CREDITS` (25). Without the key the credits count as none and the mailbox carries the mail. |
 | `VS_SMTP_RELAY_FROM` | `backend/.env`, optional | Sender on the relay; default `VS_SMTP_FROM`. It must be an address at `vidhisangh.com` itself: DMARC is `p=reject` with strict alignment, and Brevo signs for the root domain (`brevo1/brevo2._domainkey`). |
 | `VS_SMTP_HOURLY_LIMIT`, `VS_SMTP_RELAY_HOURLY_LIMIT` | `backend/.env` | Most messages a route carries in an hour, counted in Redis across every process (0 = no number). Keep the mailbox's under its plan's quota. |
 | `VS_SMTP_URGENT_RESERVE` (15) | `backend/.env` | Bulk mail (digest, announcements) stops this far short of the number, so verification mail has room. |
@@ -1056,28 +1057,44 @@ only sets the path: [`infra/jobs/vidhisangh-api-member-mail.conf`](../infra/jobs
 (`vidhisangh-daily-brief`, `vidhisangh-announce`, `vidhisangh-connection-mail`) take
 [`infra/jobs/member-mail.conf`](../infra/jobs/member-mail.conf) as
 `/etc/systemd/system/<unit>.service.d/member-mail.conf` (the unit files in the repo carry the same
-two lines). The morning job's time limit is 2 hours (`TimeoutStartSec=7200`): its digest emails
-wait for room and retry. After any of this: `systemctl daemon-reload`, and **restart** the API
+lines). The invitation sender takes [`infra/jobs/brevo-credits.conf`](../infra/jobs/brevo-credits.conf)
+so a batch can stop when the account has no credits left. The morning job's time limit is 4½
+hours (`TimeoutStartSec=16200`, drop-in `timeout.conf` on production): its digest emails wait for
+room and retry. After any of this: `systemctl daemon-reload`, and **restart** the API
 (`systemctl restart vidhisangh-api`; a reload does not re-read the environment).
+
+**State on production (1 January 2027): the mailbox alone.** `VS_SMTP_RELAY_HOST` is commented
+out in `.env`: the Brevo account is on the free plan (300 a day) and the invitations use all of
+it. To put the sending service first once the account has credits to spare: un-comment the line,
+`systemctl restart vidhisangh-api`, start `vidhisangh-mail-check.service` and read its line
+(`relay: ok; credits to spare: N`), then send a test (below) and confirm "delivered" in Brevo under
+the tag `member`. The `.env` as it was before this work is at `~/.env.before-member-mail-20270101`.
 
 **The check.** `vidhisangh-mail-check.service` + `.timer` (from `infra/jobs/`, every 15 minutes)
 run `python -m app.scripts.mail_routes`: it logs in to each route, sends nothing, and feeds the
 alarm, so a route that stops working is reported even when nobody is being sent mail. It loads
-both SMTP credentials and the Firebase key. `journalctl -u vidhisangh-mail-check` shows one line a
-route (`relay: ok`, `mailbox: failed: SMTPAuthenticationError`). By hand, with the credentials
+both SMTP credentials, the Brevo key and the Firebase key. `journalctl -u vidhisangh-mail-check` shows one line a
+route (`relay: ok; credits to spare: 412`, `relay: ok; passed over: no credits to spare (-25)`,
+`mailbox: failed: SMTPAuthenticationError`). By hand, with the credentials
 (`%d` is not expanded on transient units, so give the paths in full):
 `systemd-run --wait --pipe --unit=vs-mail-test -p User=ubuntu -p WorkingDirectory=/opt/vidhisangh/backend
 -p EnvironmentFile=/opt/vidhisangh/backend/.env -p LoadCredentialEncrypted=smtp_password:/etc/credstore.encrypted/vidhisangh.smtp_password
 -p LoadCredentialEncrypted=outreach_smtp:/etc/credstore.encrypted/vidhisangh.outreach_smtp
+-p LoadCredentialEncrypted=brevo_api_key:/etc/credstore.encrypted/vidhisangh.brevo_api_key
+-E VS_BREVO_API_KEY_FILE=/run/credentials/vs-mail-test.service/brevo_api_key
 -E VS_SMTP_PASSWORD_FILE=/run/credentials/vs-mail-test.service/smtp_password
 -E VS_SMTP_RELAY_PASSWORD_FILE=/run/credentials/vs-mail-test.service/outreach_smtp
 -E PYTHONPATH=/opt/vidhisangh/backend .venv/bin/python -m app.scripts.mail_routes --send`
-sends one test message by each route to `VS_REGISTRATION_ALERT_EMAIL`.
+sends one test message by each route to `VS_REGISTRATION_ALERT_EMAIL`. **"sent a test message"
+means the route accepted it**, not that it arrived: for Brevo, look at its transactional log.
 
 **Reading what happened.** The API and job logs carry `mail route <name> failed: <error type>`
 for each pass-over, `mail_route_down` when the alarm is raised, `registration_summary_sent`, and
 `network_digest_email` with `sent / already / failed / quiet / waiting`. Redis keys:
-`mail:sent:<route>:<ten-minute bucket>` (the hourly count) and `mail:fail:<route>:since|count|alarmed`.
+`mail:sent:<route>:<ten-minute bucket>` (the hourly count), `mail:fail:<route>:since|count|alarmed`
+and `mail:relay:spare` (the last reading of the credits to spare, kept two minutes). Log events
+`mail_relay_passed_over` (no credits to spare, or unknown) and `outreach_out_of_credits` (an
+invitation batch stopped for it).
 In Brevo, member mail is under the tag `member`, the invitations under `invitation`; the outreach
 webhook and the statistics pull ignore every tag but `invitation`.
 

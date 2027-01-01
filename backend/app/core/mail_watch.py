@@ -10,6 +10,13 @@ Two things the single mailbox could not do (December 2026):
   and in the app, once every six hours while it lasts, and once more when it works again.
   (27-30 Dec 2026: the mailbox refused everything for 73 hours and only the log knew.)
 
+- **The sending service's credits.** Brevo accepts a message over SMTP and then does not send it
+  when the account has no credits left; nothing at sending time says so (found on 1 Jan 2027 with
+  the first test message). So a Brevo relay has room only while its credits, read from its API,
+  less the invitations still to go out today (they use the same account), leave
+  ``SMTP_RELAY_KEEP_CREDITS`` in hand. Credits that cannot be read count as none: the mailbox
+  carries the message, which is the safe side.
+
 Nothing here may stop a message: every Redis or alarm failure is logged and passed over.
 """
 
@@ -71,10 +78,108 @@ async def used(route: str, now: float | None = None) -> int:
 
 
 async def has_room(route: MailRoute, *, bulk: bool, now: float | None = None) -> bool:
+    return await room_in(route, bulk=bulk, now=now) == 0
+
+
+async def room_in(route: MailRoute, *, bulk: bool, now: float | None = None) -> int:
+    """Seconds until the route can take one more message of this kind; 0 when it can now."""
+    if needs_credits(route) and (await relay_spare() or 0) <= 0:
+        return CREDITS_WAIT_SECONDS
     if route.hourly_limit <= 0:
-        return True
+        return 0
     limit = route.hourly_limit - (reserve(route) if bulk else 0)
-    return await used(route.name, now) < limit
+    moment = time.time() if now is None else now
+    try:
+        redis = get_redis()
+        current = _bucket(moment)
+        buckets = range(current - WINDOW_BUCKETS + 1, current + 1)
+        counts = [int(await redis.get(_sent_key(route.name, bucket)) or 0) for bucket in buckets]
+    except Exception as exc:
+        log.warning("mail_count_unavailable", route=route.name, error=type(exc).__name__)
+        return 0
+    over = sum(counts) - limit
+    if over < 0:
+        return 0
+    # The oldest buckets leave the hour first: wait for enough of them to go.
+    for bucket, count in zip(buckets, counts, strict=True):
+        over -= count
+        if over < 0:
+            return max(1, int((bucket + WINDOW_BUCKETS) * BUCKET_SECONDS - moment))
+    return BUCKET_SECONDS  # a limit of nothing at all: no bucket's leaving makes room
+
+
+# --- the sending service's credits ---------------------------------------------------------------
+
+CREDITS_WAIT_SECONDS = 3600   # credits come back with the day or the plan, not within the hour
+SPARE_TTL = 120               # how long one reading of the credits is used
+_SPARE_KEY = "mail:relay:spare"
+_SPARE_USED_KEY = "mail:relay:spare-used"
+ACCOUNT_URL = "https://api.brevo.com/v3/account"
+
+
+def needs_credits(route: MailRoute) -> bool:
+    return route.name == "relay" and "brevo" in route.host.lower()
+
+
+async def fetch_credits() -> int | None:
+    """Email credits left on the Brevo account, or None when they cannot be read."""
+    import httpx
+
+    from app.modules.outreach.provider_events import api_key
+
+    key = api_key()
+    if not key:
+        return None
+    async with httpx.AsyncClient(timeout=15) as client:
+        answer = await client.get(ACCOUNT_URL, headers={"api-key": key, "accept": "application/json"})
+    answer.raise_for_status()
+    plans = [p for p in answer.json().get("plan") or [] if p.get("creditsType") == "sendLimit"]
+    return sum(int(p.get("credits") or 0) for p in plans) if plans else None
+
+
+async def invitations_due() -> int:
+    """Invitations still to go out today: they are sent through the same account."""
+    from app.core import deps
+    from app.modules.outreach import service as outreach
+
+    async with deps.bypass_session_scope() as session:
+        cfg = await outreach.get_settings(session)
+        return 0 if cfg.paused else await outreach.budget_today(session)
+
+
+async def relay_spare() -> int | None:
+    """Messages the sending service can take for member mail now: its credits, less the
+    invitations still due today, less the margin, less what went since the reading. None when
+    it cannot be known. One reading serves every process for ``SPARE_TTL`` seconds."""
+    redis = None
+    try:
+        redis = get_redis()
+        cached = await redis.get(_SPARE_KEY)
+        if cached is not None:
+            if cached == "?":
+                return None
+            return int(cached) - int(await redis.get(_SPARE_USED_KEY) or 0)
+    except Exception as exc:
+        log.warning("mail_count_unavailable", route="relay", error=type(exc).__name__)
+        redis = None
+    spare: int | None
+    try:
+        credits = await fetch_credits()
+        spare = None if credits is None else (
+            credits - await invitations_due() - settings.SMTP_RELAY_KEEP_CREDITS)
+    except Exception as exc:
+        log.warning("mail_relay_credits_unreadable", error=type(exc).__name__)
+        spare = None
+    if spare is None or spare <= 0:
+        log.warning("mail_relay_passed_over", spare=spare,
+                    reason="credits unknown" if spare is None else "no credits to spare")
+    if redis is not None:
+        try:
+            await redis.set(_SPARE_KEY, "?" if spare is None else str(spare), ex=SPARE_TTL)
+            await redis.delete(_SPARE_USED_KEY)
+        except Exception as exc:
+            log.warning("mail_count_unavailable", route="relay", error=type(exc).__name__)
+    return spare
 
 
 async def sent(
@@ -88,6 +193,8 @@ async def sent(
             key = _sent_key(route.name, _bucket(now))
             if await redis.incr(key) == 1:
                 await redis.expire(key, BUCKET_SECONDS * (WINDOW_BUCKETS + 1))
+        if count and needs_credits(route) and await redis.incr(_SPARE_USED_KEY) == 1:
+            await redis.expire(_SPARE_USED_KEY, SPARE_TTL)
         alarmed = await redis.getdel(_key(route.name, "alarmed"))
         since = await redis.getdel(_key(route.name, "since"))
         if since:

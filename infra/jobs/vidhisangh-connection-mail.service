@@ -17,6 +17,10 @@ Environment=VS_SMTP_PASSWORD_FILE=%d/smtp_password
 # credential the invitations use. Without these two lines the job sends by the mailbox alone.
 LoadCredentialEncrypted=outreach_smtp:/etc/credstore.encrypted/vidhisangh.outreach_smtp
 Environment=VS_SMTP_RELAY_PASSWORD_FILE=%d/outreach_smtp
+# The sending service's credits are read from its API before it is used (without credits it
+# accepts mail and does not send it); without this key the job sends by the mailbox alone.
+LoadCredentialEncrypted=brevo_api_key:/etc/credstore.encrypted/vidhisangh.brevo_api_key
+Environment=VS_BREVO_API_KEY_FILE=%d/brevo_api_key
 # One email per recipient covering all their pending requests; 8 recipients a run (Titan allows
 # 50 messages an hour from the account, shared with the morning brief and the invitations).
 ExecStart=/opt/vidhisangh/backend/.venv/bin/python -m app.scripts.connection_mail

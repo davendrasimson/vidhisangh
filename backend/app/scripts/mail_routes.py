@@ -11,6 +11,10 @@ that succeeds after an alarm says the route is working again. Run from a timer
 whether anybody happened to be sent an email: the mailbox's password stopped working on a Sunday
 morning in December 2026 and the first member to need a verification email found out.
 
+For a Brevo relay it also says how many credits are to spare for member mail (its credits, less
+the invitations still due today and a margin): without credits Brevo accepts a message and does
+not send it, so the relay is passed over and the mailbox carries the mail.
+
 Prints route names and error types only: no address, no password. Exit code 1 when no route works.
 """
 
@@ -48,6 +52,13 @@ async def run(send: bool = False, provider: EmailSmtpProvider | None = None) -> 
             report[route.name] = f"failed: {type(exc).__name__}"
         else:
             report[route.name] = "sent a test message" if send else "ok"
+        if mail_watch.needs_credits(route):
+            # Logging in proves nothing about credits, and the service drops mail without them.
+            spare = await mail_watch.relay_spare()
+            report[route.name] += (
+                "; passed over: its credits cannot be read" if spare is None
+                else f"; passed over: no credits to spare ({spare})" if spare <= 0
+                else f"; credits to spare: {spare}")
     return report
 
 

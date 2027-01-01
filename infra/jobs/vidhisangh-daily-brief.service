@@ -26,10 +26,14 @@ Environment=VS_SMTP_PASSWORD_FILE=%d/smtp_password
 # credential the invitations use. Without these two lines the job sends by the mailbox alone.
 LoadCredentialEncrypted=outreach_smtp:/etc/credstore.encrypted/vidhisangh.outreach_smtp
 Environment=VS_SMTP_RELAY_PASSWORD_FILE=%d/outreach_smtp
+# The sending service's credits are read from its API before it is used (without credits it
+# accepts mail and does not send it); without this key the job sends by the mailbox alone.
+LoadCredentialEncrypted=brevo_api_key:/etc/credstore.encrypted/vidhisangh.brevo_api_key
+Environment=VS_BREVO_API_KEY_FILE=%d/brevo_api_key
 ExecStart=/opt/vidhisangh/backend/.venv/bin/python -m app.scripts.daily_brief
-# The digest emails wait for room when a route's hourly number is reached and retry members an
-# earlier pass could not reach (up to three more passes, about 11 minutes apart).
-TimeoutStartSec=7200
+# The digest emails wait for room when a route's hourly number is reached (up to 75 minutes) and
+# retry members an earlier pass could not reach: up to three more passes.
+TimeoutStartSec=16200
 NoNewPrivileges=true
 PrivateTmp=true
 ProtectSystem=strict

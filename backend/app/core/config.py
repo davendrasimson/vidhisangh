@@ -260,6 +260,11 @@ class Settings(BaseSettings):
     SMTP_RELAY_SSL: bool = False
     # Brevo files statistics and webhook events under this tag; invitations use "invitation".
     SMTP_RELAY_TAG: str = "member"
+    # Brevo accepts a message over SMTP and then does not send it when the account is out of
+    # credits (1 Jan 2027: "Email not sent: Your account has insufficient credits", and nothing
+    # said at sending time). So a Brevo relay is used only while its credits, read from its API
+    # (VS_BREVO_API_KEY_FILE), less the invitations still to go out today, leave this many in hand.
+    SMTP_RELAY_KEEP_CREDITS: int = 25
     # Messages an hour a route may carry (a rolling hour, counted in Redis); 0 = not counted.
     SMTP_HOURLY_LIMIT: int = 0
     SMTP_RELAY_HOURLY_LIMIT: int = 0

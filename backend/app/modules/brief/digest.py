@@ -239,6 +239,7 @@ def render(user: User, digest: Digest, day: date, unsubscribe_url: str) -> Chann
 # ── Sending ─────────────────────────────────────────────────────────────
 PASSES = 4                        # the first and up to three more
 FAILED_PAUSE_SECONDS = 300        # before trying again after failures that were not the quota
+LONGEST_WAIT_SECONDS = 75 * 60    # for room: an hourly number frees up within about 70 minutes
 
 
 async def send_emails(session: AsyncSession, sender: ChannelProvider, day: date, *,
@@ -298,7 +299,8 @@ async def send_emails(session: AsyncSession, sender: ChannelProvider, day: date,
 async def send_emails_in_passes(session: AsyncSession, sender: ChannelProvider, day: date, *,
                                 sleep=None) -> dict[str, int]:  # noqa: ANN001
     """The morning's digest emails: one pass, then up to three more for members an earlier pass could
-    not reach, waiting for the hourly number to free up (or five minutes after other failures).
+    not reach, waiting until a route has room again (at most 75 minutes; five minutes after failures
+    that were not the quota).
     The report adds up the passes; ``failed`` and ``waiting`` are what is still undelivered at the end."""
     pause = sleep or asyncio.sleep
     total = await send_emails(session, sender, day)
@@ -306,7 +308,8 @@ async def send_emails_in_passes(session: AsyncSession, sender: ChannelProvider, 
         if not total["waiting"] and not total["failed"]:
             break
         await session.commit()  # hold nothing open through the wait
-        await pause(total["waiting"] + 60 if total["waiting"] else FAILED_PAUSE_SECONDS)
+        await pause(min(total["waiting"] + 60, LONGEST_WAIT_SECONDS) if total["waiting"]
+                    else FAILED_PAUSE_SECONDS)
         await apply_rls_context(session, None, bypass=True)
         again = await send_emails(session, sender, day, retry=True)
         total["sent"] += again["sent"]

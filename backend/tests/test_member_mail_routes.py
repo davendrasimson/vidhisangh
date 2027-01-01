@@ -140,7 +140,7 @@ async def test_hourly_numbers_keep_room_for_mail_a_member_is_waiting_for(two_rou
         await provider.send(_message(bulk=True))
     with pytest.raises(MailQuotaReached) as full:
         await provider.send(_message(bulk=True))
-    assert full.value.retry_after == mail_watch.BUCKET_SECONDS
+    assert 60 * 60 <= full.value.retry_after <= 70 * 60  # when the hour just past has moved on
     for _ in range(4):                                            # verification mail still has its 4
         await provider.send(_message())
     with pytest.raises(MailQuotaReached):
@@ -458,3 +458,194 @@ async def test_the_route_check_logs_in_sends_nothing_and_feeds_the_alarm(two_rou
     assert await mail_routes.run(send=True) == {"relay": "sent a test message", "mailbox": "sent a test message"}
     assert [(host, to) for host, to, _ in sent[2:]] == [
         ("relay.example", "owner@example.test"), ("mailbox.example", "owner@example.test")]
+
+
+# --- the sending service's credits ---------------------------------------------------------------
+
+@pytest.fixture
+def brevo_relay(two_routes, monkeypatch):
+    """The relay is Brevo, whose credits are read before it is used. ``state`` is what its
+    account and the invitation queue say."""
+    sent, _ = two_routes
+    state = {"credits": 300, "due": 0, "readings": 0}
+
+    async def credits():
+        state["readings"] += 1
+        if state["credits"] == "down":
+            raise OSError("api unreachable")
+        return state["credits"]
+
+    async def due():
+        return state["due"]
+
+    monkeypatch.setattr(settings, "SMTP_RELAY_HOST", "smtp-relay.brevo.com")
+    monkeypatch.setattr(settings, "SMTP_RELAY_KEEP_CREDITS", 25)
+    monkeypatch.setattr(mail_watch, "fetch_credits", credits)
+    monkeypatch.setattr(mail_watch, "invitations_due", due)
+    return sent, state
+
+
+async def _fresh_reading() -> None:
+    from app.core.redis import get_redis
+
+    await get_redis().delete(mail_watch._SPARE_KEY, mail_watch._SPARE_USED_KEY)
+
+
+async def test_a_relay_out_of_credits_is_passed_over_because_it_would_drop_the_mail(brevo_relay) -> None:
+    # 1 Jan 2027: the first test message by Brevo was accepted and never sent ("insufficient
+    # credits"); the invitations had used the day's allowance. Nothing at sending time says so.
+    sent, state = brevo_relay
+    provider = channels.EmailSmtpProvider()
+    state["credits"] = 0
+    await provider.send(_message())
+    assert [host for host, _, _ in sent] == ["mailbox.example"]
+
+    # Credits that cannot be read (no key, the API down) count as none: the mailbox is the safe side.
+    for unknown in (None, "down"):
+        await _fresh_reading()
+        state["credits"] = unknown
+        await provider.send(_message())
+    assert [host for host, _, _ in sent] == ["mailbox.example"] * 3
+
+    # Credits to spare: the relay carries it.
+    await _fresh_reading()
+    state["credits"] = 300
+    await provider.send(_message())
+    assert sent[-1][0] == "smtp-relay.brevo.com"
+
+
+async def test_member_mail_leaves_the_invitations_their_credits(brevo_relay) -> None:
+    sent, state = brevo_relay
+    provider = channels.EmailSmtpProvider()
+    # 300 credits and 300 invitations still to go today: none to spare for member mail.
+    state.update(credits=300, due=300)
+    await provider.send(_message())
+    assert sent[-1][0] == "mailbox.example"
+    # 300 credits, 270 invitations due, 25 kept in hand: 5 to spare, and not one more, on a
+    # single reading of the account.
+    await _fresh_reading()
+    state.update(due=270, readings=0)
+    for _ in range(7):
+        await provider.send(_message())
+    assert [host for host, _, _ in sent[1:]] == ["smtp-relay.brevo.com"] * 5 + ["mailbox.example"] * 2
+    assert state["readings"] == 1
+
+
+async def test_no_route_with_room_says_how_long_to_wait(brevo_relay, monkeypatch) -> None:
+    sent, state = brevo_relay
+    state["credits"] = 0
+    monkeypatch.setattr(settings, "SMTP_HOURLY_LIMIT", 6)
+    monkeypatch.setattr(settings, "SMTP_URGENT_RESERVE", 2)
+    provider = channels.EmailSmtpProvider()
+    start = (int(datetime.now(UTC).timestamp()) // 600) * 600 + 30   # just inside a ten-minute bucket
+    monkeypatch.setattr(mail_watch.time, "time", lambda: float(start))
+    for _ in range(4):
+        await provider.send(_message(bulk=True))
+    with pytest.raises(MailQuotaReached) as full:
+        await provider.send(_message(bulk=True))
+    # The mailbox's hour frees up when this bucket leaves it, about 70 minutes on: that, not a
+    # guess, is what the digest waits for. (The relay has no credits: an hour at least.)
+    mailbox = provider.routes[1]
+    assert 69 * 60 <= await mail_watch.room_in(mailbox, bulk=True) <= 70 * 60
+    assert await mail_watch.room_in(mailbox, bulk=False) == 0     # verification mail has its reserve
+    assert full.value.retry_after == mail_watch.CREDITS_WAIT_SECONDS  # the sooner of the two routes
+    assert len(sent) == 4 and {host for host, _, _ in sent} == {"mailbox.example"}
+
+
+async def test_the_route_check_says_when_the_relay_is_passed_over(brevo_relay) -> None:
+    from app.scripts import mail_routes
+
+    _, state = brevo_relay
+    state["credits"] = 0
+    assert await mail_routes.run() == {
+        "relay": "ok; passed over: no credits to spare (-25)", "mailbox": "ok"}
+    await _fresh_reading()
+    state["credits"] = None
+    assert (await mail_routes.run())["relay"] == "ok; passed over: its credits cannot be read"
+    await _fresh_reading()
+    state["credits"] = 10_000
+    assert (await mail_routes.run())["relay"] == "ok; credits to spare: 9975"
+
+
+async def test_brevo_credits_are_read_from_the_account(monkeypatch) -> None:
+    import httpx
+
+    class Answer:
+        def __init__(self, body):
+            self._body = body
+
+        def raise_for_status(self):
+            pass
+
+        def json(self):
+            return self._body
+
+    class Client:
+        body: dict | None = None
+
+        def __init__(self, **_):
+            pass
+
+        async def __aenter__(self):
+            return self
+
+        async def __aexit__(self, *_):
+            return False
+
+        async def get(self, url, headers):
+            assert url == mail_watch.ACCOUNT_URL and headers["api-key"] == "k3y"
+            return Answer(Client.body)
+
+    monkeypatch.setattr(httpx, "AsyncClient", Client)
+    monkeypatch.delenv("VS_BREVO_API_KEY_FILE", raising=False)
+    monkeypatch.delenv("BREVO_API_KEY", raising=False)
+    assert await mail_watch.fetch_credits() is None  # no key: unknown, never "plenty"
+    monkeypatch.setenv("BREVO_API_KEY", "k3y")
+    Client.body = {"plan": [{"type": "free", "creditsType": "sendLimit", "credits": 0}]}
+    assert await mail_watch.fetch_credits() == 0
+    Client.body = {"plan": [{"type": "subscription", "creditsType": "sendLimit", "credits": 18500},
+                            {"type": "sms", "creditsType": "sendLimit", "credits": 0},
+                            {"type": "payAsYouGo", "creditsType": "sendLimit", "credits": 400}]}
+    assert await mail_watch.fetch_credits() == 18900
+    Client.body = {"plan": []}
+    assert await mail_watch.fetch_credits() is None
+
+
+async def test_invitations_stop_when_the_account_has_no_credits(session_factory, monkeypatch) -> None:
+    # The daily number may be typed higher than the plan gives. Brevo would take every invitation
+    # over the plan and send none of them; the app would record them all as sent.
+    sent: list[str] = []
+
+    class Sender:
+        async def send(self, message) -> None:
+            sent.append(message.to)
+
+    readings = iter([60, 30, 0])
+
+    async def credits():
+        return next(readings)
+
+    monkeypatch.setattr(settings, "OUTREACH_SMTP_HOST", "smtp-relay.brevo.com")
+    monkeypatch.setattr(mail_watch, "fetch_credits", credits)
+    async with session_factory() as s:
+        for n in range(70):
+            s.add(OutreachContact(email=f"adv{n}@alld.example.net", name=f"Adv {n}", source="test list",
+                                  status=OutreachStatus.QUEUED, token=f"tok-{n}"))
+        await outreach.update_settings(s, paused=False, daily_limit=70)
+        await s.commit()
+        report = await outreach.send_batch(s, Sender())
+        # Asked before the first and after every 25: the third reading says none are left.
+        assert report["sent"] == 50 and len(sent) == 50
+        assert await outreach.budget_today(s) == 20  # the 20 not sent are still in the queue
+        queued = (await s.scalars(select(OutreachContact).where(OutreachContact.status == OutreachStatus.QUEUED))).all()
+        assert len(queued) == 20
+
+    # Credits that cannot be read never hold the invitations back, and another service is not asked.
+    async def unreadable():
+        raise OSError("api unreachable")
+
+    monkeypatch.setattr(mail_watch, "fetch_credits", unreadable)
+    assert await outreach.relay_out_of_credits() is False
+    monkeypatch.setattr(settings, "OUTREACH_SMTP_HOST", "smtp.other.example")
+    monkeypatch.setattr(mail_watch, "fetch_credits", credits)  # exhausted: would raise if asked
+    assert await outreach.relay_out_of_credits() is False

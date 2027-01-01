@@ -13,6 +13,10 @@ LoadCredentialEncrypted=smtp_password:/etc/credstore.encrypted/vidhisangh.smtp_p
 Environment=VS_SMTP_PASSWORD_FILE=%d/smtp_password
 LoadCredentialEncrypted=outreach_smtp:/etc/credstore.encrypted/vidhisangh.outreach_smtp
 Environment=VS_SMTP_RELAY_PASSWORD_FILE=%d/outreach_smtp
+# The sending service's credits are read from its API before it is used (without credits it
+# accepts mail and does not send it); without this key the job sends by the mailbox alone.
+LoadCredentialEncrypted=brevo_api_key:/etc/credstore.encrypted/vidhisangh.brevo_api_key
+Environment=VS_BREVO_API_KEY_FILE=%d/brevo_api_key
 # The alarm's notification to the platform admins' phones (Firebase key, as the API).
 LoadCredentialEncrypted=fcm_key:/etc/credstore.encrypted/vidhisangh.fcm_key
 Environment=VS_FCM_CREDENTIALS_FILE=%d/fcm_key
