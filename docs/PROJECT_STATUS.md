@@ -8,6 +8,33 @@ For how to run/test and the coding conventions, see the root [CLAUDE.md](../CLAU
 
 ---
 
+## Load test for a larger inflow — 1 January 2027
+The owner: "I am increasing the daily email limit to 10,000 so we should see the better inflow, do testing to bear the load". **Not released yet**: two backend changes are committed; production was only read.
+
+**What 10,000 invitations a day bring (from production's own figures).** All time: 12,288 sent, 9,691 delivered, 2,752 opened, 276 followed the link (2.2%), 75 joined (0.6%); the last nine days at about 300 a day: 2,144 sent, 51 clicks, 12 joined. A quarter of the clicks come within an hour of sending, half within a day. At 10,000 a day that is about 230 visits and 55–60 new members a day (2–4 a day now): even if every click of the day came in one hour, four visitors a minute. The queue holds 99,707 addresses: ten days, about 600 new members.
+
+**How it was tested.** A copy on the owner's laptop (its processor is as fast per core as the server's: same Python timings, Argon2 faster on the server): an empty database with all 101 migrations, then 10,000 members, 215,000 connections, 30,000 posts, 167,000 reactions, 60,000 comments, 300 groups and 200,000 notifications (70 times today's members, 115 times today's posts); the API started as production starts it (gunicorn, 3 workers) and held to 4 cores as the server has. The requests replayed are the ones the real app makes per screen, recorded from the app (opening Home is 8 requests at once). Tools kept in `infra/loadtest/` (`seed_scale.py`, `load.py`; the recipe is at the top of `load.py`). Local only: no mail settings, nothing sent.
+
+**Results.**
+- **One member at a time, at 10,000 members:** every request under 120 ms; the feed 75 ms, Home's network card 78 ms, the directory 66 ms, everything else under 40 ms; sign-in 185 ms (Argon2).
+- **Where it saturates:** about 130 requests a second (three workers, each one processor's worth of Python; the database takes about a sixth of the work). Beyond that, answers slow down and the rate falls.
+- **Members using the app at a human pace (2–8 s between actions):** 100 at once: 41 requests a second, median 58 ms, 95% under 160 ms, no failures. 300 at once: about 100 a second, median about 0.5 s, 95% under 3–7 s: the limit. 500 at once: overloaded (median 2 s, dropped connections). So: comfortable to about 100 members active in the same minute, strained at 300. Today's whole membership is 142.
+- **Sign-ups and sign-ins:** 12–14 a second, no failures up to 60 at once (they queue: 4 s median at 60). The forecast is one or two sign-ups a minute at the very most.
+- **Memory:** the API's four processes stayed at 0.8–1.1 GB through every run; database connections 31 of 100.
+
+**Two faults found, both fixed (`backend/tests/test_load_hardening.py`).**
+- **Sign-in could be refused under a burst.** The Redis client's default pool raises "Too many connections" when 100 are out at once; the sign-in rate limiter fails closed, so members were told "Sign-in is temporarily unavailable" (34 of 300 simultaneous sign-ins; the other limiters silently stopped counting, 34 more times). `app/core/redis.py` now uses a pool that waits for a free connection (50 a worker, 5 s). The same burst afterwards: 0.
+- **Password hashing held up everyone else.** Argon2 (65 ms a hash on the server) ran inside the event loop, so each sign-in or sign-up stopped every other request on that worker for its duration. `app/core/security.py` gained `hash_password_async` / `verify_password_async` (a pool of two threads a worker) and all 13 request paths use them (sign-up, sign-in, password change and reset, MFA off, account and organisation deletion, invitations). Measured side by side, 100 members browsing while four sign-ins a second arrive: median 76 → 67 ms, 95% under 285 → 190 ms, 99% under 475 → 340 ms. It does not make sign-in itself faster (that is processor time), and it costs memory under a sign-in burst (about 0.4 GB more across the workers).
+- Backend suite 602 passed, 0 failed.
+
+**What gives way first is not the server** (each item is in FUTURE_DELIVERABLES → "Ready for a larger inflow"):
+1. **The invitation sender cannot send 10,000 a day as built**: ceiling 500 in the code, 300 while the week's bounces are over 5% (they are 7.3%), and 10–30 s between messages in a job stopped after 4.4 hours (about 800 a day at most). Typing 10,000 on the Outreach screen changes nothing today.
+2. **Member mail goes through a mailbox (Titan), not a sending service**: refused for hourly quota 24–26 Dec (about 40 of 90 morning emails a day), down entirely 28–30 Dec (authentication; a verification email waited up to 74 hours), working since 31 Dec. Every new member costs two emails at once and one more every morning.
+3. **"Search people" shows the first 30 members and cannot search.**
+4. The feed query reads every post (fine until roughly 100,000 posts); the disk is 82% full (backups and the parked case data).
+
+**Not tested:** production itself under load (single timed requests only: the landing page answers in 0.23 s, the sign-up page in 0.15 s); nginx and its per-address limits (600 requests a minute, 20 a minute on sign-in paths), which the local run bypassed; live connections (one WebSocket per open app); photo uploads; real phones.
+
 ## Every feed shows all its posts: the "Showing" line and Save are put away — 1 January 2027
 **Released on the website (commit 943e661, 01/01/2027, morning; website files only, no API or database change).** Checked live as a throwaway member (hidden from the directory; deleted afterwards with its own private test group, the id sweep reports 0 rows), 6 of 6 on a phone screen and on a desktop: Home has no line, twenty posts, "Start a post" 8 px above the first post, a post's menu is Copy text / Report post / Block, more on scroll loads (20 → 80); the test group has no line, its posts with four actions, and a menu of Copy text / Delete post; no failed request or script error. Not checked on a real phone. **Published to the apps the same day:** `1.0.7-web.20270101.0627` for Android build 8 (also 7, 6, 5) and `1.0.7-web.20270101.0628` for iOS build 6 (also 5 and 4); the manifest lists this build's files for every one of those builds, matching by hash (437 of 437).
 The owner, with a phone screenshot of Home and the line between "Start a post" and the first post marked: "Remove this grey box giving selection of all post, my post etc, show all post, we will reinvent this feature once user base grows to little bigger".

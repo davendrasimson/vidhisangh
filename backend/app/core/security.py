@@ -10,9 +10,11 @@
 
 from __future__ import annotations
 
+import asyncio
 import hashlib
 import hmac
 import secrets
+from concurrent.futures import ThreadPoolExecutor
 from datetime import UTC, datetime, timedelta
 from enum import StrEnum
 from functools import lru_cache
@@ -52,6 +54,25 @@ def verify_password(password: str, hashed: str) -> bool:
         return _password_hasher.verify(hashed, password)
     except (VerifyMismatchError, InvalidHashError):
         return False
+
+
+# Argon2 is slow on purpose (about 65 ms a hash on the production host, 64 MiB each). Called
+# straight from a request it holds the worker's event loop for that long, and every other request
+# on that worker waits. Request code therefore uses the async forms, which hash on a small pool of
+# threads (argon2-cffi releases the GIL while it works). Load test of 1 Jan 2027, members browsing
+# while four sign-ins a second arrive: their p95 fell from about 285 ms to 190 ms. Two threads a
+# worker: sign-ins beyond that queue here instead of taking 64 MiB each all at once.
+_HASH_THREADS = 2
+_hash_pool = ThreadPoolExecutor(max_workers=_HASH_THREADS, thread_name_prefix="argon2")
+
+
+async def hash_password_async(password: str) -> str:
+    return await asyncio.get_running_loop().run_in_executor(_hash_pool, hash_password, password)
+
+
+async def verify_password_async(password: str, hashed: str) -> bool:
+    loop = asyncio.get_running_loop()
+    return await loop.run_in_executor(_hash_pool, verify_password, password, hashed)
 
 
 def password_needs_rehash(hashed: str) -> bool:

@@ -235,7 +235,7 @@ class UserPrivacyService:
         with them; an administrator with colleagues must hand over first.
         """
         user = await self._user()
-        if user.hashed_password and not security.verify_password(password, user.hashed_password):
+        if user.hashed_password and not await security.verify_password_async(password, user.hashed_password):
             raise AuthenticationError("Password is incorrect.")
         is_owner = any(r.code == OWNER_ROLE for r in user.roles)
         cancel_organisation = False
@@ -304,7 +304,7 @@ class UserPrivacyService:
         user.email_verification_delivery_token = None
         user.email_verification_next_attempt_at = None
         user.avatar_url = None
-        user.hashed_password = security.hash_password(secrets.token_urlsafe(32))
+        user.hashed_password = await security.hash_password_async(secrets.token_urlsafe(32))
         user.mfa_enabled = False
         user.mfa_secret = None
         if hasattr(user, "mfa_pending_secret"):

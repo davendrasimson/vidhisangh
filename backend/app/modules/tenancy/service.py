@@ -134,7 +134,7 @@ class TenantService:
             raise ValidationError("Type the organisation's slug exactly to confirm deletion.")
         session = self.repo.session
         actor = await session.scalar(select(User).where(User.id == actor_id, User.tenant_id == tenant_id))
-        if actor is None or not actor.hashed_password or not security.verify_password(password, actor.hashed_password):
+        if actor is None or not actor.hashed_password or not await security.verify_password_async(password, actor.hashed_password):
             raise AuthenticationError("Password is incorrect.")
         now = datetime.now(UTC)
         tenant.status = TenantStatus.CANCELLED

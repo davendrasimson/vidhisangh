@@ -95,7 +95,7 @@ class UserAdminService:
             full_name=full_name,
             # Unknown to anyone unless INVITES_RETURN_TEMP_PASSWORD hands it out;
             # either way it must be replaced before the account can be used.
-            hashed_password=security.hash_password(temp_password),
+            hashed_password=await security.hash_password_async(temp_password),
             password_must_change=True,
             is_active=True,
             is_email_verified=False,

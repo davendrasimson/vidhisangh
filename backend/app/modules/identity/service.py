@@ -197,7 +197,7 @@ class AuthService:
             verification_required=settings.REGISTRATION_REQUIRE_VERIFICATION,
             roles=[],
             full_name=data.full_name,
-            hashed_password=security.hash_password(data.password),
+            hashed_password=await security.hash_password_async(data.password),
             is_active=True,
             is_email_verified=verified_email,
             # ── privacy agent: persist the terms acceptance (DPDP s.6) ──
@@ -387,7 +387,7 @@ class AuthService:
         user = await self._resolve_login_user(data)
         self._assert_not_locked(user)
 
-        if not user.hashed_password or not security.verify_password(
+        if not user.hashed_password or not await security.verify_password_async(
             data.password, user.hashed_password
         ):
             await self._register_failed_login(user, reason="password", ip=ip)
@@ -408,7 +408,7 @@ class AuthService:
         user.locked_until = None
         user.last_login_at = datetime.now(UTC)
         if user.hashed_password and security.password_needs_rehash(user.hashed_password):
-            user.hashed_password = security.hash_password(data.password)
+            user.hashed_password = await security.hash_password_async(data.password)
 
         replaced_sessions = 0
         if data.device_id:
@@ -458,7 +458,7 @@ class AuthService:
             user = candidates[0] if candidates else None
         if user is None:
             # Uniform error + dummy verification keeps timing side-channels closed.
-            security.verify_password(data.password, security.dummy_password_hash())
+            await security.verify_password_async(data.password, security.dummy_password_hash())
             raise AuthenticationError("Invalid email or password.")
         return user
 
@@ -732,7 +732,7 @@ class AuthService:
 
     async def mfa_disable(self, user: User, *, password: str, code: str) -> None:
         """Both factors are required to turn the second one off (audit A-18)."""
-        if not user.hashed_password or not security.verify_password(password, user.hashed_password):
+        if not user.hashed_password or not await security.verify_password_async(password, user.hashed_password):
             raise AuthenticationError("Current password is incorrect.")
         if not user.mfa_enabled:
             raise ConflictError("MFA is not enabled.")
@@ -758,13 +758,13 @@ class AuthService:
 
     # ─── Password change ────────────────────────────────────────────
     async def change_password(self, user: User, data: ChangePasswordRequest) -> None:
-        if not user.hashed_password or not security.verify_password(
+        if not user.hashed_password or not await security.verify_password_async(
             data.current_password, user.hashed_password
         ):
             raise AuthenticationError("Current password is incorrect.")
-        if security.verify_password(data.new_password, user.hashed_password):
+        if await security.verify_password_async(data.new_password, user.hashed_password):
             raise ValidationError("The new password must differ from the current one.")
-        user.hashed_password = security.hash_password(data.new_password)
+        user.hashed_password = await security.hash_password_async(data.new_password)
         user.password_must_change = False
         # Force re-auth everywhere after a credential change.
         await self.tokens.revoke_all_for_user(user.id)
@@ -834,7 +834,7 @@ class AuthService:
         if user is None or not user.is_active:
             raise NotFoundError("This link is invalid or has already been used.")
         row.used_at = datetime.now(UTC)
-        user.hashed_password = security.hash_password(new_password)
+        user.hashed_password = await security.hash_password_async(new_password)
         user.password_must_change = False
         user.failed_login_count = 0
         user.locked_until = None
