@@ -126,7 +126,9 @@
       </section>
     }
 
-    <!-- Which posts: every post, the ones kept, the ones that name the member. One quiet line, not a second row of tabs. -->
+    <!-- Which posts: every post, the ones kept, the ones that name the member. Put away for now (POST_VIEWS):
+         the feed shows every post. -->
+    @if (postViews) {
     <div class="vs-feedline">
       <span class="vs-feedline__rule" aria-hidden="true"></span>
       <button type="button" class="vs-feedline__pick" [matMenuTriggerFor]="viewMenu" aria-label="Choose which posts to show">
@@ -140,6 +142,7 @@
         </button>
       }
     </mat-menu>
+    }
 
     @if (loading()) {
       <!-- The shape of the posts to come, not the word "Loading". -->

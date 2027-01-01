@@ -434,11 +434,11 @@ export const HELP_TOPICS: HelpTopic[] = [
     "path": "/app/network",
     "summary": "Read what colleagues post, and react, comment, repost, share or save; connect with an author from their post.",
     "steps": [
-      "The feed is the For you tab of Home. The Showing line above the posts chooses which ones you see: All posts, Saved posts (the ones you kept) or Posts that mention you. More posts load as you reach the end.",
+      "The feed is the For you tab of Home. It shows every post you can see, the newest first, and more posts load as you reach the end.",
       "Under each post: Like (one tap; tap again to take it back; hold it on a phone, or rest the mouse on it, for Insightful, Celebrate, Support or Curious), Comment, Repost (the post goes on the feed again under your name, at once or with a few words of your own) and Share (a short extract to WhatsApp or any other app; reading the full post needs sign-in). The icons beside the count show which reactions a post has.",
       "Connect beside an author's name sends them a connection request; it then reads Pending until they answer. The name and the photo open their profile.",
       "Tap a photo to see it full size; see more opens the rest of a long post. A web address in a post opens; a name tagged under a post opens that member's page. You can delete a comment you wrote.",
-      "The three dots at the top right of a post open its menu: Save keeps the post under Saved posts, Copy text copies it, Report post sends it to the VidhiSangh Grievance Cell (choose a category and say what is wrong) and Block makes the author's posts and messages disappear for you. On your own post the menu has Delete post.",
+      "The three dots at the top right of a post open its menu: Copy text copies it, Report post sends it to the VidhiSangh Grievance Cell (choose a category and say what is wrong) and Block makes the author's posts and messages disappear for you. On your own post the menu has Delete post.",
       "To write your own, see Posting."
     ],
     "tip": "A quiet feed? Connect with colleagues under My network, and post the first update yourself.",
@@ -500,7 +500,7 @@ export const HELP_TOPICS: HelpTopic[] = [
     "steps": [
       "Join, or Request to join a private group, to see its feed and members. Once you are in, Share sends the group to colleagues and Leave is on the same row.",
       "Feed: post in the group from the line at the top (the photo and camera buttons add pictures, up to four). Posts look and work as they do on Home: Like (hold it on a phone, or rest the mouse on it, for Insightful, Celebrate, Support or Curious), Comment, Repost and Share, with Connect beside a member you do not know yet. Repost puts the post at the top of this group again under your name, at once or with a few words of your own; it stays in the group and does not go to the home feed. More posts load as you reach the end.",
-      "The three dots on a group post: Save keeps it under Saved posts (the Showing line above the posts switches between All posts and Saved posts, for this group), Copy text copies it, Report post sends it to the Grievance Cell and Block hides its author from you. The group's owner and admins can delete any post or comment.",
+      "The three dots on a group post: Copy text copies it, Report post sends it to the Grievance Cell and Block hides its author from you. The group's owner and admins can delete any post or comment.",
       "Members: everyone in the group, with the owner and admins marked. Tap a name to open the member's page.",
       "Admins and the owner, under Members: Get invite link gives one link for a whole bar association, college or chamber (Share link, Copy, Reset); Invite from my network invites people one by one; Join requests are approved or ignored.",
       "The owner can make a member an admin or remove a member (the ⋮ next to the name), and delete the group (the ⋮ at the top)."

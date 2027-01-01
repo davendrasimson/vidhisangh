@@ -135,8 +135,9 @@
             </section>
           }
 
-          <!-- Which posts: all of the group's, or the ones this member saved (the feed's quiet line). -->
-          @if (posts().length || view() === 'saved') {
+          <!-- Which posts: all of the group's, or the ones this member saved (the feed's quiet line). Put away
+               for now (POST_VIEWS): the group shows every post. -->
+          @if (postViews && (posts().length || view() === 'saved')) {
             <div class="vs-feedline">
               <span class="vs-feedline__rule" aria-hidden="true"></span>
               <button type="button" class="vs-feedline__pick" [matMenuTriggerFor]="viewMenu" aria-label="Choose which posts to show">

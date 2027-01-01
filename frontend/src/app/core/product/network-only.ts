@@ -25,6 +25,16 @@ export const NETWORK_ONLY = true;
  */
 export const CASE_DATA = false;
 
+/**
+ * The choice of which posts a feed shows (the "Showing: All posts / Saved posts / Posts that mention you" line
+ * on Home, "All posts / Saved posts" in a group) and, with it, Save in a post's menu. Put away on 1 Jan 2027
+ * (owner: "Remove this grey box giving selection of all post, my post etc, show all post, we will reinvent this
+ * feature once user base grows to little bigger"). Every feed shows all its posts. Save goes with it, since a
+ * saved post would have nowhere to be found; nobody had saved one. The views, the endpoints and the tables stay:
+ * `true` brings the line and Save back as they were.
+ */
+export const POST_VIEWS = false;
+
 /** My desk, matters and the practice tools are part of the product (see above). */
 export const PRACTICE_TOOLS = true;
 

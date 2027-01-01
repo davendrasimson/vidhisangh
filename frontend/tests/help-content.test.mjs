@@ -11,7 +11,7 @@ const read = (f) => readFileSync(new URL(`../${f}`, import.meta.url), 'utf8');
 // The real rule for what is retired (core/product/network-only.ts), the one HelpService passes to the help
 // content. Its only import is Angular's `Route` type, which Node cannot drop by itself, so the file is loaded
 // from a copy without that line.
-const { NETWORK_ONLY, isRetired } = await (async () => {
+const { NETWORK_ONLY, POST_VIEWS, isRetired } = await (async () => {
   const src = read('src/app/core/product/network-only.ts').replace(/^import (?:type )?\{[^}]*\} from '@angular\/[^']+';\n/gm, '');
   assert.doesNotMatch(src, /^import /m, 'network-only.ts gained an import this test cannot load');
   const dir = mkdtempSync(join(tmpdir(), 'vs-network-only-'));
@@ -155,3 +155,26 @@ test('Home and Posting describe the screens as they are', () => {
   assert.match(posting.steps.join(' '), /every member who is signed in can see it/);
   assert.equal(topicForUrl('/app/dashboard?compose=new', pages).id, 'posting');
 });
+
+// Owner, 1 Jan 2027: "Remove this grey box giving selection of all post, my post etc, show all post".
+test('the choice of which posts to show is put away: no page offers it or Save, and the help describes neither', () => {
+  assert.equal(POST_VIEWS, false);
+  const home = read('src/app/features/network/feed.component.html');
+  const group = read('src/app/features/groups/group-detail.component.html');
+  const card = read('src/app/features/network/post-cards.component.html');
+  // Each "Showing:" line and the Save item sit inside a block that POST_VIEWS opens.
+  for (const [name, html] of [['home', home], ['group', group]]) {
+    const at = html.indexOf('class="vs-feedline"');
+    assert.ok(at > 0, name);
+    assert.match(html.slice(Math.max(0, at - 120), at), /@if \(postViews\b[^\n]*\{\s*<div $/, `${name}: the Showing line is not behind POST_VIEWS`);
+    assert.equal(html.split('class="vs-feedline"').length, 2, name);
+  }
+  const save = card.indexOf('toggleBookmark(post)');
+  assert.match(card.slice(Math.max(0, save - 90), save), /@if \(postViews\) \{\s*<button mat-menu-item \(click\)="$/);
+  for (const f of ['features/network/feed.component.ts', 'features/groups/group-detail.component.ts', 'features/network/post-cards.component.ts']) {
+    assert.match(read(`src/app/${f}`), /protected readonly postViews = POST_VIEWS;/, f);
+  }
+  const words = JSON.stringify(HELP_TOPICS) + read('src/app/features/auth/daily-tip.component.ts');
+  assert.doesNotMatch(words, /Saved posts|Showing line|Saved tab|Save keeps/);
+});
+

@@ -20,7 +20,6 @@ export const PRODUCT_TIPS: readonly string[] = [
   'Lost the signal? The app keeps you signed in and reconnects by itself.',
   'You can block a member from their profile: their posts and messages disappear for you, and they cannot contact you.',
   'React to a colleague\'s post or leave a comment. It takes a moment and they will see it.',
-  'Save a post to read later. Saved posts are under the Saved tab above the feed.',
   'Your digital visiting card is on your profile: a QR code and a contact card to show when you meet someone in court.',
   'Use "Tag people" when you write a post, and the colleagues you name are notified.',
   'VidhiSangh is free for the legal fraternity: advocates, judges, researchers, law students, munshi and law firms.',

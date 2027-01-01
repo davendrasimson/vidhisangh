@@ -14,6 +14,7 @@ import { PhotoViewerService } from '@shared/photo-viewer/photo-viewer.service';
 import { TellAFriendService } from '@core/services/tell-a-friend.service';
 import { TextPart, countLabel, extraTags, linkLabel, photoLayout, tagHtml, textParts, timeAgo } from './post-text';
 import { Comment, FeedItem, PostReportCategory, ReactionType } from '@core/models/network.models';
+import { POST_VIEWS } from '@core/product/network-only';
 
 /** backend app/modules/network/official.py OFFICIAL_AUTHOR_ID */
 export const OFFICIAL_AUTHOR_ID = '5e1d0f00-7a1d-4e5a-9c0b-000000000001';
@@ -59,6 +60,7 @@ export interface PostGroup {
   styleUrl: './post-cards.component.scss',
 })
 export class PostCardsComponent {
+  protected readonly postViews = POST_VIEWS;
   private readonly net = inject(NetworkService);
   private readonly notify = inject(NotificationService);
   protected readonly auth = inject(AuthService);

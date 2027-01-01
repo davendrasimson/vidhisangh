@@ -19,6 +19,7 @@ import { NotificationService } from '@core/services/notification.service';
 import { Group, GroupMember } from '@core/models/groups.models';
 import { DirectoryPerson, FeedItem } from '@core/models/network.models';
 import { asCard } from './group-post-card';
+import { POST_VIEWS } from '@core/product/network-only';
 import { TellAFriendService } from '@core/services/tell-a-friend.service';
 import { publicOrigin } from '@core/platform/platform';
 
@@ -46,6 +47,7 @@ type FeedView = 'all' | 'saved';
   `],
 })
 export class GroupDetailComponent implements OnInit {
+  protected readonly postViews = POST_VIEWS;
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
   private readonly groups = inject(GroupsService);

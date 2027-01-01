@@ -14,6 +14,7 @@ import { ShareInboxService } from '@core/platform/share-inbox';
 import { PostCardsComponent } from './post-cards.component';
 import { MorePostsComponent } from './more-posts.component';
 import { PostPager } from './post-pager';
+import { POST_VIEWS } from '@core/product/network-only';
 import { DirectoryPerson, FeedItem, LinkPreview, TrendingTag } from '@core/models/network.models';
 
 export { OFFICIAL_AUTHOR_ID } from './post-cards.component';
@@ -47,6 +48,7 @@ export class FeedComponent implements OnInit {
   protected readonly posting = signal(false);
   protected readonly view = signal<FeedView>('all');
   protected readonly views = FEED_VIEWS;
+  protected readonly postViews = POST_VIEWS;
   protected readonly viewLabel = computed(() => FEED_VIEWS.find((v) => v.key === this.view())?.label ?? '');
   protected readonly trending = signal<TrendingTag[]>([]);
 

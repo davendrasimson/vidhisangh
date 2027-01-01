@@ -257,9 +257,12 @@
 <!-- One menu for every post's ⋯ and one for Repost; each opens with the post it was asked for. -->
 <mat-menu #postMenu="matMenu" xPosition="before">
   <ng-template matMenuContent let-post="post">
-    <button mat-menu-item (click)="toggleBookmark(post)">
-      <mat-icon class="material-icons-outlined">{{ post.bookmarked ? 'bookmark' : 'bookmark_border' }}</mat-icon><span>{{ post.bookmarked ? 'Remove from saved' : 'Save' }}</span>
-    </button>
+    <!-- Save goes with the list of saved posts (POST_VIEWS). -->
+    @if (postViews) {
+      <button mat-menu-item (click)="toggleBookmark(post)">
+        <mat-icon class="material-icons-outlined">{{ post.bookmarked ? 'bookmark' : 'bookmark_border' }}</mat-icon><span>{{ post.bookmarked ? 'Remove from saved' : 'Save' }}</span>
+      </button>
+    }
     <button mat-menu-item (click)="copyText(post)">
       <mat-icon class="material-icons-outlined">content_copy</mat-icon><span>Copy text</span>
     </button>
