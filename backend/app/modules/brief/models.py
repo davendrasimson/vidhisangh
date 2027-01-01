@@ -60,7 +60,7 @@ class DailyBriefEmailPreference(AuditedBase):
 
 class DailyBriefEmail(AuditedBase):
     """One member's emailed brief for one day, claimed before sending.
-    ``status``: sending | sent | failed."""
+    ``status``: sending | sent | failed | waiting (no mail route had room; a later pass sends it)."""
 
     __tablename__ = "daily_brief_emails"
     __table_args__ = (UniqueConstraint("user_id", "for_date", name="uq_daily_brief_email_user_day"),)

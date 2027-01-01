@@ -125,4 +125,4 @@ def render(user: User, brief: dict, court: dict | None, day: date, unsubscribe_u
                 '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:560px;background:#fff;border:1px solid #e6e8ef;border-radius:14px">'
                 + "".join(html) + "</table></td></tr></table></body></html>")
     return ChannelMessage(to_email=user.email, to_name=user.full_name, subject=subject, body="\n".join(text),
-                          html=html_doc, unsubscribe_url=unsubscribe_url)
+                          html=html_doc, unsubscribe_url=unsubscribe_url, bulk=True)

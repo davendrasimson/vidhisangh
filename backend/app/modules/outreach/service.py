@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import csv
 import io
+import json
 import re
 import secrets
 import uuid
@@ -518,6 +519,26 @@ _EVENT_COMPLAINT = {"spam", "complaint"}
 _EVENT_UNSUBSCRIBED = {"unsubscribed", "unsubscribe"}
 
 
+INVITATION_TAG = "invitation"  # app.core.outreach_mail sets it on every invitation (X-Mailin-Tag)
+
+
+def _event_tags(event: dict) -> set[str]:
+    """The tags a relay event carries: Brevo sends ``tags`` (a list) and ``tag`` (a string, which may be
+    a JSON list). Empty when the event has none (older events, other relays): treated as ours."""
+    found: set[str] = set()
+    for value in (event.get("tags"), event.get("tag")):
+        if isinstance(value, str) and value.strip().startswith("["):
+            try:
+                value = json.loads(value)
+            except ValueError:
+                pass
+        if isinstance(value, str):
+            value = [value]
+        if isinstance(value, list):
+            found.update(str(item).strip().lower() for item in value if str(item).strip())
+    return found
+
+
 async def apply_provider_event(session: AsyncSession, event: dict, now: datetime | None = None) -> str:
     """Record one relay event (`{"event": "delivered", "email": "…", "reason": "…", …}`) against the
     contact with that address. Returns what was done ("delivered", "opened", "clicked", "bounced",
@@ -528,6 +549,11 @@ async def apply_provider_event(session: AsyncSession, event: dict, now: datetime
     kind = str(event.get("event") or "").strip().lower()
     email = _normalise(str(event.get("email") or "")) if event.get("email") else None
     if not kind or not email:
+        return "ignored"
+    # Member mail goes through the same relay account since 1 Jan 2027, tagged "member". Its opens and
+    # clicks are not an invitation's, and a member's bounce must not suppress an invitation.
+    tags = _event_tags(event)
+    if tags and INVITATION_TAG not in tags:
         return "ignored"
     contact = await session.scalar(select(OutreachContact).where(OutreachContact.email == email))
     if contact is None or contact.sent_at is None:

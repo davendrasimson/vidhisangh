@@ -21,8 +21,15 @@ Environment=VS_WA_PHONE_NUMBER_ID=1414403508414088
 # same encrypted credential the API and the Supreme Court orders job load.
 LoadCredentialEncrypted=smtp_password:/etc/credstore.encrypted/vidhisangh.smtp_password
 Environment=VS_SMTP_PASSWORD_FILE=%d/smtp_password
+# Member mail goes by the sending service first (1 Jan 2027), the mailbox second. The service's
+# host and user are in .env (VS_SMTP_RELAY_HOST, VS_SMTP_RELAY_USER); its password is the encrypted
+# credential the invitations use. Without these two lines the job sends by the mailbox alone.
+LoadCredentialEncrypted=outreach_smtp:/etc/credstore.encrypted/vidhisangh.outreach_smtp
+Environment=VS_SMTP_RELAY_PASSWORD_FILE=%d/outreach_smtp
 ExecStart=/opt/vidhisangh/backend/.venv/bin/python -m app.scripts.daily_brief
-TimeoutStartSec=1800
+# The digest emails wait for room when a route's hourly number is reached and retry members an
+# earlier pass could not reach (up to three more passes, about 11 minutes apart).
+TimeoutStartSec=7200
 NoNewPrivileges=true
 PrivateTmp=true
 ProtectSystem=strict

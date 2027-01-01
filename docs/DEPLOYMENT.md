@@ -738,6 +738,10 @@ keep working) and nulls the clear-text column.
   checks that ran without Redis (`mode=open` allowed, `mode=closed` → 503).
 
 ## Registration alerts (30 September 2026)
+> Since 1 January 2027 the alerts go as **one summary a day** (8 pm India time) unless
+> `VS_REGISTRATION_ALERT_DAILY=false`; see "Member email by two routes" below. The queue and
+> its retries are as described here.
+
 
 Migration `0062_registration_alerts` adds a global operational outbox. Apply it
 before restarting the API. Production API workers drain committed signup alerts
@@ -921,7 +925,9 @@ announcement to every member once (`app.scripts.member_announcement`, table
 failed. Preview to one address: `systemd-run --wait --pipe --unit=vs-announce-preview … python -m
 app.scripts.member_announcement --key … --to <address>` with the `smtp_password` credential and
 `VS_SMTP_PASSWORD_FILE=/run/credentials/vs-announce-preview.service/smtp_password` (`%d` is
-not expanded on transient units). Titan accepts **50 messages an hour** from the account; a
+not expanded on transient units). (Since 1 January 2027 announcements go by the sending service
+first; what follows is the mailbox's limit, which matters only when the mailbox is carrying
+them.) Titan accepts **50 messages an hour** from the account; a
 larger run fails the rest with `550 5.4.6 Sender Hourly Quota Exceeded`, so schedule a rerun
 an hour later (`systemd-run --on-calendar=… --unit=vs-announce-retry systemctl start
 vidhisangh-announce.service`).
@@ -1027,6 +1033,53 @@ with the key on stdin (also the owner's `~/.config/vidhisangh/brevo_api_key`).
 (`python -m app.scripts.engagement_report`, `--dry-run` prints them); it uses the notifications SMTP credential.
 Since 18 Dec 2026 the report also carries the counsel-page counts and a server line (newest dump's age, disk use),
 read from `/opt/vidhisangh/backups/db` and `shutil.disk_usage` on the host.
+
+## Member email by two routes (1 January 2027)
+Member email (verification, the owner's registration summary, notifications, the morning digest,
+announcements, connection-request emails) goes by a **sending service first and the mailbox
+second**; each message goes by the first route that takes it (`app/core/channels.py`,
+`app/core/mail_watch.py`). The invitations are separate (`VS_OUTREACH_SMTP_*`, unchanged).
+
+| Setting | Where | Meaning |
+|---|---|---|
+| `VS_SMTP_RELAY_HOST`, `VS_SMTP_RELAY_PORT` (587), `VS_SMTP_RELAY_USER` | `backend/.env` | The sending service (Brevo's SMTP relay; the same account and user as `VS_OUTREACH_SMTP_USER`). Unset = the mailbox alone, as before. |
+| `VS_SMTP_RELAY_PASSWORD_FILE=%d/outreach_smtp` | per unit (drop-in) | The encrypted credential `vidhisangh.outreach_smtp`. **A unit without it sends by the mailbox alone** (the route is left out, nothing fails). |
+| `VS_SMTP_RELAY_FROM` | `backend/.env`, optional | Sender on the relay; default `VS_SMTP_FROM`. It must be an address at `vidhisangh.com` itself: DMARC is `p=reject` with strict alignment, and Brevo signs for the root domain (`brevo1/brevo2._domainkey`). |
+| `VS_SMTP_HOURLY_LIMIT`, `VS_SMTP_RELAY_HOURLY_LIMIT` | `backend/.env` | Most messages a route carries in an hour, counted in Redis across every process (0 = no number). Keep the mailbox's under its plan's quota. |
+| `VS_SMTP_URGENT_RESERVE` (15) | `backend/.env` | Bulk mail (digest, announcements) stops this far short of the number, so verification mail has room. |
+| `VS_MAIL_ALARM_AFTER_MINUTES` (30) | `backend/.env` | A route refusing everything for this long is reported to `VS_REGISTRATION_ALERT_EMAIL` by the other route and to the platform admins as a notification; again every 6 hours; once more on recovery. 0 = never. |
+| `VS_REGISTRATION_ALERT_DAILY` (true), `VS_REGISTRATION_ALERT_SUMMARY_HOUR` (20) | `backend/.env` | One registration summary a day at that hour, India time. `false` = one email per sign-up. |
+
+**Units.** The API already loads the `outreach_smtp` credential (`outreach.conf`), so its drop-in
+only sets the path: [`infra/jobs/vidhisangh-api-member-mail.conf`](../infra/jobs/vidhisangh-api-member-mail.conf)
+→ `/etc/systemd/system/vidhisangh-api.service.d/member-mail.conf`. The jobs that send member mail
+(`vidhisangh-daily-brief`, `vidhisangh-announce`, `vidhisangh-connection-mail`) take
+[`infra/jobs/member-mail.conf`](../infra/jobs/member-mail.conf) as
+`/etc/systemd/system/<unit>.service.d/member-mail.conf` (the unit files in the repo carry the same
+two lines). The morning job's time limit is 2 hours (`TimeoutStartSec=7200`): its digest emails
+wait for room and retry. After any of this: `systemctl daemon-reload`, and **restart** the API
+(`systemctl restart vidhisangh-api`; a reload does not re-read the environment).
+
+**The check.** `vidhisangh-mail-check.service` + `.timer` (from `infra/jobs/`, every 15 minutes)
+run `python -m app.scripts.mail_routes`: it logs in to each route, sends nothing, and feeds the
+alarm, so a route that stops working is reported even when nobody is being sent mail. It loads
+both SMTP credentials and the Firebase key. `journalctl -u vidhisangh-mail-check` shows one line a
+route (`relay: ok`, `mailbox: failed: SMTPAuthenticationError`). By hand, with the credentials
+(`%d` is not expanded on transient units, so give the paths in full):
+`systemd-run --wait --pipe --unit=vs-mail-test -p User=ubuntu -p WorkingDirectory=/opt/vidhisangh/backend
+-p EnvironmentFile=/opt/vidhisangh/backend/.env -p LoadCredentialEncrypted=smtp_password:/etc/credstore.encrypted/vidhisangh.smtp_password
+-p LoadCredentialEncrypted=outreach_smtp:/etc/credstore.encrypted/vidhisangh.outreach_smtp
+-E VS_SMTP_PASSWORD_FILE=/run/credentials/vs-mail-test.service/smtp_password
+-E VS_SMTP_RELAY_PASSWORD_FILE=/run/credentials/vs-mail-test.service/outreach_smtp
+-E PYTHONPATH=/opt/vidhisangh/backend .venv/bin/python -m app.scripts.mail_routes --send`
+sends one test message by each route to `VS_REGISTRATION_ALERT_EMAIL`.
+
+**Reading what happened.** The API and job logs carry `mail route <name> failed: <error type>`
+for each pass-over, `mail_route_down` when the alarm is raised, `registration_summary_sent`, and
+`network_digest_email` with `sent / already / failed / quiet / waiting`. Redis keys:
+`mail:sent:<route>:<ten-minute bucket>` (the hourly count) and `mail:fail:<route>:since|count|alarmed`.
+In Brevo, member mail is under the tag `member`, the invitations under `invitation`; the outreach
+webhook and the statistics pull ignore every tag but `invitation`.
 
 ## Counsel pages (18 December 2026)
 `vidhisangh-counsel-index.timer` (21:30 UTC = 03:00 IST, `Nice=10`, idle I/O) runs `python -m app.scripts.counsel_index`:

@@ -191,6 +191,87 @@ async def deliver_next(session: AsyncSession) -> bool:
     return True
 
 
+SUMMARY_MOST = 500  # registrations listed in one email; more wait for the next pass
+
+
+def summary_cut(now: datetime) -> datetime:
+    """The latest summary hour (India time) that has passed: registrations made before it are due
+    in a summary; later ones wait for tomorrow's, so there is one email a day."""
+    local = now.astimezone(ZoneInfo("Asia/Kolkata"))
+    cut = local.replace(hour=settings.REGISTRATION_ALERT_SUMMARY_HOUR, minute=0, second=0, microsecond=0)
+    if cut > local:
+        cut -= timedelta(days=1)
+    return cut.astimezone(UTC)
+
+
+async def deliver_summary(session: AsyncSession, now: datetime | None = None) -> bool:
+    """One email listing every registration not yet reported (owner, 1 Jan 2027: one email per
+    sign-up is 55-60 a day once the invitations grow, on the route verification mail needs).
+    It lists the registrations made before the last summary hour (`summary_cut`), so it goes out
+    once a day at that hour; a failed send leaves the rows for a later try, with the same back-off
+    as before. Returns True when an email went out or rows were cleared."""
+    now = now or datetime.now(UTC)
+    alerts = (await session.scalars(
+        select(RegistrationAlert)
+        .where(RegistrationAlert.sent_at.is_(None), RegistrationAlert.next_attempt_at <= now,
+               RegistrationAlert.created_at < summary_cut(now))
+        .order_by(RegistrationAlert.created_at)
+        .with_for_update(skip_locked=True)
+        .limit(SUMMARY_MOST)
+    )).all()
+    if not alerts:
+        return False
+    ist = ZoneInfo("Asia/Kolkata")
+    lines: list[str] = []
+    listed: list[RegistrationAlert] = []
+    for alert in alerts:
+        user = await session.get(User, alert.user_id)
+        tenant = await session.get(Tenant, user.tenant_id) if user is not None else None
+        if user is None or tenant is None:
+            await session.delete(alert)  # the account is gone; nothing to report
+            continue
+        registered = alert.created_at.replace(tzinfo=UTC) if alert.created_at.tzinfo is None else alert.created_at
+        confirmed = ("email confirmed" if user.is_email_verified else
+                     "mobile confirmed" if user.is_phone_verified else "not confirmed yet")
+        lines.append(
+            f"{len(listed) + 1}. {user.full_name}\n"
+            f"   {user.email or 'no email'} · {user.phone or 'no mobile'}\n"
+            f"   {'Individual practice' if tenant.type == 'individual' else 'Firm / chamber'}: {tenant.name}\n"
+            f"   {registered.astimezone(ist).strftime('%d/%m/%Y, %I:%M %p')} IST · {confirmed}"
+        )
+        listed.append(alert)
+    if not listed:
+        await session.flush()
+        return True
+    count = len(listed)
+    recipient = listed[0].recipient
+    message = ChannelMessage(
+        to_email=recipient,
+        to_name=None,
+        subject=f"VidhiSangh: {count} new registration{'s' if count != 1 else ''}",
+        body=(f"{count} account{'s' if count != 1 else ''} registered on VidhiSangh since the last summary.\n\n"
+              + "\n\n".join(lines)),
+        link="https://admin.vidhisangh.com/platform-admin",
+    )
+    try:
+        provider = get_channels().provider_for(NotificationChannel.EMAIL)
+        if provider is None or not provider.configured or provider.name == "log":
+            raise RuntimeError("SMTP is not configured")
+        await provider.send(message)
+    except Exception as exc:  # keep the rows for a later try
+        for alert in listed:
+            alert.attempts += 1
+            alert.next_attempt_at = now + timedelta(seconds=min(60 * 2 ** min(alert.attempts - 1, 6), 3600))
+        log.warning("registration_summary_retry", registrations=count, error_type=type(exc).__name__)
+    else:
+        for alert in listed:
+            alert.attempts += 1
+            alert.sent_at = datetime.now(UTC)
+        log.info("registration_summary_sent", registrations=count)
+    await session.flush()
+    return True
+
+
 async def deliver_verification_next(session: AsyncSession) -> bool:
     now = datetime.now(UTC)
     user = await session.scalar(
@@ -243,14 +324,21 @@ async def run_delivery_loop() -> None:
                         PhoneOtpChallenge.expires_at < datetime.now(UTC) - timedelta(days=1)
                     )
                 )
-            # Bound each batch; each delivery gets its own short transaction.
+            # Bound each batch; each delivery gets its own short transaction. Verification mail
+            # first: a member is waiting for it. The owner's alerts are one summary a day
+            # (REGISTRATION_ALERT_DAILY), or one email each as before.
             for _ in range(20):
                 async with session_scope(bypass_rls=True) as session:
                     verified = await deliver_verification_next(session)
-                async with session_scope(bypass_rls=True) as session:
-                    alerted = await deliver_next(session)
+                alerted = False
+                if not settings.REGISTRATION_ALERT_DAILY:
+                    async with session_scope(bypass_rls=True) as session:
+                        alerted = await deliver_next(session)
                 if not verified and not alerted:
                     break
+            if settings.REGISTRATION_ALERT_DAILY:
+                async with session_scope(bypass_rls=True) as session:
+                    await deliver_summary(session)
             async with session_scope(bypass_rls=True) as session:
                 await deliver_reminder_next(session)
         except Exception as exc:  # recover from temporary database outages

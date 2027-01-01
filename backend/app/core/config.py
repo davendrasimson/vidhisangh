@@ -201,6 +201,10 @@ class Settings(BaseSettings):
 
     # ─── Notifications (SMTP) ───────────────────────────────────────
     REGISTRATION_ALERT_EMAIL: str = "ds@simsononline.com"
+    # One email a day listing the day's registrations (owner, 1 Jan 2027: at 55-60 sign-ups a
+    # day one email each crowds out the mail members wait for). False = one email per sign-up.
+    REGISTRATION_ALERT_DAILY: bool = True
+    REGISTRATION_ALERT_SUMMARY_HOUR: int = 20  # India time; sign-ups after it go in the next day's
     REGISTRATION_REQUIRE_VERIFICATION: bool = True
     WA_PHONE_NUMBER_ID: str = ""
     WA_ACCESS_TOKEN: str = ""
@@ -242,6 +246,28 @@ class Settings(BaseSettings):
     SMTP_FROM: str = "no-reply@vidhisangh.com"
     SMTP_TLS: bool = True  # STARTTLS; only ever false against a local relay
     SMTP_SSL: bool = False  # implicit TLS, normally port 465
+    # Two routes for member mail (1 Jan 2027). SMTP_* above is a mailbox: it has an hourly quota and
+    # went down for three days in December with nothing to take over. SMTP_RELAY_* is a sending
+    # service, tried first when its host is set; the mailbox is then the second route. Unset =
+    # the mailbox alone, as before.
+    SMTP_RELAY_HOST: str | None = None
+    SMTP_RELAY_PORT: int = 587
+    SMTP_RELAY_USER: str | None = None
+    SMTP_RELAY_PASSWORD: str | None = None
+    SMTP_RELAY_PASSWORD_FILE: str | None = None
+    SMTP_RELAY_FROM: str | None = None  # default: SMTP_FROM
+    SMTP_RELAY_TLS: bool = True
+    SMTP_RELAY_SSL: bool = False
+    # Brevo files statistics and webhook events under this tag; invitations use "invitation".
+    SMTP_RELAY_TAG: str = "member"
+    # Messages an hour a route may carry (a rolling hour, counted in Redis); 0 = not counted.
+    SMTP_HOURLY_LIMIT: int = 0
+    SMTP_RELAY_HOURLY_LIMIT: int = 0
+    # Of an hourly number, this many are kept for mail a member is waiting for (verification,
+    # password reset); the digest and announcements stop short of it and carry on later.
+    SMTP_URGENT_RESERVE: int = 15
+    # A route that has refused every message for this long raises the alarm (0 = never).
+    MAIL_ALARM_AFTER_MINUTES: int = 30
 
     # Daily official-order retrieval and opted-in digest. Headnotes use the
     # established external export/import workflow; no model API is called.
@@ -278,6 +304,19 @@ class Settings(BaseSettings):
         if not self.OUTREACH_SMTP_PASSWORD_FILE:
             return ""
         return Path(self.OUTREACH_SMTP_PASSWORD_FILE).read_text(encoding="utf-8").strip()
+
+    @property
+    def smtp_relay_password(self) -> str:
+        """Empty when the credential is missing or unreadable: the relay then counts as not
+        configured and mail goes by the mailbox (a job without the credential must still send)."""
+        if self.SMTP_RELAY_PASSWORD:
+            return self.SMTP_RELAY_PASSWORD
+        if not self.SMTP_RELAY_PASSWORD_FILE:
+            return ""
+        try:
+            return Path(self.SMTP_RELAY_PASSWORD_FILE).read_text(encoding="utf-8").strip()
+        except OSError:
+            return ""
 
     @property
     def smtp_password(self) -> str:

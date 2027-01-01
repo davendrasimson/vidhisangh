@@ -19,6 +19,7 @@ unsubscribe link. Who gets which channel is unchanged (`service.recipients`, `se
 
 from __future__ import annotations
 
+import asyncio
 import re
 import uuid
 from dataclasses import dataclass, field
@@ -29,7 +30,8 @@ import structlog
 from sqlalchemy import func, or_, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.core.channels import ChannelMessage, ChannelProvider
+from app.core.channels import ChannelMessage, ChannelProvider, MailQuotaReached
+from app.core.database import apply_rls_context
 from app.core.push import PushMessage, PushSender
 from app.modules.brief import email as brief_email
 from app.modules.brief import service
@@ -231,21 +233,34 @@ def render(user: User, digest: Digest, day: date, unsubscribe_url: str) -> Chann
                 '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:560px;background:#fff;border:1px solid #e6e8ef;border-radius:14px">'
                 + "".join(html) + "</table></td></tr></table></body></html>")
     return ChannelMessage(to_email=user.email, to_name=user.full_name, subject=subject, body="\n".join(text),
-                          html=html_doc, unsubscribe_url=unsubscribe_url)
+                          html=html_doc, unsubscribe_url=unsubscribe_url, bulk=True)
 
 
 # ── Sending ─────────────────────────────────────────────────────────────
-async def send_emails(session: AsyncSession, sender: ChannelProvider, day: date) -> dict[str, int]:
+PASSES = 4                        # the first and up to three more
+FAILED_PAUSE_SECONDS = 300        # before trying again after failures that were not the quota
+
+
+async def send_emails(session: AsyncSession, sender: ChannelProvider, day: date, *,
+                      retry: bool = False) -> dict[str, int]:
     """Emails the digest to every member who gets email (service.email_recipients), once a day, and only
-    when there is something to say (`due`). ``quiet`` counts members with nothing new today."""
-    report = {"sent": 0, "already": 0, "failed": 0, "quiet": 0, "skipped": 0}
+    when there is something to say (`due`). ``quiet`` counts members with nothing new today.
+
+    A refused email used to be lost for the day (24-26 Dec 2026: about 40 of 90 each morning, the
+    mailbox's hourly quota). Now: when no route has room this hour the run stops and the member's row
+    says ``waiting`` (``report["waiting"]`` is how long, in seconds). A ``waiting`` member is sent to
+    by any later pass or run (nothing was sent); ``retry`` also sends again to the members an earlier
+    pass ``failed``. The morning job runs the passes (`app.scripts.daily_brief`). A row left
+    ``sending`` is never sent again: it may have gone."""
+    report = {"sent": 0, "already": 0, "failed": 0, "quiet": 0, "skipped": 0, "waiting": 0}
     if not service.pushes_on(day):
         return report
     if not sender.configured or sender.name != "email":
         report["skipped"] = -1
         return report
     for user in await service.email_recipients(session):
-        if await session.scalar(select(DailyBriefEmail.id).where(DailyBriefEmail.user_id == user.id, DailyBriefEmail.for_date == day)):
+        row = await session.scalar(select(DailyBriefEmail).where(DailyBriefEmail.user_id == user.id, DailyBriefEmail.for_date == day))
+        if row is not None and not (row.status == "waiting" or (retry and row.status == "failed")):
             report["already"] += 1
             continue
         digest = await compose(session, user.id, day)
@@ -253,12 +268,20 @@ async def send_emails(session: AsyncSession, sender: ChannelProvider, day: date)
             report["quiet"] += 1
             continue
         pref = await service._email_pref_row(session, user.id)
-        row = DailyBriefEmail(user_id=user.id, for_date=day, lead=LEAD, status="sending")
-        session.add(row)
+        if row is None:
+            row = DailyBriefEmail(user_id=user.id, for_date=day, lead=LEAD, status="sending")
+            session.add(row)
+        else:
+            row.status, row.detail = "sending", None
         await service._commit(session)
         message = render(user, digest, day, service.unsubscribe_url(pref.token))
         try:
             await sender.send(message)
+        except MailQuotaReached as exc:
+            row.status, row.detail = "waiting", "no route has room this hour"
+            report["waiting"] = exc.retry_after
+            await service._commit(session)
+            break
         except Exception as exc:  # noqa: BLE001 — the next member still gets theirs
             row.status, row.detail = "failed", f"{type(exc).__name__}: {exc}"[:200]
             report["failed"] += 1
@@ -269,6 +292,26 @@ async def send_emails(session: AsyncSession, sender: ChannelProvider, day: date)
         await service._commit(session)
     log.info("network_digest_email", day=day.isoformat(), **report)
     return report
+
+
+
+async def send_emails_in_passes(session: AsyncSession, sender: ChannelProvider, day: date, *,
+                                sleep=None) -> dict[str, int]:  # noqa: ANN001
+    """The morning's digest emails: one pass, then up to three more for members an earlier pass could
+    not reach, waiting for the hourly number to free up (or five minutes after other failures).
+    The report adds up the passes; ``failed`` and ``waiting`` are what is still undelivered at the end."""
+    pause = sleep or asyncio.sleep
+    total = await send_emails(session, sender, day)
+    for _ in range(PASSES - 1):
+        if not total["waiting"] and not total["failed"]:
+            break
+        await session.commit()  # hold nothing open through the wait
+        await pause(total["waiting"] + 60 if total["waiting"] else FAILED_PAUSE_SECONDS)
+        await apply_rls_context(session, None, bypass=True)
+        again = await send_emails(session, sender, day, retry=True)
+        total["sent"] += again["sent"]
+        total["failed"], total["waiting"] = again["failed"], again["waiting"]
+    return total
 
 
 async def send_pushes(session: AsyncSession, push: PushSender, day: date) -> dict[str, int]:

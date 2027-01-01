@@ -112,11 +112,11 @@ async def test_a_member_with_nothing_new_hears_only_on_monday(client: AsyncClien
     mail = MailRecorder()
     monkeypatch.setattr(digest, "NUDGE_WEEKDAY", -1)  # not today
     async with session_factory() as s:
-        assert await digest.send_emails(s, mail, service.today_ist()) == {"sent": 0, "already": 0, "failed": 0, "quiet": 2, "skipped": 0}
+        assert await digest.send_emails(s, mail, service.today_ist()) == {"sent": 0, "already": 0, "failed": 0, "quiet": 2, "skipped": 0, "waiting": 0}
     monkeypatch.setattr(digest, "NUDGE_WEEKDAY", service.today_ist().weekday())
     async with session_factory() as s:
-        assert await digest.send_emails(s, mail, service.today_ist()) == {"sent": 2, "already": 0, "failed": 0, "quiet": 0, "skipped": 0}
-        assert await digest.send_emails(s, mail, service.today_ist()) == {"sent": 0, "already": 2, "failed": 0, "quiet": 0, "skipped": 0}
+        assert await digest.send_emails(s, mail, service.today_ist()) == {"sent": 2, "already": 0, "failed": 0, "quiet": 0, "skipped": 0, "waiting": 0}
+        assert await digest.send_emails(s, mail, service.today_ist()) == {"sent": 0, "already": 2, "failed": 0, "quiet": 0, "skipped": 0, "waiting": 0}
         assert {r.lead for r in await s.scalars(select(DailyBriefEmail))} == {"network"}
     nudge = next(m for m in mail.messages if m.to_email == "asha@example.net")
     assert nudge.subject == "1 colleague from Prayagraj is on VidhiSangh" and "A first post is how they find you." in nudge.body

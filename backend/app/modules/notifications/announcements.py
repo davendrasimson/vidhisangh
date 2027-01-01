@@ -20,7 +20,7 @@ from html import escape
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.core.channels import ChannelMessage, ChannelProvider
+from app.core.channels import ChannelMessage, ChannelProvider, MailQuotaReached
 from app.core.config import settings
 from app.core.database import apply_rls_context
 from app.modules.identity.models import User
@@ -110,7 +110,7 @@ def ios_launch(user: User) -> ChannelMessage:
         closing="With regards,\nDavendra Singh\nVidhiSangh",
         footer=_footer(), title=subject,
     )
-    return ChannelMessage(to_email=user.email, to_name=user.full_name, subject=subject, body=text, html=html)
+    return ChannelMessage(to_email=user.email, to_name=user.full_name, subject=subject, body=text, html=html, bulk=True)
 
 
 def terms_2026_12(user: User) -> ChannelMessage:
@@ -142,7 +142,7 @@ def terms_2026_12(user: User) -> ChannelMessage:
                 f"every member whatever their email preferences.\n{settings.OUTREACH_SENDER_LINE}. Grievance officer: grievance@vidhisangh.com"),
         title=subject,
     )
-    return ChannelMessage(to_email=user.email, to_name=user.full_name, subject=subject, body=text, html=html)
+    return ChannelMessage(to_email=user.email, to_name=user.full_name, subject=subject, body=text, html=html, bulk=True)
 
 
 ANNOUNCEMENTS: dict[str, Callable[[User], ChannelMessage]] = {"ios_launch": ios_launch, "terms_2026_12": terms_2026_12}
@@ -204,6 +204,12 @@ async def send_announcement(session: AsyncSession, sender: ChannelProvider, key:
         message = build(user)
         try:
             await sender.send(message)
+        except MailQuotaReached as exc:
+            # No route has room this hour: stop here; a later run with retry_failed carries on.
+            row.status, row.detail = "failed", f"waiting: {exc}"[:200]
+            report["failed"] += 1
+            await _commit(session)
+            break
         except Exception as exc:  # noqa: BLE001 — the next member still gets theirs
             row.status, row.detail = "failed", f"{type(exc).__name__}: {exc}"[:200]
             report["failed"] += 1

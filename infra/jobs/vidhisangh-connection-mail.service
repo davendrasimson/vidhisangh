@@ -12,6 +12,11 @@ Environment=PYTHONPATH=/opt/vidhisangh/backend
 # The notifications SMTP password: the same encrypted credential the API and the daily brief load.
 LoadCredentialEncrypted=smtp_password:/etc/credstore.encrypted/vidhisangh.smtp_password
 Environment=VS_SMTP_PASSWORD_FILE=%d/smtp_password
+# Member mail goes by the sending service first (1 Jan 2027), the mailbox second. The service's
+# host and user are in .env (VS_SMTP_RELAY_HOST, VS_SMTP_RELAY_USER); its password is the encrypted
+# credential the invitations use. Without these two lines the job sends by the mailbox alone.
+LoadCredentialEncrypted=outreach_smtp:/etc/credstore.encrypted/vidhisangh.outreach_smtp
+Environment=VS_SMTP_RELAY_PASSWORD_FILE=%d/outreach_smtp
 # One email per recipient covering all their pending requests; 8 recipients a run (Titan allows
 # 50 messages an hour from the account, shared with the morning brief and the invitations).
 ExecStart=/opt/vidhisangh/backend/.venv/bin/python -m app.scripts.connection_mail

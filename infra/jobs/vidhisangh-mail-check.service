@@ -1,0 +1,27 @@
+[Unit]
+Description=VidhiSangh: are member mail's two routes working? Logs in to each, sends nothing
+After=network-online.target
+
+[Service]
+Type=oneshot
+User=ubuntu
+WorkingDirectory=/opt/vidhisangh/backend
+EnvironmentFile=/opt/vidhisangh/backend/.env
+Environment=PYTHONPATH=/opt/vidhisangh/backend
+# Both routes' passwords: the mailbox's and the sending service's (the credential the invitations use).
+LoadCredentialEncrypted=smtp_password:/etc/credstore.encrypted/vidhisangh.smtp_password
+Environment=VS_SMTP_PASSWORD_FILE=%d/smtp_password
+LoadCredentialEncrypted=outreach_smtp:/etc/credstore.encrypted/vidhisangh.outreach_smtp
+Environment=VS_SMTP_RELAY_PASSWORD_FILE=%d/outreach_smtp
+# The alarm's notification to the platform admins' phones (Firebase key, as the API).
+LoadCredentialEncrypted=fcm_key:/etc/credstore.encrypted/vidhisangh.fcm_key
+Environment=VS_FCM_CREDENTIALS_FILE=%d/fcm_key
+# Exit code 1 means no route works. The script raises the alarm itself (email by the other route,
+# notification to the platform admins), so there is no OnFailure here: it would repeat every run.
+ExecStart=/opt/vidhisangh/backend/.venv/bin/python -m app.scripts.mail_routes
+SuccessExitStatus=1
+TimeoutStartSec=180
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=read-only

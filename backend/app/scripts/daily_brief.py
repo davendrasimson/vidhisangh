@@ -78,7 +78,7 @@ async def run_network(day, report: dict, dry_run: bool) -> dict:
                           else await digest.send_pushes(session, push, day))
         email = EmailSmtpProvider()
         report["email"] = ("skipped: the notifications SMTP is not configured (VS_SMTP_HOST)" if not email.configured
-                           else await digest.send_emails(session, email, day))
+                           else await digest.send_emails_in_passes(session, email, day))
     return report
 
 
