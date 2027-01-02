@@ -119,6 +119,18 @@ were run in the first round. **Not checked:** the Android and iOS apps were not 
 with the next app update); email and WhatsApp sends from these screens were not sent for real; the Hindi
 wording of the new calendar strings was not read by a Hindi speaker. What is left is in FUTURE_DELIVERABLES.
 
+**Released to production on 2 January 2027** (commit `6c96a4d`, built from a clean worktree; backend synced
+with `--checksum`, 37 files, no migration; API reloaded gracefully; website build synced, app-update folders
+left alone). Checked there as a throwaway firm, deleted afterwards (0 rows left in a sweep of every uuid
+column; `play-review@` untouched): a matter and an invoice are added after the sample data is deleted; five
+matters at one moment get five numbers; a task, note and party are corrected and a wrong hearing removed,
+and the diary follows; a calendar event is corrected and moved; billing figures and the overdue list agree;
+online payment is refused with a plain sentence (no gateway keys); the three feature switches; API key
+scopes; analytics; the audit log's names; 17 practice screens on desktop and phone with no console error,
+no refused request and no sideways overflow. **Not done:** the phone apps have not been given this release
+(no app update was published); nothing was pushed to the git remotes. Note for the next check: loading 34
+pages in two minutes from one address trips the sign-in refresh limit (429); pace a browser sweep.
+
 ## Member email by two routes, with an alarm — 1 January 2027
 The owner, on the December failures of member email (about 40 of 90 morning emails a day refused for the mailbox's hourly quota on 24–26 Dec; every member email refused on authentication 28–30 Dec, one verification email 74 hours late): "yes, build them and switch member email to Brevo".
 
