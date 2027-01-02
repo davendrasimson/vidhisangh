@@ -15,12 +15,19 @@
           <div class="flex items-center gap-3 py-2 border-b border-line last:border-0">
             <div class="flex-1 min-w-0">
               <p class="font-medium truncate">{{ a.client_name }} <span class="text-content-muted">· {{ a.client_email }}</span></p>
-              <p class="text-xs text-content-muted truncate">{{ link(a) }}</p>
+              <!-- The server gives the link once, when access is granted: a listed or revoked access has none to show. -->
+              @if (a.is_active && a.token) {
+                <p class="text-xs text-content-muted truncate">{{ link(a) }}</p>
+              } @else if (a.is_active) {
+                <p class="text-xs text-content-muted">The link was shown once, when access was granted. For a new link, revoke this access and grant it again.</p>
+              }
             </div>
             @if (a.is_active) {
-              <button mat-icon-button (click)="copyLink(a)" matTooltip="Copy link" aria-label="Copy link">
-                <mat-icon class="material-icons-outlined">content_copy</mat-icon>
-              </button>
+              @if (a.token) {
+                <button mat-icon-button (click)="copyLink(a)" matTooltip="Copy link" aria-label="Copy link">
+                  <mat-icon class="material-icons-outlined">content_copy</mat-icon>
+                </button>
+              }
               <button mat-button (click)="revoke(a)">Revoke</button>
             } @else {
               <span class="vs-chip">Revoked</span>

@@ -241,12 +241,26 @@ export class MattersService {
     return this.http.post<Party>(`${this.api}/${matterId}/parties`, { name, role, contact });
   }
 
+  /** Correct a party after it was saved (only what is sent changes). */
+  updateParty(matterId: string, partyId: string, payload: Partial<Pick<Party, 'name' | 'role' | 'contact' | 'side'>>): Observable<Party> {
+    return this.http.patch<Party>(`${this.api}/${matterId}/parties/${partyId}`, payload);
+  }
+
+  removeParty(matterId: string, partyId: string): Observable<void> {
+    return this.http.delete<void>(`${this.api}/${matterId}/parties/${partyId}`);
+  }
+
   addHearing(matterId: string, payload: Partial<Hearing> & { scheduled_on: string }): Observable<Hearing> {
     return this.http.post<Hearing>(`${this.api}/${matterId}/hearings`, payload);
   }
 
   updateHearing(hearingId: string, payload: Partial<Hearing>): Observable<Hearing> {
     return this.http.patch<Hearing>(`${this.api}/hearings/${hearingId}`, payload);
+  }
+
+  /** Remove a hearing entered by mistake: it leaves the diary, and "Next hearing" is worked out again. */
+  removeHearing(hearingId: string): Observable<void> {
+    return this.http.delete<void>(`${this.api}/hearings/${hearingId}`);
   }
 
   addTask(matterId: string, title: string, due_on?: string | null): Observable<Task> {
@@ -257,8 +271,25 @@ export class MattersService {
     return this.http.post<Task>(`${this.api}/tasks/${taskId}/done`, {}, { params: { done } });
   }
 
+  /** Correct a task. `due_on: null` takes the date off; a key that is left out is not changed. */
+  updateTask(taskId: string, payload: { title?: string; due_on?: string | null; assigned_to?: string | null }): Observable<Task> {
+    return this.http.patch<Task>(`${this.api}/tasks/${taskId}`, payload);
+  }
+
+  removeTask(taskId: string): Observable<void> {
+    return this.http.delete<void>(`${this.api}/tasks/${taskId}`);
+  }
+
   addNote(matterId: string, body: string): Observable<Note> {
     return this.http.post<Note>(`${this.api}/${matterId}/notes`, { body });
+  }
+
+  updateNote(matterId: string, noteId: string, body: string): Observable<Note> {
+    return this.http.patch<Note>(`${this.api}/${matterId}/notes/${noteId}`, { body });
+  }
+
+  removeNote(matterId: string, noteId: string): Observable<void> {
+    return this.http.delete<void>(`${this.api}/${matterId}/notes/${noteId}`);
   }
 
   addAuthority(matterId: string, payload: Omit<MatterAuthority, 'id' | 'matter_id' | 'created_by' | 'created_at'>): Observable<MatterAuthority> {

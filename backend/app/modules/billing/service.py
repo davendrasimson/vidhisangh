@@ -7,9 +7,9 @@ import secrets
 import uuid
 from collections.abc import Iterable
 from datetime import UTC, date, datetime
-from decimal import Decimal
+from decimal import ROUND_HALF_UP, Decimal
 
-from sqlalchemy import select
+from sqlalchemy import select, text
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.exceptions import NotFoundError, ValidationError
@@ -38,11 +38,19 @@ from app.modules.billing.schemas import (
 from app.modules.clients.models import Client
 from app.modules.matters.models import FeeEventKind, FeeEventStatus, Matter, MatterFeeEvent
 from app.modules.payments.models import Payment, PaymentStatus
-from app.modules.payments.schemas import OrderCreate
+from app.modules.payments.schemas import MOST_ONLINE_PAISE, OrderCreate
 from app.modules.payments.service import PaymentService
 from app.modules.tenancy.models import Tenant
 
 _CENTS = Decimal("0.01")
+# The money columns are Numeric(12, 2): a larger figure used to reach the database and come back as a 500.
+MOST_AMOUNT = Decimal("9999999999.99")
+
+
+def money(value: Decimal) -> Decimal:
+    """To the paisa, half a paisa going up (83.325 is 83.33). The default rounding takes it to the even
+    digit, 83.32, which is not what an advocate's calculator or the GST rules give."""
+    return Decimal(value).quantize(_CENTS, rounding=ROUND_HALF_UP)
 _BILLING_SETTINGS_KEY = "billing"
 
 
@@ -89,7 +97,9 @@ class BillingService:
         return invoice
 
     def _line(self, invoice_id: uuid.UUID, data: LineItemCreate) -> InvoiceLineItem:
-        amount = (data.quantity * data.unit_price).quantize(_CENTS)
+        amount = money(data.quantity * data.unit_price)
+        if amount > MOST_AMOUNT:
+            raise ValidationError("This amount is too large for one line. Split it into smaller lines.")
         return InvoiceLineItem(
             tenant_id=self.tenant_id,
             invoice_id=invoice_id,
@@ -100,11 +110,18 @@ class BillingService:
         )
 
     def _apply_totals(self, invoice: Invoice, items: Iterable[InvoiceLineItem]) -> None:
-        subtotal = sum((item.amount for item in items), Decimal(0)).quantize(_CENTS)
-        tax = (subtotal * invoice.tax_rate / Decimal(100)).quantize(_CENTS)
+        subtotal = money(sum((item.amount for item in items), Decimal(0)))
+        if invoice.supplier_state_code and invoice.supplier_state_code == invoice.place_of_supply_code:
+            # Within the state the tax is CGST + SGST, each at half the rate and each rounded on its own:
+            # the two are always equal (halving a rounded total left them a paisa apart).
+            tax = 2 * money(subtotal * invoice.tax_rate / Decimal(200))
+        else:
+            tax = money(subtotal * invoice.tax_rate / Decimal(100))
+        if subtotal + tax > MOST_AMOUNT:
+            raise ValidationError("The total is too large for one document. Split it into smaller documents.")
         invoice.subtotal = subtotal
         invoice.tax_amount = tax
-        invoice.total = (subtotal + tax).quantize(_CENTS)
+        invoice.total = money(subtotal + tax)
 
     async def branding(self) -> BillingBranding:
         tenant = await self.session.scalar(select(Tenant).where(Tenant.id == self.tenant_id))
@@ -131,7 +148,21 @@ class BillingService:
             InvoiceDocumentType.TAX_INVOICE: branding.invoice_prefix,
             InvoiceDocumentType.CREDIT_NOTE: branding.credit_note_prefix,
         }[kind]
-        return f"{prefix}-{await self.repo.count_type(self.tenant_id, kind) + 1:04d}"
+        await self._one_number_at_a_time()
+        return f"{prefix}-{await self.repo.next_serial(self.tenant_id, prefix):04d}"
+
+    async def _one_number_at_a_time(self) -> None:
+        """Hold this organisation's numbering until the transaction ends.
+
+        The next number is "how many exist, plus one". Two documents made in the same moment (two colleagues,
+        or a colleague and the nightly recurring run) counted the same and the second was refused by the
+        unique index with a 500. PostgreSQL only: the SQLite the tests use has one writer at a time anyway.
+        """
+        if self.session.get_bind().dialect.name != "postgresql":
+            return
+        await self.session.execute(
+            text("select pg_advisory_xact_lock(hashtext(:key))"), {"key": f"billing-number:{self.tenant_id}"}
+        )
 
     # ── Invoices ────────────────────────────────────────────────────
     async def _client(self, client_id: uuid.UUID | None) -> Client | None:
@@ -155,7 +186,17 @@ class BillingService:
             tax_rate = Decimal(0) if client is None or client.reverse_charge else Decimal(18 if client.gst_applicable else 0)
         invoice.tax_rate = Decimal(tax_rate).quantize(_CENTS)
 
+    @staticmethod
+    def _check_repeat(recurrence: object, until: date | None, issued: date) -> None:
+        """A repetition that ends before it can start repeats nothing: it was accepted and the
+        document simply never came again."""
+        if recurrence and until is not None and until <= max(issued, date.today()):
+            raise ValidationError(
+                "“Repeat until” must be a date after today. Leave it empty to repeat without an end."
+            )
+
     async def create_invoice(self, data: InvoiceCreate) -> Invoice:
+        self._check_repeat(data.recurrence, data.recur_until, data.issue_date or date.today())
         number = await self._number(data.document_type)
         invoice = Invoice(
             tenant_id=self.tenant_id,
@@ -245,27 +286,19 @@ class BillingService:
             self.tenant_id, status, limit, offset, client_id=client_id, matter_id=matter_id
         )
 
-    async def pending_invoices(self, limit: int = 500) -> list[Invoice]:
-        rows = await self.repo.list(self.tenant_id, None, limit, 0)
-        return [
-            row
-            for row in rows
-            if row.status not in (InvoiceStatus.PAID, InvoiceStatus.CANCELLED)
-            and row.total > row.amount_paid
-        ]
+    async def pending_invoices(self, limit: int = 100, offset: int = 0) -> list[Invoice]:
+        return await self.repo.list_pending(self.tenant_id, limit, offset)
 
     async def summary(self) -> BillingSummary:
-        pending = await self.pending_invoices()
-        receipts = await self.repo.list_receipts(self.tenant_id, 1000, 0)
-        today = date.today()
+        count, outstanding, overdue, follow_ups = await self.repo.pending_figures(
+            self.tenant_id, date.today()
+        )
         return BillingSummary(
-            pending_count=len(pending),
-            pending_total=sum((row.total - row.amount_paid for row in pending), Decimal(0)),
-            overdue_count=sum(1 for row in pending if row.due_date and row.due_date < today),
-            follow_ups_due=sum(
-                1 for row in pending if row.next_follow_up_on and row.next_follow_up_on <= today
-            ),
-            receipts_total=sum((row.amount for row in receipts), Decimal(0)),
+            pending_count=count,
+            pending_total=money(outstanding),
+            overdue_count=overdue,
+            follow_ups_due=follow_ups,
+            receipts_total=money(await self.repo.receipts_total(self.tenant_id)),
         )
 
     async def get_invoice(self, invoice_id: uuid.UUID) -> Invoice:
@@ -273,6 +306,8 @@ class BillingService:
 
     async def update_invoice(self, invoice_id: uuid.UUID, data: InvoiceUpdate) -> Invoice:
         invoice = await self._require(invoice_id, detail=True)
+        if data.status is not None and data.status != invoice.status:
+            self._check_status_change(invoice, data.status)
         for field, value in data.model_dump(exclude_unset=True).items():
             if field == "reverse_charge" and value is None:
                 continue
@@ -284,11 +319,29 @@ class BillingService:
                 await self._tax_position(invoice, await self._client(invoice.client_id), None)
             self._apply_totals(invoice, invoice.line_items)  # tax changed → recompute
         if data.model_fields_set & {"recurrence", "recur_until"}:
+            self._check_repeat(invoice.recurrence, invoice.recur_until, invoice.issue_date)
             # The next copy falls on the first period boundary after today.
             invoice.next_issue_on = next_issue_on(
                 invoice.issue_date, invoice.recurrence, invoice.recur_until, after=date.today()
             )
         return await self._require(invoice_id, detail=True)
+
+    @staticmethod
+    def _check_status_change(invoice: Invoice, to: InvoiceStatus) -> None:
+        """A status must agree with the money. It used to be settable to anything: "paid" with nothing
+        received (the document then left Pending collection), or a paid or cancelled one back to draft."""
+        if invoice.status == InvoiceStatus.CANCELLED:
+            raise ValidationError("A cancelled document cannot be reopened. Create a new one.")
+        if invoice.status == InvoiceStatus.PAID:
+            raise ValidationError("A paid document cannot be changed. Issue a credit note to reverse it.")
+        if to == InvoiceStatus.PAID and (invoice.total <= 0 or invoice.amount_paid < invoice.total):
+            raise ValidationError(
+                "Record the receipt instead: a document becomes paid when the full amount is received."
+            )
+        if to == InvoiceStatus.DRAFT and invoice.amount_paid > 0:
+            raise ValidationError("A document with a receipt against it cannot go back to draft.")
+        if to == InvoiceStatus.CANCELLED and invoice.amount_paid > 0:
+            raise ValidationError("A document with a receipt against it cannot be cancelled.")
 
     async def delete_invoice(self, invoice_id: uuid.UUID) -> None:
         invoice = await self._require(invoice_id)
@@ -310,6 +363,9 @@ class BillingService:
         invoice.last_follow_up_at = datetime.now(UTC)
         invoice.next_follow_up_on = data.next_follow_up_on
         await self.session.flush()
+        # The invoice's log is already loaded: read it again, or the answer comes back without the new entry
+        # (it showed only after a reload of the page).
+        await self.session.refresh(invoice, attribute_names=["follow_ups"])
         return await self._require(invoice.id, detail=True)
 
     async def list_follow_ups(self, limit: int, offset: int) -> list[InvoiceFollowUp]:
@@ -330,13 +386,14 @@ class BillingService:
         payment_id: uuid.UUID | None = None,
     ) -> BillingReceipt:
         branding = await self.branding()
-        receipt_count = await self.repo.receipt_count(self.tenant_id)
+        await self._one_number_at_a_time()
+        serial = await self.repo.next_serial(self.tenant_id, branding.receipt_prefix, receipts=True)
         receipt = BillingReceipt(
             tenant_id=self.tenant_id,
-            receipt_number=f"{branding.receipt_prefix}-{receipt_count + 1:04d}",
+            receipt_number=f"{branding.receipt_prefix}-{serial:04d}",
             invoice_id=invoice.id,
             payment_id=payment_id,
-            amount=amount.quantize(_CENTS),
+            amount=money(amount),
             received_on=received_on,
             payment_method=payment_method,
             reference=reference,
@@ -362,7 +419,7 @@ class BillingService:
             reference=data.reference,
             remarks=data.remarks,
         )
-        invoice.amount_paid = (invoice.amount_paid + data.amount).quantize(_CENTS)
+        invoice.amount_paid = money(invoice.amount_paid + data.amount)
         await self._complete_paid_document(invoice)
         await self.session.flush()
         return await self._require(invoice.id, detail=True)
@@ -420,7 +477,12 @@ class BillingService:
         if item is None:
             raise NotFoundError("Line item not found.")
         invoice = await self._require(item.invoice_id, detail=True)
+        if invoice.status not in (InvoiceStatus.DRAFT, InvoiceStatus.SENT):
+            raise ValidationError("Line items can only change on a draft or sent invoice.")
         remaining = [li for li in invoice.line_items if li.id != item_id]
+        left = sum((li.amount for li in remaining), Decimal(0))
+        if invoice.amount_paid > 0 and left * (1 + invoice.tax_rate / Decimal(100)) < invoice.amount_paid:
+            raise ValidationError("Removing this line would leave the total below what has been received.")
         await self.repo.delete(item)
         self._apply_totals(invoice, remaining)
         await self.session.flush()
@@ -434,6 +496,11 @@ class BillingService:
         balance = invoice.total - invoice.amount_paid
         if balance <= 0:
             raise ValidationError("This invoice is already fully paid.")
+        if balance * 100 > MOST_ONLINE_PAISE:
+            raise ValidationError(
+                "Online payment takes up to ₹2,00,00,000 at a time. Record a larger amount as a receipt "
+                "(bank transfer or cheque)."
+            )
         payments = PaymentService(self.session, self.user_id, self.tenant_id, provider)
         return await payments.create_order(
             OrderCreate(
@@ -474,7 +541,7 @@ class BillingService:
                 )
         await self.session.flush()
         fresh = await self._require(invoice_id, detail=True)
-        fresh.amount_paid = sum((row.amount for row in fresh.receipts), Decimal(0)).quantize(_CENTS)
+        fresh.amount_paid = money(sum((row.amount for row in fresh.receipts), Decimal(0)))
         await self._complete_paid_document(fresh)
         await self.session.flush()
         return await self._require(invoice_id, detail=True)

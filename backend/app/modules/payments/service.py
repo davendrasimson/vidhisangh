@@ -9,6 +9,7 @@ from datetime import UTC, datetime
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.exceptions import NotFoundError, PermissionDeniedError, ValidationError
+from app.core import payments as payments_seam
 from app.core.payments import PaymentProvider
 from app.modules.payments.models import Payment, PaymentStatus
 from app.modules.payments.repository import PaymentRepository
@@ -30,6 +31,11 @@ class PaymentService:
         self.repo = PaymentRepository(session)
 
     async def create_order(self, data: OrderCreate) -> Payment:
+        if not payments_seam.online_payment_available(self.provider):
+            raise ValidationError(
+                "Online payment is not switched on yet. Record what was received as a receipt "
+                "(bank transfer, UPI, cheque or cash)."
+            )
         payment = Payment(
             tenant_id=self.tenant_id,
             amount=data.amount,

@@ -7,7 +7,7 @@ import re
 import uuid
 import zipfile
 from datetime import UTC, date, datetime, timedelta
-from decimal import Decimal, InvalidOperation
+from decimal import ROUND_HALF_UP, Decimal, InvalidOperation
 from io import BytesIO, StringIO
 from xml.etree import ElementTree
 
@@ -31,6 +31,13 @@ from app.modules.matters.models import Matter, MatterFeeArrangement, MatterTeamM
 from app.modules.rates.models import CounselRate
 
 _CENT = Decimal("0.01")
+
+
+def _value(rate: Decimal, minutes: int) -> Decimal:
+    """What the time is worth, to the paisa (half a paisa goes up)."""
+    return (Decimal(rate) * Decimal(minutes) / Decimal(60)).quantize(_CENT, rounding=ROUND_HALF_UP)
+
+
 _NS = {"m": "http://schemas.openxmlformats.org/spreadsheetml/2006/main"}
 _HEADERS = {
     "date": "work_date",
@@ -174,6 +181,17 @@ def normalise_rows(data: bytes, filename: str) -> list[TimeImportRow]:
     return result
 
 
+
+def _time_line(entry: TimeEntry, counsel: str) -> str:
+    """The invoice line for one entry, within the line's 300 characters:
+    02/01/2027 · Adv. A · Drafting the reply (40 min at 5,000.00 an hour)."""
+    hours, minutes = divmod(entry.duration_minutes, 60)
+    spent = f"{hours} h {minutes} min" if hours and minutes else f"{hours} h" if hours else f"{minutes} min"
+    tail = f" ({spent} at {entry.hourly_rate:,.2f} an hour)"
+    head = f"{entry.work_date.strftime('%d/%m/%Y')} · {counsel} · {entry.description}"
+    return head[: 300 - len(tail)] + tail
+
+
 class TimesheetService:
     def __init__(self, session: AsyncSession, user_id: uuid.UUID, tenant_id: uuid.UUID) -> None:
         self.session, self.user_id, self.tenant_id = session, user_id, tenant_id
@@ -270,7 +288,7 @@ class TimesheetService:
         owner = user_id or self.user_id
         matter, client = await self._context(data.matter_id, data.client_id)
         rate = await self._rate(owner, data.work_date, matter) if data.billable else Decimal(0)
-        amount = (rate * Decimal(data.duration_minutes) / Decimal(60)).quantize(_CENT)
+        amount = _value(rate, data.duration_minutes)
         entry = TimeEntry(
             tenant_id=self.tenant_id,
             user_id=owner,
@@ -406,9 +424,7 @@ class TimesheetService:
             if entry.billable
             else Decimal(0)
         )
-        entry.amount = (entry.hourly_rate * Decimal(entry.duration_minutes) / Decimal(60)).quantize(
-            _CENT
-        )
+        entry.amount = _value(entry.hourly_rate, entry.duration_minutes)
         entry.status, entry.rejection_reason = TimeEntryStatus.DRAFT, None
         return entry
 
@@ -446,6 +462,12 @@ class TimesheetService:
             if reject_reason:
                 entry.status, entry.rejection_reason = TimeEntryStatus.REJECTED, reject_reason
             else:
+                if entry.billable and entry.hourly_rate <= 0:
+                    # Priced when it was written, before anyone set a rate: look again now. Without this
+                    # the entry stayed at nil for good, since submitted time cannot be edited.
+                    matter, _client = await self._context(entry.matter_id, entry.client_id)
+                    entry.hourly_rate = await self._rate(entry.user_id, entry.work_date, matter)
+                    entry.amount = _value(entry.hourly_rate, entry.duration_minutes)
                 if entry.billable and entry.hourly_rate <= 0:
                     raise ValidationError(
                         "Set an hourly rate for every billable counsel/matter before approval."
@@ -503,13 +525,12 @@ class TimesheetService:
             ).all()
         }
         items = [
+            # One line for the entry's own value. Hours to two decimals times the rate billed another
+            # figure than the timesheet showed (40 minutes at 5,000: 3,333.33 there, 0.67 x 5,000 = 3,350 here).
             LineItemCreate(
-                description=(
-                    f"{e.work_date.strftime('%d/%m/%Y')} · "
-                    f"{users.get(e.user_id, 'Counsel')} · {e.description}"
-                ),
-                quantity=(Decimal(e.duration_minutes) / Decimal(60)).quantize(Decimal("0.01")),
-                unit_price=e.hourly_rate,
+                description=_time_line(e, users.get(e.user_id, "Counsel")),
+                quantity=Decimal(1),
+                unit_price=e.amount,
             )
             for e in entries
         ]

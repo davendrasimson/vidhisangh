@@ -62,6 +62,15 @@ export function toIsoDate(d: Date | null): string | null {
   return `${d.getFullYear()}-${mm}-${dd}`;
 }
 
+/**
+ * Today as "yyyy-mm-dd", by the member's own clock. `new Date().toISOString().slice(0, 10)` is the day in
+ * UTC: between midnight and 5:30 am in India it is still yesterday, and forms opened then (a receipt's
+ * date, a time entry's work date) defaulted to the day before.
+ */
+export function todayIso(): string {
+  return toIsoDate(new Date())!;
+}
+
 /** "yyyy-mm-dd" or an ISO date-time -> local Date (date part only). */
 export function fromIsoDate(value: string | null | undefined): Date | null {
   if (!value) return null;

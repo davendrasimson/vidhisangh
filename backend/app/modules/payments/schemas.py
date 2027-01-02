@@ -10,8 +10,13 @@ from pydantic import BaseModel, ConfigDict, Field
 from app.modules.payments.models import PaymentStatus
 
 
+# The most one online payment can be: 2 crore rupees, in paise.
+MOST_ONLINE_PAISE = 2_000_000_000
+
+
 class OrderCreate(BaseModel):
-    amount: int = Field(ge=100, description="Amount in the smallest unit (paise for INR).")
+    # The column is a 32-bit integer of paise (about 2.14 crore rupees): a larger figure used to answer 500.
+    amount: int = Field(ge=100, le=MOST_ONLINE_PAISE, description="Amount in the smallest unit (paise for INR).")
     currency: str = Field(default="INR", min_length=3, max_length=3)
     description: str | None = Field(default=None, max_length=300)
     receipt: str | None = Field(default=None, max_length=120)

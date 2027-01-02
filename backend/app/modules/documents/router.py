@@ -161,9 +161,11 @@ async def list_documents(
     matter_id: Annotated[uuid.UUID | None, Query()] = None,
     client_id: Annotated[uuid.UUID | None, Query()] = None,
     q: Annotated[str | None, Query()] = None,
+    root: Annotated[bool, Query(description="Only documents that are in no folder")] = False,
 ) -> list[DocumentRead]:
     svc = _svc(current, session, storage)
     documents = await svc.list_documents(
+        root=root,
         folder_id=folder_id,
         matter_id=matter_id,
         query=q,
@@ -186,8 +188,8 @@ async def get_document(
     session: TenantSessionDep,
     storage: StorageDep,
 ) -> DocumentRead:
-    document = await _svc(current, session, storage).get_document(document_id)
-    return DocumentRead.model_validate(document)
+    svc = _svc(current, session, storage)
+    return (await svc.to_read([await svc.get_document(document_id)]))[0]
 
 
 @router.patch(
@@ -260,13 +262,16 @@ async def add_version(
     comment: Annotated[str | None, Form()] = None,
 ) -> DocumentRead:
     data, content_type = await _receive_upload(file)
-    document = await _svc(current, session, storage).add_version(
+    svc = _svc(current, session, storage)
+    document = await svc.add_version(
         document_id,
         content_type=content_type,
         data=data,
         comment=comment,
+        filename=file.filename,
     )
-    return DocumentRead.model_validate(document)
+    # With the client's name: the plain answer dropped it, and the row lost its client on screen.
+    return (await svc.to_read([document]))[0]
 
 
 def _download(name: str, content_type: str, data: bytes) -> Response:
@@ -325,8 +330,8 @@ async def checkout(
     session: TenantSessionDep,
     storage: StorageDep,
 ) -> DocumentRead:
-    document = await _svc(current, session, storage).checkout(document_id)
-    return DocumentRead.model_validate(document)
+    svc = _svc(current, session, storage)
+    return (await svc.to_read([await svc.checkout(document_id)]))[0]
 
 
 @router.post(
@@ -341,5 +346,5 @@ async def checkin(
     session: TenantSessionDep,
     storage: StorageDep,
 ) -> DocumentRead:
-    document = await _svc(current, session, storage).checkin(document_id)
-    return DocumentRead.model_validate(document)
+    svc = _svc(current, session, storage)
+    return (await svc.to_read([await svc.checkin(document_id)]))[0]

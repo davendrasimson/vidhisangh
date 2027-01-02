@@ -10,6 +10,8 @@
         @if (board(); as b) {
           {{ b.total }} open {{ auth.isJudicial() ? (b.total === 1 ? 'case' : 'cases') : (b.total === 1 ? 'matter' : 'matters') }} by stage
           @if (b.attention > 0) { · <span class="text-danger font-medium">{{ b.attention }} need{{ b.attention === 1 ? 's' : '' }} attention</span> }
+          <!-- The board holds 500 at most: say so, so nobody takes a cut list for the whole. -->
+          @if (b.total >= 500) { · the 500 with the nearest hearing dates; the Matters list has them all }
           @else if (b.total > 0) { · <span class="text-success font-medium">every one has a next step</span> }
         } @else { Owner, next hearing, next task and what needs attention, from the records you already keep. }
       </p>

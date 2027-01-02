@@ -567,6 +567,8 @@ export interface Note {
   author_id: string;
   body: string;
   created_at: string;
+  /** Later than `created_at` once the note was corrected. */
+  updated_at?: string | null;
 }
 
 export interface MatterAuthority {
@@ -604,6 +606,7 @@ export interface MatterCreate extends Partial<CourtRecord> {
   lead_counsel_id?: string | null;
   team?: TeamMemberCreate[];
   matter_type?: MatterType;
+  priority?: Priority;
   practice_area?: string | null;
   court?: string | null;
   case_number?: string | null;

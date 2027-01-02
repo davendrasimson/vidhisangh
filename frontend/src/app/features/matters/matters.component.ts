@@ -1,4 +1,5 @@
 import { ChangeDetectionStrategy, Component, OnInit, computed, inject, signal } from '@angular/core';
+import { ECOURTS_LOOKUP } from '@core/product/network-only';
 import { DatePipe, KeyValuePipe } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, RouterLink } from '@angular/router';
@@ -16,6 +17,7 @@ import {
   MatterFieldSettings,
   MatterStatus,
   MatterType,
+  Priority,
   Person,
   TEAM_END_REASON_LABELS,
   TEAM_ROLE_LABELS,
@@ -27,6 +29,8 @@ import {
 import { AuthService } from '@core/auth/auth.service';
 import { VsDateInputComponent } from '@shared/date-input/vs-date-input.component';
 import { ClientChoice, VsClientPickerComponent } from '@shared/client-picker/vs-client-picker.component';
+import { SHOW_STEP, VsShowMoreComponent } from '@shared/show-more/show-more.component';
+import { PAGE_SIZE } from '@core/http/all-pages';
 
 type Filter = 'all' | MatterStatus | 'hearing_soon';
 
@@ -41,10 +45,12 @@ function readMine(): boolean {
   selector: 'app-matters',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [VsDateInputComponent, VsClientPickerComponent, DatePipe, KeyValuePipe, FormsModule, RouterLink, MatIconModule, MatButtonModule],
+  imports: [VsDateInputComponent, VsClientPickerComponent, DatePipe, KeyValuePipe, FormsModule, RouterLink, MatIconModule, MatButtonModule, VsShowMoreComponent],
   templateUrl: './matters.component.html',
 })
 export class MattersComponent implements OnInit {
+  /** Whether a case can be fetched from eCourts (core/product/network-only). */
+  protected readonly ecourts = ECOURTS_LOOKUP;
   private readonly matters = inject(MattersService);
   private readonly notify = inject(NotificationService);
   private readonly route = inject(ActivatedRoute);
@@ -102,6 +108,10 @@ export class MattersComponent implements OnInit {
     });
   });
 
+  /** Rows drawn: the whole list stays in memory for the counts and the search. */
+  protected readonly shown = signal(SHOW_STEP);
+  protected readonly drawn = computed(() => this.visible().slice(0, this.shown()));
+
   protected readonly hearingSoonCount = computed(() => this.list().filter((m) => this.isHearingSoon(m)).length);
   protected readonly openCount = computed(() => this.list().filter((m) => m.status === 'open').length);
   protected readonly highPriorityCount = computed(() => this.list().filter((m) => m.status !== 'closed' && m.priority === 'high').length);
@@ -132,7 +142,9 @@ export class MattersComponent implements OnInit {
       this.showForm.set(true);
     }
     // From home: "Fetch a case by CNR" / "Add it by hand".
-    if (q.get('open') === 'ecourts') this.showImport.set(true);
+    // An old link to the eCourts lookup opens the plain form while the lookup is off.
+    if (q.get('open') === 'ecourts' && this.ecourts) this.showImport.set(true);
+    else if (q.get('open') === 'ecourts') this.showForm.set(true);
     else if (q.get('open') === 'new') this.showForm.set(true);
     await Promise.all([this.reload(), this.loadPeople()]);
   }
@@ -244,9 +256,9 @@ export class MattersComponent implements OnInit {
       const all: Matter[] = [];
       for (let page = 1; ; page++) {
         const mine = this.mineOnly() ? { user_id: this.auth.user()?.id } : {};
-        const batch = await firstValueFrom(this.matters.list(undefined, page, 50, mine));
+        const batch = await firstValueFrom(this.matters.list(undefined, page, PAGE_SIZE, mine));
         all.push(...batch);
-        if (batch.length < 50) break;
+        if (batch.length < PAGE_SIZE) break;
       }
       this.list.set(all);
     } catch {
@@ -375,6 +387,7 @@ export class MattersComponent implements OnInit {
           ...this.clientOf(this.client),
           lead_counsel_id: this.form.lead_counsel_id || null,
           matter_type: this.form.matter_type,
+          priority: this.form.priority,
           court_establishment: this.form.court_establishment.trim() || null,
           court_level: this.form.court_level || null,
           cnr_number: this.form.cnr_number.trim().toUpperCase() || null,
@@ -428,8 +441,11 @@ export class MattersComponent implements OnInit {
         from_user_id: t.from_user_id, to_user_id: t.to_user_id,
         effective_from: t.effective_from || null, reason: t.reason, notes: t.notes.trim() || null,
       }));
-      this.notify.success(result.moved
-        ? `${result.moved} matter${result.moved === 1 ? '' : 's'} moved: ${result.matter_numbers.slice(0, 6).join(', ')}${result.matter_numbers.length > 6 ? '…' : ''}`
+      // `moved` and `matter_numbers` have one entry for each role moved: someone who was lead counsel and
+      // arguing counsel on one matter read as "2 matters moved: M-0001, M-0001". Matters are counted once.
+      const moved = [...new Set(result.matter_numbers)];
+      this.notify.success(moved.length
+        ? `${moved.length} matter${moved.length === 1 ? '' : 's'} moved: ${moved.slice(0, 6).join(', ')}${moved.length > 6 ? '…' : ''}`
         : 'That person is not on any open matter.');
       this.showTransfer.set(false);
       this.transfer = { from_user_id: '', to_user_id: '', effective_from: '', reason: 'left_firm', notes: '' };
@@ -447,6 +463,7 @@ export class MattersComponent implements OnInit {
       title: '',
       lead_counsel_id: '',
       matter_type: 'litigation' as MatterType,
+      priority: 'medium' as Priority,
       case_number: '',
       practice_area: '',
       description: '',

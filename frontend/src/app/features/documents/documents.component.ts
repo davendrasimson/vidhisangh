@@ -1,4 +1,5 @@
 import { ChangeDetectionStrategy, Component, OnInit, computed, inject, signal, viewChild } from '@angular/core';
+import { ECOURTS_LOOKUP } from '@core/product/network-only';
 import { DatePipe } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
@@ -12,7 +13,7 @@ import { MatIconModule } from '@angular/material/icon';
 import { MatMenuModule } from '@angular/material/menu';
 import { AuthService } from '@core/auth/auth.service';
 import { DocFile, DocFolder, DocVersion, SignatureEnvelope, SignatureSignerInput, SignatureStep } from '@core/models/documents.models';
-import { DocumentsService } from '@core/services/documents.service';
+import { DocumentsService, UploadTooLargeError } from '@core/services/documents.service';
 import { NotificationService } from '@core/services/notification.service';
 import { DRAFT_TEMPLATES, DraftCategory, DraftLanguage, DraftRole, DraftTemplate, FIELD_LABELS, LocalText, renderDraft } from './legal-drafting-templates';
 import { ORDER_LONG_FIELDS, ORDER_STATES, OrderState, orderStateFor, withOrderDefaults } from './judicial-orders';
@@ -27,15 +28,19 @@ import { saveBlob } from '@core/platform/save-file';
 import { isNativeApp } from '@core/platform/platform';
 const todayDdMmYyyy = (): string => { const d = new Date(); return `${String(d.getDate()).padStart(2, '0')}/${String(d.getMonth() + 1).padStart(2, '0')}/${d.getFullYear()}`; };
 
+import { SHOW_STEP, VsShowMoreComponent } from '@shared/show-more/show-more.component';
+
 @Component({
   selector: 'app-documents',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [FormsModule, DatePipe, MatIconModule, MatButtonModule, MatMenuModule, VsRichEditorComponent, VsClientPickerComponent, SignaturePadComponent],
+  imports: [FormsModule, DatePipe, MatIconModule, MatButtonModule, MatMenuModule, VsRichEditorComponent, VsClientPickerComponent, SignaturePadComponent, VsShowMoreComponent],
   templateUrl: './documents.component.html',
   styleUrl: './documents.component.scss',
 })
 export class DocumentsComponent implements OnInit {
+  /** Whether a case can be fetched from eCourts (core/product/network-only). */
+  protected readonly ecourts = ECOURTS_LOOKUP;
   private readonly docs = inject(DocumentsService);
   private readonly notify = inject(NotificationService);
   private readonly auth = inject(AuthService);
@@ -131,6 +136,8 @@ export class DocumentsComponent implements OnInit {
   protected readonly folder = signal<DocFolder | null>(null);
   protected readonly subfolders = signal<DocFolder[]>([]);
   protected readonly files = signal<DocFile[]>([]);
+  /** Documents drawn: a folder or a search can hold thousands. */
+  protected readonly shown = signal(SHOW_STEP);
   protected readonly loading = signal(true);
   protected readonly search = signal('');
   protected readonly showFolderInput = signal(false);
@@ -177,8 +184,13 @@ export class DocumentsComponent implements OnInit {
     if (q.get('manage_templates') === '1') this.showTemplateManager.set(true);
     // Deep link from the editor's back button: /app/documents?view=drafts
     if (this.route.snapshot.queryParamMap.get('view') === 'drafts') await this.showDrafts();
+    // The tab asked for is shown at once: a link to the signatures used to show another tab while the
+    // files loaded.
+    if (q.get('view') === 'signatures') this.view.set('signatures');
     await this.load();
     if (q.get('view') === 'signatures') await this.showSignatures();
+    // "Documents" on a matter or a client asks for the files: it opened on the drafting workspace.
+    if (q.get('view') === 'files') this.view.set('files');
   }
 
   /** Picked, added or cleared the client — the lists follow it. */
@@ -312,7 +324,24 @@ export class DocumentsComponent implements OnInit {
     const fallback = this.draftHtml();
     return { content_json: json ?? undefined, content_html: this.editor()?.getHTML() || (typeof fallback === 'string' ? fallback : '') };
   }
+  /** The draft the builder last made, and what it was made from. */
+  private builderDraft: { key: string; id: string } | null = null;
+
+  /**
+   * "Download Word", "Save to My documents" and "Open in editor" each made a new draft of the same
+   * text, so one document left three copies in My drafts. The same text now gives the same draft; a
+   * changed text, title, template, matter or client is a new one.
+   */
   private async createDraftFromBuilder(): Promise<{ id: string }> {
+    const key = JSON.stringify([this.selectedWordTemplate()?.id ?? this.selectedTemplate().id, this.cleanFilename(this.draftFileName),
+      this.language(), this.matterId(), this.client()?.id ?? null, this.draftValues(), this.currentDocument()]);
+    if (this.builderDraft?.key === key) return { id: this.builderDraft.id };
+    const created = await this.newDraftFromBuilder();
+    this.builderDraft = { key, id: created.id };
+    return created;
+  }
+
+  private async newDraftFromBuilder(): Promise<{ id: string }> {
     const custom = this.selectedWordTemplate();
     if (custom) {
       let created = await firstValueFrom(this.drafts.createFromTemplate(custom.id, {
@@ -532,7 +561,8 @@ export class DocumentsComponent implements OnInit {
       else {
         const [folders, files] = await Promise.all([
           firstValueFrom(this.docs.folders(this.folder()?.id ?? null)),
-          firstValueFrom(this.docs.list({ folderId: this.folder()?.id ?? null, matterId: this.matterId() ?? undefined, clientId })),
+          // One matter's or one client's documents are listed whole; browsing everything shows a folder's files inside it only.
+          firstValueFrom(this.docs.list({ folderId: this.folder()?.id ?? null, matterId: this.matterId() ?? undefined, clientId, root: !this.matterId() && !clientId })),
         ]);
         this.subfolders.set(folders); this.files.set(files);
       }
@@ -540,23 +570,33 @@ export class DocumentsComponent implements OnInit {
   }
   protected async enterFolder(folder: DocFolder): Promise<void> { this.folder.set(folder); this.search.set(''); await this.load(); }
   protected async goRoot(): Promise<void> { this.folder.set(null); this.search.set(''); await this.load(); }
-  protected async runSearch(): Promise<void> { await this.load(); }
+  protected async runSearch(): Promise<void> { clearTimeout(this.searchTimer); await this.load(); }
+  /** The list follows the box as it is typed in. It used to wait for Enter while the heading already
+   *  said "Search results for …" above the unsearched folder. */
+  protected onSearch(value: string): void {
+    this.search.set(value);
+    clearTimeout(this.searchTimer);
+    this.searchTimer = setTimeout(() => void this.load(), 350);
+  }
+  private searchTimer: ReturnType<typeof setTimeout> | undefined;
   protected async createFolder(): Promise<void> {
     const name = this.folderName.trim(); if (!name) return;
     try { const created = await firstValueFrom(this.docs.createFolder(name, this.folder()?.id ?? null)); this.subfolders.update((items) => [...items, created]); this.folderName = ''; this.showFolderInput.set(false); } catch { /* handled */ }
   }
   protected async onUpload(event: Event): Promise<void> {
     const input = event.target as HTMLInputElement; const file = input.files?.[0]; input.value = ''; if (!file) return;
-    try { const created = await firstValueFrom(this.docs.upload(file, file.name, this.folder()?.id ?? null, this.matterId() ?? undefined, this.client()?.id ?? null)); this.files.update((items) => [created, ...items]); this.notify.success(`${created.name} uploaded.`); } catch { /* handled */ }
+    try { const created = await firstValueFrom(this.docs.upload(file, file.name, this.folder()?.id ?? null, this.matterId() ?? undefined, this.client()?.id ?? null)); this.files.update((items) => [created, ...items]); this.notify.success(`${created.name} uploaded.`); } catch (e) { this.tooLarge(e); }
   }
   /** Move a document to the current client, or take it off any client. */
   protected async assignClient(doc: DocFile, clientId: string | null): Promise<void> {
     try { this.patch(await firstValueFrom(this.docs.setClient(doc.id, clientId))); } catch { /* handled */ }
   }
+  /** A file over the limit is refused before it leaves the browser: say so (choosing one used to do nothing at all). */
+  private tooLarge(error: unknown): void { if (error instanceof UploadTooLargeError) this.notify.error(error.message); }
   protected startNewVersion(doc: DocFile): void { this.versioning = doc; }
   protected async onNewVersion(event: Event): Promise<void> {
     const input = event.target as HTMLInputElement; const file = input.files?.[0]; input.value = ''; const doc = this.versioning; this.versioning = null; if (!file || !doc) return;
-    try { const updated = await firstValueFrom(this.docs.addVersion(doc.id, file)); this.patch(updated); this.openVersions.update((versions) => ({ ...versions, [doc.id]: undefined })); this.notify.success(`New version of ${updated.name} saved.`); } catch { /* handled */ }
+    try { const updated = await firstValueFrom(this.docs.addVersion(doc.id, file)); this.patch(updated); this.openVersions.update((versions) => ({ ...versions, [doc.id]: undefined })); this.notify.success(`New version of ${updated.name} saved.`); } catch (e) { this.tooLarge(e); }
   }
   protected async download(doc: DocFile): Promise<void> { try { this.save(await firstValueFrom(this.docs.download(doc.id)), doc.name); } catch { /* handled */ } }
   protected async downloadVersion(doc: DocFile, version: DocVersion): Promise<void> { try { this.save(await firstValueFrom(this.docs.downloadVersion(version.id)), `${doc.name} (v${version.version_no})`); } catch { /* handled */ } }
@@ -566,7 +606,10 @@ export class DocumentsComponent implements OnInit {
   }
   protected lockedByMe(doc: DocFile): boolean { return doc.locked_by === this.myId(); }
   protected async toggleLock(doc: DocFile): Promise<void> { try { this.patch(doc.locked_by ? await firstValueFrom(this.docs.checkin(doc.id)) : await firstValueFrom(this.docs.checkout(doc.id))); } catch { /* handled */ } }
-  protected async remove(doc: DocFile): Promise<void> { try { await firstValueFrom(this.docs.remove(doc.id)); this.files.update((items) => items.filter((item) => item.id !== doc.id)); } catch { /* handled */ } }
+  protected async remove(doc: DocFile): Promise<void> {
+    // One click used to delete the file and every version of it, with no way back.
+    if (!window.confirm(`Delete “${doc.name}” and all its versions? This cannot be undone.`)) return;
+    try { await firstValueFrom(this.docs.remove(doc.id)); this.files.update((items) => items.filter((item) => item.id !== doc.id)); } catch { /* handled */ } }
   protected async showSignatures(): Promise<void> {
     this.view.set('signatures'); this.signingLoading.set(true);
     try { this.signatureEnvelopes.set(await firstValueFrom(this.docs.signatureEnvelopes())); }

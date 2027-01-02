@@ -64,7 +64,7 @@ export class AdminService {
     return this.http.get<string[]>(`${this.api}/api-keys/scopes`);
   }
 
-  createApiKey(payload: { name: string; scopes: string[] }): Observable<ApiKeyCreated> {
+  createApiKey(payload: { name: string; scopes: string[]; expires_at: string }): Observable<ApiKeyCreated> {
     return this.http.post<ApiKeyCreated>(`${this.api}/api-keys`, payload);
   }
 

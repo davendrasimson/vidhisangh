@@ -364,20 +364,22 @@ class Matter(TenantScopedBase):
     assigned_to: Mapped[uuid.UUID | None] = mapped_column(Uuid(as_uuid=True), nullable=True, index=True)
     created_by: Mapped[uuid.UUID] = mapped_column(Uuid(as_uuid=True), nullable=False)
 
+    # Each list in a fixed order: without one the database returned rows as it pleased, and hearings,
+    # tasks and notes changed places after any edit (02/01, 23/12, 17/01 …).
     parties: Mapped[list["MatterParty"]] = relationship(
-        back_populates="matter", cascade="all, delete-orphan"
+        back_populates="matter", cascade="all, delete-orphan", order_by="MatterParty.created_at"
     )
     advocates: Mapped[list["MatterAdvocate"]] = relationship(
         back_populates="matter", cascade="all, delete-orphan"
     )
     hearings: Mapped[list["Hearing"]] = relationship(
-        back_populates="matter", cascade="all, delete-orphan"
+        back_populates="matter", cascade="all, delete-orphan", order_by="Hearing.scheduled_on"
     )
     tasks: Mapped[list["MatterTask"]] = relationship(
-        back_populates="matter", cascade="all, delete-orphan"
+        back_populates="matter", cascade="all, delete-orphan", order_by="MatterTask.created_at"
     )
     notes: Mapped[list["MatterNote"]] = relationship(
-        back_populates="matter", cascade="all, delete-orphan"
+        back_populates="matter", cascade="all, delete-orphan", order_by="MatterNote.created_at.desc()"
     )
     team: Mapped[list["MatterTeamMember"]] = relationship(
         back_populates="matter", cascade="all, delete-orphan", order_by="MatterTeamMember.from_date"

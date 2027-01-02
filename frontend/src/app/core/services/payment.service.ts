@@ -2,6 +2,7 @@ import { HttpClient } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
 import { environment } from '@env/environment';
+import { allPages } from '@core/http/all-pages';
 import { OrderResponse, Payment } from '@core/models/payment.models';
 
 /* Razorpay Checkout injects a global constructor. */
@@ -31,7 +32,7 @@ export class PaymentService {
   }
 
   list(): Observable<Payment[]> {
-    return this.http.get<Payment[]>(this.api);
+    return allPages((page, size) => this.http.get<Payment[]>(this.api, { params: { page, size } }));
   }
 
   /** Load Razorpay Checkout (external script) once. */
@@ -52,6 +53,8 @@ export class PaymentService {
   /** Open Razorpay Checkout; resolves with the signed result, or null if
    *  dismissed / unavailable (e.g. the mock gateway has no real checkout). */
   async openCheckout(order: OrderResponse): Promise<CheckoutResult | null> {
+    // The stand-in provider has no gateway behind it: its key means nothing to Razorpay's window.
+    if (order.provider === 'mock') return null;
     const loaded = await this.loadScript();
     if (!loaded || !window.Razorpay) return null;
     return new Promise<CheckoutResult | null>((resolve) => {

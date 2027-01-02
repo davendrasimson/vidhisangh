@@ -3,20 +3,46 @@
 from __future__ import annotations
 
 import uuid
-from datetime import UTC, datetime, time
+from datetime import UTC, date, datetime, time, timedelta
+from zoneinfo import ZoneInfo
 
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.core.exceptions import NotFoundError
+from app.core.exceptions import NotFoundError, ValidationError
 from app.modules.calendar.models import CalendarEvent
 from app.modules.calendar.repository import CalendarRepository
-from app.modules.calendar.schemas import AgendaItem, EventCreate, EventUpdate
+from app.modules.calendar.schemas import (
+    END_BEFORE_START,
+    AgendaItem,
+    EventCreate,
+    EventUpdate,
+    ends_before_it_starts,
+)
 from app.modules.tenancy.lookup import require_tenant_matter, require_tenant_user
 
 
 def _sort_key(item: AgendaItem) -> datetime:
     # Compare naive vs aware datetimes uniformly (SQLite returns naive, PG aware).
     return item.start_at.replace(tzinfo=None)
+
+
+_IST = ZoneInfo("Asia/Kolkata")
+
+
+def _days(start: datetime, end: datetime) -> tuple[date, date]:
+    """The first and last calendar day of a window, for what is kept as a plain date (a task's due
+    date, a limitation date).
+
+    The screens send the window as instants: "today" from a phone in India starts at 18:30 UTC the day
+    before, so reading the date off the instant put yesterday's deadlines under today, and the day the
+    window ends on was counted as well. The day is read in Indian time, and the end is not included.
+    """
+    if start.tzinfo is not None:
+        start = start.astimezone(_IST)
+    if end.tzinfo is not None:
+        end = end.astimezone(_IST)
+    last = (end - timedelta(microseconds=1)).date()
+    return start.date(), max(last, start.date())
 
 
 class CalendarService:
@@ -60,10 +86,19 @@ class CalendarService:
         event = await self.repo.get_event(self.tenant_id, event_id)
         if event is None:
             raise NotFoundError("Event not found.")
+        # Only what was sent: a field sent as null is cleared (the end, the note, the place,
+        # the matter), a field left out stays as it is.
         values = data.model_dump(exclude_unset=True)
         await self._validate_refs(values.get("matter_id"), values.get("assigned_to"))
+        # Moved or shortened: the end is checked against the start the event will have.
+        if ends_before_it_starts(
+            values.get("start_at", event.start_at), values.get("end_at", event.end_at)
+        ):
+            raise ValidationError(END_BEFORE_START)
         for field, value in values.items():
             setattr(event, field, value)
+        await self.session.flush()
+        await self.session.refresh(event)
         return event
 
     async def delete_event(self, event_id: uuid.UUID) -> None:
@@ -76,18 +111,27 @@ class CalendarService:
     async def agenda(self, start: datetime, end: datetime) -> list[AgendaItem]:
         items: list[AgendaItem] = []
 
-        for event in await self.repo.events_in_range(self.tenant_id, start, end):
+        events = await self.repo.events_in_range(self.tenant_id, start, end)
+        # The matter an event belongs to, by number, so the diary can link to it. A matter that was
+        # deleted since is not named (the link would lead nowhere).
+        numbers = await self.repo.matter_numbers(
+            self.tenant_id, {e.matter_id for e in events if e.matter_id is not None}
+        )
+        for event in events:
+            number = numbers.get(event.matter_id) if event.matter_id is not None else None
             items.append(
                 AgendaItem(
                     kind="event",
                     id=event.id,
                     title=event.title,
+                    description=event.description,
                     start_at=event.start_at,
                     end_at=event.end_at,
                     all_day=event.all_day,
                     event_type=str(event.event_type),
                     location=event.location,
-                    matter_id=event.matter_id,
+                    matter_id=event.matter_id if number is not None else None,
+                    matter_number=number,
                 )
             )
 
@@ -112,7 +156,7 @@ class CalendarService:
             )
 
         for task, matter_number in await self.repo.tasks_due_in_range(
-            self.tenant_id, start.date(), end.date()
+            self.tenant_id, *_days(start, end)
         ):
             assert task.due_on is not None  # filtered in the query
             items.append(
@@ -130,7 +174,7 @@ class CalendarService:
             )
 
         for matter in await self.repo.limitations_in_range(
-            self.tenant_id, start.date(), end.date()
+            self.tenant_id, *_days(start, end)
         ):
             assert matter.limitation_date is not None  # filtered in the query
             items.append(

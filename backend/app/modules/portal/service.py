@@ -160,6 +160,12 @@ class ClientPortalService:
             expires = access.expires_at if access.expires_at.tzinfo else access.expires_at.replace(tzinfo=UTC)
             if expires < datetime.now(UTC):
                 raise NotFoundError("This portal link has expired. Ask your advocate for a new one.")
+        # The firm's "Client portal" switch closes the client's side too. Only the firm's own screens
+        # obeyed it: a link given out earlier went on opening the matter after the firm turned it off.
+        from app.modules.featureflags.service import FeatureFlagService  # local: avoids an import cycle
+
+        if not await FeatureFlagService(self.session, None, access.tenant_id).is_enabled("client_portal"):
+            raise NotFoundError("The client portal is switched off. Please contact your advocate.")
         access.last_accessed_at = datetime.now(UTC)
         return access
 

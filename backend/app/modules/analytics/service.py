@@ -24,7 +24,13 @@ from app.modules.analytics.schemas import (
     RevenueSummary,
     TrendPoint,
 )
-from app.modules.billing.models import Invoice, InvoiceStatus, TimeEntry, TimeEntryStatus
+from app.modules.billing.models import (
+    BillingReceipt,
+    Invoice,
+    InvoiceStatus,
+    TimeEntry,
+    TimeEntryStatus,
+)
 from app.modules.crm.models import Lead, LeadStatus
 from app.modules.documents.models import Document
 from app.modules.matters.models import (
@@ -151,6 +157,21 @@ class AnalyticsService:
         )
 
     # ─── Revenue ────────────────────────────────────────────────────
+    def _billed(self) -> tuple:
+        """What has been billed: issued documents. A draft is not billed yet (it used to be counted),
+        and a proforma that became a tax invoice is counted once, as the tax invoice."""
+        return (
+            Invoice.tenant_id == self.tenant_id,
+            Invoice.deleted_at.is_(None),
+            Invoice.status.notin_((InvoiceStatus.CANCELLED, InvoiceStatus.DRAFT)),
+            Invoice.converted_invoice_id.is_(None),
+        )
+
+    def _received(self) -> tuple:
+        """Money received: the receipts, each once (a receipt moves with its proforma to the tax
+        invoice), dated the day it came in."""
+        return (BillingReceipt.tenant_id == self.tenant_id, BillingReceipt.deleted_at.is_(None))
+
     async def _revenue(self, today: date) -> RevenueSummary:
         live = (
             Invoice.tenant_id == self.tenant_id,
@@ -159,14 +180,17 @@ class AnalyticsService:
         )
         totals = (
             await self.session.execute(
-                select(
-                    func.coalesce(func.sum(Invoice.total), 0),
-                    func.coalesce(func.sum(Invoice.amount_paid), 0),
-                    func.count(),
-                ).where(*live)
+                select(func.coalesce(func.sum(Invoice.total), 0), func.count()).where(*self._billed())
             )
         ).one()
-        invoiced, collected, count = _f(totals[0]), _f(totals[1]), int(totals[2])
+        invoiced, count = _f(totals[0]), int(totals[1])
+        collected = _f(
+            (
+                await self.session.execute(
+                    select(func.coalesce(func.sum(BillingReceipt.amount), 0)).where(*self._received())
+                )
+            ).scalar_one()
+        )
 
         outstanding = _f(
             (
@@ -279,10 +303,12 @@ class AnalyticsService:
 
     # ─── Productivity ───────────────────────────────────────────────
     async def _productivity(self, today: date) -> ProductivitySummary:
+        live_matters = select(Matter.id).where(Matter.tenant_id == self.tenant_id, Matter.deleted_at.is_(None))
         task_base = (
             MatterTask.tenant_id == self.tenant_id,
             MatterTask.deleted_at.is_(None),
             MatterTask.status == TaskStatus.OPEN,
+            MatterTask.matter_id.in_(live_matters),  # a deleted matter's tasks were still counted
         )
         open_tasks = int(
             (await self.session.execute(select(func.count()).where(*task_base))).scalar_one()
@@ -306,9 +332,11 @@ class AnalyticsService:
                         select(func.count()).where(
                             Hearing.tenant_id == self.tenant_id,
                             Hearing.deleted_at.is_(None),
+                            Hearing.matter_id.in_(live_matters),
                             Hearing.status == HearingStatus.SCHEDULED,
                             Hearing.scheduled_on >= start,
-                            Hearing.scheduled_on < start + timedelta(days=days),
+                            # "within 7 days" counts the seventh day too: it stopped a day short.
+                            Hearing.scheduled_on < start + timedelta(days=days + 1),
                         )
                     )
                 ).scalar_one()
@@ -329,20 +357,30 @@ class AnalyticsService:
 
         rows = (
             await self.session.execute(
-                select(Invoice.issue_date, Invoice.total, Invoice.amount_paid).where(
-                    Invoice.tenant_id == self.tenant_id,
-                    Invoice.deleted_at.is_(None),
-                    Invoice.status != InvoiceStatus.CANCELLED,
+                select(Invoice.issue_date, Invoice.total).where(
+                    *self._billed(),
                     Invoice.issue_date.is_not(None),
                     Invoice.issue_date >= window_start,
                 )
             )
         ).all()
-        for issue_date, total, amount_paid in rows:
+        for issue_date, total in rows:
             key = _month_key(issue_date)
             if key in buckets:  # guard against a row dated in the current, partial month edge
                 buckets[key]["invoiced"] += float(total or 0)
-                buckets[key]["collected"] += float(amount_paid or 0)
+        # Collected in the month the money came in. It was put in the month the invoice was issued, so
+        # December's receipts against a November invoice showed as November's collection.
+        received = (
+            await self.session.execute(
+                select(BillingReceipt.received_on, BillingReceipt.amount).where(
+                    *self._received(), BillingReceipt.received_on >= window_start
+                )
+            )
+        ).all()
+        for received_on, amount in received:
+            key = _month_key(received_on)
+            if key in buckets:
+                buckets[key]["collected"] += float(amount or 0)
 
         return [
             TrendPoint(

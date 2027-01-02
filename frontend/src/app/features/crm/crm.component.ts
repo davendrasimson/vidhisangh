@@ -1,4 +1,5 @@
 import { ChangeDetectionStrategy, Component, OnInit, inject, signal } from '@angular/core';
+import { rupees } from '@core/money';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
@@ -51,7 +52,7 @@ export class CrmComponent implements OnInit {
 
   protected rupees(value: string | number): string {
     const n = Number(value);
-    return n ? `₹${n.toLocaleString('en-IN')}` : '';
+    return n ? rupees(n) : '';
   }
 
   protected label(s: string): string {

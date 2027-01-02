@@ -100,7 +100,7 @@
     <!-- Client 360: legal work and money around the same master record. -->
     <section class="grid gap-3 sm:grid-cols-3 mb-5">
       <a class="rounded-card bg-surface-raised border border-line p-4 hover:border-brand" routerLink="/app/documents" [queryParams]="{ client_id: c.id, client_name: c.display_name, view: 'files' }"><p class="text-xs uppercase tracking-wide text-content-muted">Documents</p><p class="text-2xl font-semibold">{{ documents().length }}</p><span class="text-sm text-brand">Open client files →</span></a>
-      <a class="rounded-card bg-surface-raised border border-line p-4 hover:border-brand" routerLink="/app/billing"><p class="text-xs uppercase tracking-wide text-content-muted">Invoices</p><p class="text-2xl font-semibold">{{ invoices().length }}</p><span class="text-sm text-content-muted">₹{{ outstanding().toLocaleString('en-IN') }} outstanding</span></a>
+      <a class="rounded-card bg-surface-raised border border-line p-4 hover:border-brand" routerLink="/app/billing"><p class="text-xs uppercase tracking-wide text-content-muted">Invoices</p><p class="text-2xl font-semibold">{{ invoices().length }}</p><span class="text-sm text-content-muted">{{ rupees(outstanding()) }} outstanding</span></a>
       <div class="rounded-card bg-surface-raised border border-line p-4"><p class="text-xs uppercase tracking-wide text-content-muted">Portal / KYC actions</p><p class="text-2xl font-semibold">{{ requests().length }}</p><span class="text-sm text-content-muted">{{ submittedRequest() ? 'KYC review waiting' : openRequest() ? 'KYC request pending' : 'No KYC action waiting' }}</span></div>
     </section>
 

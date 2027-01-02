@@ -2,6 +2,7 @@ import { HttpClient } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
 import { environment } from '@env/environment';
+import { allPages } from '@core/http/all-pages';
 import {
   BillingBranding,
   BillingReceipt,
@@ -35,11 +36,12 @@ export class BillingService {
     if (status) params['status'] = status;
     if (extra.clientId) params['client_id'] = extra.clientId;
     if (extra.matterId) params['matter_id'] = extra.matterId;
-    return this.http.get<Invoice[]>(`${this.api}/invoices`, { params });
+    // Every page: asked once, the list stopped at twenty invoices and showed no sign of the rest.
+    return allPages((page, size) => this.http.get<Invoice[]>(`${this.api}/invoices`, { params: { ...params, page, size } }));
   }
 
   pending(): Observable<Invoice[]> {
-    return this.http.get<Invoice[]>(`${this.api}/invoices/pending`);
+    return allPages((page, size) => this.http.get<Invoice[]>(`${this.api}/invoices/pending`, { params: { page, size } }));
   }
 
   summary(): Observable<BillingSummary> {
@@ -47,11 +49,11 @@ export class BillingService {
   }
 
   followUps(): Observable<InvoiceFollowUp[]> {
-    return this.http.get<InvoiceFollowUp[]>(`${this.api}/follow-ups`);
+    return allPages((page, size) => this.http.get<InvoiceFollowUp[]>(`${this.api}/follow-ups`, { params: { page, size } }));
   }
 
   receipts(): Observable<BillingReceipt[]> {
-    return this.http.get<BillingReceipt[]>(`${this.api}/receipts`);
+    return allPages((page, size) => this.http.get<BillingReceipt[]>(`${this.api}/receipts`, { params: { page, size } }));
   }
 
   get(id: string): Observable<InvoiceDetail> {
@@ -144,6 +146,10 @@ export class BillingService {
 
   submitTime(id: string): Observable<TimeEntry> {
     return this.http.post<TimeEntry>(`${this.api}/time-entries/${id}/submit`, {});
+  }
+
+  rejectTime(entryIds: string[], reason: string): Observable<void> {
+    return this.http.post<void>(`${this.api}/time-entries/reject`, { entry_ids: entryIds, reason });
   }
 
   approveTime(entryIds: string[]): Observable<void> {

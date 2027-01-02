@@ -75,7 +75,10 @@ export class MatterPortalComponent {
 
   protected async grant(): Promise<void> {
     const { client_name, client_email } = this.grantForm;
-    if (!client_name.trim() || !client_email.trim()) return;
+    if (!client_name.trim() || !client_email.trim()) {
+      this.notify.error('Enter the client’s name and email to grant access.');
+      return;
+    }
     try {
       const created = await firstValueFrom(
         this.portal.grantAccess(this.matterId, client_name.trim(), client_email.trim()),
@@ -89,6 +92,8 @@ export class MatterPortalComponent {
   }
 
   protected async revoke(a: PortalAccess): Promise<void> {
+    // One click closed the client's link for good (a new one has to be granted and sent again).
+    if (!window.confirm(`Revoke ${a.client_name || 'this client'}’s access? Their link stops working at once.`)) return;
     try {
       const updated = await firstValueFrom(this.portal.revoke(a.id));
       this.accesses.update((l) => l.map((x) => (x.id === a.id ? updated : x)));

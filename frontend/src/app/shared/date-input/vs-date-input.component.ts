@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, forwardRef, input, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, forwardRef, input, signal, computed } from '@angular/core';
 import { ControlValueAccessor, FormsModule, NG_VALUE_ACCESSOR } from '@angular/forms';
 import { DateAdapter, MAT_DATE_FORMATS, MAT_DATE_LOCALE } from '@angular/material/core';
 import { MatDatepickerModule } from '@angular/material/datepicker';
@@ -37,7 +37,7 @@ import { utcOffset } from './utc-offset';
     { provide: NG_VALUE_ACCESSOR, useExisting: forwardRef(() => VsDateInputComponent), multi: true },
   ],
   template: `
-    <div class="vs-input flex items-center gap-1 !p-0 !pr-1" [class.opacity-60]="disabled()">
+    <div class="vs-input flex items-center gap-1 !p-0 !pr-1" [class.opacity-60]="disabled()" [class.!border-danger]="bad()">
       <input
         class="min-w-0 flex-1 bg-transparent border-0 outline-none px-3 py-2 text-inherit placeholder:text-content-muted"
         [matDatepicker]="picker"
@@ -45,8 +45,10 @@ import { utcOffset } from './utc-offset';
         [max]="maxDate()"
         [ngModel]="date()"
         (ngModelChange)="onDate($event)"
+        (input)="text.set($any($event.target).value)"
         [disabled]="disabled()"
-        (blur)="onTouched()"
+        (blur)="left.set(true); onTouched()"
+        [attr.aria-invalid]="bad() ? 'true' : null"
         placeholder="dd/mm/yyyy"
         inputmode="numeric"
         [attr.aria-label]="label()"
@@ -67,6 +69,9 @@ import { utcOffset } from './utc-offset';
       </mat-datepicker-toggle>
       <mat-datepicker #picker />
     </div>
+    @if (bad()) {
+      <p class="mt-1 text-xs text-danger" role="alert">Not a date we can read. Type it as dd/mm/yyyy, for example 05/01/2027, or pick it from the calendar.</p>
+    }
   `,
   styles: [`:host { display: block; }`],
 })
@@ -81,6 +86,19 @@ export class VsDateInputComponent implements ControlValueAccessor {
   protected readonly date = signal<Date | null>(null);
   protected readonly time = signal<string>('');
   protected readonly disabled = signal(false);
+  /** What is typed in the date box, and whether the member has left it. */
+  protected readonly text = signal('');
+  protected readonly left = signal(false);
+  /**
+   * Something is typed that is not a date (30/02/2027, 05012027), or a year no matter can have (1027).
+   * The value is then empty, and it used to be empty in silence: a task was saved with no due date and
+   * "Schedule" did nothing, while the box went on showing the mistyped text.
+   */
+  protected readonly bad = computed(() => {
+    if (!this.left()) return false;
+    const d = this.date();
+    return d ? !sensible(d) : this.text().trim() !== '';
+  });
   protected readonly minDate = () => fromIsoDate(this.min());
   protected readonly maxDate = () => fromIsoDate(this.max());
 
@@ -97,6 +115,8 @@ export class VsDateInputComponent implements ControlValueAccessor {
         return;
       }
     }
+    this.text.set('');
+    this.left.set(false);
     this.date.set(fromIsoDate(value));
     const t = value?.match(/T(\d{2}:\d{2})/);
     this.time.set(t ? t[1] : '');
@@ -115,7 +135,8 @@ export class VsDateInputComponent implements ControlValueAccessor {
   }
 
   private emit(): void {
-    const iso = toIsoDate(this.date());
+    const day = this.date();
+    const iso = day && sensible(day) ? toIsoDate(day) : null;
     if (!iso) {
       this.onChange(null);
       return;
@@ -128,6 +149,11 @@ export class VsDateInputComponent implements ControlValueAccessor {
     const time = this.time() || '00:00';
     this.onChange(`${iso}T${time}${utcOffset(new Date(`${iso}T${time}`))}`);
   }
+}
+
+/** A year a matter can have: a slip of the finger (1027 for 2027) is not silently stored. */
+function sensible(d: Date): boolean {
+  return d.getFullYear() >= 1900 && d.getFullYear() <= 2200;
 }
 
 function pad(n: number): string {

@@ -8,6 +8,117 @@ For how to run/test and the coding conventions, see the root [CLAUDE.md](../CLAU
 
 ---
 
+## Practice tools tested, repaired, and the open items corrected — 2 January 2027
+
+The owner asked whether My desk, matters, documents, calendar, clients, CRM, billing, payments, analytics and
+admin work fully and have no bottleneck. **Nobody uses them yet** (production, read-only, 2 Jan: 143 accounts;
+all 90 matters are the three sample matters of 30 accounts; five accounts did one thing each), so every fault
+below was found by testing, not by a member.
+
+**How it was tested.** Only on a local copy: Postgres with the 101 migrations and a role without
+`BYPASSRLS` (row-level security is real there, unlike the SQLite tests), Redis, gunicorn with 3 workers, the
+production build behind a small static server. Three test passes with a real browser (desktop 1366 px and
+phone 390 px) went through billing/clients/CRM, matters/calendar/My desk, and documents/drafting/e-sign/
+analytics/admin/portal, as a member would. A firm of 5,103 matters, 15,300 hearings, 10,200 tasks, 4,001
+invoices, 3,402 documents, 20,001 time entries, 1,501 leads and 1,001 clients was seeded for size. Production
+was only read (counts, key names, service status).
+
+**What works.** All 19 practice screens open on desktop and phone with no console error and no failed
+request. Uploads and downloads are byte-identical up to the 25 MiB limit; versions, check out/in, drafting,
+Word templates, signing by touch, invitations, roles, deactivation, sample data load/clear, the client
+portal. One firm sees nothing of another (checked under real RLS). No answer of 500 after the fixes.
+
+**Speed.** With the large firm every practice API answer came within 260 ms (slowest: time entries, the
+month's diary, the CRM pipeline). Thirty members using the tools at the same moment (3,360 calls: add a
+matter, task, note, client, invoice; lists; diary; board): none refused or failed, medians 35–85 ms, 95%
+under 320 ms except adding a matter (656 ms, the numbering lock). Twelve matters and twelve invoices created
+at one moment all got different numbers.
+
+**Faults fixed** (tests: `backend/tests/test_practice_tools.py`, 20; `frontend/tests/all-pages.test.mjs`, 6;
+`frontend/tests/practice-tools.test.mjs`, 12):
+- **A matter could never be added again after "Delete sample data"**, and the same for invoices and receipts:
+  the next number was taken from a count of rows. Numbers are now one past the highest in use, under a
+  Postgres advisory lock (`matters/repository.next_number`, `billing/repository.next_serial`).
+- **Lists stopped at 20 rows with no way to the rest**: invoices, follow-ups, receipts, documents, payments
+  (`core/http/all-pages.ts` fetches every page; `vs-show-more` draws 100 at a time); the audit log has "Show
+  older entries". **The Matters list** drew all 5,103 matters at once (153,000 page elements, 7 s): now 100
+  at a time (3,300 elements).
+- **Signature drawn with a mouse was wiped on release** (the pad sits in a label whose first control is
+  "Clear signature"); signing on a computer was impossible.
+- **An API key could not be created** (the server requires an expiry, the form sent none): the form now asks
+  how long the key works.
+- **eCourts lookup** was the first thing My desk offered and always failed with a developer's note:
+  production has no case-data provider. Off behind `ECOURTS_LOOKUP` in `core/product/network-only.ts`
+  (My desk, Matters, a matter's "Sync from eCourts", the judicial order workspace); matters are added by hand.
+- **Online payment** was offered with the mock gateway in production (no keys are set): the public invoice
+  page no longer shows a pay box and `create_order` refuses with a plain sentence until a gateway is set.
+- Billing: CGST and SGST are always equal; half a paisa rounds up; an invoice made from time shows the amount
+  the time sheet shows; status must agree with the money (no "paid" without receipts, no draft with
+  receipts, cancelled and paid are final); the overdue list shows what the overdue figure counts; a follow-up
+  appears at once; amounts too large are refused with a message instead of an error; GSTIN/PAN/prefixes kept
+  in capitals and checked; the verification page names the firm as on the invoice; time written before a
+  rate existed is priced at approval, and can be sent back; the client is picked from the client master;
+  the billing details screen no longer opens blank; an invoice prints alone, without the app around it;
+  dd/mm/yyyy date fields; one rupee format (`core/money.ts`); payment methods in words.
+- Matters and diary: a deleted matter's hearings and tasks left the diary and the figures; the next hearing
+  typed on a new matter goes into the diary; hearings in date order, notes newest first; "My matters" means
+  the same on the list and the board; today's diary no longer shows yesterday's deadline (the window is read
+  in Indian time, `calendar/service._days`); delete asks first; the matter screen fits a phone; a refused
+  status change goes back; a custom date field is dd/mm/yyyy; the timeline and "Next hearing" refresh.
+- Documents: the top level lists only files in no folder; the client's name stays through versions and
+  check out/in; a document sent for signature cannot be deleted (it broke the signature record); a file over
+  25 MB says so; a draft that stops saving (8 MB of images) says why; "Documents" on a matter opens the
+  files, not the drafting tab; delete asks first; the portal link is shown only while it exists (it read
+  `/portal/null` after a reload).
+- The shared date field says when it cannot read a date (30/02/2027 used to save as no date, silently).
+
+**Open items corrected the same day** (owner: "Correct open items first and then deploy"; tests:
+`backend/tests/test_matter_corrections.py` 12, `test_calendar_events.py` 8, `test_practice_open_items.py` 13):
+- **What is saved on a matter can be corrected.** New under `/matters`: `PATCH`/`DELETE
+  /{matter_id}/parties/{party_id}`, `DELETE /hearings/{hearing_id}`, `PATCH`/`DELETE /tasks/{task_id}`,
+  `PATCH`/`DELETE /{matter_id}/notes/{note_id}`; `PATCH /hearings/{id}` also takes the judge. Removals are
+  soft deletes (no migration). After a hearing is moved or removed "Next hearing" is worked out again; a
+  hearing with a fee raised is refused until the fee is waived; a removed hearing is not shown to the client
+  in the portal. On the screen every party, task, hearing and note has a pencil and a bin (delete asks);
+  a hearing marked held by mistake can be set back; an edited note says so; **priority** can be set on the
+  new-matter form and on the matter; held, adjourned and cancelled hearings each look different.
+- **Calendar events can be corrected.** `PATCH /calendar/events/{id}` handles every field (clearing the end,
+  note, place or matter; an end before the start and another firm's matter are refused). The screen has an
+  edit form (title, type, all-day, start, end, place, matter, note), a **day view** (a tap on a day opens
+  it), delete that asks, a status chip on hearings and a link from each hearing or deadline to its matter.
+  The sample data no longer lists every sample hearing twice (its calendar event is a client conference).
+- **Billing figures** (pending count and amount, overdue, follow-ups due, receipts) are worked out by the
+  database over every pending document (`billing/repository.pending_figures`); they were added up from the
+  first 500 documents of any status. The pending list is paged. The invoice form no longer drops a half-filled
+  row or makes an empty ₹0 document; "Repeat until" must be after today; a negative amount reads "−₹5,900.00";
+  the line columns no longer touch on a phone; the screen asks for the invoice list once, not twice.
+- **Analytics**: a draft is not billed; a paid proforma and its tax invoice count once; money is counted in
+  the month it came in (receipts), not the month the invoice was issued; "within 7 / 30 days" includes the
+  7th and the 30th day.
+- **Audit log** names who acted (looked up when read; the hash-chained entry is untouched).
+- **Feature switches do what they say**: the analytics API and the client's side of the portal obey their
+  switch; the admin list shows only what the product has (client portal, analytics, online payments). API
+  key scopes and the sample data leave out the retired areas (`network_only()`).
+- **Practice routes check the permission their menu item checks** (`permissionGuard` / `anyPermissionGuard`
+  in `app.routes.ts`): a link to a screen outside the member's role goes to My desk with a sentence instead
+  of sitting on "Loading…" (a judicial officer's account has no billing, clients, CRM or analytics).
+- Smaller: a lead's email and phone are checked (`core/contact.py`; the client master keeps its save-and-flag
+  way, the quick-add box checks before saving); revoking a client's access or an API key asks first; the
+  documents list follows the search box; "Download Word", "Save" and "Open in editor" of the same text make
+  one draft, not three; a new version of another file type takes the new ending; the signing certificate
+  gives Indian time beside the exact instant; the board and the time sheet say when they are cut at 500 and
+  1,000; the reassign toast counts matters; "Client portal" appears once on the matter header.
+
+**Checked:** full backend suite 676 passed; `npm test` 128 passed; template type-check clean; production
+build clean. On the local copy (Postgres with real row-level security), in a real browser on desktop and
+phone: the 23 checks of the first round, 22 checks of the open items (calendar edit/move/day view, billing
+form and figures, quick-add, switches, API key scopes, audit names, search, phone layouts), a judicial
+officer's account sent back from five screens and still opening its own four, and the matter corrections
+(hearing, task, note, party, priority, removals, timeline). Thirty members at once and the large-firm sweep
+were run in the first round. **Not checked:** the Android and iOS apps were not opened (web code they get
+with the next app update); email and WhatsApp sends from these screens were not sent for real; the Hindi
+wording of the new calendar strings was not read by a Hindi speaker. What is left is in FUTURE_DELIVERABLES.
+
 ## Member email by two routes, with an alarm — 1 January 2027
 The owner, on the December failures of member email (about 40 of 90 morning emails a day refused for the mailbox's hourly quota on 24–26 Dec; every member email refused on authentication 28–30 Dec, one verification email 74 hours late): "yes, build them and switch member email to Brevo".
 

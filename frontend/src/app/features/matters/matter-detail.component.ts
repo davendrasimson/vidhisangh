@@ -1,4 +1,4 @@
-import { isRetired } from '@core/product/network-only';
+import { ECOURTS_LOOKUP, isRetired } from '@core/product/network-only';
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { DatePipe } from '@angular/common';
@@ -21,6 +21,7 @@ import {
   FeeBasis,
   FeeEvent,
   Hearing,
+  HearingStatus,
   MILESTONE_TRIGGER_LABELS,
   Matter,
   MatterDetail,
@@ -32,8 +33,11 @@ import {
   Milestone,
   MilestoneCreate,
   MilestoneTrigger,
+  Note,
+  Party,
   PartySide,
   Person,
+  Priority,
   RATE_BASIS_LABELS,
   RateBasis,
   RetainerPeriod,
@@ -71,6 +75,8 @@ interface MilestoneDraft {
   templateUrl: './matter-detail.component.html',
 })
 export class MatterDetailComponent {
+  /** Whether a case can be fetched from eCourts (core/product/network-only). */
+  protected readonly ecourts = ECOURTS_LOOKUP;
   /** Research, the Bare Acts reader and the marketplace left the app on 30 Dec 2026: no doors into them. */
   protected readonly contentScreens = !isRetired('research');
   private readonly route = inject(ActivatedRoute);
@@ -110,6 +116,8 @@ export class MatterDetailComponent {
   });
 
   protected readonly statuses: MatterStatus[] = ['open', 'on_hold', 'closed'];
+  protected readonly priorities: Priority[] = ['low', 'medium', 'high'];
+  protected readonly hearingStatuses: HearingStatus[] = ['scheduled', 'held', 'adjourned', 'cancelled'];
   protected readonly stages: MatterStage[] = [
     'intake', 'filing', 'pleadings', 'evidence', 'arguments', 'judgment', 'closed',
   ];
@@ -182,9 +190,20 @@ export class MatterDetailComponent {
     firm: '',
   };
   protected hearing = { scheduled_on: '', court: '', court_room: '', item_number: '', purpose: '' };
-  /** Hearing whose courtroom / item is being edited (cause list out the evening before). */
-  protected readonly editingSlot = signal<string | null>(null);
-  protected slot = { court_room: '', item_number: '' };
+  // What is saved can be corrected in place, one row of a section at a time. Until 2 Jan 2027 a
+  // hearing, task, note or party could only be added: a mistyped date or a hearing entered on the
+  // wrong matter stayed for good.
+  protected readonly editingParty = signal<string | null>(null);
+  protected partyEdit = { name: '', role: '', side: 'other' as PartySide };
+  /** Hearing being corrected: date, purpose, court, courtroom and item (the cause list comes out the evening before), judge, status, outcome. */
+  protected readonly editingHearing = signal<string | null>(null);
+  protected hearingEdit = this.blankHearingEdit();
+  protected readonly editingTask = signal<string | null>(null);
+  protected taskEdit = { title: '', due_on: '' };
+  protected readonly editingNote = signal<string | null>(null);
+  protected noteEdit = '';
+  /** A correction is on its way to the server: its Save button waits. */
+  protected readonly savingEdit = signal(false);
   /** After "Mark held" / "Adjourned": ask for the next date, same court. */
   protected readonly nextFor = signal<Hearing | null>(null);
   protected nextDate = '';
@@ -285,7 +304,12 @@ export class MatterDetailComponent {
     if (value.masked) return value.display_value ?? '••••••••';
     if (Array.isArray(value.value)) return value.value.join(', ');
     if (field.field_type === 'boolean') return value.value ? 'Yes' : 'No';
-    if (field.field_type === 'amount') return `₹${Number(value.value).toLocaleString('en-IN')}`;
+    if (field.field_type === 'amount') return this.money(value.value as string | number);
+    if (field.field_type === 'date') {
+      // Stored as yyyy-mm-dd. Reordered as text, so no time zone can move the day.
+      const iso = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(value.value ?? ''));
+      if (iso) return `${iso[3]}/${iso[2]}/${iso[1]}`;
+    }
     return String(value.value ?? '');
   }
 
@@ -333,6 +357,13 @@ export class MatterDetailComponent {
     } catch { /* handled */ }
   }
 
+  /** The timeline is built on the server from hearings, tasks and notes: read it again when one of them changes. */
+  private async reloadTimeline(): Promise<void> {
+    try {
+      this.timeline.set(await firstValueFrom(this.matters.timeline(this.id)));
+    } catch { /* the section that changed is already up to date */ }
+  }
+
   /** Days until the limitation date (negative = overdue), or null. */
   protected limitationDays(): number | null {
     const d = this.matter()?.limitation_date;
@@ -346,23 +377,44 @@ export class MatterDetailComponent {
   }
 
   protected async setStatus(status: MatterStatus): Promise<void> {
+    const stored = this.matter()?.status;
+    // Take the choice into the model first. A refused change (403 for a junior) then has
+    // something to undo: while the model never moved, the select was never told to go
+    // back and kept showing a status that was not saved.
+    this.patch({ status });
     try {
       this.matter.set(await firstValueFrom(this.matters.update(this.id, { status })));
     } catch {
-      /* handled */
+      if (stored) this.patch({ status: stored });
+    }
+  }
+
+  protected async setPriority(priority: Priority): Promise<void> {
+    const stored = this.matter()?.priority;
+    this.patch({ priority }); // as in setStatus: so that a refusal can put the stored priority back
+    try {
+      this.matter.set(await firstValueFrom(this.matters.update(this.id, { priority })));
+    } catch {
+      if (stored) this.patch({ priority: stored });
     }
   }
 
   protected async setStage(stage: MatterStage): Promise<void> {
+    const stored = this.matter()?.stage;
+    this.patch({ stage }); // as in setStatus: so that a refusal can put the stored stage back
     try {
       // The server may raise fee events on a stage change, so take its copy.
       this.matter.set(await firstValueFrom(this.matters.update(this.id, { stage })));
     } catch {
-      /* handled */
+      if (stored) this.patch({ stage: stored });
     }
   }
 
   protected async deleteMatter(): Promise<void> {
+    const m = this.matter();
+    if (!m) return;
+    const name = [m.matter_number, m.cause_title || m.title].filter(Boolean).join(' · ');
+    if (!window.confirm(`Delete the matter “${name}”? It will no longer appear in your matters.`)) return;
     try {
       await firstValueFrom(this.matters.remove(this.id));
       this.notify.success('Matter deleted.');
@@ -632,13 +684,52 @@ export class MatterDetailComponent {
 
   // ── Parties ────────────────────────────────────────────────────
   protected async addParty(): Promise<void> {
-    if (!this.party.name.trim() || !this.party.role.trim()) return;
+    if (!this.party.name.trim() || !this.party.role.trim()) {
+      this.notify.error('Enter the party’s name and role, for example Petitioner or Respondent.');
+      return;
+    }
     try {
       const created = await firstValueFrom(
         this.matters.addParty(this.id, this.party.name.trim(), this.party.role.trim()),
       );
       this.patch({ parties: [...(this.matter()?.parties ?? []), created] });
       this.party = { name: '', role: '' };
+    } catch {
+      /* handled */
+    }
+  }
+
+  protected editParty(p: Party): void {
+    this.partyEdit = { name: p.name, role: p.role, side: p.side };
+    this.editingParty.set(p.id);
+  }
+
+  protected async saveParty(p: Party): Promise<void> {
+    const name = this.partyEdit.name.trim();
+    const role = this.partyEdit.role.trim();
+    if (!name || !role) {
+      this.notify.error('A party needs a name and a role, for example Petitioner or Respondent.');
+      return;
+    }
+    if (this.savingEdit()) return;
+    this.savingEdit.set(true);
+    try {
+      const updated = await firstValueFrom(this.matters.updateParty(this.id, p.id, { name, role, side: this.partyEdit.side }));
+      this.patch({ parties: (this.matter()?.parties ?? []).map((x) => (x.id === p.id ? updated : x)) });
+      this.editingParty.set(null);
+    } catch {
+      /* handled: the form stays open with what was typed */
+    } finally {
+      this.savingEdit.set(false);
+    }
+  }
+
+  protected async removeParty(p: Party): Promise<void> {
+    if (!window.confirm(`Remove “${p.name}” (${p.role}) from this matter?`)) return;
+    try {
+      await firstValueFrom(this.matters.removeParty(this.id, p.id));
+      this.patch({ parties: (this.matter()?.parties ?? []).filter((x) => x.id !== p.id) });
+      if (this.editingParty() === p.id) this.editingParty.set(null);
     } catch {
       /* handled */
     }
@@ -717,6 +808,7 @@ export class MatterDetailComponent {
       const fresh = await firstValueFrom(this.matters.ecourtsRefresh(this.id));
       this.matter.set(fresh);
       this.notify.success('Synced from eCourts.');
+      void this.reloadTimeline();
     } catch {
       /* surfaced by the interceptor */
     } finally {
@@ -739,6 +831,9 @@ export class MatterDetailComponent {
       );
       this.patch({ hearings: [...(this.matter()?.hearings ?? []), created] });
       this.hearing = { scheduled_on: '', court: '', court_room: '', item_number: '', purpose: '' };
+      // The server moves the matter's "Next hearing" (Court record) when a hearing is added.
+      void this.refresh();
+      void this.reloadTimeline();
     } catch {
       /* handled */
     }
@@ -749,6 +844,7 @@ export class MatterDetailComponent {
       await firstValueFrom(this.matters.updateHearing(h.id, { status }));
       // A held/adjourned hearing may raise a per-hearing fee event.
       await this.refresh();
+      void this.reloadTimeline();
       this.nextDate = '';
       this.nextFor.set(h);
     } catch {
@@ -771,27 +867,89 @@ export class MatterDetailComponent {
       this.patch({ hearings: [...(this.matter()?.hearings ?? []), created] });
       this.nextFor.set(null);
       this.notify.success('Next date added to the diary.');
+      void this.refresh(); // "Next hearing" moves with it
+      void this.reloadTimeline();
     } catch {
       /* handled */
     }
   }
 
-  protected editSlot(h: Hearing): void {
-    this.slot = { court_room: h.court_room ?? '', item_number: h.item_number ?? '' };
-    this.editingSlot.set(h.id);
+  private blankHearingEdit() {
+    return {
+      scheduled_on: '', purpose: '', court: '', court_room: '', item_number: '', judge: '',
+      status: 'scheduled' as HearingStatus, outcome: '',
+    };
   }
 
-  protected async saveSlot(h: Hearing): Promise<void> {
+  protected editHearing(h: Hearing): void {
+    this.hearingEdit = {
+      scheduled_on: h.scheduled_on, purpose: h.purpose ?? '', court: h.court ?? '',
+      court_room: h.court_room ?? '', item_number: h.item_number ?? '', judge: h.judge ?? '',
+      status: h.status, outcome: h.outcome ?? '',
+    };
+    this.nextFor.set(null);
+    this.editingHearing.set(h.id);
+  }
+
+  protected async saveHearing(h: Hearing): Promise<void> {
+    const e = this.hearingEdit;
+    if (!e.scheduled_on) {
+      this.notify.error('Enter the date and time of the hearing as dd/mm/yyyy.');
+      return;
+    }
+    if (this.savingEdit()) return;
+    const payload: Partial<Hearing> = {
+      purpose: e.purpose.trim() || null,
+      court: e.court.trim() || null,
+      court_room: e.court_room.trim() || null,
+      item_number: e.item_number.trim() || null,
+      judge: e.judge.trim() || null,
+    };
+    // The date is sent only when it was changed (the field hands back the stored instant untouched),
+    // and the outcome only for a hearing that is over.
+    if (e.scheduled_on !== h.scheduled_on) payload.scheduled_on = e.scheduled_on;
+    if (e.status !== h.status) payload.status = e.status;
+    if (e.status !== 'scheduled') payload.outcome = e.outcome.trim() || null;
+    this.savingEdit.set(true);
     try {
-      const updated = await firstValueFrom(this.matters.updateHearing(h.id, {
-        court_room: this.slot.court_room.trim() || null,
-        item_number: this.slot.item_number.trim() || null,
-      }));
-      this.patch({ hearings: (this.matter()?.hearings ?? []).map((x) => (x.id === h.id ? updated : x)) });
-      this.editingSlot.set(null);
+      await firstValueFrom(this.matters.updateHearing(h.id, payload));
+      this.editingHearing.set(null);
+      // The server's copy: the hearings come back in date order, "Next hearing" moves with the date,
+      // and a hearing now marked held or adjourned may have raised a fee entry.
+      await this.refresh();
+      void this.reloadTimeline();
     } catch {
-      /* handled */
+      /* handled: the form stays open with what was typed */
+    } finally {
+      this.savingEdit.set(false);
     }
+  }
+
+  protected async removeHearing(h: Hearing): Promise<void> {
+    const when = new Date(h.scheduled_on).toLocaleDateString('en-GB');
+    if (!window.confirm(`Remove the hearing of ${when}${h.purpose ? ` (${h.purpose})` : ''}? It also leaves the diary and the reminders.`)) return;
+    try {
+      await firstValueFrom(this.matters.removeHearing(h.id));
+      this.patch({ hearings: (this.matter()?.hearings ?? []).filter((x) => x.id !== h.id) });
+      if (this.editingHearing() === h.id) this.editingHearing.set(null);
+      if (this.nextFor()?.id === h.id) this.nextFor.set(null);
+      await this.refresh(); // "Next hearing" and "Last hearing" are worked out again on the server
+      void this.reloadTimeline();
+    } catch {
+      /* handled: a hearing for which a fee was raised is refused, with the reason */
+    }
+  }
+
+  /** Scheduled, held, adjourned and cancelled hearings are told apart at a glance. */
+  protected hearingChip(status: HearingStatus): string {
+    if (status === 'held') return 'vs-chip capitalize !text-success !border-success/40 !bg-success/10';
+    if (status === 'adjourned') return 'vs-chip capitalize !text-warning !border-warning/40 !bg-warning/10';
+    if (status === 'cancelled') return 'vs-chip capitalize line-through';
+    return 'vs-chip capitalize';
+  }
+
+  protected hearingIcon(status: HearingStatus): string {
+    return status === 'held' ? 'check_circle' : status === 'adjourned' ? 'update' : status === 'cancelled' ? 'event_busy' : 'gavel';
   }
 
   protected async prepareHearing(h: Hearing): Promise<void> {
@@ -808,6 +966,7 @@ export class MatterDetailComponent {
       await Promise.all(tasks.map((title) => firstValueFrom(this.matters.addTask(this.id, title, due))));
       this.notify.success(tasks.length ? `${tasks.length} hearing preparation tasks added.` : 'The hearing preparation pack already exists.');
       await this.refresh();
+      if (tasks.length) void this.reloadTimeline();
     } catch { /* handled */ }
   }
 
@@ -820,6 +979,7 @@ export class MatterDetailComponent {
       );
       this.patch({ tasks: [...(this.matter()?.tasks ?? []), created] });
       this.task = { title: '', due_on: '' };
+      void this.reloadTimeline();
     } catch {
       /* handled */
     }
@@ -829,6 +989,45 @@ export class MatterDetailComponent {
     try {
       const updated = await firstValueFrom(this.matters.setTaskDone(t.id, t.status !== 'done'));
       this.patch({ tasks: (this.matter()?.tasks ?? []).map((x) => (x.id === t.id ? updated : x)) });
+      void this.reloadTimeline(); // the timeline shows the task's status and when it was completed
+    } catch {
+      /* handled */
+    }
+  }
+
+  protected editTask(t: Task): void {
+    this.taskEdit = { title: t.title, due_on: t.due_on ?? '' };
+    this.editingTask.set(t.id);
+  }
+
+  protected async saveTask(t: Task): Promise<void> {
+    const title = this.taskEdit.title.trim();
+    if (!title) {
+      this.notify.error('A task needs a few words saying what is to be done.');
+      return;
+    }
+    if (this.savingEdit()) return;
+    this.savingEdit.set(true);
+    try {
+      // An emptied date is sent as null: that takes the due date off.
+      const updated = await firstValueFrom(this.matters.updateTask(t.id, { title, due_on: this.taskEdit.due_on || null }));
+      this.patch({ tasks: (this.matter()?.tasks ?? []).map((x) => (x.id === t.id ? updated : x)) });
+      this.editingTask.set(null);
+      void this.reloadTimeline(); // the timeline shows the task by its wording
+    } catch {
+      /* handled: the form stays open with what was typed */
+    } finally {
+      this.savingEdit.set(false);
+    }
+  }
+
+  protected async removeTask(t: Task): Promise<void> {
+    if (!window.confirm(`Remove the task “${t.title}”?`)) return;
+    try {
+      await firstValueFrom(this.matters.removeTask(t.id));
+      this.patch({ tasks: (this.matter()?.tasks ?? []).filter((x) => x.id !== t.id) });
+      if (this.editingTask() === t.id) this.editingTask.set(null);
+      void this.reloadTimeline();
     } catch {
       /* handled */
     }
@@ -840,10 +1039,55 @@ export class MatterDetailComponent {
     if (!body) return;
     try {
       const created = await firstValueFrom(this.matters.addNote(this.id, body));
-      this.patch({ notes: [...(this.matter()?.notes ?? []), created] });
+      // Newest first, as the server lists them: a new note used to appear last until the page was reloaded.
+      this.patch({ notes: [created, ...(this.matter()?.notes ?? [])] });
       this.noteBody.set('');
+      void this.reloadTimeline();
     } catch {
       /* handled */
     }
+  }
+
+  protected editNote(n: Note): void {
+    this.noteEdit = n.body;
+    this.editingNote.set(n.id);
+  }
+
+  protected async saveNote(n: Note): Promise<void> {
+    const body = this.noteEdit.trim();
+    if (!body) {
+      this.notify.error('The note is empty. To take it away, remove it instead.');
+      return;
+    }
+    if (this.savingEdit()) return;
+    this.savingEdit.set(true);
+    try {
+      const updated = await firstValueFrom(this.matters.updateNote(this.id, n.id, body));
+      this.patch({ notes: (this.matter()?.notes ?? []).map((x) => (x.id === n.id ? updated : x)) });
+      this.editingNote.set(null);
+      void this.reloadTimeline(); // the timeline repeats the note
+    } catch {
+      /* handled: the form stays open with what was typed */
+    } finally {
+      this.savingEdit.set(false);
+    }
+  }
+
+  protected async removeNote(n: Note): Promise<void> {
+    const start = n.body.length > 60 ? `${n.body.slice(0, 60)}…` : n.body;
+    if (!window.confirm(`Remove this note? “${start}”`)) return;
+    try {
+      await firstValueFrom(this.matters.removeNote(this.id, n.id));
+      this.patch({ notes: (this.matter()?.notes ?? []).filter((x) => x.id !== n.id) });
+      if (this.editingNote() === n.id) this.editingNote.set(null);
+      void this.reloadTimeline();
+    } catch {
+      /* handled */
+    }
+  }
+
+  /** A note corrected after it was written says so (the two times differ by more than a minute). */
+  protected noteEdited(n: Note): boolean {
+    return !!n.updated_at && new Date(n.updated_at).getTime() - new Date(n.created_at).getTime() > 60_000;
   }
 }

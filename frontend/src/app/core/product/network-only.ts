@@ -35,6 +35,15 @@ export const CASE_DATA = false;
  */
 export const POST_VIEWS = false;
 
+/**
+ * Fetching a case from eCourts by its CNR (the Matters screen, My desk, a matter's "Sync from eCourts", the
+ * judicial order workspace). Off: production has no case-data provider configured (`VS_ECOURTS_PROVIDER`;
+ * there is no official public eCourts API), so every lookup answered 503 with a note meant for developers,
+ * and it was the first thing My desk offered a new member (found 2 Jan 2027). Matters are added by hand.
+ * Set to `true` once a licensed provider is connected on the server.
+ */
+export const ECOURTS_LOOKUP = false;
+
 /** My desk, matters and the practice tools are part of the product (see above). */
 export const PRACTICE_TOOLS = true;
 

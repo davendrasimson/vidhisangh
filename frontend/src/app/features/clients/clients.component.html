@@ -29,7 +29,7 @@
 
   <form class="flex flex-wrap items-end gap-2 mb-4" (ngSubmit)="load()">
     <label class="grid gap-1 flex-1 min-w-[220px]"><span class="text-xs text-content-muted">Search</span>
-      <input class="vs-input" [(ngModel)]="q" name="q" placeholder="Name, PAN, GSTIN, email, mobile, city…" /></label>
+      <input class="vs-input" [(ngModel)]="q" name="q" placeholder="Name, trade name, contact person, PAN, GSTIN, email, city…" /></label>
     <label class="grid gap-1"><span class="text-xs text-content-muted">Type</span>
       <select class="vs-input" [(ngModel)]="kind" name="kind" (ngModelChange)="load()">
         <option value="">All</option><option value="individual">Individuals</option><option value="business">Businesses</option>

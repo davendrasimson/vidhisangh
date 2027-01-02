@@ -86,6 +86,7 @@ export interface ClientChoice {
           <input class="vs-input sm:col-span-2" type="email" [(ngModel)]="draft.email" placeholder="Email (optional)" />
           <input class="vs-input sm:col-span-2" [(ngModel)]="draft.mobile" placeholder="Mobile (optional)" maxlength="10" />
         </div>
+        @if (draftProblem()) { <p class="text-xs text-danger mt-2" role="alert">{{ draftProblem() }}</p> }
         <p class="text-xs text-content-muted mt-2">Tax defaults, consent and KYC can be completed later on the client record.</p>
         <div class="flex justify-end gap-2 mt-2">
           <button mat-button type="button" (click)="creating.set(false)">Cancel</button>
@@ -166,8 +167,21 @@ export class VsClientPickerComponent {
     this.open.set(false);
   }
 
+  /** What is wrong with the new client as typed, or '' (shown under the fields; nothing is saved). */
+  protected readonly draftProblem = signal('');
+
   protected async createClient(): Promise<void> {
     if (this.saving()) return;
+    // The quick form saved "ram@" and "98765" as they were: the record was then flagged on the client's
+    // own page, which nobody adding a client from a matter or an invoice ever saw.
+    const email = this.draft.email.trim(), mobile = this.draft.mobile.trim();
+    const digits = mobile.replace(/\D/g, '').length;
+    const problem = !this.draft.display_name.trim() ? 'Enter the client’s name.'
+      : email && !/^[^@\s]+@[^@\s]+\.[^@\s.]{2,}$/.test(email) ? 'Enter the full email address, like name@example.com, or leave it empty.'
+      : mobile && (!/^[0-9\s]+$/.test(mobile) || digits !== 10) ? 'Enter the 10-digit mobile number, or leave it empty.'
+      : '';
+    this.draftProblem.set(problem);
+    if (problem) return;
     this.saving.set(true);
     try {
       const created = await firstValueFrom(this.clients.create({

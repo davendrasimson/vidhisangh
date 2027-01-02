@@ -7,7 +7,7 @@ from __future__ import annotations
 import uuid
 from datetime import UTC, datetime
 
-from sqlalchemy import func, select
+from sqlalchemy import func, select, text
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
 
@@ -46,6 +46,25 @@ class MatterRepository:
             select(func.count()).select_from(Matter).where(Matter.tenant_id == tenant_id)
         )
         return int(res.scalar_one())
+
+    async def next_number(self, tenant_id: uuid.UUID) -> str:
+        """The next matter number, M-0007 after M-0006: one past the highest number this organisation has used, deleted matters
+        included.
+
+        It used to be "how many matters exist, plus one". Deleting the sample data removes three rows, so the
+        count fell below numbers already given out: the next matter asked for a number in use and every
+        later one was refused with a 500, for good (found 2 Jan 2027).
+        """
+        if self.session.get_bind().dialect.name == "postgresql":
+            # Two colleagues adding a matter in the same moment would read the same highest number.
+            await self.session.execute(
+                text("select pg_advisory_xact_lock(hashtext(:key))"), {"key": f"matter-number:{tenant_id}"}
+            )
+        res = await self.session.execute(
+            select(Matter.matter_number).where(Matter.tenant_id == tenant_id, Matter.matter_number.like("M-%"))
+        )
+        used = [int(n[2:]) for (n,) in res.all() if n[2:].isdigit()]
+        return f"M-{max(used, default=0) + 1:04d}"
 
     async def get(
         self, tenant_id: uuid.UUID, matter_id: uuid.UUID, *, detail: bool = False
@@ -88,14 +107,17 @@ class MatterRepository:
         if client_id is not None:
             stmt = stmt.where(Matter.client_id == client_id)
         if user_id is not None:
-            # Matters this person is (currently) on the team of.
+            # Matters this person leads, is assigned to or is (currently) on the team of: the same meaning
+            # as on the board. The list looked at the team alone and showed 1 where the board showed 4.
             on_team = select(MatterTeamMember.matter_id).where(
                 MatterTeamMember.tenant_id == tenant_id,
                 MatterTeamMember.user_id == user_id,
                 MatterTeamMember.to_date.is_(None),
                 MatterTeamMember.deleted_at.is_(None),
             )
-            stmt = stmt.where(Matter.id.in_(on_team))
+            stmt = stmt.where(
+                (Matter.id.in_(on_team)) | (Matter.lead_counsel_id == user_id) | (Matter.assigned_to == user_id)
+            )
         res = await self.session.execute(
             stmt.order_by(Matter.created_at.desc()).limit(limit).offset(offset)
         )
@@ -468,20 +490,51 @@ class MatterRepository:
     async def get_hearing(
         self, tenant_id: uuid.UUID, hearing_id: uuid.UUID
     ) -> Hearing | None:
+        # Not one that was removed, and not one of a deleted matter: both used to be reachable by id.
         res = await self.session.execute(
-            select(Hearing).where(
-                Hearing.id == hearing_id, Hearing.tenant_id == tenant_id
+            select(Hearing).join(Matter, Matter.id == Hearing.matter_id).where(
+                Hearing.id == hearing_id, Hearing.tenant_id == tenant_id,
+                Hearing.deleted_at.is_(None), Matter.deleted_at.is_(None),
             )
         )
         return res.scalar_one_or_none()
 
     async def get_task(self, tenant_id: uuid.UUID, task_id: uuid.UUID) -> MatterTask | None:
         res = await self.session.execute(
-            select(MatterTask).where(
-                MatterTask.id == task_id, MatterTask.tenant_id == tenant_id
+            select(MatterTask).join(Matter, Matter.id == MatterTask.matter_id).where(
+                MatterTask.id == task_id, MatterTask.tenant_id == tenant_id,
+                MatterTask.deleted_at.is_(None), Matter.deleted_at.is_(None),
             )
         )
         return res.scalar_one_or_none()
+
+    async def get_party(self, tenant_id: uuid.UUID, matter_id: uuid.UUID, party_id: uuid.UUID) -> MatterParty | None:
+        res = await self.session.execute(
+            select(MatterParty).where(
+                MatterParty.id == party_id, MatterParty.matter_id == matter_id,
+                MatterParty.tenant_id == tenant_id, MatterParty.deleted_at.is_(None),
+            )
+        )
+        return res.scalar_one_or_none()
+
+    async def get_note(self, tenant_id: uuid.UUID, matter_id: uuid.UUID, note_id: uuid.UUID) -> MatterNote | None:
+        res = await self.session.execute(
+            select(MatterNote).where(
+                MatterNote.id == note_id, MatterNote.matter_id == matter_id,
+                MatterNote.tenant_id == tenant_id, MatterNote.deleted_at.is_(None),
+            )
+        )
+        return res.scalar_one_or_none()
+
+    async def hearing_fee_standing(self, tenant_id: uuid.UUID, hearing_id: uuid.UUID) -> bool:
+        """Whether a fee raised for this hearing still stands (unbilled or invoiced, not waived)."""
+        res = await self.session.execute(
+            select(func.count()).select_from(MatterFeeEvent).where(
+                MatterFeeEvent.tenant_id == tenant_id, MatterFeeEvent.hearing_id == hearing_id,
+                MatterFeeEvent.deleted_at.is_(None), MatterFeeEvent.status != "waived",
+            )
+        )
+        return int(res.scalar_one()) > 0
 
     async def matter_hearings(self, tenant_id: uuid.UUID, matter_id: uuid.UUID) -> list[Hearing]:
         res = await self.session.execute(
@@ -496,7 +549,12 @@ class MatterRepository:
     ) -> list[Hearing]:
         res = await self.session.execute(
             select(Hearing)
-            .where(Hearing.tenant_id == tenant_id, Hearing.deleted_at.is_(None))
+            .where(
+                Hearing.tenant_id == tenant_id,
+                Hearing.deleted_at.is_(None),
+                # A deleted matter's hearings stayed in the list (and opened "Matter not found").
+                Hearing.matter_id.in_(select(Matter.id).where(Matter.tenant_id == tenant_id, Matter.deleted_at.is_(None))),
+            )
             .order_by(Hearing.scheduled_on.asc())
             .limit(limit)
             .offset(offset)

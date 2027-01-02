@@ -32,6 +32,9 @@ from app.modules.matters.models import (
     TeamRole,
 )
 
+# The money columns are Numeric(12, 2): a larger figure used to reach the database and answer 500.
+MOST_AMOUNT = Decimal("9999999999.99")
+
 
 class CourtRecord(BaseModel):
     """The Indian court registry fields, shared by create / update / read."""
@@ -165,7 +168,7 @@ class TeamMemberCreate(BaseModel):
     role: TeamRole = TeamRole.ASSOCIATE
     from_date: date | None = None          # defaults to today
     rate_basis: RateBasis | None = None
-    rate_amount: Decimal | None = Field(default=None, ge=0)
+    rate_amount: Decimal | None = Field(default=None, ge=0, le=MOST_AMOUNT)
     notes: str | None = Field(default=None, max_length=2000)
 
 
@@ -173,7 +176,7 @@ class TeamMemberUpdate(BaseModel):
     role: TeamRole | None = None
     from_date: date | None = None
     rate_basis: RateBasis | None = None
-    rate_amount: Decimal | None = Field(default=None, ge=0)
+    rate_amount: Decimal | None = Field(default=None, ge=0, le=MOST_AMOUNT)
     notes: str | None = Field(default=None, max_length=2000)
 
 
@@ -326,7 +329,7 @@ class PersonRead(BaseModel):
 class MilestoneCreate(BaseModel):
     label: str = Field(min_length=1, max_length=160)
     trigger: MilestoneTrigger
-    amount: Decimal | None = Field(default=None, ge=0)
+    amount: Decimal | None = Field(default=None, ge=0, le=MOST_AMOUNT)
     percent: Decimal | None = Field(default=None, ge=0, le=100)
     due_on: date | None = None
     due_days: int = Field(default=7, ge=0, le=365)
@@ -360,14 +363,14 @@ class MilestoneRead(BaseModel):
 class FeeArrangementCreate(BaseModel):
     basis: FeeBasis = FeeBasis.FIXED
     currency: str = Field(default="INR", min_length=3, max_length=3)
-    fixed_fee: Decimal | None = Field(default=None, ge=0)
-    per_hearing_fee: Decimal | None = Field(default=None, ge=0)
-    non_effective_hearing_fee: Decimal | None = Field(default=None, ge=0)
-    hourly_rate: Decimal | None = Field(default=None, ge=0)
-    retainer_amount: Decimal | None = Field(default=None, ge=0)
+    fixed_fee: Decimal | None = Field(default=None, ge=0, le=MOST_AMOUNT)
+    per_hearing_fee: Decimal | None = Field(default=None, ge=0, le=MOST_AMOUNT)
+    non_effective_hearing_fee: Decimal | None = Field(default=None, ge=0, le=MOST_AMOUNT)
+    hourly_rate: Decimal | None = Field(default=None, ge=0, le=MOST_AMOUNT)
+    retainer_amount: Decimal | None = Field(default=None, ge=0, le=MOST_AMOUNT)
     retainer_period: RetainerPeriod | None = None
     retainer_includes: str | None = Field(default=None, max_length=300)
-    fee_cap: Decimal | None = Field(default=None, ge=0)
+    fee_cap: Decimal | None = Field(default=None, ge=0, le=MOST_AMOUNT)
     expenses_billable: bool = True
     gst_applicable: bool = True
     agreed_on: date | None = None
@@ -403,7 +406,7 @@ class FeeArrangementUpdate(BaseModel):
     agreed_on: date | None = None
     effective_to: date | None = None
     terms: str | None = Field(default=None, max_length=8000)
-    fee_cap: Decimal | None = Field(default=None, ge=0)
+    fee_cap: Decimal | None = Field(default=None, ge=0, le=MOST_AMOUNT)
     retainer_includes: str | None = Field(default=None, max_length=300)
 
 
@@ -439,7 +442,7 @@ class FeeEventCreate(BaseModel):
 
     kind: Literal[FeeEventKind.MANUAL, FeeEventKind.EXPENSE] = FeeEventKind.MANUAL
     description: str = Field(min_length=1, max_length=300)
-    amount: Decimal = Field(ge=0)
+    amount: Decimal = Field(ge=0, le=MOST_AMOUNT)
     occurred_on: date | None = None
     due_days: int = Field(default=7, ge=0, le=365)
 
@@ -486,6 +489,17 @@ class PartyCreate(BaseModel):
     side: PartySide = PartySide.OTHER
     position: int | None = Field(default=None, ge=1)
     lawful_basis: str = Field(default="legitimate_use", max_length=20)
+    basis_note: str | None = Field(default=None, max_length=300)
+
+
+class PartyUpdate(BaseModel):
+    """Correct a party after it was saved. Only what is sent changes."""
+
+    name: str | None = Field(default=None, min_length=1, max_length=200)
+    role: str | None = Field(default=None, min_length=1, max_length=80)
+    contact: str | None = Field(default=None, max_length=200)
+    side: PartySide | None = None
+    position: int | None = Field(default=None, ge=1)
     basis_note: str | None = Field(default=None, max_length=300)
 
 
@@ -616,6 +630,7 @@ class HearingUpdate(BaseModel):
     court: str | None = Field(default=None, max_length=200)
     court_room: str | None = Field(default=None, max_length=40)
     item_number: str | None = Field(default=None, max_length=20)
+    judge: str | None = Field(default=None, max_length=200)
     purpose: str | None = Field(default=None, max_length=300)
     status: HearingStatus | None = None
     notes: str | None = Field(default=None, max_length=5000)
@@ -646,6 +661,14 @@ class TaskCreate(BaseModel):
     assigned_to: uuid.UUID | None = None
 
 
+class TaskUpdate(BaseModel):
+    """Correct a task after it was saved. Only what is sent changes; `due_on: null` removes the date."""
+
+    title: str | None = Field(default=None, min_length=1, max_length=300)
+    due_on: date | None = None
+    assigned_to: uuid.UUID | None = None
+
+
 class TaskRead(BaseModel):
     model_config = ConfigDict(from_attributes=True)
     id: uuid.UUID
@@ -662,6 +685,10 @@ class NoteCreate(BaseModel):
     body: str = Field(min_length=1, max_length=8000)
 
 
+class NoteUpdate(BaseModel):
+    body: str = Field(min_length=1, max_length=8000)
+
+
 class NoteRead(BaseModel):
     model_config = ConfigDict(from_attributes=True)
     id: uuid.UUID
@@ -669,3 +696,5 @@ class NoteRead(BaseModel):
     author_id: uuid.UUID
     body: str
     created_at: datetime
+    # Later than `created_at` once the note was corrected: the screen then says "edited".
+    updated_at: datetime | None = None

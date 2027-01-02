@@ -3,9 +3,14 @@ import { AfterViewInit, Component, ElementRef, EventEmitter, Output, ViewChild }
 @Component({
   selector: 'app-signature-pad',
   standalone: true,
-  template: `<div class="pad"><canvas #canvas (pointerdown)="start($event)" (pointermove)="move($event)" (pointerup)="stop()" (pointerleave)="stop()"></canvas><button type="button" (click)="clear()">Clear signature</button></div>`,
+  template: `<div class="pad"><canvas #canvas (click)="$event.preventDefault()" (pointerdown)="start($event)" (pointermove)="move($event)" (pointerup)="stop()" (pointerleave)="stop()"></canvas><button type="button" (click)="clear()">Clear signature</button></div>`,
   styles: [`.pad{display:grid;gap:.45rem}.pad canvas{width:100%;height:160px;border:1px dashed rgb(var(--vs-border));border-radius:10px;background:#fff;touch-action:none}.pad button{justify-self:end;color:rgb(var(--vs-brand));font-size:.78rem}`],
 })
+/**
+ * The pad is used inside a `<label>`. A click on anything in a label is passed to the label's first control,
+ * which here is "Clear signature": lifting the mouse after drawing wiped the signature, and "Apply signature"
+ * never became available (touch was unaffected). The canvas now keeps its own click.
+ */
 export class SignaturePadComponent implements AfterViewInit {
   @ViewChild('canvas', { static: true }) canvasRef!: ElementRef<HTMLCanvasElement>;
   @Output() signatureChange = new EventEmitter<string>();

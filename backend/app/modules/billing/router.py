@@ -16,6 +16,7 @@ from app.core.config import settings
 from app.core.deps import AuthSessionDep, CurrentUserDep, TenantSessionDep, require_permission
 from app.core.exceptions import NotFoundError, TenantError, ValidationError
 from app.core.pagination import PageParams, page_params
+from app.core import payments as payments_seam
 from app.core.payments import PaymentProvider, get_payment_provider
 from app.core.uploads import read_limited, validate_upload
 from app.modules.billing.models import BillingReceipt, Invoice, InvoiceStatus, TimeEntryStatus
@@ -89,6 +90,7 @@ async def _public_invoice(session: AuthSessionDep, token: str) -> tuple[Invoice,
 
 def _public_read(invoice: Invoice, branding: BillingBranding) -> PublicInvoiceRead:
     return PublicInvoiceRead(
+        online_payment=payments_seam.online_payment_available(payments_seam.get_payment_provider()),
         invoice_number=invoice.invoice_number,
         document_type=invoice.document_type,
         client_name=invoice.client_name,
@@ -157,6 +159,15 @@ async def public_verify_payment(
     return _public_read(updated, branding)
 
 
+def _issuer(tenant: Tenant | None) -> str:
+    """The name the document itself carries: the legal name from Billing documents, else the workspace name.
+    The verification page named the workspace while the invoice named the firm."""
+    if tenant is None:
+        return ""
+    legal = str(((tenant.settings or {}).get("billing") or {}).get("legal_name") or "").strip()
+    return legal or tenant.name
+
+
 @router.get("/verify/{code}", response_model=BillingVerification)
 async def verify_billing_document(code: str, session: AuthSessionDep) -> BillingVerification:
     invoice = await session.scalar(
@@ -171,7 +182,7 @@ async def verify_billing_document(code: str, session: AuthSessionDep) -> Billing
                 "valid": True,
                 "document_type": invoice.document_type,
                 "number": invoice.invoice_number,
-                "firm": tenant.name if tenant else "",
+                "firm": _issuer(tenant),
                 "client_name": invoice.client_name,
                 "issue_date": invoice.issue_date,
                 "total": invoice.total,
@@ -191,7 +202,7 @@ async def verify_billing_document(code: str, session: AuthSessionDep) -> Billing
                 "valid": True,
                 "document_type": "receipt",
                 "number": receipt.receipt_number,
-                "firm": tenant.name if tenant else "",
+                "firm": _issuer(tenant),
                 "received_on": receipt.received_on,
                 "total": receipt.amount,
                 "currency": "INR",
@@ -234,10 +245,11 @@ async def billing_summary(current: CurrentUserDep, session: TenantSessionDep) ->
     response_model=list[InvoiceRead],
     dependencies=[require_permission("invoice:read")],
 )
-async def pending_invoices(current: CurrentUserDep, session: TenantSessionDep) -> list[InvoiceRead]:
-    return [
-        InvoiceRead.model_validate(row) for row in await _svc(current, session).pending_invoices()
-    ]
+async def pending_invoices(
+    page: Pagination, current: CurrentUserDep, session: TenantSessionDep
+) -> list[InvoiceRead]:
+    rows = await _svc(current, session).pending_invoices(page.limit, page.offset)
+    return [InvoiceRead.model_validate(row) for row in rows]
 
 
 @router.get(

@@ -2,6 +2,9 @@ import { networkOnly } from '@core/product/network-only';
 import { Routes } from '@angular/router';
 import { authGuard } from '@core/guards/auth.guard';
 import { landingGuard } from '@core/guards/landing.guard';
+// Practice screens ask the same permission as the menu item that leads to them: a typed or shared link
+// to a screen the member's role does not include used to open it and sit on "Loading…" for ever.
+import { anyPermissionGuard, permissionGuard } from '@core/guards/permission.guard';
 
 /**
  * Top-level routing. Feature areas are lazy-loaded so the initial bundle stays
@@ -152,38 +155,45 @@ export const routes: Routes = [
       },
       {
         path: 'matters',
+        canActivate: [permissionGuard('matter:read')],
         loadComponent: () =>
           import('@features/matters/matters.component').then((m) => m.MattersComponent),
       },
       {
         // Before `matters/:id` so "board" is not read as a matter id.
         path: 'matters/board',
+        canActivate: [permissionGuard('matter:read')],
         loadComponent: () =>
           import('@features/matters/matter-board.component').then((m) => m.MatterBoardComponent),
       },
       {
         path: 'matters/:id',
+        canActivate: [permissionGuard('matter:read')],
         loadComponent: () =>
           import('@features/matters/matter-detail.component').then((m) => m.MatterDetailComponent),
       },
       {
         path: 'documents',
+        canActivate: [permissionGuard('document:read')],
         loadComponent: () =>
           import('@features/documents/documents.component').then((m) => m.DocumentsComponent),
       },
       {
         // The full-page word processor for one draft.
         path: 'documents/drafts/:id',
+        canActivate: [permissionGuard('document:read')],
         loadComponent: () =>
           import('@features/documents/draft-editor.component').then((m) => m.DraftEditorComponent),
       },
       {
         path: 'matters/:id/portal',
+        canActivate: [permissionGuard('client:read')],
         loadComponent: () =>
           import('@features/portal/matter-portal.component').then((m) => m.MatterPortalComponent),
       },
       {
         path: 'calendar',
+        canActivate: [anyPermissionGuard('hearing:read', 'calendar:read')],
         loadComponent: () =>
           import('@features/calendar/calendar.component').then((m) => m.CalendarComponent),
       },
@@ -236,36 +246,43 @@ export const routes: Routes = [
       },
       {
         path: 'payments',
+        canActivate: [permissionGuard('invoice:read')],
         loadComponent: () =>
           import('@features/payments/payments.component').then((m) => m.PaymentsComponent),
       },
       {
         path: 'crm',
+        canActivate: [permissionGuard('lead:read')],
         loadComponent: () =>
           import('@features/crm/crm.component').then((m) => m.CrmComponent),
       },
       {
         path: 'clients',
+        canActivate: [permissionGuard('client:read')],
         loadComponent: () =>
           import('@features/clients/clients.component').then((m) => m.ClientsComponent),
       },
       {
         path: 'clients/:id',
+        canActivate: [permissionGuard('client:read')],
         loadComponent: () =>
           import('@features/clients/client-detail.component').then((m) => m.ClientDetailComponent),
       },
       {
         path: 'crm/:id',
+        canActivate: [permissionGuard('lead:read')],
         loadComponent: () =>
           import('@features/crm/lead-detail.component').then((m) => m.LeadDetailComponent),
       },
       {
         path: 'billing',
+        canActivate: [anyPermissionGuard('invoice:read', 'timeentry:read')],
         loadComponent: () =>
           import('@features/billing/billing.component').then((m) => m.BillingComponent),
       },
       {
         path: 'billing/:id',
+        canActivate: [permissionGuard('invoice:read')],
         loadComponent: () =>
           import('@features/billing/invoice-detail.component').then((m) => m.InvoiceDetailComponent),
       },
@@ -286,6 +303,7 @@ export const routes: Routes = [
       },
       {
         path: 'analytics',
+        canActivate: [permissionGuard('analytics:view')],
         loadComponent: () =>
           import('@features/analytics/analytics.component').then((m) => m.AnalyticsComponent),
       },
@@ -320,11 +338,13 @@ export const routes: Routes = [
       },
       {
         path: 'settings/counsel-rates',
+        canActivate: [permissionGuard('matter:read')],
         loadComponent: () =>
           import('@features/settings/counsel-rates.component').then((m) => m.CounselRatesComponent),
       },
       {
         path: 'settings/billing-branding',
+        canActivate: [permissionGuard('tenant:manage')],
         loadComponent: () =>
           import('@features/settings/billing-branding.component').then((m) => m.BillingBrandingComponent),
       },
@@ -345,6 +365,7 @@ export const routes: Routes = [
       },
       {
         path: 'admin/feature-flags',
+        canActivate: [permissionGuard('tenant:manage')],
         loadComponent: () =>
           import('@features/admin/feature-flags.component').then((m) => m.FeatureFlagsComponent),
       },
@@ -355,26 +376,31 @@ export const routes: Routes = [
       },
       {
         path: 'admin/users',
+        canActivate: [permissionGuard('user:read')],
         loadComponent: () =>
           import('@features/admin/users.component').then((m) => m.UsersComponent),
       },
       {
         path: 'admin/audit',
+        canActivate: [permissionGuard('audit:read')],
         loadComponent: () =>
           import('@features/admin/audit-log.component').then((m) => m.AuditLogComponent),
       },
       {
         path: 'admin/system',
+        canActivate: [permissionGuard('tenant:manage')],
         loadComponent: () =>
           import('@features/admin/system.component').then((m) => m.SystemComponent),
       },
       {
         path: 'admin/webhooks',
+        canActivate: [permissionGuard('webhook:manage')],
         loadComponent: () =>
           import('@features/admin/webhooks.component').then((m) => m.WebhooksComponent),
       },
       {
         path: 'admin/api-keys',
+        canActivate: [permissionGuard('apikey:manage')],
         loadComponent: () =>
           import('@features/admin/api-keys.component').then((m) => m.ApiKeysComponent),
       },

@@ -474,7 +474,13 @@ class ClientService:
             client_id=client.id,
             token=None,
             token_hash=hash_link_token(raw_token),
-            sent_to_email=(data.send_to_email or client.email or client.contact_person_email),
+            # The screen says "Leave blank to just get a link" and sends the blank as null: that is a
+            # choice not to email the client. The client's own address is used only when the caller says
+            # nothing at all about the address (it used to be used for a deliberate blank as well).
+            sent_to_email=(
+                (data.send_to_email or None) if "send_to_email" in data.model_fields_set
+                else (client.email or client.contact_person_email)
+            ),
             sent_to_mobile=(data.send_to_mobile or client.mobile or client.contact_person_mobile),
             message=data.message,
             expires_at=datetime.now(UTC) + timedelta(days=data.expires_in_days),

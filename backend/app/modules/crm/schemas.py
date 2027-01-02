@@ -6,7 +6,9 @@ import uuid
 from datetime import date, datetime
 from decimal import Decimal
 
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, field_validator
+
+from app.core.contact import check_email, check_phone
 
 from app.modules.crm.models import ActivityType, LeadSource, LeadStatus
 
@@ -23,6 +25,16 @@ class LeadCreate(BaseModel):
     referred_by: str | None = Field(default=None, max_length=200)
     assigned_to: uuid.UUID | None = None
 
+    @field_validator("email")
+    @classmethod
+    def _email(cls, v: str | None) -> str | None:
+        return check_email(v)
+
+    @field_validator("phone")
+    @classmethod
+    def _phone(cls, v: str | None) -> str | None:
+        return check_phone(v)
+
 
 class LeadUpdate(BaseModel):
     name: str | None = Field(default=None, min_length=1, max_length=200)
@@ -35,6 +47,16 @@ class LeadUpdate(BaseModel):
     estimated_value: Decimal | None = Field(default=None, ge=0)
     referred_by: str | None = Field(default=None, max_length=200)
     assigned_to: uuid.UUID | None = None
+
+    @field_validator("email")
+    @classmethod
+    def _email(cls, v: str | None) -> str | None:
+        return check_email(v)
+
+    @field_validator("phone")
+    @classmethod
+    def _phone(cls, v: str | None) -> str | None:
+        return check_phone(v)
 
 
 class LeadRead(BaseModel):

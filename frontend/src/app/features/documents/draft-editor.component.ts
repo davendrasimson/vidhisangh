@@ -1,4 +1,5 @@
 import { ChangeDetectionStrategy, Component, OnDestroy, inject, signal, viewChild } from '@angular/core';
+import { problemMessage } from '@core/http/problem-message';
 import { DatePipe } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
 import { FormsModule } from '@angular/forms';
@@ -160,6 +161,7 @@ export class DraftEditorComponent implements OnDestroy {
         this.draft.set({ ...updated, content_json: d.content_json, content_html: d.content_html });
         this.lastSavedAt.set(new Date(updated.updated_at));
         this.saveState.set(this.pending ? 'dirty' : 'saved');
+        this.saveRefusalTold = false;
         return;
       } catch (err) {
         // A network-level failure (status 0 — e.g. a request caught in the
@@ -171,10 +173,17 @@ export class DraftEditorComponent implements OnDestroy {
           continue;
         }
         this.saveState.set('error');
+        // A refusal has a reason the member can act on ("Document is too large (8 MB limit)" after a few
+        // photographs). The header said only "Could not save", and typing went on unsaved. Said once.
+        if (status >= 400 && status < 500 && !this.saveRefusalTold) {
+          this.saveRefusalTold = true;
+          this.notify.error(`${problemMessage(err, 'This draft could not be saved.')} Your latest changes are not saved: reduce the draft (large images first) and it will save again.`);
+        }
         return;
       }
     }
   }
+  private saveRefusalTold = false;
 
   // ── Page setup ─────────────────────────────────────────────────
   protected async applyPage(): Promise<void> {
@@ -200,6 +209,7 @@ export class DraftEditorComponent implements OnDestroy {
     try {
       await firstValueFrom(this.drafts.saveVersion(d.id, note.trim() || null));
       this.notify.success('Version saved.');
+      this.draft.update((now) => (now ? { ...now, version_count: (now.version_count ?? 0) + 1 } : now));   // "Versions (n)" stayed at 0
       if (this.versions() !== null) this.versions.set(await firstValueFrom(this.drafts.versions(d.id)));
     } catch { /* handled */ }
   }

@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import uuid
 from datetime import date, datetime
-from decimal import Decimal
+from decimal import ROUND_DOWN, ROUND_HALF_UP, Decimal
 from enum import StrEnum
 
 from sqlalchemy import (
@@ -144,7 +144,9 @@ class Invoice(TenantScopedBase):
             return None
         if self.place_of_supply_code != self.supplier_state_code:
             return {"igst": self.tax_amount}
-        cgst = (self.tax_amount / 2).quantize(Decimal("0.01"))
+        # Equal halves: totals made since 2 Jan 2027 are always an even number of paise within the state.
+        # An older document with an odd total keeps the paisa on SGST, so the two still add up to its tax.
+        cgst = (self.tax_amount / 2).quantize(Decimal("0.01"), rounding=ROUND_DOWN)
         return {"cgst": cgst, "sgst": self.tax_amount - cgst}
 
     @property
@@ -152,7 +154,7 @@ class Invoice(TenantScopedBase):
         """What the client is expected to deduct at source (on the fee, not the GST)."""
         if not self.tds_rate:
             return None
-        return (self.subtotal * self.tds_rate / Decimal(100)).quantize(Decimal("0.01"))
+        return (self.subtotal * self.tds_rate / Decimal(100)).quantize(Decimal("0.01"), rounding=ROUND_HALF_UP)
     follow_ups: Mapped[list[InvoiceFollowUp]] = relationship(
         back_populates="invoice",
         cascade="all, delete-orphan",

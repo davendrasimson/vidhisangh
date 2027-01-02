@@ -23,5 +23,12 @@
         </div>
       }
     </div>
+    @if (hasOlder()) {
+      <div class="mt-4 text-center">
+        <button mat-stroked-button type="button" [disabled]="loadingOlder()" (click)="older()">
+          {{ loadingOlder() ? 'Loading…' : 'Show older entries' }}
+        </button>
+      </div>
+    }
   }
 </div>

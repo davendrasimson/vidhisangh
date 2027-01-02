@@ -1,4 +1,5 @@
 import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
+import { rupees } from '@core/money';
 import { FormsModule } from '@angular/forms';
 import { DatePipe } from '@angular/common';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
@@ -19,6 +20,7 @@ import { VsDateInputComponent } from '@shared/date-input/vs-date-input.component
   templateUrl: './lead-detail.component.html',
 })
 export class LeadDetailComponent {
+  protected readonly rupees = rupees;
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
   private readonly crm = inject(CrmService);

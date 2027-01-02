@@ -2,6 +2,7 @@ import { HttpClient } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
 import { environment } from '@env/environment';
+import { allPages } from '@core/http/all-pages';
 import { DocFile, DocFolder, DocVersion, PublicSignatureStep, SignatureEnvelope, SignatureSignerInput } from '@core/models/documents.models';
 
 /** Mirrors the API's VS_MAX_UPLOAD_BYTES / nginx client_max_body_size (25 MiB). */
@@ -36,13 +37,15 @@ export class DocumentsService {
   }
 
   // ── Documents ─────────────────────────────────────────────────
-  list(opts: { folderId?: string | null; matterId?: string; clientId?: string | null; q?: string } = {}): Observable<DocFile[]> {
+  list(opts: { folderId?: string | null; matterId?: string; clientId?: string | null; q?: string; root?: boolean } = {}): Observable<DocFile[]> {
     const params: Record<string, string> = {};
     if (opts.folderId) params['folder_id'] = opts.folderId;
     if (opts.matterId) params['matter_id'] = opts.matterId;
     if (opts.clientId) params['client_id'] = opts.clientId;
     if (opts.q) params['q'] = opts.q;
-    return this.http.get<DocFile[]>(this.api, { params });
+    if (opts.root && !opts.folderId) params['root'] = 'true';   // the top level: files that are in no folder
+    // Every page: asked once, a folder, a matter or a search showed its first twenty documents only.
+    return allPages((page, size) => this.http.get<DocFile[]>(this.api, { params: { ...params, page, size } }));
   }
 
   get(id: string): Observable<DocFile> {

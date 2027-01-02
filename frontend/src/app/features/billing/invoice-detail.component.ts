@@ -12,10 +12,14 @@ import { NotificationService } from '@core/services/notification.service';
 import { BillingBranding, InvoiceDetail, InvoiceStatus } from '@core/models/billing.models';
 
 import { publicOrigin } from '@core/platform/platform';
+import { todayIso } from '@core/dates/indian-date-adapter';
+import { rupees } from '@core/money';
+import { VsDateInputComponent } from '@shared/date-input/vs-date-input.component';
 import { taxRows } from './invoice-tax';
+import { paymentMethod } from './payment-method';
 @Component({
   selector: 'app-invoice-detail', standalone: true, changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [FormsModule, DatePipe, RouterLink, MatIconModule, MatButtonModule],
+  imports: [FormsModule, DatePipe, RouterLink, MatIconModule, MatButtonModule, VsDateInputComponent],
   templateUrl: './invoice-detail.component.html',
   styles: [`
     .document { border-top: 6px solid var(--document-accent, #215dcc); }
@@ -40,7 +44,7 @@ export class InvoiceDetailComponent {
   protected readonly statuses: InvoiceStatus[] = ['draft', 'sent', 'paid', 'overdue', 'cancelled'];
   protected newItem = { description: '', quantity: 1, unit_price: 0 };
   protected followUp = { channel: 'phone', remark: '', outcome: '', next_follow_up_on: '' };
-  protected receipt = { amount: 0, received_on: new Date().toISOString().slice(0, 10), payment_method: 'bank_transfer', reference: '', remarks: '' };
+  protected receipt = { amount: 0, received_on: todayIso(), payment_method: 'bank_transfer', reference: '', remarks: '' };
   protected readonly balance = computed(() => { const inv = this.invoice(); return inv ? Number(inv.total) - Number(inv.amount_paid) : 0; });
 
   constructor() {
@@ -57,11 +61,12 @@ export class InvoiceDetailComponent {
     } catch { /* handled centrally */ } finally { this.loading.set(false); }
   }
 
-  protected money(v: string | number): string { return `₹${Number(v).toLocaleString('en-IN', { minimumFractionDigits: 2 })}`; }
+  protected readonly money = rupees;
   protected title(): string { return ({ proforma: 'PROFORMA INVOICE', tax_invoice: 'TAX INVOICE', credit_note: 'CREDIT NOTE' })[this.invoice()?.document_type || 'tax_invoice']; }
   protected editable(): boolean { return ['draft', 'sent'].includes(this.invoice()?.status || ''); }
   protected paymentLink(): string { return `${publicOrigin()}/pay/${this.invoice()?.payment_token || ''}`; }
   protected print(): void { window.print(); }
+  protected readonly method = paymentMethod;
   protected async copyPaymentLink(): Promise<void> { await navigator.clipboard.writeText(this.paymentLink()); this.notify.success('Payment link copied.'); }
 
   protected async stopRecurring(): Promise<void> {
@@ -69,10 +74,12 @@ export class InvoiceDetailComponent {
     try { this.invoice.set(await firstValueFrom(this.billing.update(this.id, { recurrence: null }))); this.notify.success('This invoice no longer repeats.'); } catch { /* handled */ }
   }
   protected async setStatus(status: InvoiceStatus): Promise<void> {
-    try { this.invoice.set(await firstValueFrom(this.billing.update(this.id, { status }))); } catch { /* handled */ }
+    // A refused change ("paid" with nothing received) left the box showing the status that was not saved.
+    try { this.invoice.set(await firstValueFrom(this.billing.update(this.id, { status }))); } catch { await this.load(); }
   }
   protected async addLine(): Promise<void> {
-    if (!this.newItem.description.trim() || this.newItem.unit_price <= 0) return;
+    if (!this.newItem.description.trim()) { this.notify.error('Describe the line before adding it.'); return; }
+    if (!(this.newItem.unit_price > 0) || !(this.newItem.quantity > 0)) { this.notify.error('Enter a quantity and a rate above zero.'); return; }
     try { this.invoice.set(await firstValueFrom(this.billing.addLineItem(this.id, { ...this.newItem }))); this.newItem = { description: '', quantity: 1, unit_price: 0 }; } catch { /* handled */ }
   }
   protected async removeLine(itemId: string): Promise<void> {
@@ -99,7 +106,7 @@ export class InvoiceDetailComponent {
         payment_method: this.receipt.payment_method, reference: this.receipt.reference.trim() || null,
         remarks: this.receipt.remarks.trim() || null,
       })));
-      this.receipt = { amount: this.balance(), received_on: new Date().toISOString().slice(0, 10), payment_method: 'bank_transfer', reference: '', remarks: '' };
+      this.receipt = { amount: this.balance(), received_on: todayIso(), payment_method: 'bank_transfer', reference: '', remarks: '' };
       this.notify.success(this.invoice()?.converted_invoice_id ? 'Receipt recorded and tax invoice created automatically.' : 'Receipt recorded.');
     } catch { /* handled */ } finally { this.savingReceipt.set(false); }
   }

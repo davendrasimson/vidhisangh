@@ -209,6 +209,7 @@ async def portal_view(
                 scheduled_on=h.scheduled_on, court=h.court, purpose=h.purpose, status=str(h.status)
             )
             for h in matter.hearings
+            if h.deleted_at is None  # a hearing the firm removed is not shown to the client
         ],
         updates=[UpdateRead.model_validate(u) for u in data["updates"]],
         approvals=[ApprovalRead.model_validate(a) for a in data["approvals"]],

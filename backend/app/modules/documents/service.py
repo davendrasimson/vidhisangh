@@ -4,8 +4,10 @@ from __future__ import annotations
 
 import hashlib
 import uuid
+from pathlib import PurePosixPath
 from datetime import UTC, datetime
 
+from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.exceptions import ConflictError, NotFoundError, PermissionDeniedError
@@ -106,12 +108,25 @@ class DocumentService:
         return document
 
     async def add_version(
-        self, document_id: uuid.UUID, *, content_type: str, data: bytes, comment: str | None
+        self,
+        document_id: uuid.UUID,
+        *,
+        content_type: str,
+        data: bytes,
+        comment: str | None,
+        filename: str | None = None,
     ) -> Document:
         document = await self._require_document(document_id)
         if document.locked_by is not None and document.locked_by != self.user_id:
             raise PermissionDeniedError("Document is checked out by someone else.")
         version = await self._store_version(document, data, content_type, comment=comment)
+        # A new version of another kind (a Word file replaced by its signed PDF) takes the new ending:
+        # "agreement.docx" holding a PDF downloaded as a file Word could not open.
+        new_ext = PurePosixPath(filename or "").suffix.lower()
+        old_ext = PurePosixPath(document.name).suffix
+        if new_ext and 1 < len(new_ext) <= 6 and new_ext != old_ext.lower():
+            stem = document.name[: -len(old_ext)] if old_ext else document.name
+            document.name = f"{stem}{new_ext}"
         document.current_version_id = version.id
         document.version_count += 1
         document.size = len(data)
@@ -153,6 +168,7 @@ class DocumentService:
         limit: int,
         offset: int,
         client_id: uuid.UUID | None = None,
+        root: bool = False,
     ) -> list[Document]:
         return await self.repo.list_documents(
             self.tenant_id,
@@ -162,6 +178,7 @@ class DocumentService:
             limit=limit,
             offset=offset,
             client_id=client_id,
+            root=root,
         )
 
     async def to_read(self, documents: list[Document]) -> list[DocumentRead]:
@@ -255,6 +272,23 @@ class DocumentService:
         retried rather than silently leaving orphans behind.
         """
         document = await self._require_document(document_id)
+        # A document that was sent for signature is the record of what was signed: with it gone, the
+        # signature request could not be opened and the signed copy could not be downloaded.
+        from app.modules.signing.models import SignatureEnvelope  # local: signing imports documents
+
+        sent = await self.session.scalar(
+            select(SignatureEnvelope.id)
+            .where(
+                SignatureEnvelope.tenant_id == self.tenant_id,
+                SignatureEnvelope.document_id == document_id,
+            )
+            .limit(1)
+        )
+        if sent is not None:
+            raise ConflictError(
+                "This document was sent for signature, so it is kept as the record of what was signed. "
+                "It cannot be deleted."
+            )
         versions = await self.repo.list_versions(self.tenant_id, document_id)
         for version in versions:
             await self.storage.delete(version.storage_key)

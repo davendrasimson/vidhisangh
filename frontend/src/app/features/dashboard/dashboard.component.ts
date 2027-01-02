@@ -3,7 +3,7 @@ import { DatePipe } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
-import { isRetired } from '@core/product/network-only';
+import { ECOURTS_LOOKUP, isRetired } from '@core/product/network-only';
 import { MatIconModule } from '@angular/material/icon';
 import { MatButtonModule } from '@angular/material/button';
 import { AuthService } from '@core/auth/auth.service';
@@ -83,6 +83,8 @@ export const QUICK_TOOLS = [
   styleUrl: './dashboard.component.scss',
 })
 export class DashboardComponent implements OnInit {
+  /** Whether a case can be fetched from eCourts (core/product/network-only). */
+  protected readonly ecourts = ECOURTS_LOOKUP;
   private readonly auth = inject(AuthService);
   private readonly router = inject(Router);
   private readonly analytics = inject(AnalyticsService);
@@ -240,7 +242,7 @@ export class DashboardComponent implements OnInit {
       void firstValueFrom(this.briefs.get()).then((b) => this.brief.set(b)).catch(() => undefined);
     }
     if (this.auth.hasPermission('analytics:view')) {
-      void firstValueFrom(this.analytics.overview()).then((o) => this.overview.set(o)).catch(() => undefined);
+      void firstValueFrom(this.analytics.overview(true)).then((o) => this.overview.set(o)).catch(() => undefined);
     }
     void firstValueFrom(this.network.home()).then((h) => this.homeNet.set(h)).catch(() => undefined);
     void firstValueFrom(this.messaging.list()).then((c) => this.unread.set(c.filter((x) => x.unread_count > 0))).catch(() => undefined);

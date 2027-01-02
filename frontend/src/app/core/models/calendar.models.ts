@@ -27,10 +27,18 @@ export interface EventCreate {
   matter_id?: string | null;
 }
 
+/**
+ * A change to an event: only what is sent is changed. `end_at`, `description`, `location` and `matter_id`
+ * may be sent as `null` to clear them.
+ */
+export type EventUpdate = Partial<EventCreate>;
+
 export interface AgendaItem {
   kind: 'event' | 'hearing' | 'deadline' | 'limitation';
   id: string;
   title: string;
+  /** Events only: the note. */
+  description?: string | null;
   start_at: string;
   end_at: string | null;
   all_day: boolean;

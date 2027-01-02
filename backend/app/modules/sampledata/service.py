@@ -16,6 +16,7 @@ from decimal import Decimal
 from sqlalchemy import delete
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.core.product import network_only
 from app.core.storage import Storage
 from app.modules.billing.models import Invoice, InvoiceFollowUp, InvoiceLineItem, TimeEntry
 from app.modules.calendar.models import CalendarEvent
@@ -187,12 +188,14 @@ class SampleDataService:
         events = [
             CalendarEvent(
                 tenant_id=self.tenant_id,
-                title=f"Hearing: {m.title}",
+                # A conference the day before each sample hearing. It used to be a second copy of the
+                # hearing itself ("Hearing: …" at the same moment), so the diary listed every one twice.
+                title=f"Client conference: {m.title}",
                 description="Sample calendar event",
-                event_type="court",
-                start_at=now + timedelta(days=4 + i * 5),
-                end_at=now + timedelta(days=4 + i * 5, hours=1),
-                location=m.court,
+                event_type="meeting",
+                start_at=now + timedelta(days=3 + i * 5),
+                end_at=now + timedelta(days=3 + i * 5, hours=1),
+                location="Chambers",
                 matter_id=m.id,
                 assigned_to=self.user_id,
                 created_by=self.user_id,
@@ -230,35 +233,38 @@ class SampleDataService:
         self.session.add(activity)
         remember("leads", lead)
 
-        resources = [
-            KnowledgeItem(
-                tenant_id=self.tenant_id,
-                title="Sample checklist: First client conference",
-                category="checklist",
-                body=(
-                    "1. Conflict check\n2. Identify limitation\n3. Collect documents\n"
-                    "4. Confirm scope and fees"
+        # The knowledge library and the marketplace are not in the network-first product: no samples
+        # for screens a member cannot open.
+        if not network_only():
+            resources = [
+                KnowledgeItem(
+                    tenant_id=self.tenant_id,
+                    title="Sample checklist: First client conference",
+                    category="checklist",
+                    body=(
+                        "1. Conflict check\n2. Identify limitation\n3. Collect documents\n"
+                        "4. Confirm scope and fees"
+                    ),
+                    practice_area="General Practice",
+                    tags=["vidhisangh-sample", "intake"],
+                    created_by=self.user_id,
                 ),
-                practice_area="General Practice",
-                tags=["vidhisangh-sample", "intake"],
-                created_by=self.user_id,
-            ),
-            KnowledgeItem(
-                tenant_id=self.tenant_id,
-                title="Sample research note: Interim relief",
-                category="note",
-                body=(
-                    "Record the facts, statutory provision, controlling authorities and the "
-                    "precise relief sought."
+                KnowledgeItem(
+                    tenant_id=self.tenant_id,
+                    title="Sample research note: Interim relief",
+                    category="note",
+                    body=(
+                        "Record the facts, statutory provision, controlling authorities and the "
+                        "precise relief sought."
+                    ),
+                    practice_area="Civil Litigation",
+                    tags=["vidhisangh-sample", "research"],
+                    created_by=self.user_id,
                 ),
-                practice_area="Civil Litigation",
-                tags=["vidhisangh-sample", "research"],
-                created_by=self.user_id,
-            ),
-        ]
-        self.session.add_all(resources)
-        await self.session.flush()
-        remember("knowledge", *resources)
+            ]
+            self.session.add_all(resources)
+            await self.session.flush()
+            remember("knowledge", *resources)
 
         invoice = Invoice(
             tenant_id=self.tenant_id,
@@ -348,22 +354,23 @@ class SampleDataService:
         await self.session.flush()
         remember("payments", payment)
 
-        listing = Listing(
-            type="local_counsel",
-            title="Sample: Local counsel required in Jaipur",
-            description="Sample marketplace listing for a procedural hearing. [vidhisangh-sample]",
-            practice_area="Civil Litigation",
-            location="Jaipur",
-            budget=Decimal("15000"),
-            status="open",
-            posted_by=self.user_id,
-            poster_name="Sample workspace",
-            poster_tenant_id=self.tenant_id,
-            matter_id=matters[0].id,
-        )
-        self.session.add(listing)
-        await self.session.flush()
-        remember("marketplace", listing)
+        if not network_only():
+            listing = Listing(
+                type="local_counsel",
+                title="Sample: Local counsel required in Jaipur",
+                description="Sample marketplace listing for a procedural hearing. [vidhisangh-sample]",
+                practice_area="Civil Litigation",
+                location="Jaipur",
+                budget=Decimal("15000"),
+                status="open",
+                posted_by=self.user_id,
+                poster_name="Sample workspace",
+                poster_tenant_id=self.tenant_id,
+                matter_id=matters[0].id,
+            )
+            self.session.add(listing)
+            await self.session.flush()
+            remember("marketplace", listing)
 
         folder = DocumentFolder(
             tenant_id=self.tenant_id,

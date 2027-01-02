@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import re
 import uuid
-from datetime import UTC, date, datetime, timedelta
+from datetime import UTC, date, datetime, time, timedelta
 from difflib import SequenceMatcher
 from zoneinfo import ZoneInfo
 from decimal import Decimal
@@ -72,9 +72,12 @@ from app.modules.matters.schemas import (
     MatterUpdate,
     MilestoneRead,
     NoteCreate,
+    NoteUpdate,
     PartyCreate,
+    PartyUpdate,
     PersonRead,
     TaskCreate,
+    TaskUpdate,
     TeamHandover,
     TeamMemberCreate,
     TeamMemberRead,
@@ -120,6 +123,11 @@ _IST = ZoneInfo("Asia/Kolkata")
 _NAME_NOISE = {"m", "s", "ms", "the", "pvt", "private", "ltd", "limited", "llp", "co", "and", "shri", "sh",
                "smt", "mr", "mrs", "dr", "kumari", "km", "inc", "corp", "corporation", "company",
                "adv", "advocate", "sr", "senior", "ors", "anr", "others", "another", "etc"}
+
+
+def _ist_day(value: datetime) -> date:
+    """The calendar day of an instant, in Indian time (a naive value is read as UTC)."""
+    return (value if value.tzinfo else value.replace(tzinfo=UTC)).astimezone(_IST).date()
 
 
 def _party_key(name: str | None) -> str:
@@ -185,7 +193,7 @@ class MatterService:
 
     # ── Matters ─────────────────────────────────────────────────────
     async def create_matter(self, data: MatterCreate) -> Matter:
-        number = data.matter_number or f"M-{await self.repo.count(self.tenant_id) + 1:04d}"
+        number = data.matter_number or await self.repo.next_number(self.tenant_id)
         client_id, client_name = await self._resolve_client(data.client_id, data.client_name)
         for uid in (data.assigned_to, data.lead_counsel_id):  # audit A-32: tenant FK validation
             if uid is not None:
@@ -221,6 +229,18 @@ class MatterService:
             if data.lead_counsel_id is not None and member.user_id == data.lead_counsel_id:
                 continue
             await self.add_team_member(matter.id, member, matter=matter)
+        if matter.next_hearing_date and matter.next_hearing_date >= datetime.now(_IST).date():
+            # "Next hearing" typed on the new-matter form was only a date on the matter: it never reached
+            # the diary or My desk, so no reminder came of it, and the first hearing scheduled later
+            # replaced it. It is now the matter's first hearing, at 10:30 am, when courts sit.
+            self.repo.add(Hearing(
+                tenant_id=self.tenant_id,
+                matter_id=matter.id,
+                scheduled_on=datetime.combine(matter.next_hearing_date, time(10, 30), _IST).astimezone(UTC),
+                court=(matter.court_establishment or matter.court or "")[:200] or None,
+                purpose=_blank_to_none(matter.hearing_purpose),
+            ))
+            await self.session.flush()
         await emit_event(
             self.session,
             tenant_id=self.tenant_id,
@@ -327,6 +347,21 @@ class MatterService:
             team.append(r)
         detail.team = team
         detail.fee_arrangements = [self._arrangement_read(a) for a in matter.fee_arrangements if a.deleted_at is None]
+        # What was removed stays in the table (a removal is a soft delete) and must not come back on the
+        # screen. Advocates and authorities were already removed this way and went on being listed.
+        gone = {
+            row.id
+            for rows in (matter.parties, matter.advocates, matter.hearings, matter.tasks, matter.notes, matter.authorities)
+            for row in rows
+            if row.deleted_at is not None
+        }
+        if gone:
+            detail.parties = [r for r in detail.parties if r.id not in gone]
+            detail.advocates = [r for r in detail.advocates if r.id not in gone]
+            detail.hearings = [r for r in detail.hearings if r.id not in gone]
+            detail.tasks = [r for r in detail.tasks if r.id not in gone]
+            detail.notes = [r for r in detail.notes if r.id not in gone]
+            detail.authorities = [r for r in detail.authorities if r.id not in gone]
         return detail
 
     @staticmethod
@@ -364,6 +399,8 @@ class MatterService:
             )
         ]
         for hearing in matter.hearings:
+            if hearing.deleted_at is not None:
+                continue
             entries.append(
                 TimelineEntry(
                     kind="hearing", at=hearing.scheduled_on,
@@ -372,6 +409,8 @@ class MatterService:
                 )
             )
         for task in matter.tasks:
+            if task.deleted_at is not None:
+                continue
             entries.append(
                 TimelineEntry(kind="task", at=task.created_at, title=task.title, status=str(task.status))
             )
@@ -380,6 +419,8 @@ class MatterService:
                     TimelineEntry(kind="task_done", at=task.completed_at, title=f"Completed: {task.title}")
                 )
         for note in matter.notes:
+            if note.deleted_at is not None:
+                continue
             entries.append(TimelineEntry(kind="note", at=note.created_at, title="Note", detail=note.body))
 
         # Strip tzinfo for a uniform sort (SQLite returns naive, PG aware).
@@ -403,6 +444,30 @@ class MatterService:
         self.repo.add(party)
         await self.session.flush()
         return party
+
+    async def _require_party(self, matter_id: uuid.UUID, party_id: uuid.UUID) -> MatterParty:
+        await self._require_matter(matter_id)
+        party = await self.repo.get_party(self.tenant_id, matter_id, party_id)
+        if party is None:
+            raise NotFoundError("Party not found on this matter.")
+        return party
+
+    async def update_party(self, matter_id: uuid.UUID, party_id: uuid.UUID, data: PartyUpdate) -> MatterParty:
+        """Correct a party: a misspelt name or the wrong side could only be lived with before."""
+        party = await self._require_party(matter_id, party_id)
+        for field, value in data.model_dump(exclude_unset=True).items():
+            if field in ("name", "role", "side") and value is None:
+                continue  # these are never empty
+            if field in ("contact", "basis_note"):
+                value = _blank_to_none(value)
+            setattr(party, field, value)
+        await self.session.flush()
+        return party
+
+    async def remove_party(self, matter_id: uuid.UUID, party_id: uuid.UUID) -> None:
+        party = await self._require_party(matter_id, party_id)
+        party.deleted_at = datetime.now(UTC)
+        await self.session.flush()
 
     # ─── Advocates on record ────────────────────────────────────────
     async def add_advocate(self, matter_id: uuid.UUID, data: AdvocateCreate) -> MatterAdvocate:
@@ -629,33 +694,56 @@ class MatterService:
         if hearing is None:
             raise NotFoundError("Hearing not found.")
         old_status = hearing.status
+        # The days this hearing stood for before the change: a hearing moved to another day must not
+        # leave its old day behind as the matter's "Next hearing".
+        before = {_ist_day(d) for d in (hearing.scheduled_on, hearing.next_date) if d is not None}
         for field, value in data.model_dump(exclude_unset=True).items():
-            if field == "scheduled_on" and value is None:
+            if field in ("scheduled_on", "status") and value is None:
                 continue
-            if field in ("court", "court_room", "item_number", "purpose"):
+            if field in ("court", "court_room", "item_number", "judge", "purpose"):
                 value = _blank_to_none(value)
             setattr(hearing, field, value)
         await self.session.flush()
         if hearing.status != old_status and hearing.status in (HearingStatus.HELD, HearingStatus.ADJOURNED):
             await self._on_hearing_outcome(hearing)
-        await self._sync_next_hearing(hearing.matter_id)
+        after = {_ist_day(d) for d in (hearing.scheduled_on, hearing.next_date) if d is not None}
+        await self._sync_next_hearing(hearing.matter_id, gone=before - after)
         return hearing
 
-    async def _sync_next_hearing(self, matter_id: uuid.UUID) -> None:
+    async def delete_hearing(self, hearing_id: uuid.UUID) -> None:
+        """Remove a hearing entered by mistake (wrong matter, wrong date, entered twice).
+
+        It leaves the matter, the diary, My desk and the reminders, and the matter's "Next hearing" is
+        worked out again from what remains. A hearing for which a fee was raised is kept until that fee
+        is waived: the fee entry names the appearance it was charged for.
+        """
+        hearing = await self.repo.get_hearing(self.tenant_id, hearing_id)
+        if hearing is None:
+            raise NotFoundError("Hearing not found.")
+        if await self.repo.hearing_fee_standing(self.tenant_id, hearing.id):
+            raise ConflictError(
+                "A fee was raised for this hearing. Waive that fee entry first, then remove the hearing."
+            )
+        gone = {_ist_day(d) for d in (hearing.scheduled_on, hearing.next_date) if d is not None}
+        hearing.deleted_at = datetime.now(UTC)
+        await self.session.flush()
+        await self._sync_next_hearing(hearing.matter_id, gone=gone)
+
+    async def _sync_next_hearing(self, matter_id: uuid.UUID, *, gone: set[date] | None = None) -> None:
         """Keep the matter's "Next hearing" (and the 14-day tile) in step with its hearings.
 
         Next = the earliest scheduled hearing from today on, or the next date an
         adjourned/held hearing was given. Last = the latest hearing that took
         place. With nothing upcoming, a date that has passed or belonged to a
         hearing now held, adjourned or cancelled is cleared; a future date typed
-        on the matter by hand (or from eCourts) is kept.
+        on the matter by hand (or from eCourts) is kept. `gone` names the days of a
+        hearing that was just removed or moved: such a day is not a date typed by
+        hand, so it does not stay behind as the next hearing.
         """
         matter = await self._require_matter(matter_id)
         hearings = await self.repo.matter_hearings(self.tenant_id, matter_id)
         today = datetime.now(_IST).date()
-
-        def day(value: datetime) -> date:
-            return (value if value.tzinfo else value.replace(tzinfo=UTC)).astimezone(_IST).date()
+        day = _ist_day
 
         upcoming = [(day(h.scheduled_on), h.purpose) for h in hearings
                     if h.status == HearingStatus.SCHEDULED and day(h.scheduled_on) >= today]
@@ -664,6 +752,8 @@ class MatterService:
         past = [day(h.scheduled_on) for h in hearings if h.status in (HearingStatus.HELD, HearingStatus.ADJOURNED)]
         if past:
             matter.last_hearing_date = max(past)
+        elif gone and matter.last_hearing_date in gone:
+            matter.last_hearing_date = None
         if upcoming:
             when, purpose = min(upcoming, key=lambda item: (item[0], item[1] is None))
             matter.next_hearing_date = when
@@ -671,6 +761,7 @@ class MatterService:
         elif matter.next_hearing_date and (
             matter.next_hearing_date < today
             or matter.next_hearing_date in {day(h.scheduled_on) for h in hearings if h.status != HearingStatus.SCHEDULED}
+            or (gone and matter.next_hearing_date in gone)
         ):
             matter.next_hearing_date = None
             matter.hearing_purpose = None
@@ -701,6 +792,30 @@ class MatterService:
         task.completed_at = datetime.now(UTC) if done else None
         return task
 
+    async def update_task(self, task_id: uuid.UUID, data: TaskUpdate) -> MatterTask:
+        """Correct a task's wording, its due date or who it is for."""
+        task = await self.repo.get_task(self.tenant_id, task_id)
+        if task is None:
+            raise NotFoundError("Task not found.")
+        values = data.model_dump(exclude_unset=True)
+        if values.get("title") is not None:
+            task.title = values["title"].strip() or task.title
+        if "due_on" in values:
+            task.due_on = values["due_on"]          # an explicit null takes the date off
+        if "assigned_to" in values:
+            if values["assigned_to"] is not None:
+                await self._require_person(values["assigned_to"])  # audit A-32: one of ours
+            task.assigned_to = values["assigned_to"]
+        await self.session.flush()
+        return task
+
+    async def delete_task(self, task_id: uuid.UUID) -> None:
+        task = await self.repo.get_task(self.tenant_id, task_id)
+        if task is None:
+            raise NotFoundError("Task not found.")
+        task.deleted_at = datetime.now(UTC)
+        await self.session.flush()
+
     # ── Notes ───────────────────────────────────────────────────────
     async def add_note(self, matter_id: uuid.UUID, data: NoteCreate) -> MatterNote:
         await self._require_matter(matter_id)
@@ -713,6 +828,25 @@ class MatterService:
         self.repo.add(note)
         await self.session.flush()
         return note
+
+    async def _require_note(self, matter_id: uuid.UUID, note_id: uuid.UUID) -> MatterNote:
+        await self._require_matter(matter_id)
+        note = await self.repo.get_note(self.tenant_id, matter_id, note_id)
+        if note is None:
+            raise NotFoundError("Note not found on this matter.")
+        return note
+
+    async def update_note(self, matter_id: uuid.UUID, note_id: uuid.UUID, data: NoteUpdate) -> MatterNote:
+        note = await self._require_note(matter_id, note_id)
+        note.body = data.body
+        await self.session.flush()
+        await self.session.refresh(note)   # `updated_at` is set by the database
+        return note
+
+    async def delete_note(self, matter_id: uuid.UUID, note_id: uuid.UUID) -> None:
+        note = await self._require_note(matter_id, note_id)
+        note.deleted_at = datetime.now(UTC)
+        await self.session.flush()
 
     # ── Team ────────────────────────────────────────────────────────
     async def people(self) -> list[PersonRead]:
@@ -1038,10 +1172,13 @@ class MatterService:
                 await self._set_lead(matter, data.to_user_id)
             numbers.append(matter.matter_number)
         if numbers:
+            # `numbers` has one entry for each role moved. The message counts matters: it said "3 matters
+            # transferred to you: M-0001, M-0001, M-0002" when the person held two roles on one of two.
+            unique = list(dict.fromkeys(numbers))
             await create_notification(
                 self.session, user_id=data.to_user_id, type=NotificationType.MATTER_ASSIGNED,
                 actor_id=self.user_id,
-                message=f"{len(numbers)} matter{'s' if len(numbers) != 1 else ''} transferred to you: {', '.join(numbers[:8])}{'…' if len(numbers) > 8 else ''}",
+                message=f"{len(unique)} matter{'s' if len(unique) != 1 else ''} transferred to you: {', '.join(unique[:8])}{'…' if len(unique) > 8 else ''}",
                 link="/app/matters",
             )
         return TeamTransferResult(moved=len(numbers), matter_numbers=numbers)

@@ -8,11 +8,13 @@ import { PaymentService } from '@core/services/payment.service';
 import { NotificationService } from '@core/services/notification.service';
 import { Payment } from '@core/models/payment.models';
 
+import { SHOW_STEP, VsShowMoreComponent } from '@shared/show-more/show-more.component';
+
 @Component({
   selector: 'app-payments',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [FormsModule, DatePipe, MatIconModule, MatButtonModule],
+  imports: [FormsModule, DatePipe, MatIconModule, MatButtonModule, VsShowMoreComponent],
   templateUrl: './payments.component.html',
 })
 export class PaymentsComponent implements OnInit {
@@ -20,6 +22,8 @@ export class PaymentsComponent implements OnInit {
   private readonly notify = inject(NotificationService);
 
   protected readonly list = signal<Payment[]>([]);
+  /** Payments drawn: the list can be thousands long. */
+  protected readonly shown = signal(SHOW_STEP);
   protected readonly loading = signal(true);
   protected readonly collecting = signal(false);
   protected form = { amount: null as number | null, description: '' };

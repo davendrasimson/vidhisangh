@@ -40,7 +40,8 @@
       <section class="rounded-card bg-surface-raised border border-line shadow-card p-4 flex flex-wrap items-center gap-3" aria-label="Practice tools">
         <mat-icon class="material-icons-outlined text-brand">folder_shared</mat-icon>
         <p class="text-sm text-content flex-1 min-w-[14rem]"><strong>Also free:</strong> keep your matters, hearings and documents here, and we remind you of every date.</p>
-        <a mat-stroked-button routerLink="/app/matters" [queryParams]="{ open: 'ecourts' }">Fetch a case by CNR</a>
+        @if (ecourts) { <a mat-stroked-button routerLink="/app/matters" [queryParams]="{ open: 'ecourts' }">Fetch a case by CNR</a> }
+        @else { <a mat-stroked-button routerLink="/app/matters" [queryParams]="{ open: 'new' }">Add a matter</a> }
       </section>
     } @else {
     <section class="rounded-card bg-surface-raised border border-line shadow-card p-4" aria-labelledby="board-title" [class.lg:order-1]="hasPractice()">
@@ -54,19 +55,33 @@
         @if (judge()) {
           <div class="vs-empty-board">
             <p class="font-medium text-content">Nothing on your board for today or tomorrow.</p>
+            @if (ecourts) {
             <p class="text-sm text-content-muted mt-1">Add a case by its CNR from the eCourts case-status page: parties, court and next date are filled in for you.</p>
             <div class="flex flex-wrap gap-2 mt-3">
               <a mat-stroked-button routerLink="/app/matters" [queryParams]="{ open: 'ecourts' }"><mat-icon class="material-icons-outlined">cloud_download</mat-icon> Add a case by CNR</a>
             </div>
+            } @else {
+            <p class="text-sm text-content-muted mt-1">Add a case with its next date and it appears here on the day.</p>
+            <div class="flex flex-wrap gap-2 mt-3">
+              <a mat-stroked-button routerLink="/app/matters" [queryParams]="{ open: 'new' }"><mat-icon class="material-icons-outlined">add</mat-icon> Add a case</a>
+            </div>
+            }
           </div>
         } @else if (noMatters()) {
           <div class="vs-empty-board">
             <p class="font-medium text-content">Add your first case and we will remind you of every date.</p>
+            @if (ecourts) {
             <p class="text-sm text-content-muted mt-1">Paste the CNR from the eCourts case-status page: parties, court and next hearing are filled in for you.</p>
             <div class="flex flex-wrap gap-2 mt-3">
               <a mat-flat-button color="primary" routerLink="/app/matters" [queryParams]="{ open: 'ecourts' }"><mat-icon class="material-icons-outlined">cloud_download</mat-icon> Fetch a case by CNR</a>
               <a mat-button routerLink="/app/matters" [queryParams]="{ open: 'new' }">Add it by hand</a>
             </div>
+            } @else {
+            <p class="text-sm text-content-muted mt-1">Enter the case with its next hearing date: it goes into your diary, and the reminder comes before the day.</p>
+            <div class="flex flex-wrap gap-2 mt-3">
+              <a mat-flat-button color="primary" routerLink="/app/matters" [queryParams]="{ open: 'new' }"><mat-icon class="material-icons-outlined">add</mat-icon> Add a matter</a>
+            </div>
+            }
           </div>
         } @else {
           <p class="text-sm text-content-muted py-3">Nothing listed for today or tomorrow.</p>

@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, OnInit, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, ChangeDetectorRef, Component, OnInit, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
@@ -97,6 +97,7 @@ const DEFAULTS: BillingBranding = {
 export class BillingBrandingComponent implements OnInit {
   private readonly billing = inject(BillingService);
   private readonly notify = inject(NotificationService);
+  private readonly view = inject(ChangeDetectorRef);
   protected readonly saving = signal(false);
   protected form: BillingBranding = { ...DEFAULTS };
   protected readonly templates = [
@@ -107,6 +108,9 @@ export class BillingBrandingComponent implements OnInit {
 
   async ngOnInit(): Promise<void> {
     try { this.form = await firstValueFrom(this.billing.branding()); } catch { /* handled */ }
+    // The form is a plain object on an OnPush component: nothing told the view that it arrived, so the
+    // screen opened on the defaults and the first keystroke in a field replaced its saved value.
+    this.view.markForCheck();
   }
 
   protected async save(): Promise<void> {
@@ -115,6 +119,6 @@ export class BillingBrandingComponent implements OnInit {
     try {
       this.form = await firstValueFrom(this.billing.saveBranding(this.form));
       this.notify.success('Billing branding saved.');
-    } catch { /* handled */ } finally { this.saving.set(false); }
+    } catch { /* handled */ } finally { this.saving.set(false); this.view.markForCheck(); }
   }
 }

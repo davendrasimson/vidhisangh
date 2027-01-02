@@ -5,6 +5,7 @@ from __future__ import annotations
 import hashlib
 import uuid
 from datetime import UTC, datetime, timedelta
+from zoneinfo import ZoneInfo
 
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -31,6 +32,15 @@ from app.modules.signing.repository import SigningRepository
 from app.modules.signing.schemas import EnvelopeCreate, EnvelopeRead, SignatureSubmit
 
 CONSENT = "I reviewed this document and consent to apply my electronic signature to it."
+
+
+def _when(moment: datetime) -> str:
+    """A time on the signing certificate as a person in India reads it, with the exact instant beside
+    it: "02/01/2027, 03:15 PM IST (2027-01-02T09:45:00+00:00)". It used to print the UTC instant alone."""
+    if moment.tzinfo is None:
+        moment = moment.replace(tzinfo=UTC)
+    local = moment.astimezone(ZoneInfo("Asia/Kolkata")).strftime("%d/%m/%Y, %I:%M %p IST")
+    return f"{local} ({moment.astimezone(UTC).isoformat(timespec='seconds')})"
 
 
 class SigningService:
@@ -431,7 +441,7 @@ class SigningService:
             f"Document: {document.name}",
             f"Envelope: {envelope.id}",
             f"Source SHA-256: {envelope.source_checksum}",
-            f"Completed (UTC): {now.isoformat()}",
+            f"Completed: {_when(now)}",
             "",
         ]
         for step in envelope.steps:
@@ -440,7 +450,7 @@ class SigningService:
                 [
                     f"Step {step.step_order}: "
                     f"{step.signed_name or step.signer_name} ({step.signer_email})",
-                    f"Signed (UTC): {step.signed_at.isoformat() if step.signed_at else '-'}",
+                    f"Signed: {_when(step.signed_at) if step.signed_at else '-'}",
                     f"Signature evidence SHA-256: {sig_hash}",
                     "",
                 ]

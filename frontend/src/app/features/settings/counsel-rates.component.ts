@@ -1,4 +1,6 @@
 import { ChangeDetectionStrategy, Component, OnInit, inject, signal } from '@angular/core';
+import { rupees } from '@core/money';
+import { todayIso } from '@core/dates/indian-date-adapter';
 import { DatePipe } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
@@ -44,7 +46,8 @@ import { VsDateInputComponent } from '@shared/date-input/vs-date-input.component
               </div>
 
               @if (card.rates.length) {
-                <table class="w-full text-sm">
+                <div class="overflow-x-auto">
+                <table class="w-full min-w-[34rem] text-sm">
                   <thead class="text-xs uppercase tracking-wide text-content-muted">
                     <tr><th class="text-left py-1">Basis</th><th class="text-right py-1">Amount</th><th class="text-left py-1 pl-4">From</th><th class="text-left py-1">To</th><th class="text-left py-1">Notes</th><th></th></tr>
                   </thead>
@@ -52,7 +55,7 @@ import { VsDateInputComponent } from '@shared/date-input/vs-date-input.component
                     @for (r of card.rates; track r.id) {
                       <tr class="border-t border-line" [class.text-content-muted]="!r.is_current">
                         <td class="py-1.5">{{ basisLabels[r.basis] }}@if (r.is_current) { <span class="vs-chip vs-chip-selected ml-1">Current</span> }</td>
-                        <td class="py-1.5 text-right font-mono">₹{{ r.amount }}</td>
+                        <td class="py-1.5 text-right font-mono">{{ rupees(r.amount) }}</td>
                         <td class="py-1.5 pl-4">{{ r.effective_from | date }}</td>
                         <td class="py-1.5">{{ r.effective_to ? (r.effective_to | date) : 'open' }}</td>
                         <td class="py-1.5 text-xs">{{ r.notes }}</td>
@@ -64,6 +67,7 @@ import { VsDateInputComponent } from '@shared/date-input/vs-date-input.component
                     }
                   </tbody>
                 </table>
+                </div>
               } @else {
                 <p class="text-sm text-content-muted">No rates yet.</p>
               }
@@ -133,12 +137,16 @@ export class CounselRatesComponent implements OnInit {
 
   protected async endToday(id: string): Promise<void> {
     try {
-      await firstValueFrom(this.rates.update(id, { effective_to: new Date().toISOString().slice(0, 10) }));
+      await firstValueFrom(this.rates.update(id, { effective_to: todayIso() }));
       await this.reload();
     } catch { /* handled */ }
   }
 
+  protected readonly rupees = rupees;
+
   protected async remove(id: string): Promise<void> {
+    // One press on the bin removed the rate at once.
+    if (!window.confirm('Remove this rate? Time already priced with it keeps its amount.')) return;
     try {
       await firstValueFrom(this.rates.remove(id));
       await this.reload();

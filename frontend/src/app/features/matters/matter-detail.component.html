@@ -8,9 +8,10 @@
   } @else if (matter(); as m) {
     <!-- Header -->
     <section class="rounded-card bg-surface-raised border border-line shadow-card p-5 mb-5">
-      <div class="flex items-start justify-between gap-3">
-        <div class="min-w-0">
-          <div class="flex items-center gap-2">
+      <!-- On a phone the title takes the whole first line and the buttons go under it. -->
+      <div class="flex flex-wrap items-start justify-between gap-3">
+        <div class="min-w-0 basis-full sm:flex-1">
+          <div class="flex flex-wrap items-center gap-2">
             <span class="text-xs font-mono text-content-muted">{{ m.matter_number }}</span>
             <span class="vs-chip capitalize">{{ m.matter_type }}</span>
             <span class="vs-chip capitalize" [class.vs-chip--danger]="m.priority === 'high'">{{ m.priority }} priority</span>
@@ -23,7 +24,7 @@
             <button class="text-xs text-brand ml-1" (click)="startEditClient()">change</button>
             @if (m.court_establishment || m.court) { · {{ m.court_establishment || m.court }} }
             · Lead counsel:
-            @if (leadMember(); as lead) { <span class="text-content">{{ lead.user_name }}</span> <span class="text-xs">since {{ lead.from_date | date }}</span> }
+            @if (leadMember(); as lead) { <span class="text-content">{{ lead.user_name }}</span>&ngsp;<span class="text-xs">since {{ lead.from_date | date }}</span> }
             @else { <span class="text-warning">not assigned</span> }
           </p>
           @if (editingClient()) {
@@ -53,10 +54,8 @@
             </span>
           }
         </div>
-        <a mat-stroked-button [routerLink]="['/app/matters', m.id, 'portal']">
-          <mat-icon class="material-icons-outlined">share</mat-icon> Client portal
-        </a>
-        <button mat-icon-button [matMenuTriggerFor]="menu" aria-label="Matter actions">
+        <!-- "Client portal" is in the workspace bar just below: it used to be here as well, twice on one phone screen. -->
+        <button mat-icon-button class="shrink-0 ml-auto" [matMenuTriggerFor]="menu" aria-label="Matter actions">
           <mat-icon class="material-icons-outlined">more_horiz</mat-icon>
         </button>
         <mat-menu #menu="matMenu">
@@ -77,6 +76,12 @@
           <span class="text-xs text-content-muted">Stage</span>
           <select class="vs-input capitalize" [ngModel]="m.stage" (ngModelChange)="setStage($event)">
             @for (s of stages; track s) { <option [value]="s">{{ s }}</option> }
+          </select>
+        </label>
+        <label class="flex flex-col gap-1">
+          <span class="text-xs text-content-muted">Priority</span>
+          <select class="vs-input capitalize" [ngModel]="m.priority" (ngModelChange)="setPriority($event)">
+            @for (p of priorities; track p) { <option [value]="p">{{ p }}</option> }
           </select>
         </label>
       </div>
@@ -134,7 +139,7 @@
               @if (m.ecourts_source) { · {{ m.ecourts_source }} }
             </span>
           }
-          @if (m.cnr_number) {
+          @if (m.cnr_number && ecourts) {
             <button mat-stroked-button [disabled]="syncing()" (click)="syncFromECourts()">
               <mat-icon class="material-icons-outlined">sync</mat-icon>
               {{ syncing() ? 'Syncing…' : 'Sync from eCourts' }}
@@ -145,7 +150,7 @@
 
       @if (!m.cnr_number && !m.court_establishment) {
         <p class="text-sm text-content-muted">
-          No court record yet. Add a CNR to sync this matter from eCourts.
+          {{ ecourts ? 'No court record yet. Add a CNR to sync this matter from eCourts.' : 'No court record yet.' }}
         </p>
       } @else {
         <dl class="grid gap-x-6 gap-y-2 sm:grid-cols-2 text-sm">
@@ -233,7 +238,7 @@
                         @case ('dropdown') { <select class="vs-input" [ngModel]="customDraft[field.id]" (ngModelChange)="setCustomValue(field.id, $event)"><option value="">Select…</option>@for (option of field.options; track option) { <option [value]="option">{{ option }}</option> }</select> }
                         @case ('multi_select') { <select class="vs-input min-h-28" multiple [ngModel]="customDraft[field.id]" (ngModelChange)="setCustomValue(field.id, $event)">@for (option of field.options; track option) { <option [value]="option">{{ option }}</option> }</select><p class="text-xs text-content-muted mt-1">Hold Ctrl/Cmd to select more than one.</p> }
                         @case ('boolean') { <select class="vs-input" [ngModel]="customDraft[field.id]" (ngModelChange)="setCustomValue(field.id, $event === '' ? null : $event === 'true')"><option value="">Select…</option><option value="true">Yes</option><option value="false">No</option></select> }
-                        @case ('date') { <input class="vs-input" type="date" [ngModel]="customDraft[field.id]" (ngModelChange)="setCustomValue(field.id, $event)" /> }
+                        @case ('date') { <vs-date-input [label]="field.label" [ngModel]="customDraft[field.id]" (ngModelChange)="setCustomValue(field.id, $event)" /> }
                         @case ('number') { <input class="vs-input" type="number" [ngModel]="customDraft[field.id]" (ngModelChange)="setCustomValue(field.id, $event)" /> }
                         @case ('amount') { <div class="flex"><span class="px-3 grid place-items-center rounded-l-lg border border-r-0 border-line bg-surface-sunken">₹</span><input class="vs-input rounded-l-none" type="number" min="0" step="0.01" [ngModel]="customDraft[field.id]" (ngModelChange)="setCustomValue(field.id, $event)" /></div> }
                         @case ('email') { <input class="vs-input" type="email" [ngModel]="customDraft[field.id]" (ngModelChange)="setCustomValue(field.id, $event)" /> }
@@ -287,7 +292,7 @@
                 @if (t.notes) { · {{ t.notes }} }
               </p>
             </div>
-            <div class="w-56 shrink-0">
+            <div class="w-full sm:w-56 shrink-0">
               <select class="vs-input text-sm" [ngModel]="t.role" (ngModelChange)="changeRole(t, $event)" aria-label="Role">
                 @for (r of teamRoleKeys; track r) { <option [value]="r">{{ teamRoles[r] }}</option> }
               </select>
@@ -515,7 +520,9 @@
           </ul>
           @if (a.terms) { <p class="text-xs text-content-muted mt-1 whitespace-pre-line">{{ a.terms }}</p> }
           @if (a.milestones.length) {
-            <table class="w-full text-sm mt-3">
+            <!-- Wider than a phone: the table scrolls inside its card, so Status and the actions can be reached. -->
+            <div class="overflow-x-auto mt-3">
+            <table class="w-full text-sm">
               <thead class="text-xs uppercase tracking-wide text-content-muted"><tr><th class="text-left py-1">Milestone</th><th class="text-left py-1">When</th><th class="text-right py-1">Amount</th><th class="text-left py-1 pl-4">Status</th><th></th></tr></thead>
               <tbody>
                 @for (ms of a.milestones; track ms.id) {
@@ -534,6 +541,7 @@
                 }
               </tbody>
             </table>
+            </div>
           }
         </div>
       } @else if (!showFeeForm()) {
@@ -658,26 +666,44 @@
       </div>
     </section>
 
-    <div class="grid gap-5 md:grid-cols-2">
+    <!-- grid-cols-1: without it the single phone column grows to its widest line (a long note in the timeline). -->
+    <div class="grid grid-cols-1 gap-5 md:grid-cols-2">
       <!-- Parties -->
       <section class="rounded-card bg-surface-raised border border-line shadow-card p-4">
         <h2 class="font-semibold mb-3">Parties</h2>
         @for (p of m.parties; track p.id) {
-          <div class="flex items-center gap-2 py-1">
-            <mat-icon class="material-icons-outlined text-base"
+          @if (editingParty() === p.id) {
+            <form class="flex flex-wrap items-center gap-2 py-2" (ngSubmit)="saveParty(p)">
+              <input class="vs-input flex-1 min-w-[9rem]" name="party_name" aria-label="Party name" maxlength="200" [(ngModel)]="partyEdit.name" />
+              <input class="vs-input w-28" name="party_role" aria-label="Role" placeholder="Role" maxlength="80" [(ngModel)]="partyEdit.role" />
+              <select class="vs-input w-full sm:w-auto" name="party_side" aria-label="Side" [(ngModel)]="partyEdit.side">
+                <option value="ours">Our client’s side</option>
+                <option value="opposing">Opposite party</option>
+                <option value="other">Neither side</option>
+              </select>
+              <button mat-flat-button color="primary" type="submit" [disabled]="savingEdit()">Save</button>
+              <button mat-button type="button" (click)="editingParty.set(null)">Cancel</button>
+            </form>
+          } @else {
+          <!-- Wraps: on a phone a long name keeps the first line, the role and the two buttons go under it. -->
+          <div class="flex flex-wrap items-center gap-x-2 py-1">
+            <mat-icon class="material-icons-outlined text-base shrink-0"
                       [class.text-success]="p.side === 'ours'"
                       [class.text-danger]="p.side === 'opposing'"
                       [class.text-content-muted]="p.side === 'other'">person</mat-icon>
-            <span class="flex-1 min-w-0 truncate">
+            <span class="flex-1 min-w-[8rem] [overflow-wrap:anywhere]">
               {{ p.name }}
               @if (p.side === 'ours') { <span class="text-xs text-success">· our client’s side</span> }
               @else if (p.side === 'opposing') { <span class="text-xs text-danger">· opposite party</span> }
             </span>
             <span class="vs-chip capitalize">{{ p.role }}</span>
+            <button type="button" class="shrink-0 rounded p-1.5 text-content-muted hover:text-brand" (click)="editParty(p)" [attr.aria-label]="'Edit party ' + p.name" title="Edit"><mat-icon class="material-icons-outlined text-lg">edit</mat-icon></button>
+            <button type="button" class="shrink-0 rounded p-1.5 text-content-muted hover:text-danger" (click)="removeParty(p)" [attr.aria-label]="'Remove party ' + p.name" title="Remove"><mat-icon class="material-icons-outlined text-lg">delete</mat-icon></button>
           </div>
+          }
         } @empty { <p class="text-sm text-content-muted">No parties yet.</p> }
         <div class="flex gap-2 mt-3">
-          <input class="vs-input flex-1" placeholder="Name" [(ngModel)]="party.name" />
+          <input class="vs-input flex-1 min-w-0" placeholder="Name" [(ngModel)]="party.name" />
           <input class="vs-input w-28" placeholder="Role" [(ngModel)]="party.role" />
           <button mat-icon-button color="primary" (click)="addParty()" aria-label="Add party">
             <mat-icon class="material-icons-outlined">add</mat-icon>
@@ -689,20 +715,32 @@
       <section class="rounded-card bg-surface-raised border border-line shadow-card p-4">
         <h2 class="font-semibold mb-3">Tasks &amp; deadlines</h2>
         @for (t of m.tasks; track t.id) {
+          @if (editingTask() === t.id) {
+            <form class="flex flex-wrap items-center gap-2 py-2" (ngSubmit)="saveTask(t)">
+              <input class="vs-input flex-1 min-w-[10rem]" name="task_title" aria-label="Task" maxlength="300" [(ngModel)]="taskEdit.title" />
+              <vs-date-input class="min-w-0 w-full sm:w-44" name="task_due" label="Due date" [(ngModel)]="taskEdit.due_on" />
+              <button mat-flat-button color="primary" type="submit" [disabled]="savingEdit()">Save</button>
+              <button mat-button type="button" (click)="editingTask.set(null)">Cancel</button>
+            </form>
+          } @else {
           <div class="flex items-center gap-2 py-1">
-            <button (click)="toggleTask(t)" [attr.aria-label]="t.status === 'done' ? 'Reopen' : 'Complete'">
+            <button type="button" class="shrink-0" (click)="toggleTask(t)" [attr.aria-label]="t.status === 'done' ? 'Reopen' : 'Complete'">
               <mat-icon class="material-icons-outlined" [class.text-brand]="t.status === 'done'">
                 {{ t.status === 'done' ? 'check_circle' : 'radio_button_unchecked' }}
               </mat-icon>
             </button>
-            <span class="flex-1 min-w-0 truncate" [class.line-through]="t.status === 'done'"
+            <span class="flex-1 min-w-0 [overflow-wrap:anywhere]" [class.line-through]="t.status === 'done'"
                   [class.text-content-muted]="t.status === 'done'">{{ t.title }}</span>
-            @if (t.due_on) { <span class="text-xs text-content-muted">{{ t.due_on | date: 'dd/MM/yyyy' }}</span> }
+            @if (t.due_on) { <span class="text-xs text-content-muted shrink-0">{{ t.due_on | date: 'dd/MM/yyyy' }}</span> }
+            <button type="button" class="shrink-0 rounded p-1.5 text-content-muted hover:text-brand" (click)="editTask(t)" aria-label="Edit task" title="Edit"><mat-icon class="material-icons-outlined text-lg">edit</mat-icon></button>
+            <button type="button" class="shrink-0 rounded p-1.5 text-content-muted hover:text-danger" (click)="removeTask(t)" aria-label="Remove task" title="Remove"><mat-icon class="material-icons-outlined text-lg">delete</mat-icon></button>
           </div>
+          }
         } @empty { <p class="text-sm text-content-muted">No tasks yet.</p> }
-        <div class="flex gap-2 mt-3">
-          <input class="vs-input flex-1" placeholder="Task" [(ngModel)]="task.title" />
-          <vs-date-input class="w-44" [(ngModel)]="task.due_on" />
+        <!-- Wraps: on a phone the date takes its own line instead of squeezing the task box. -->
+        <div class="flex flex-wrap gap-2 mt-3">
+          <input class="vs-input flex-1 min-w-[10rem]" placeholder="Task" [(ngModel)]="task.title" />
+          <vs-date-input class="min-w-0 flex-1 sm:flex-none sm:w-44" [(ngModel)]="task.due_on" />
           <button mat-icon-button color="primary" (click)="addTask()" aria-label="Add task">
             <mat-icon class="material-icons-outlined">add</mat-icon>
           </button>
@@ -713,42 +751,88 @@
       <section class="rounded-card bg-surface-raised border border-line shadow-card p-4 md:col-span-2">
         <h2 class="font-semibold mb-3">Hearings</h2>
         @for (h of m.hearings; track h.id) {
-          <div class="flex items-center gap-3 py-2 border-b border-line last:border-0">
-            <mat-icon class="material-icons-outlined text-brand">gavel</mat-icon>
-            <div class="flex-1 min-w-0">
-              <p class="text-sm font-medium">{{ h.scheduled_on | date: 'EEE, dd/MM/yyyy · h:mm a' }}</p>
-              <p class="text-xs text-content-muted truncate">
-                {{ h.purpose || 'Hearing' }}@if (h.court) { · {{ h.court }} }@if (h.court_room) { · Court {{ h.court_room }} }@if (h.item_number) { · Item {{ h.item_number }} }
+          <!-- Wraps: on a phone the date and purpose keep the first line, the status and buttons go under them. -->
+          <div class="flex flex-wrap items-center gap-x-3 gap-y-1 py-2 border-b border-line last:border-0">
+            <!-- A hearing that is over does not look like one to come: its own icon, colour and chip. -->
+            <mat-icon class="material-icons-outlined shrink-0"
+                      [class.text-brand]="h.status === 'scheduled'" [class.text-success]="h.status === 'held'"
+                      [class.text-warning]="h.status === 'adjourned'" [class.text-content-muted]="h.status === 'cancelled'">{{ hearingIcon(h.status) }}</mat-icon>
+            <div class="flex-1 min-w-[12rem]">
+              <p class="text-sm font-medium" [class.line-through]="h.status === 'cancelled'" [class.text-content-muted]="h.status !== 'scheduled'">{{ h.scheduled_on | date: 'EEE, dd/MM/yyyy · h:mm a' }}</p>
+              <p class="text-xs text-content-muted [overflow-wrap:anywhere] lg:truncate">
+                {{ h.purpose || 'Hearing' }}@if (h.court) { · {{ h.court }} }@if (h.court_room) { · Court {{ h.court_room }} }@if (h.item_number) { · Item {{ h.item_number }} }@if (h.judge) { · {{ h.judge }} }
                 @if (h.outcome) { · <span class="text-content">{{ h.outcome }}</span> }
               </p>
             </div>
-            <span class="vs-chip capitalize">{{ h.status }}</span>
-            @if (h.status === 'scheduled') {
-              <button mat-button (click)="editSlot(h)">{{ h.item_number ? 'Court / item' : 'Add item no.' }}</button>
-              <button mat-button (click)="prepareHearing(h)">Prepare</button>
-              <button mat-button (click)="setHearingStatus(h, 'held')">Mark held</button>
-              <button mat-button (click)="setHearingStatus(h, 'adjourned')">Adjourned</button>
-            }
+            <div class="flex flex-wrap items-center gap-x-3 gap-y-1 w-full pl-9 sm:w-auto sm:pl-0 sm:ml-auto">
+              <span [class]="hearingChip(h.status)">{{ h.status }}</span>
+              @if (h.status === 'scheduled') {
+                @if (!h.item_number) { <button mat-button (click)="editHearing(h)">Add item no.</button> }
+                <button mat-button (click)="prepareHearing(h)">Prepare</button>
+                <button mat-button (click)="setHearingStatus(h, 'held')">Mark held</button>
+                <button mat-button (click)="setHearingStatus(h, 'adjourned')">Adjourned</button>
+              }
+              <button type="button" class="shrink-0 rounded p-1.5 text-content-muted hover:text-brand" (click)="editHearing(h)" aria-label="Edit hearing" title="Edit"><mat-icon class="material-icons-outlined text-lg">edit</mat-icon></button>
+              <button type="button" class="shrink-0 rounded p-1.5 text-content-muted hover:text-danger" (click)="removeHearing(h)" aria-label="Remove hearing" title="Remove"><mat-icon class="material-icons-outlined text-lg">delete</mat-icon></button>
+            </div>
           </div>
-          @if (editingSlot() === h.id) {
-            <form class="flex flex-wrap items-center gap-2 py-2 pl-9" (ngSubmit)="saveSlot(h)">
-              <input class="vs-input w-28" name="court_room" placeholder="Court no." aria-label="Court number" maxlength="40" [(ngModel)]="slot.court_room" />
-              <input class="vs-input w-28" name="item_number" placeholder="Item no." aria-label="Item number" maxlength="20" [(ngModel)]="slot.item_number" />
-              <button mat-flat-button color="primary" type="submit">Save</button>
-              <button mat-button type="button" (click)="editingSlot.set(null)">Cancel</button>
+          @if (editingHearing() === h.id) {
+            <!-- Everything about the hearing can be put right here: one column on a phone. -->
+            <form class="grid grid-cols-1 gap-2 py-2 sm:pl-9 sm:grid-cols-2 lg:grid-cols-4" (ngSubmit)="saveHearing(h)">
+              <label class="flex flex-col gap-1 min-w-0 sm:col-span-2">
+                <span class="text-xs text-content-muted">Date and time</span>
+                <vs-date-input class="min-w-0" withTime name="edit_scheduled_on" label="Hearing date" [(ngModel)]="hearingEdit.scheduled_on" />
+              </label>
+              <label class="flex flex-col gap-1 min-w-0 sm:col-span-2">
+                <span class="text-xs text-content-muted">Purpose</span>
+                <input class="vs-input" name="edit_purpose" maxlength="300" [(ngModel)]="hearingEdit.purpose" />
+              </label>
+              <label class="flex flex-col gap-1 min-w-0 sm:col-span-2">
+                <span class="text-xs text-content-muted">Court</span>
+                <input class="vs-input" name="edit_court" maxlength="200" [(ngModel)]="hearingEdit.court" />
+              </label>
+              <label class="flex flex-col gap-1 min-w-0">
+                <span class="text-xs text-content-muted">Court no.</span>
+                <input class="vs-input" name="edit_court_room" maxlength="40" [(ngModel)]="hearingEdit.court_room" />
+              </label>
+              <label class="flex flex-col gap-1 min-w-0">
+                <span class="text-xs text-content-muted">Item no.</span>
+                <input class="vs-input" name="edit_item_number" maxlength="20" [(ngModel)]="hearingEdit.item_number" />
+              </label>
+              <label class="flex flex-col gap-1 min-w-0 sm:col-span-2">
+                <span class="text-xs text-content-muted">Judge / bench</span>
+                <input class="vs-input" name="edit_judge" maxlength="200" [(ngModel)]="hearingEdit.judge" />
+              </label>
+              <label class="flex flex-col gap-1 min-w-0 sm:col-span-2">
+                <span class="text-xs text-content-muted">Status</span>
+                <select class="vs-input capitalize" name="edit_status" [(ngModel)]="hearingEdit.status">
+                  @for (s of hearingStatuses; track s) { <option [value]="s">{{ s }}</option> }
+                </select>
+              </label>
+              @if (hearingEdit.status !== 'scheduled') {
+                <label class="flex flex-col gap-1 min-w-0 sm:col-span-2 lg:col-span-4">
+                  <span class="text-xs text-content-muted">What happened</span>
+                  <textarea class="vs-input" name="edit_outcome" rows="2" maxlength="5000" [(ngModel)]="hearingEdit.outcome"></textarea>
+                </label>
+              }
+              <div class="flex flex-wrap items-center gap-2 sm:col-span-2 lg:col-span-4">
+                <button mat-flat-button color="primary" type="submit" [disabled]="savingEdit()">{{ savingEdit() ? 'Saving…' : 'Save hearing' }}</button>
+                <button mat-button type="button" (click)="editingHearing.set(null)">Cancel</button>
+              </div>
             </form>
           }
           @if (nextFor()?.id === h.id) {
             <form class="flex flex-wrap items-center gap-2 py-2 pl-9" (ngSubmit)="addNextDate()">
               <span class="text-sm">Next date given?</span>
-              <vs-date-input withTime name="next_date" label="Next date" [(ngModel)]="nextDate" />
+              <vs-date-input class="min-w-0 w-full sm:w-auto" withTime name="next_date" label="Next date" [(ngModel)]="nextDate" />
               <button mat-flat-button color="primary" type="submit" [disabled]="!nextDate">Add to diary</button>
               <button mat-button type="button" (click)="nextFor.set(null)">Not now</button>
             </form>
           }
         } @empty { <p class="text-sm text-content-muted">No hearings scheduled.</p> }
         <div class="flex flex-wrap gap-2 mt-3">
-          <vs-date-input withTime [(ngModel)]="hearing.scheduled_on" />
+          <!-- min-w-0: the field may shrink to its card; it has a line to itself on a phone. -->
+          <vs-date-input class="min-w-0 w-full sm:w-auto" withTime [(ngModel)]="hearing.scheduled_on" />
           <input class="vs-input flex-1 min-w-[8rem]" placeholder="Purpose" [(ngModel)]="hearing.purpose" />
           <input class="vs-input w-40" placeholder="Court" [(ngModel)]="hearing.court" />
           <input class="vs-input w-28" placeholder="Court no." aria-label="Court number" maxlength="40" [(ngModel)]="hearing.court_room" />
@@ -777,8 +861,23 @@
         <h2 class="font-semibold mb-3">Notes</h2>
         @for (n of m.notes; track n.id) {
           <div class="border-l-2 border-brand/40 pl-3 py-1 mb-2">
-            <p class="text-sm whitespace-pre-line">{{ n.body }}</p>
-            <p class="text-xs text-content-muted">{{ n.created_at | date: 'dd/MM/yyyy, h:mm a' }}</p>
+            @if (editingNote() === n.id) {
+              <form class="flex flex-col gap-2" (ngSubmit)="saveNote(n)">
+                <textarea class="vs-input w-full" name="note_body" rows="4" maxlength="8000" aria-label="Note" [(ngModel)]="noteEdit"></textarea>
+                <div class="flex flex-wrap items-center gap-2">
+                  <button mat-flat-button color="primary" type="submit" [disabled]="savingEdit()">Save note</button>
+                  <button mat-button type="button" (click)="editingNote.set(null)">Cancel</button>
+                </div>
+              </form>
+            } @else {
+            <!-- "anywhere", not break-words: a long URL must also stop counting towards the card's minimum width. -->
+            <p class="text-sm whitespace-pre-line [overflow-wrap:anywhere]">{{ n.body }}</p>
+            <p class="text-xs text-content-muted flex flex-wrap items-center gap-x-1">
+              <span>{{ n.created_at | date: 'dd/MM/yyyy, h:mm a' }}@if (noteEdited(n)) { · edited {{ n.updated_at | date: 'dd/MM/yyyy, h:mm a' }} }</span>
+              <button type="button" class="shrink-0 rounded p-1.5 text-content-muted hover:text-brand" (click)="editNote(n)" aria-label="Edit note" title="Edit"><mat-icon class="material-icons-outlined text-lg">edit</mat-icon></button>
+              <button type="button" class="shrink-0 rounded p-1.5 text-content-muted hover:text-danger" (click)="removeNote(n)" aria-label="Remove note" title="Remove"><mat-icon class="material-icons-outlined text-lg">delete</mat-icon></button>
+            </p>
+            }
           </div>
         } @empty { <p class="text-sm text-content-muted">No notes yet.</p> }
         <div class="flex gap-2 mt-3">

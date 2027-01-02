@@ -18,7 +18,7 @@
       <h2 class="font-semibold text-content mb-1">Create billing document</h2><p class="text-sm text-content-muted mb-4">A paid proforma automatically produces the tax invoice and receipt.</p>
       <div class="grid gap-3 md:grid-cols-2 mb-4">
         <label class="grid gap-1"><span class="text-sm text-content-muted">Document type</span><select class="vs-input" [(ngModel)]="form.document_type"><option value="proforma">Proforma invoice</option><option value="tax_invoice">Tax invoice</option><option value="credit_note">Credit note</option></select></label>
-        <label class="grid gap-1"><span class="text-sm text-content-muted">Client name</span><input class="vs-input" [(ngModel)]="form.client_name" /></label>
+        <div class="grid gap-1"><span class="text-sm text-content-muted">Client</span><vs-client-picker [value]="formClient" (changed)="setClient($event)" /></div>
         <label class="grid gap-1"><span class="text-sm text-content-muted">Due date</span><vs-date-input [(ngModel)]="form.due_date" /></label>
         <label class="grid gap-1"><span class="text-sm text-content-muted">GST / tax rate (%)</span><input class="vs-input" type="number" min="0" max="100" [(ngModel)]="form.tax_rate" placeholder="From the client's GST settings" aria-label="GST / tax rate (%)" /></label>
         <label class="grid gap-1"><span class="text-sm text-content-muted">Repeat</span><select class="vs-input" [(ngModel)]="form.recurrence" aria-label="Repeat this document"><option value="">Once</option><option value="monthly">Every month</option><option value="quarterly">Every quarter</option><option value="yearly">Every year</option></select></label>
@@ -37,9 +37,10 @@
   @else if (view() === 'invoices') {
     <div class="flex gap-2 mb-4 flex-wrap">@for (f of filters; track f) { <button class="vs-chip capitalize" [class.vs-chip--active]="filter() === f" (click)="setFilter(f)">{{ f }}</button> }</div>
     <div class="rounded-card bg-surface-raised border border-line shadow-card divide-y divide-line">
-      @for (inv of invoices(); track inv.id) { <a [routerLink]="['/app/billing', inv.id]" class="grid sm:grid-cols-[1fr_auto_auto] gap-3 p-4 hover:bg-surface-sunken items-center"><div class="min-w-0"><p class="font-medium text-content">{{ inv.client_name }}</p><p class="text-xs text-content-muted"><span class="font-mono">{{ inv.invoice_number }}</span> · {{ documentLabel(inv.document_type) }}@if (inv.due_date) { · due {{ inv.due_date | date:'dd MMM yyyy' }} }@if (inv.recurrence) { · repeats {{ inv.recurrence }}@if (inv.next_issue_on) { , next {{ inv.next_issue_on | date:'dd MMM yyyy' }} } }@if (inv.recurring_from_id) { · recurring copy }</p></div><div class="sm:text-right"><strong>{{ money(inv.total) }}</strong><small class="block text-content-muted">Balance {{ money(+inv.total - +inv.amount_paid) }}</small></div><span class="vs-chip capitalize" [class.vs-chip--danger]="inv.status === 'overdue'">{{ inv.status }}</span></a> }
+      @for (inv of drawnInvoices(); track inv.id) { <a [routerLink]="['/app/billing', inv.id]" class="grid sm:grid-cols-[1fr_auto_auto] gap-3 p-4 hover:bg-surface-sunken items-center"><div class="min-w-0"><p class="font-medium text-content">{{ inv.client_name }}</p><p class="text-xs text-content-muted"><span class="font-mono">{{ inv.invoice_number }}</span> · {{ documentLabel(inv.document_type) }}@if (inv.due_date) { · due {{ inv.due_date | date:'dd MMM yyyy' }} }@if (inv.recurrence) { · repeats {{ inv.recurrence }}@if (inv.next_issue_on) { , next {{ inv.next_issue_on | date:'dd MMM yyyy' }} } }@if (inv.recurring_from_id) { · recurring copy }</p></div><div class="sm:text-right"><strong>{{ money(inv.total) }}</strong><small class="block text-content-muted">Balance {{ money(+inv.total - +inv.amount_paid) }}</small></div><span class="vs-chip capitalize" [class.vs-chip--danger]="inv.status === 'overdue'">{{ inv.status }}</span></a> }
       @empty { <p class="p-5 text-content-muted">No billing documents in this view.</p> }
     </div>
+    <vs-show-more [total]="invoices().length" [(shown)]="shown" />
   } @else if (view() === 'timesheets') {
     <div class="grid xl:grid-cols-[minmax(0,1fr)_22rem] gap-5 items-start">
       <section class="min-w-0">
@@ -63,7 +64,7 @@
         @if (canManageTime && selectedTime().size) {
           <div class="rounded-card bg-surface-sunken border border-line p-3 mb-3 flex flex-wrap items-end gap-3">
             <strong class="mr-auto">{{ selectedTime().size }} selected</strong>
-            @if (hasSelectedStatus('submitted')) { <button mat-stroked-button (click)="approveSelected()">Approve submitted</button> }
+            @if (hasSelectedStatus('submitted')) { <button mat-stroked-button (click)="approveSelected()">Approve submitted</button><button mat-button (click)="sendBackSelected()">Send back</button> }
             @if (hasSelectedStatus('approved')) {
               <label class="grid gap-1 text-xs">Invoice type<select class="vs-input py-1" [(ngModel)]="timeInvoice.document_type"><option value="proforma">Proforma</option><option value="tax_invoice">Tax invoice</option></select></label>
               <label class="grid gap-1 text-xs">GST %<input class="vs-input py-1 w-24" type="number" [(ngModel)]="timeInvoice.tax_rate" placeholder="Client" title="Empty: from the client's GST settings" /></label>
@@ -72,6 +73,7 @@
           </div>
         }
 
+        @if (timeEntries().length >= 1000) { <p class="text-xs text-content-muted mb-2">The latest 1,000 time entries are shown. Earlier ones are kept and stay on their invoices.</p> }
         <!-- Phones: one card per entry (the table needs 760px). -->
         <div class="md:hidden grid gap-3" aria-label="Time entries">
           @for (entry of timeEntries(); track entry.id) {
@@ -133,6 +135,6 @@
   } @else if (view() === 'followups') {
     <div class="rounded-card bg-surface-raised border border-line shadow-card divide-y divide-line">@for (item of followUps(); track item.id) { <a [routerLink]="['/app/billing', item.invoice_id]" class="block p-4 hover:bg-surface-sunken"><div class="flex justify-between gap-3"><strong>{{ invoiceFor(item.invoice_id)?.client_name || 'Invoice' }}</strong><span class="vs-chip capitalize">{{ item.channel }}</span></div><p class="mt-1">{{ item.remark }}</p><p class="text-xs text-content-muted mt-1">{{ item.created_at | date:'dd MMM yyyy, h:mm a' }}@if (item.outcome) { · {{ item.outcome }} }@if (item.next_follow_up_on) { · Next: {{ item.next_follow_up_on | date:'dd MMM yyyy' }} }</p></a> } @empty { <p class="p-5 text-content-muted">No follow-up activity recorded.</p> }</div>
   } @else if (view() === 'receipts') {
-    <div class="rounded-card bg-surface-raised border border-line shadow-card divide-y divide-line">@for (item of receipts(); track item.id) { <a [routerLink]="['/app/billing', item.invoice_id]" class="grid sm:grid-cols-[1fr_auto] gap-2 p-4 hover:bg-surface-sunken"><div><strong>{{ item.receipt_number }}</strong><p class="text-sm text-content-muted">{{ invoiceFor(item.invoice_id)?.client_name }} · {{ item.payment_method }}@if (item.reference) { · {{ item.reference }} }</p></div><div class="sm:text-right"><strong>{{ money(item.amount) }}</strong><small class="block text-content-muted">{{ item.received_on | date:'dd MMM yyyy' }}</small></div></a> } @empty { <p class="p-5 text-content-muted">No receipts recorded.</p> }</div>
+    <div class="rounded-card bg-surface-raised border border-line shadow-card divide-y divide-line">@for (item of receipts(); track item.id) { <a [routerLink]="['/app/billing', item.invoice_id]" class="grid sm:grid-cols-[1fr_auto] gap-2 p-4 hover:bg-surface-sunken"><div><strong>{{ item.receipt_number }}</strong><p class="text-sm text-content-muted">{{ invoiceFor(item.invoice_id)?.client_name }} · {{ method(item.payment_method) }}@if (item.reference) { · {{ item.reference }} }</p></div><div class="sm:text-right"><strong>{{ money(item.amount) }}</strong><small class="block text-content-muted">{{ item.received_on | date:'dd MMM yyyy' }}</small></div></a> } @empty { <p class="p-5 text-content-muted">No receipts recorded.</p> }</div>
   }
 </div>

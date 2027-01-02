@@ -153,6 +153,8 @@ export interface BillingBranding {
 }
 
 export interface PublicInvoice extends InvoiceTaxFields {
+  /** False when no payment gateway is configured: no "Pay securely" button. */
+  online_payment?: boolean;
   invoice_number: string;
   document_type: InvoiceDocumentType;
   client_name: string;

@@ -7,13 +7,20 @@ import uuid
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.exceptions import NotFoundError
+from app.core.config import settings
 from app.modules.featureflags.catalog import CATALOG_BY_KEY, FLAG_CATALOG, FLAG_KEYS
 from app.modules.featureflags.models import FeatureFlag
 from app.modules.featureflags.repository import FeatureFlagRepository
 
 
+# Switches of what the network-first product no longer has (legal news page, marketplace) or never had
+# behind them (AI drafting, semantic research: nothing reads these flags). They stay in the catalogue,
+# so the retired modules and their tests keep working, but the admin screen does not offer them.
+RETIRED_FLAGS = frozenset({"legal_news", "marketplace", "ai_drafting", "semantic_search"})
+
+
 class FeatureFlagService:
-    def __init__(self, session: AsyncSession, user_id: uuid.UUID, tenant_id: uuid.UUID) -> None:
+    def __init__(self, session: AsyncSession, user_id: uuid.UUID | None, tenant_id: uuid.UUID) -> None:
         self.session = session
         self.user_id = user_id
         self.tenant_id = tenant_id
@@ -24,6 +31,8 @@ class FeatureFlagService:
         overrides = {f.key: f for f in await self.repo.list(self.tenant_id)}
         result: list[dict] = []
         for flag in FLAG_CATALOG:
+            if settings.NETWORK_ONLY and flag.key in RETIRED_FLAGS:
+                continue  # a switch for something that is no longer in the app
             override = overrides.get(flag.key)
             result.append(
                 {

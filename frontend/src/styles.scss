@@ -699,3 +699,19 @@ body.vs-sheet-open .vs-tabbar { display: none !important; }
 /* Feed posts are left-aligned and not hyphenated (owner, 31 Dec 2026: "justify is not looking right"; it had
    been justified since 20 Dec). In a phone column justified lines opened gaps beside long words and links. */
 .vs-post .vs-post-body :is(p, li, blockquote, h1, h2, h3, h4) { text-align: start; hyphens: manual; -webkit-hyphens: manual; }
+
+/* Printing from inside the app ("Print / PDF" on an invoice): the page's own content and nothing around it.
+   The menu, the top bar, the banners and the toast all printed, the invoice was squeezed into what was left
+   of the sheet, and only the first screenful came out (the content pane scrolls inside a fixed frame). */
+@media print {
+  .vs-sidenav, .mat-drawer, .mat-drawer-backdrop, .vs-content > :not(.vs-main), .vs-main > vs-confirm-account-banner,
+  .vs-main > [role="status"], .cdk-overlay-container, app-support-dialog, vs-profile-setup, vs-terms-update-prompt,
+  .no-print { display: none !important; }
+  html, body, .vs-shell, .mat-drawer-container, .mat-drawer-content, .vs-content, .vs-main {
+    display: block !important; position: static !important; height: auto !important; min-height: 0 !important;
+    overflow: visible !important; background: #fff !important;
+  }
+  .vs-content { margin: 0 !important; }
+  .vs-main { padding: 0 !important; max-width: none !important; }
+  .vs-main > * { animation: none !important; }
+}

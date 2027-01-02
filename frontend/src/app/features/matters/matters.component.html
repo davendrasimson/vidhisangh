@@ -25,10 +25,12 @@
         <mat-icon class="material-icons-outlined">swap_horiz</mat-icon>
         Reassign matters
       </button>
+      @if (ecourts) {
       <button mat-stroked-button (click)="showImport.set(true); showForm.set(false); showTransfer.set(false)">
         <mat-icon class="material-icons-outlined">cloud_download</mat-icon>
         Fetch from eCourts
       </button>
+      }
       <button mat-flat-button color="primary" (click)="showForm.set(!showForm()); showImport.set(false); showTransfer.set(false)">
         <mat-icon class="material-icons-outlined">{{ showForm() ? 'close' : 'add' }}</mat-icon>
         {{ showForm() ? 'Cancel' : judge() ? 'New case' : 'New matter' }}
@@ -375,6 +377,13 @@
           </select>
         </label>
         <label class="flex flex-col gap-1">
+          <span class="text-sm text-content-muted">Priority</span>
+          <!-- It was always saved as Medium: the form had no field for it, and the matter screen none to change it. -->
+          <select class="vs-input" [(ngModel)]="form.priority">
+            <option value="low">Low</option><option value="medium">Medium</option><option value="high">High</option>
+          </select>
+        </label>
+        <label class="flex flex-col gap-1">
           <span class="text-sm text-content-muted">Practice area</span>
           <input class="vs-input" [(ngModel)]="form.practice_area" placeholder="e.g. Civil, criminal, family" maxlength="100" />
         </label>
@@ -438,12 +447,13 @@
   } @else if (visible().length === 0) {
     <p class="text-content-muted">
       @if (search() || filter() === 'hearing_soon') { No matters match this view. }
-      @else { No matters here yet. Fetch one from eCourts, or create it manually. }
+      @else if (ecourts) { No matters here yet. Fetch one from eCourts, or create it manually. }
+      @else { No matters here yet. Add your first with “New matter”. }
     </p>
   } @else {
     <p class="text-xs text-content-muted mb-3" aria-live="polite">Showing {{ visible().length }} of {{ list().length }} matters</p>
     <div class="grid gap-3">
-      @for (m of visible(); track m.id) {
+      @for (m of drawn(); track m.id) {
         <a [routerLink]="['/app/matters', m.id]"
            class="rounded-card bg-surface-raised border border-line shadow-card p-4 hover:border-brand transition-colors">
           <div class="flex flex-col sm:flex-row items-start gap-4">
@@ -496,5 +506,6 @@
         </a>
       }
     </div>
+    <vs-show-more [total]="visible().length" [(shown)]="shown" />
   }
 </div>

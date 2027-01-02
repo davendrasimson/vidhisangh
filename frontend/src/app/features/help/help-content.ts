@@ -59,7 +59,7 @@ export const HELP_TOPICS: HelpTopic[] = [
     "summary": "Create and organise cases, hearings and matter records.",
     "steps": [
       "Choose New matter, enter the case details and save.",
-      "Use Fetch from eCourts to import available case information when your provider is configured.",
+      "Enter the next hearing date with the matter: the hearing goes into your diary and you are reminded before the day.",
       "To customise forms, open Configure additional matter fields (the sliders icon). Add a section, then add fields and choose where they belong. This requires tenant management permission."
     ],
     "tip": "You can add custom fields and sections to matter forms, including sensitive fields. Ask your administrator if the configuration icon is missing.",

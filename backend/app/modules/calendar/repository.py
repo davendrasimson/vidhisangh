@@ -57,6 +57,21 @@ class CalendarRepository:
         )
         return list(res.scalars().all())
 
+    async def matter_numbers(
+        self, tenant_id: uuid.UUID, matter_ids: set[uuid.UUID]
+    ) -> dict[uuid.UUID, str]:
+        """The numbers of these matters (live ones of this tenant only)."""
+        if not matter_ids:
+            return {}
+        res = await self.session.execute(
+            select(Matter.id, Matter.matter_number).where(
+                Matter.tenant_id == tenant_id,
+                Matter.deleted_at.is_(None),
+                Matter.id.in_(matter_ids),
+            )
+        )
+        return {row[0]: row[1] for row in res.all()}
+
     async def hearings_in_range(
         self, tenant_id: uuid.UUID, start: datetime, end: datetime
     ) -> list[tuple[Hearing, str, str]]:
@@ -66,6 +81,7 @@ class CalendarRepository:
             .where(
                 Hearing.tenant_id == tenant_id,
                 Hearing.deleted_at.is_(None),
+                Matter.deleted_at.is_(None),  # a deleted matter's hearings stayed on the diary
                 Hearing.scheduled_on >= start,
                 Hearing.scheduled_on <= end,
             )
@@ -81,6 +97,7 @@ class CalendarRepository:
             .where(
                 MatterTask.tenant_id == tenant_id,
                 MatterTask.deleted_at.is_(None),
+                Matter.deleted_at.is_(None),
                 MatterTask.status == TaskStatus.OPEN,
                 MatterTask.due_on.is_not(None),
                 MatterTask.due_on >= start,

@@ -8,6 +8,31 @@ Legend: 🟢 built, needs only config/credentials to go live · 🟡 needs an ex
 
 ---
 
+## 🧰 Practice tools — what is left after the test and corrections of 2 Jan 2027
+
+The faults and the open items of that test are corrected (PROJECT_STATUS, "Practice tools tested, repaired,
+and the open items corrected"). What remains needs something from outside, or only matters at a size nobody
+has yet:
+
+1. **eCourts lookup is off** (`ECOURTS_LOOKUP` in `core/product/network-only.ts`): needs a licensed
+   case-data provider (`VS_ECOURTS_PROVIDER`); there is no official public API. **Online payment is off**
+   until payment gateway keys are set on the server.
+2. **Very large firms.** Lists are complete but fetched whole: with 4,000 invoices the Billing screen takes
+   several seconds, Matters with 5,000 under five. Fine for hundreds of rows; beyond that it needs search and
+   paging on the server. The billing matter picker offers the newest 100 matters; the calendar's matter
+   picker reads them all on first opening. The board (500) and the time sheet (1,000) are still cut, and now
+   say so.
+3. **Calendar**: an event over several days shows on its first day only ("until dd/mm/yyyy").
+4. **Feature switches**: the menu still shows Analytics when it is switched off (the screen explains).
+5. **Matter corrections write no audit entry** (none of the matter endpoints do); the reassign API's `moved`
+   figure still counts roles (the toast and the notification count matters).
+6. Smaller, not done: a URL to a single record the role cannot read inside an allowed screen still shows the
+   server's refusal as a toast only; the matter header's "…" menu sits alone on its own line on a phone.
+7. **Production leftovers of the October tests** (not touched, needs the owner's word): 11 client rows and
+   11 consent events belong to three accounts that no longer exist.
+8. **Not yet checked**: the Android and iOS apps with these screens; real email and WhatsApp sends from
+   them; the Hindi wording of the new calendar strings.
+
 ## 📈 Ready for a larger inflow — what the load test of 1 Jan 2027 left open
 See PROJECT_STATUS → "Load test for a larger inflow". The server has room to spare; these are the things that give way first, most pressing first.
 - 🔴 **Member mail is still on the mailbox: Brevo has no credits for it (needs the owner).** Everything for two routes is built and released (1 Jan 2027, PROJECT_STATUS → "Member email by two routes"), but the Brevo account is on the **free plan, 300 emails a day, and the invitations use all 300**; and Brevo accepts a message it has no credits for and does not send it (found with the first test message). The code therefore reads Brevo's credits before using it and passes it over when there are none to spare. **To switch:** raise the Brevo plan (or lower the invitation number so credits are left over), then un-comment `VS_SMTP_RELAY_HOST` in production's `.env` and restart the API; `journalctl -u vidhisangh-mail-check` then shows `relay: ok; credits to spare: N`. Send one test (`mail_routes --send`, DEPLOYMENT → "Member email by two routes") and look for "delivered" under the tag `member` in Brevo before relying on it. **Also open:** (1) the mailbox's hourly number (`VS_SMTP_HOURLY_LIMIT=100` on production) is a guess from one morning (108 sent in 16 minutes, none refused); Titan publishes 50 an hour / 300 a day on its smallest plan up to 500 an hour / 2,000 a day on its largest, and the owner knows the plan. At 100, digest emails beyond the first 85 go about 70 minutes later. (2) The check logs in; it does not prove delivery: mail a route accepts and then fails to deliver, or lands in spam, shows only in Brevo's statistics and the bounce figures. (3) A route that hangs costs 30 seconds a message before the other takes over (a refused login costs nothing). (4) The owner's own reports (engagement report, Supreme Court orders, the job-failed email) go by the mailbox alone: their units were not given the relay's password. (5) A digest row left `sending` by a job killed mid-send is not sent again that day (it may have gone). (6) Whether Brevo's account API reports credits the same way on a paid plan is taken from its documentation, not seen: check the mail-check line after the upgrade.

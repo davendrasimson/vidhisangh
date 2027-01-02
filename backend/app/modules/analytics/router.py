@@ -6,12 +6,13 @@ from datetime import date
 
 from fastapi import APIRouter
 
-from app.core.deps import CurrentUserDep, TenantSessionDep, require_permission
+from app.core.deps import CurrentUserDep, TenantSessionDep, require_flag, require_permission
 from app.core.exceptions import TenantError
 from app.modules.analytics.schemas import AnalyticsOverview
 from app.modules.analytics.service import AnalyticsService
 
-router = APIRouter(prefix="/analytics", tags=["Analytics"])
+# The "Analytics dashboards" switch (Admin → Feature flags) is obeyed here: it used to change nothing.
+router = APIRouter(prefix="/analytics", tags=["Analytics"], dependencies=[require_flag("analytics")])
 
 
 def _svc(current: CurrentUserDep, session: TenantSessionDep) -> AnalyticsService:

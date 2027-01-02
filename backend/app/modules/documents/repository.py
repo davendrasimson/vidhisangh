@@ -78,12 +78,17 @@ class DocumentRepository:
         limit: int,
         offset: int,
         client_id: uuid.UUID | None = None,
+        root: bool = False,
     ) -> list[Document]:
         stmt = select(Document).where(
             Document.tenant_id == tenant_id, Document.deleted_at.is_(None)
         )
         if folder_id is not None:
             stmt = stmt.where(Document.folder_id == folder_id)
+        elif root:
+            # The top level: only what is in no folder. Without this a file put in a folder was listed
+            # twice, at the top and inside its folder.
+            stmt = stmt.where(Document.folder_id.is_(None))
         if matter_id is not None:
             stmt = stmt.where(Document.matter_id == matter_id)
         if client_id is not None:

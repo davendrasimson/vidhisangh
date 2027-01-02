@@ -5,12 +5,14 @@ from __future__ import annotations
 from typing import Annotated
 
 from fastapi import APIRouter, Depends, Query
+from sqlalchemy import select
 
 from app.core.deps import CurrentUserDep, TenantSessionDep, require_permission
 from app.core.exceptions import TenantError
 from app.core.pagination import PageParams, page_params
 from app.modules.audit.schemas import AuditEventRead, ChainStatus
 from app.modules.audit.service import AuditService
+from app.modules.identity.models import User
 
 router = APIRouter(tags=["Audit"])
 
@@ -36,7 +38,21 @@ async def list_audit(
     action: Annotated[str | None, Query(description="Filter by action")] = None,
 ) -> list[AuditEventRead]:
     events = await _svc(current, session).list(action=action, limit=page.limit, offset=page.offset)
-    return [AuditEventRead.model_validate(e) for e in events]
+    rows = [AuditEventRead.model_validate(e) for e in events]
+    # Many entries record who acted by id only (signatures, invitations): the log showed "system" for
+    # them. The name is looked up for the answer; the stored entry, which is hash-chained, is not changed.
+    unnamed = {r.actor_id for r in rows if r.actor_id and not r.actor_label}
+    if unnamed:
+        found = await session.execute(
+            select(User.id, User.full_name).where(
+                User.tenant_id == current.tenant_id, User.id.in_(unnamed)
+            )
+        )
+        names = {user_id: full_name for user_id, full_name in found.all()}
+        for r in rows:
+            if r.actor_id and not r.actor_label:
+                r.actor_label = names.get(r.actor_id) or "A former member of the firm"
+    return rows
 
 
 @router.get(

@@ -127,3 +127,16 @@ def get_payment_provider() -> PaymentProvider:
         else:
             _provider = MockPaymentProvider()
     return _provider
+
+
+def online_payment_available(provider: PaymentProvider) -> bool:
+    """Whether a member's client can really pay online.
+
+    Production ran the stand-in provider with no gateway configured and still offered "Pay securely" and
+    "Online payment": the gateway's own window then opened with a key it does not know and refused, and
+    every press left an unpaid order on the firm's Payments screen (found 2 Jan 2027). Elsewhere the
+    stand-in stays usable, for development and the tests.
+    """
+    from app.core.config import settings
+
+    return not (settings.is_production and provider.name == "mock")

@@ -53,7 +53,29 @@
 .agenda-item .icon { display: grid; place-items: center; width: 34px; height: 34px; flex: none; border-radius: 9px; background: color-mix(in srgb, rgb(var(--item-colour, var(--vs-brand))) 10%, transparent); color: rgb(var(--item-colour, var(--vs-brand))); }
 .agenda-item .icon mat-icon { width: 19px; height: 19px; font-size: 19px; }
 .item-copy { min-width: 0; flex: 1; }
-.item-title { justify-content: space-between; gap: .7rem; }
+.item-title { justify-content: space-between; align-items: flex-start; gap: .7rem; }
+.item-title strong { min-width: 0; overflow-wrap: anywhere; }
+.item-chips { display: flex; flex: none; flex-wrap: wrap; justify-content: flex-end; gap: .3rem; }
+.item-actions { display: flex; flex: none; align-items: center; }
+.item-note { overflow-wrap: anywhere; white-space: pre-line; }
+/* What became of a hearing: held is done (quiet, ticked off), adjourned did not take place (warning),
+   cancelled is struck out. A hearing still to come keeps the plain brand colour. */
+.status-chip[data-status='held'] { border-color: transparent; background: color-mix(in srgb, rgb(var(--vs-success)) 14%, transparent); color: rgb(var(--vs-success)); }
+.status-chip[data-status='adjourned'] { border-color: transparent; background: color-mix(in srgb, rgb(var(--vs-warning)) 16%, transparent); color: rgb(var(--vs-warning)); }
+.status-chip[data-status='cancelled'] { border-color: transparent; background: rgb(var(--vs-surface-sunken)); color: rgb(var(--vs-text-muted)); }
+.mini-event[data-status='held'], .week-event[data-status='held'], .agenda-item[data-status='held'] { --item-colour: var(--vs-success); }
+.mini-event[data-status='adjourned'], .week-event[data-status='adjourned'], .agenda-item[data-status='adjourned'] { --item-colour: var(--vs-warning); }
+.mini-event[data-status='cancelled'], .week-event[data-status='cancelled'], .agenda-item[data-status='cancelled'] { --item-colour: var(--vs-text-muted); }
+.mini-event[data-status='held'], .mini-event[data-status='cancelled'], .week-event[data-status='held'] strong, .week-event[data-status='cancelled'] strong, .agenda-item[data-status='held'] .item-title strong, .agenda-item[data-status='cancelled'] .item-title strong { color: rgb(var(--vs-text-muted)); }
+.mini-event[data-status='cancelled'], .week-event[data-status='cancelled'] strong, .agenda-item[data-status='cancelled'] .item-title strong { text-decoration: line-through; }
+.mini-event[data-status='adjourned'] { border-left-style: dashed; }
+.status-word { font-weight: 700; color: rgb(var(--item-colour, var(--vs-text-muted))); }
+.week-edit { display: inline-flex; align-items: center; gap: .2rem; margin-top: .35rem; color: rgb(var(--vs-brand)); font-size: .65rem; font-weight: 650; }
+.week-edit mat-icon { width: 13px; height: 13px; font-size: 13px; }
+.day-view { display: block; }
+.event-form textarea.vs-input { resize: vertical; }
 .item-copy p { margin: .2rem 0 0; color: rgb(var(--vs-text-muted)); font-size: .72rem; }
 .item-copy a { color: rgb(var(--vs-brand)); }
-@media (max-width: 760px) { .calendar-heading, .calendar-toolbar { align-items: stretch; flex-direction: column; } .date-navigation { flex-wrap: wrap; } .date-navigation h2 { width: 100%; margin: .35rem 0 0; } .view-switcher { display: grid; grid-template-columns: repeat(3, 1fr); } .view-switcher button { justify-content: center; } .month-grid { grid-template-columns: repeat(7, minmax(95px, 1fr)); } .agenda-day { grid-template-columns: 48px 1fr; } }
+@media (max-width: 760px) { .calendar-heading, .calendar-toolbar { align-items: stretch; flex-direction: column; } .date-navigation { flex-wrap: wrap; } .date-navigation h2 { width: 100%; margin: .35rem 0 0; } .view-switcher { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); } .view-switcher button { justify-content: center; min-width: 0; padding-inline: .3rem; } .item-title { flex-direction: column; gap: .3rem; } .item-chips { justify-content: flex-start; } .agenda-item { align-items: flex-start; gap: .55rem; padding: .7rem .6rem; } .item-actions { flex-direction: column; } .month-grid { grid-template-columns: repeat(7, minmax(95px, 1fr)); } .agenda-day { grid-template-columns: 48px 1fr; } }
+
+@media (max-width: 480px) { .view-switcher mat-icon { display: none; } .agenda-item .icon { width: 28px; height: 28px; } }

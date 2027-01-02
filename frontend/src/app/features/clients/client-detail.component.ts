@@ -1,4 +1,5 @@
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
+import { rupees } from '@core/money';
 import { DatePipe } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
@@ -37,6 +38,7 @@ import { AuthService } from '@core/auth/auth.service';
   templateUrl: './client-detail.component.html',
 })
 export class ClientDetailComponent {
+  protected readonly rupees = rupees;
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
   private readonly clients = inject(ClientsService);

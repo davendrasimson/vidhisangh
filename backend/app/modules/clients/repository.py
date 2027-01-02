@@ -54,6 +54,8 @@ class ClientRepository:
                 or_(
                     Client.display_name.ilike(like, escape=LIKE_ESCAPE),
                     Client.legal_name.ilike(like, escape=LIKE_ESCAPE),
+                    Client.trade_name.ilike(like, escape=LIKE_ESCAPE),
+                    Client.contact_person_name.ilike(like, escape=LIKE_ESCAPE),
                     Client.email.ilike(like, escape=LIKE_ESCAPE),
                     Client.client_code.ilike(like, escape=LIKE_ESCAPE),
                     Client.city.ilike(like, escape=LIKE_ESCAPE),

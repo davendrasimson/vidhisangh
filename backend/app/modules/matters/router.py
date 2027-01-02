@@ -36,11 +36,14 @@ from app.modules.matters.schemas import (
     MilestoneRead,
     NoteCreate,
     NoteRead,
+    NoteUpdate,
     PartyCreate,
     PartyRead,
+    PartyUpdate,
     PersonRead,
     TaskCreate,
     TaskRead,
+    TaskUpdate,
     TeamHandover,
     TeamMemberCreate,
     TeamMemberRead,
@@ -384,6 +387,38 @@ async def add_party(
     return PartyRead.model_validate(await _svc(current, session).add_party(matter_id, data))
 
 
+@router.patch(
+    "/{matter_id}/parties/{party_id}",
+    response_model=PartyRead,
+    summary="Correct a party",
+    dependencies=[require_permission("matter:update")],
+)
+async def update_party(
+    matter_id: uuid.UUID,
+    party_id: uuid.UUID,
+    data: PartyUpdate,
+    current: CurrentUserDep,
+    session: TenantSessionDep,
+) -> PartyRead:
+    return PartyRead.model_validate(await _svc(current, session).update_party(matter_id, party_id, data))
+
+
+@router.delete(
+    "/{matter_id}/parties/{party_id}",
+    status_code=status.HTTP_204_NO_CONTENT,
+    summary="Remove a party",
+    dependencies=[require_permission("matter:update")],
+)
+async def remove_party(
+    matter_id: uuid.UUID,
+    party_id: uuid.UUID,
+    current: CurrentUserDep,
+    session: TenantSessionDep,
+) -> Response:
+    await _svc(current, session).remove_party(matter_id, party_id)
+    return Response(status_code=status.HTTP_204_NO_CONTENT)
+
+
 # ─── Hearings ───────────────────────────────────────────────────────
 @router.post(
     "/{matter_id}/hearings",
@@ -414,6 +449,21 @@ async def update_hearing(
     session: TenantSessionDep,
 ) -> HearingRead:
     return HearingRead.model_validate(await _svc(current, session).update_hearing(hearing_id, data))
+
+
+@router.delete(
+    "/hearings/{hearing_id}",
+    status_code=status.HTTP_204_NO_CONTENT,
+    summary="Remove a hearing entered by mistake",
+    dependencies=[require_permission("hearing:delete")],
+)
+async def delete_hearing(
+    hearing_id: uuid.UUID,
+    current: CurrentUserDep,
+    session: TenantSessionDep,
+) -> Response:
+    await _svc(current, session).delete_hearing(hearing_id)
+    return Response(status_code=status.HTTP_204_NO_CONTENT)
 
 
 # ─── Tasks ──────────────────────────────────────────────────────────
@@ -448,6 +498,36 @@ async def set_task_done(
     return TaskRead.model_validate(await _svc(current, session).set_task_done(task_id, done))
 
 
+@router.patch(
+    "/tasks/{task_id}",
+    response_model=TaskRead,
+    summary="Correct a task (wording, due date, who it is for)",
+    dependencies=[require_permission("task:update")],
+)
+async def update_task(
+    task_id: uuid.UUID,
+    data: TaskUpdate,
+    current: CurrentUserDep,
+    session: TenantSessionDep,
+) -> TaskRead:
+    return TaskRead.model_validate(await _svc(current, session).update_task(task_id, data))
+
+
+@router.delete(
+    "/tasks/{task_id}",
+    status_code=status.HTTP_204_NO_CONTENT,
+    summary="Remove a task",
+    dependencies=[require_permission("task:delete")],
+)
+async def delete_task(
+    task_id: uuid.UUID,
+    current: CurrentUserDep,
+    session: TenantSessionDep,
+) -> Response:
+    await _svc(current, session).delete_task(task_id)
+    return Response(status_code=status.HTTP_204_NO_CONTENT)
+
+
 # ─── Notes ──────────────────────────────────────────────────────────
 @router.post(
     "/{matter_id}/notes",
@@ -463,6 +543,38 @@ async def add_note(
     session: TenantSessionDep,
 ) -> NoteRead:
     return NoteRead.model_validate(await _svc(current, session).add_note(matter_id, data))
+
+
+@router.patch(
+    "/{matter_id}/notes/{note_id}",
+    response_model=NoteRead,
+    summary="Correct a note",
+    dependencies=[require_permission("matter:update")],
+)
+async def update_note(
+    matter_id: uuid.UUID,
+    note_id: uuid.UUID,
+    data: NoteUpdate,
+    current: CurrentUserDep,
+    session: TenantSessionDep,
+) -> NoteRead:
+    return NoteRead.model_validate(await _svc(current, session).update_note(matter_id, note_id, data))
+
+
+@router.delete(
+    "/{matter_id}/notes/{note_id}",
+    status_code=status.HTTP_204_NO_CONTENT,
+    summary="Remove a note",
+    dependencies=[require_permission("matter:update")],
+)
+async def delete_note(
+    matter_id: uuid.UUID,
+    note_id: uuid.UUID,
+    current: CurrentUserDep,
+    session: TenantSessionDep,
+) -> Response:
+    await _svc(current, session).delete_note(matter_id, note_id)
+    return Response(status_code=status.HTTP_204_NO_CONTENT)
 
 
 # ─── Team ───────────────────────────────────────────────────────────

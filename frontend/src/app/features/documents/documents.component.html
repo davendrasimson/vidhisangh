@@ -81,8 +81,10 @@
   @if (view() === 'draft') {
     @if (isJudicialUser()) {
       <section class="judicial-workspace panel">
-        <div class="judicial-copy"><span><mat-icon class="material-icons-outlined">account_balance</mat-icon></span><div><strong>Judicial order workspace</strong><p>Your court, designation and signature block are filled from your profile. Fetch the case heading from the configured eCourts provider, type or dictate the order, then open the full editor for Word or Print/PDF.</p></div></div>
+        <div class="judicial-copy"><span><mat-icon class="material-icons-outlined">account_balance</mat-icon></span><div><strong>Judicial order workspace</strong><p>Your court, designation and signature block are filled from your profile. {{ ecourts ? 'Fetch the case heading from eCourts, type' : 'Type' }} or dictate the order, then open the full editor for Word or Print/PDF.</p></div></div>
+        @if (ecourts) {
         <div class="cnr-lookup"><label><span>eCourts CNR</span><input class="vs-input" [(ngModel)]="cnrNumber" maxlength="20" placeholder="16-character CNR number" /></label><button mat-flat-button color="primary" [disabled]="ecourtsLoading() || !cnrNumber.trim()" (click)="fetchCaseForOrder()"><mat-icon class="material-icons-outlined">cloud_download</mat-icon>{{ ecourtsLoading() ? 'Fetching…' : 'Fill case header' }}</button></div>
+        }
         <div class="cnr-lookup"><label><span>Order format</span><select class="vs-input" [ngModel]="orderState()" (ngModelChange)="setOrderState($event)">@for (st of orderStates; track st.id) { <option [value]="st.id">{{ st.label }}</option> }</select></label></div>
         @if (orderState() !== 'general') { <p class="text-xs text-content-muted">These {{ orderState() === 'up' ? 'Uttar Pradesh' : 'Haryana' }} formats are being reviewed by serving judicial officers. Check them against your High Court’s current rules and circulars before use.</p> }
         @if (ecourtsCase(); as item) { <div class="case-loaded"><mat-icon class="material-icons-outlined">verified</mat-icon><span><strong>{{ item.cause_title || item.case_number }}</strong><small>{{ item.court_establishment }} · CNR {{ item.cnr_number }}</small></span></div> }
@@ -297,7 +299,7 @@
       <div class="file-header">
         <div><h2>My documents</h2><p>Store filings, drafts and their version history.</p></div>
         <div class="file-actions">
-          <label class="compact-search"><mat-icon class="material-icons-outlined">search</mat-icon><input placeholder="Search documents…" [ngModel]="search()" (ngModelChange)="search.set($event)" (keyup.enter)="runSearch()" /></label>
+          <label class="compact-search"><mat-icon class="material-icons-outlined">search</mat-icon><input placeholder="Search documents…" [ngModel]="search()" (ngModelChange)="onSearch($event)" (keyup.enter)="runSearch()" /></label>
           <button mat-stroked-button (click)="showFolderInput.set(!showFolderInput())"><mat-icon class="material-icons-outlined">create_new_folder</mat-icon>Folder</button>
           <input #uploader type="file" hidden (change)="onUpload($event)" />
           <button mat-flat-button color="primary" (click)="uploader.click()"><mat-icon class="material-icons-outlined">upload_file</mat-icon>Upload</button>
@@ -317,7 +319,7 @@
           <div class="files-empty panel"><span><mat-icon class="material-icons-outlined">draft</mat-icon></span><h3>{{ search() ? 'No documents match' : 'Start your document library' }}</h3><p>{{ search() ? 'Try a different name or clear the search.' : 'Create a draft from a template or upload an existing file.' }}</p>@if (!search()) { <button mat-flat-button color="primary" (click)="view.set('draft')">Create a draft</button> }</div>
         } @else {
           <div class="file-list panel">
-            @for (doc of files(); track doc.id) {
+            @for (doc of files().slice(0, shown()); track doc.id) {
               <article class="file-row">
                 <div class="file-icon"><mat-icon class="material-icons-outlined">description</mat-icon></div>
                 <div class="file-info"><div><strong>{{ doc.name }}</strong>@if (doc.locked_by) { <span class="lock-chip"><mat-icon>lock</mat-icon>{{ lockedByMe(doc) ? 'Checked out by you' : 'Checked out' }}</span> }</div><small>@if (doc.client_name) { <b class="client-chip">{{ doc.client_name }}</b> · }{{ fileSize(doc.size) }} · Version {{ doc.version_count }} · Updated {{ doc.updated_at | date: 'dd/MM/yyyy, h:mm a' }}</small></div>
@@ -340,6 +342,7 @@
               </article>
             }
           </div>
+          <vs-show-more [total]="files().length" [(shown)]="shown" />
         }
       }
     </section>

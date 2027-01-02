@@ -16,6 +16,7 @@ from datetime import UTC, datetime, timedelta
 
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.core.product import network_only
 from app.core.exceptions import AuthenticationError, NotFoundError, ValidationError
 from app.modules.apikeys.models import ApiKey
 from app.modules.apikeys.repository import ApiKeyRepository
@@ -70,6 +71,9 @@ async def authenticate_api_key(session: AsyncSession, raw_token: str) -> Current
     )
 
 
+_RETIRED_AREAS = frozenset({"ai", "knowledge", "marketplace", "news", "research"})
+
+
 class ApiKeyService:
     def __init__(self, session: AsyncSession, current: CurrentUser) -> None:
         self.session = session
@@ -83,7 +87,13 @@ class ApiKeyService:
         return set(self.current.scopes)
 
     def available_scopes(self) -> list[str]:
-        return sorted(self._grantable())
+        """What the form offers. Scopes of the retired areas (research, knowledge library, marketplace,
+        news page, AI) are left out of the list while the product is network first; a key that already
+        holds one keeps working exactly as before."""
+        scopes = self._grantable()
+        if network_only():
+            scopes = {s for s in scopes if s.split(":")[0] not in _RETIRED_AREAS}
+        return sorted(scopes)
 
     async def create(
         self, *, name: str, scopes: list[str], expires_at: datetime | None

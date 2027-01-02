@@ -6,7 +6,9 @@ import uuid
 from datetime import date, datetime
 from decimal import Decimal
 
-from pydantic import BaseModel, ConfigDict, Field
+import re
+
+from pydantic import BaseModel, ConfigDict, Field, field_validator
 
 from app.modules.billing.models import (
     InvoiceDocumentType,
@@ -19,8 +21,9 @@ from app.modules.billing.models import (
 
 class LineItemCreate(BaseModel):
     description: str = Field(min_length=1, max_length=300)
-    quantity: Decimal = Field(default=Decimal(1), gt=0)
-    unit_price: Decimal = Field(ge=0)
+    # The columns are Numeric(10, 2) and Numeric(12, 2): anything larger used to answer 500.
+    quantity: Decimal = Field(default=Decimal(1), gt=0, le=Decimal("99999999.99"))
+    unit_price: Decimal = Field(ge=0, le=Decimal("9999999999.99"))
 
 
 class MatterInvoicePrepare(BaseModel):
@@ -172,6 +175,11 @@ class BillingSummary(BaseModel):
     receipts_total: Decimal
 
 
+_GSTIN = re.compile(r"^[0-9]{2}[A-Z]{5}[0-9]{4}[A-Z][1-9A-Z]Z[0-9A-Z]$")
+_PAN = re.compile(r"^[A-Z]{5}[0-9]{4}[A-Z]$")
+_EMAIL = re.compile(r"^[^@\s]+@[^@\s]+\.[^@\s]+$")
+
+
 class BillingBranding(BaseModel):
     template_id: str = Field(default="classic", pattern="^(classic|modern|minimal)$")
     legal_name: str = Field(default="", max_length=200)
@@ -191,6 +199,36 @@ class BillingBranding(BaseModel):
     credit_note_prefix: str = Field(default="CN", min_length=1, max_length=10)
     receipt_prefix: str = Field(default="RCT", min_length=1, max_length=10)
 
+    # The screen shows these in capitals whatever is typed; they were stored, and printed on every
+    # invoice, exactly as typed ("gstin: 09aaafc5678l1zz", documents numbered "pf-0001").
+    @field_validator("gstin", "pan", "proforma_prefix", "invoice_prefix", "credit_note_prefix", "receipt_prefix", mode="before")
+    @classmethod
+    def _capitals(cls, value: object) -> object:
+        return value.strip().upper() if isinstance(value, str) else value
+
+    @field_validator("gstin")
+    @classmethod
+    def _gstin(cls, value: str) -> str:
+        # A GSTIN that is not one silently took the CGST/SGST/IGST lines off every invoice.
+        if value and not _GSTIN.match(value):
+            raise ValueError("This is not a GSTIN (15 characters, for example 09ABCDE1234F1Z5). Leave it blank if the firm has none.")
+        return value
+
+    @field_validator("pan")
+    @classmethod
+    def _pan(cls, value: str) -> str:
+        if value and not _PAN.match(value):
+            raise ValueError("This is not a PAN (10 characters, for example ABCDE1234F).")
+        return value
+
+    @field_validator("email")
+    @classmethod
+    def _email(cls, value: str) -> str:
+        value = value.strip()
+        if value and not _EMAIL.match(value):
+            raise ValueError("This is not an email address.")
+        return value
+
 
 class PublicInvoiceRead(InvoiceTaxFields):
     invoice_number: str
@@ -209,6 +247,8 @@ class PublicInvoiceRead(InvoiceTaxFields):
     verification_code: str
     line_items: list[LineItemRead]
     branding: BillingBranding
+    # False when no payment gateway is configured: the page then shows no "Pay securely" button.
+    online_payment: bool = True
 
 
 class BillingVerification(BaseModel):

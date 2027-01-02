@@ -62,12 +62,19 @@ export class ApiKeysComponent implements OnInit {
     this.selected.has(scope) ? this.selected.delete(scope) : this.selected.add(scope);
   }
 
+  /** How long a new key works. */
+  protected validDays = 90;
+
   protected async submit(): Promise<void> {
     if (!this.name.trim() || this.selected.size === 0 || this.saving()) return;
     this.saving.set(true);
     try {
       const created = await firstValueFrom(
-        this.admin.createApiKey({ name: this.name.trim(), scopes: [...this.selected] }),
+        this.admin.createApiKey({
+          name: this.name.trim(), scopes: [...this.selected],
+          // Every key must expire (a year at most). The form sent no date, so no key could be created.
+          expires_at: new Date(Date.now() + this.validDays * 86_400_000).toISOString(),
+        }),
       );
       this.newKey.set(created.key);
       this.name = '';
@@ -82,6 +89,7 @@ export class ApiKeysComponent implements OnInit {
   }
 
   protected async revoke(k: ApiKey): Promise<void> {
+    if (!window.confirm(`Revoke the key “${k.name}”? Whatever uses it stops working at once, and it cannot be restored.`)) return;
     this.busy.set(k.id);
     try {
       await firstValueFrom(this.admin.revokeApiKey(k.id));
